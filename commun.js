@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.34.0";
+  var VERSION = "1.35.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -52,7 +52,8 @@ window.MiniOutils = (function () {
     { fichier: "revenu-brut-social.html", nom: "Revenu brut social", type: "calcul" },
     { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail" },
     { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", type: "detail" },
-    { fichier: "remuneration-dividendes.html", nom: "Rémunération ou dividendes", type: "calcul" }
+    { fichier: "remuneration-dividendes.html", nom: "Rémunération ou dividendes", type: "calcul" },
+    { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul" }
   ];
   var OUTILS = PRODUCTION.concat(REVISION);
   // Catégorie « Analyse » du menu : contrôles et revues à partir de données collées.
@@ -75,6 +76,7 @@ window.MiniOutils = (function () {
     { fichier: "pcg.html", nom: "Plan de comptes" },
     { fichier: "questions-clients.html", nom: "Questions aux clients" },
     { fichier: "taux-interets.html", nom: "Taux d'intérêts déductibles" },
+    { fichier: "taux-interet-legal.html", nom: "Taux de l'intérêt légal" },
     { fichier: "ventes-immobilieres.html", nom: "Ventes immobilières", verrou: true }
   ];
   // Icône du site : le « M » du logo, agrandi deux fois, avec son ombre dure, sur une

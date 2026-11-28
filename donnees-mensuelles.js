@@ -51,6 +51,43 @@ window.DONNEES_MENSUELLES = {
         2021: [1822, 1821, 1886, 1886], 2022: [1948, 1966, 2037, 2052], 2023: [2077, 2123, 2106, 2162],
         2024: [2227, 2205, 2143, 2108], 2025: [2146, 2086, 2056, 2058], 2026: [2084, 2103] } }
     }
+  },
+
+  // Taux de l'intérêt légal, fixé pour chaque semestre civil par arrêté (fin juin et fin décembre),
+  // repris par penalites-retard.html et taux-interet-legal.html.
+  // Chaque ligne : [année, semestre (1 ou 2), taux en % quand le créancier est un particulier
+  // (personne physique n'agissant pas pour des besoins professionnels), taux en % pour les autres
+  // créanciers (professionnels)], du semestre le plus ancien au plus récent.
+  // Ajouter les nouvelles lignes à la fin.
+  tauxInteretLegal: {
+    source: "https://www.service-public.gouv.fr/particuliers/vosdroits/F783",
+    verifieLe: "2026-11-28",
+    lignes: [
+      [2015, 1, 4.06, 0.93],
+      [2015, 2, 4.29, 0.99],
+      [2016, 1, 4.54, 1.01],
+      [2016, 2, 4.35, 0.93],
+      [2017, 1, 4.16, 0.90],
+      [2017, 2, 3.94, 0.90],
+      [2018, 1, 3.73, 0.89],
+      [2018, 2, 3.60, 0.88],
+      [2019, 1, 3.40, 0.86],
+      [2019, 2, 3.26, 0.87],
+      [2020, 1, 3.15, 0.87],
+      [2020, 2, 3.11, 0.84],
+      [2021, 1, 3.14, 0.79],
+      [2021, 2, 3.12, 0.76],
+      [2022, 1, 3.13, 0.76],
+      [2022, 2, 3.15, 0.77],
+      [2023, 1, 4.47, 2.06],
+      [2023, 2, 6.82, 4.22],
+      [2024, 1, 8.01, 5.07],
+      [2024, 2, 8.16, 4.92],
+      [2025, 1, 7.21, 3.71],
+      [2025, 2, 6.65, 2.76],
+      [2026, 1, 6.67, 2.62],
+      [2026, 2, 6.84, 2.75]
+    ]
   }
 
 };

@@ -1,12 +1,14 @@
 <!-- Mini-outils — mail de connexion (lien magique), aux couleurs du site.
-     À coller dans Supabase : Authentication > Emails > Templates, pour « Confirm sign up »
-     (première connexion) et « Magic link or OTP » (connexions suivantes).
-     Objet des deux mails : Votre lien de connexion à Mini-outils
-     {{ .ConfirmationURL }} est remplacé par Supabase par le lien de connexion. -->
+     À coller dans Supabase : Authentication > Emails > Templates, pour « Magic link or OTP »
+     (connexions d'un compte déjà ouvert). La première connexion, inscription ou invitation,
+     reçoit supabase-mail-premiere-connexion.html (« Confirm sign up »).
+     Objet : Votre lien de connexion à Mini-outils
+     {{ .ConfirmationURL }} est remplacé par Supabase par le lien de connexion.
+     Images servies par le site : images/logo-mail.png (scripts/logo-mail.py). -->
 <div style="margin:0;padding:32px 16px;background:#F4EFE3;font-family:'Inter Tight',Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;color:#1B2450;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;margin:0 auto;border-collapse:separate;">
     <tr>
-      <td style="background:#1136DB;border-radius:12px 12px 0 0;padding:20px 28px;font-family:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;font-size:15px;font-weight:700;letter-spacing:.14em;color:#F8F3E6;">MINI-OUTILS</td>
+      <td style="background:#1136DB;border-radius:12px 12px 0 0;padding:20px 28px;font-family:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;font-size:15px;font-weight:700;letter-spacing:.14em;color:#F8F3E6;"><a href="https://mini-outils.fr" style="color:#F8F3E6;text-decoration:none;"><img src="https://mini-outils.fr/images/logo-mail.png" width="195" height="24" alt="MINI-OUTILS" style="display:block;border:0;outline:none;"></a></td>
     </tr>
     <tr>
       <td style="background:#FCF9F1;border:1px solid #E0DACA;border-top:0;border-radius:0 0 12px 12px;padding:32px 28px;">

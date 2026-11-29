@@ -251,6 +251,11 @@
   coche = 9;   // l'exemple coche le loyer d'octobre
   // « Réinitialiser » remet l'exemple : sa ligne d'octobre redevient la ligne cochée.
   document.addEventListener("mini-outils-reinitialise", function () { texteLu = $("source").value; coche = 9; });
+  // Enregistrement dans un dossier : la ligne cochée du collage fait partie de la fiche.
+  M.etatDossier({
+    lit: function () { return { coche: coche }; },
+    ecrit: function (e) { texteLu = $("source").value; coche = e && typeof e.coche === "number" ? e.coche : null; }
+  });
 
   // Place des colonnes ; -1 : colonne absente.
   var SEPT_COLONNES = { date: 0, journal: 1, piece: 3, libelle: 4, debit: 5, credit: 6 };

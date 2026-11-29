@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.36.3";
+  var VERSION = "1.37.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -191,6 +191,8 @@ window.MiniOutils = (function () {
   if (/(^|[#&])(access_token|error_description)=/.test(location.hash) && !/\/connexion\.html$/.test(location.pathname)) {
     location.replace("connexion.html" + location.hash);
   }
+  // Dossiers (Phosphor Folder, graisse Fill) : entrée « Mes dossiers » du menu.
+  var ICONE_DOSSIERS = '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72Z"/></svg>';
   // Compte connecté sur ce poste, d'après la session gardée par compte.js (même clé), ou null.
   function compteConnecte() {
     try { var s = JSON.parse(localStorage.getItem("mini-outils-compte")); return s && s.email ? s : null; } catch (e) { return null; }
@@ -237,6 +239,8 @@ window.MiniOutils = (function () {
       ' title="Manifeste"><span class="num">' + ICONE_MANIFESTE + '</span><span class="lib">Manifeste</span></a>' +
       '<a class="entree" id="entree-compte" href="connexion.html"' + (page === "connexion.html" ? ' aria-current="page"' : '') +
       '><span class="num">' + ICONE_COMPTE + '</span><span class="lib"></span></a>' +
+      '<a class="entree" href="dossiers.html"' + (page === "dossiers.html" ? ' aria-current="page"' : '') +
+      ' title="Mes dossiers : enregistrements gardés sur ce poste"><span class="num">' + ICONE_DOSSIERS + '</span><span class="lib">Mes dossiers</span></a>' +
       rubrique("production", "Outils de production", PRODUCTION.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
@@ -1706,6 +1710,25 @@ window.MiniOutils = (function () {
     tous();
   }
 
+  // Dossiers enregistrés sur le poste (dossiers.js) : sur les outils, les boutons « Ouvrir » et
+  // « Enregistrer ». Le fichier est demandé ici, pour ne pas l'ajouter à chaque page d'outil.
+  // outilPage : l'outil de la page affichée ({ fichier, nom }), ou null hors des outils.
+  function outilPage() {
+    var page = location.pathname.split("/").pop() || "index.html";
+    if (page === "mini-scanner.html") return null;   // un document déposé, aucun champ à garder
+    return OUTILS.concat(ANALYSE, DASHBOARD).filter(function (o) { return o.fichier === page; })[0] || null;
+  }
+  // Une page qui garde un choix hors de ses champs le déclare ici : { lit: function () → état,
+  // ecrit: function (état) }. L'état est enregistré avec les champs et remis à l'ouverture.
+  var etatDeLaPage = null;
+  function etatDossier(o) { etatDeLaPage = o; }
+  function chargeDossiers() {
+    if (!outilPage()) return;   // dossiers.html demande ce fichier elle-même
+    var s = document.createElement("script");
+    s.src = "dossiers.js";
+    document.head.appendChild(s);
+  }
+
   segments();
   selectionCollage();
   calendrier();
@@ -1723,11 +1746,12 @@ window.MiniOutils = (function () {
   lienPage();
   // Après la réinitialisation (qui relève les données de départ au même moment).
   document.addEventListener("DOMContentLoaded", recoitScanner);
+  chargeDossiers();
 
   return { VERSION: VERSION, $: $, centimes: centimes, deux: deux, code6: code6, affiche: affiche, lireDate: lireDate,
            decale: decale, dateFr: dateFr, copierTexte: copierTexte, fete: fete, tempsGagne: tempsGagne, verifieVersion: verifieVersion, rendre: rendre, texteACopier: texteACopier, brancher: brancher,
            envoieScanner: envoieScanner, secondMenu: secondMenu, aLaLigne: aLaLigne, afficheNote: afficheNote, calculs: calculs,
-           TRACE_COMPTE: TRACE_COMPTE,
+           TRACE_COMPTE: TRACE_COMPTE, confirmer: confirmer, outilPage: outilPage, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
            // Outils PRO : { cle (nom de la page sans « .html », utilisé dans la table « acces »), nom, fichier }.
            outilsPro: OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).filter(function (o) { return o.pro; }).map(function (o) {
              return { cle: o.fichier.replace(/\.html$/, ""), nom: o.nom, fichier: o.fichier };

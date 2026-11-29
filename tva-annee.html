@@ -399,6 +399,14 @@
   $("nature").addEventListener("change", function () { choix = {}; });
   // « Réinitialiser » : les journaux retenus redeviennent ceux retenus d'office.
   document.addEventListener("mini-outils-reinitialise", function () { choix = {}; });
+  // Enregistrement dans un dossier : les journaux cochés ou décochés à la main font partie de la fiche.
+  M.etatDossier({
+    lit: function () { return { choix: choix }; },
+    ecrit: function (e) {
+      choix = {};
+      Object.keys((e && e.choix) || {}).forEach(function (j) { choix[j] = !!e.choix[j]; });
+    }
+  });
   ["nature", "dossier", "source"].forEach(function (id) {
     $(id).addEventListener("input", calcule);
     $(id).addEventListener("change", calcule);

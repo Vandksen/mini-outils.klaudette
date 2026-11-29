@@ -150,6 +150,11 @@ tr.combinaison.retenue button { background: var(--blue); border-color: var(--blu
   var MAX_SOLUTIONS = 20;        // combinaisons affichées au plus
   var MAX_ESSAIS = 20000000;      // essais au plus par recherche : au-delà, la recherche s'arrête et le dit
   var note = "", solutions = [], choisie = 0, contexte = null;
+  // Enregistrement dans un dossier : la combinaison retenue fait partie de la fiche.
+  M.etatDossier({
+    lit: function () { return { choisie: choisie }; },
+    ecrit: function (e) { choisie = e && typeof e.choisie === "number" && e.choisie >= 0 ? e.choisie : 0; }
+  });
 
   // Exemple fictif de départ : une consultation de compte ACD, ligne de titres comprise.
   // Le virement du 30/06 règle trois factures ; deux lignes plus anciennes sont déjà lettrées.

@@ -1,0 +1,348 @@
+/* Mini-outils — dossiers enregistrés sur le poste.
+   Le contenu saisi dans un outil peut être enregistré dans un dossier (un client), rouvert plus
+   tard, exporté et importé. Tout reste dans le navigateur (IndexedDB) : rien n'est envoyé.
+
+   Ce fichier est demandé par commun.js sur les pages d'outils et sur dossiers.html. Il apporte :
+     - le stockage : une « fiche » par enregistrement, { id, dossier, outil, nomOutil, libelle,
+       champs, etat, creeLe, modifieLe } ; un dossier est le nom que partagent plusieurs fiches ;
+     - le relevé et la restauration des champs d'un outil, sans code propre à chaque page ;
+     - sur chaque outil, les boutons « Ouvrir » et « Enregistrer », à côté de « Réinitialiser ».
+
+   Une page qui garde un choix hors de ses champs (case cochée dans un tableau, par exemple) le
+   déclare avec MiniOutils.etatDossier({ lit: function () { … }, ecrit: function (etat) { … } }). */
+window.MiniDossiers = (function () {
+  "use strict";
+  var M = window.MiniOutils, $ = M.$;
+  var BASE = "mini-outils", MAGASIN = "fiches", FORMAT = "mini-outils-dossiers";
+
+  // ---------- Stockage (IndexedDB) ----------
+  var base = null;
+  function ouvre() {
+    if (!base) {
+      base = new Promise(function (ok, ko) {
+        if (!window.indexedDB) { ko(new Error("Stockage indisponible dans ce navigateur")); return; }
+        var d;
+        try { d = indexedDB.open(BASE, 1); } catch (e) { ko(e); return; }
+        d.onupgradeneeded = function () {
+          var m = d.result.createObjectStore(MAGASIN, { keyPath: "id" });
+          m.createIndex("outil", "outil");
+          m.createIndex("dossier", "dossier");
+        };
+        d.onsuccess = function () { ok(d.result); };
+        d.onerror = function () { ko(d.error || new Error("Stockage indisponible")); };
+      });
+    }
+    return base;
+  }
+  // Une transaction : « faire » reçoit le magasin et peut rendre une demande, dont le résultat est rendu.
+  function magasin(mode, faire) {
+    return ouvre().then(function (db) {
+      return new Promise(function (ok, ko) {
+        var t = db.transaction(MAGASIN, mode), r = faire(t.objectStore(MAGASIN));
+        t.oncomplete = function () { ok(r ? r.result : undefined); };
+        t.onerror = t.onabort = function () { ko(t.error || new Error("Enregistrement impossible")); };
+      });
+    });
+  }
+  function identifiant() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+  }
+  function parDate(a, b) { return a.modifieLe < b.modifieLe ? 1 : (a.modifieLe > b.modifieLe ? -1 : 0); }
+
+  function toutes() { return magasin("readonly", function (m) { return m.getAll(); }).then(function (l) { return (l || []).sort(parDate); }); }
+  // filtre : { outil, dossier }, l'un, l'autre ou aucun. Les plus récentes d'abord.
+  function liste(filtre) {
+    filtre = filtre || {};
+    return toutes().then(function (l) {
+      return l.filter(function (f) { return (!filtre.outil || f.outil === filtre.outil) && (filtre.dossier === undefined || f.dossier === filtre.dossier); });
+    });
+  }
+  function lit(id) { return magasin("readonly", function (m) { return m.get(id); }); }
+  function enregistre(f) {
+    var maintenant = new Date().toISOString();
+    if (!f.id) { f.id = identifiant(); f.creeLe = maintenant; }
+    f.modifieLe = maintenant;
+    return magasin("readwrite", function (m) { m.put(f); }).then(function () {
+      // Demande au navigateur de ne pas effacer ces données de lui-même s'il manque de place.
+      try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+      return f;
+    });
+  }
+  function supprime(id) { return magasin("readwrite", function (m) { m.delete(id); }); }
+  function supprimeDossier(nom) {
+    return liste({ dossier: nom }).then(function (l) {
+      return magasin("readwrite", function (m) { l.forEach(function (f) { m.delete(f.id); }); }).then(function () { return l.length; });
+    });
+  }
+  function renommeDossier(ancien, nouveau) {
+    return liste({ dossier: ancien }).then(function (l) {
+      return magasin("readwrite", function (m) { l.forEach(function (f) { f.dossier = nouveau; m.put(f); }); }).then(function () { return l.length; });
+    });
+  }
+
+  // ---------- Export et import (fichier JSON) ----------
+  function exporte(dossier) {
+    return liste(dossier === undefined ? {} : { dossier: dossier }).then(function (l) {
+      return { format: FORMAT, version: 1, exporteLe: new Date().toISOString(), fiches: l };
+    });
+  }
+  function ficheValide(f) {
+    return f && typeof f.id === "string" && f.id && typeof f.dossier === "string" && /^[a-z0-9-]+\.html$/.test(f.outil || "") &&
+           f.champs && typeof f.champs === "object" && typeof f.modifieLe === "string";
+  }
+  // Fusion : une fiche inconnue est ajoutée ; une fiche connue n'est remplacée que si celle du fichier est plus récente.
+  function importe(contenu) {
+    if (!contenu || contenu.format !== FORMAT || !Array.isArray(contenu.fiches)) return Promise.reject(new Error("Ce fichier n'est pas un export de dossiers Mini-outils."));
+    var bilan = { ajoutees: 0, remplacees: 0, ignorees: 0 };
+    return toutes().then(function (l) {
+      var connues = {};
+      l.forEach(function (f) { connues[f.id] = f.modifieLe; });
+      var aEcrire = contenu.fiches.filter(function (f) {
+        if (!ficheValide(f)) { bilan.ignorees++; return false; }
+        if (!(f.id in connues)) { bilan.ajoutees++; return true; }
+        if (connues[f.id] < f.modifieLe) { bilan.remplacees++; return true; }
+        bilan.ignorees++;
+        return false;
+      }).map(function (f) {
+        return { id: f.id, dossier: f.dossier, outil: f.outil, nomOutil: String(f.nomOutil || ""), libelle: String(f.libelle || ""),
+                 champs: f.champs, etat: f.etat === undefined ? null : f.etat, creeLe: String(f.creeLe || f.modifieLe), modifieLe: f.modifieLe };
+      });
+      return magasin("readwrite", function (m) { aEcrire.forEach(function (f) { m.put(f); }); }).then(function () { return bilan; });
+    });
+  }
+  function telecharge(contenu, nom) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(contenu, null, 1)], { type: "application/json" }));
+    a.download = nom;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function nomExport(dossier) {
+    var d = new Date(), jour = d.getFullYear() + "-" + M.deux(d.getMonth() + 1) + "-" + M.deux(d.getDate());
+    var suffixe = dossier ? "-" + dossier.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) : "";
+    return "mini-outils-dossiers" + suffixe + "-" + jour + ".json";
+  }
+  function jourFr(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? "" : M.deux(d.getDate()) + "/" + M.deux(d.getMonth() + 1) + "/" + d.getFullYear() + " à " + M.deux(d.getHours()) + "h" + M.deux(d.getMinutes());
+  }
+  function titreFiche(f) { return (f.dossier || "Sans dossier") + (f.libelle ? " · " + f.libelle : ""); }
+
+  // ---------- Relevé et restauration des champs d'un outil ----------
+  // Tous les champs de la page qui ont un identifiant, sauf les fichiers déposés.
+  function champsPage() {
+    return Array.prototype.filter.call(document.querySelectorAll("#contenu input[id], #contenu select[id], #contenu textarea[id]"), function (c) {
+      return c.type !== "file" && c.type !== "password";
+    });
+  }
+  function estCase(c) { return c.type === "checkbox" || c.type === "radio"; }
+  function releve() {
+    var champs = {}, e = M.etatPage && M.etatPage();
+    champsPage().forEach(function (c) { champs[c.id] = estCase(c) ? c.checked : c.value; });
+    return { champs: champs, etat: e && e.lit ? e.lit() : null };
+  }
+  function pose(c, v) { if (estCase(c)) c.checked = !!v; else c.value = String(v); }
+  function differe(c, v) { return estCase(c) ? c.checked !== !!v : c.value !== String(v); }
+  var enRestauration = false;
+  // Remet les champs d'une fiche, en trois temps : les valeurs d'abord, sans évènement ; puis les
+  // évènements, comme une saisie ; enfin, les champs qu'un automatisme de la page a réécrits au
+  // passage (un taux proposé au changement d'une liste, par exemple) sont reposés.
+  function restaure(f) {
+    var champs = champsPage().filter(function (c) { return Object.prototype.hasOwnProperty.call(f.champs, c.id); });
+    enRestauration = true;
+    try {
+      champs.forEach(function (c) { pose(c, f.champs[c.id]); });
+      document.dispatchEvent(new Event("mini-outils-reinitialise"));
+      champs.forEach(function (c) {
+        c.dispatchEvent(new Event("input", { bubbles: true }));
+        if (c.tagName === "SELECT" || estCase(c)) c.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      champs.forEach(function (c) {
+        if (!differe(c, f.champs[c.id])) return;
+        pose(c, f.champs[c.id]);
+        c.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      var e = M.etatPage && M.etatPage();
+      if (e && e.ecrit && f.etat !== null && f.etat !== undefined) {
+        e.ecrit(f.etat);
+        if (champs[0]) champs[0].dispatchEvent(new Event("input", { bubbles: true }));   // relance le calcul avec cet état
+      }
+    } finally { enRestauration = false; }
+  }
+
+  // ---------- Fenêtres ----------
+  function fenetre(id, titre, corps) {
+    var d = document.createElement("dialog");
+    d.className = "fenetre fenetre-dossier";
+    d.id = id;
+    d.setAttribute("aria-labelledby", id + "-titre");
+    d.innerHTML = '<div class="fenetre-corps"><div class="barre"><p class="eyebrow" id="' + id + '-titre"></p>' +
+                  '<button class="fermer" type="button" aria-label="Fermer" title="Fermer">&times;</button></div>' + corps + '</div>';
+    d.querySelector(".eyebrow").textContent = titre;
+    document.body.appendChild(d);
+    d.querySelector(".fermer").addEventListener("click", function () { d.close(); });
+    d.addEventListener("click", function (e) { if (e.target === d) d.close(); });
+    return d;
+  }
+
+  // ---------- Sur un outil : « Ouvrir » et « Enregistrer » ----------
+  var outil = null, courante = null, fenetreEnregistrer = null, fenetreOuvrir = null;
+
+  function majRappel() {
+    var r = $("rappel-dossier");
+    if (!r) return;
+    r.hidden = !courante;
+    r.textContent = courante ? "Dossier : " + titreFiche(courante) + " · enregistré le " + jourFr(courante.modifieLe) : "";
+  }
+  function ouvreFiche(f) {
+    restaure(f);
+    courante = f;
+    majRappel();
+  }
+
+  function enregistrer() {
+    if (!fenetreEnregistrer) {
+      fenetreEnregistrer = fenetre("fenetre-enregistrer", "Enregistrer dans un dossier",
+        '<form class="form-dossier" autocomplete="off">' +
+        '<label for="dossier-nom">Dossier</label>' +
+        '<input id="dossier-nom" type="text" list="dossiers-connus" maxlength="120" placeholder="Nom du client ou du dossier" required>' +
+        '<datalist id="dossiers-connus"></datalist>' +
+        '<label for="dossier-libelle">Libellé <span>facultatif</span></label>' +
+        '<input id="dossier-libelle" type="text" maxlength="120" placeholder="Par exemple : Clôture 2026">' +
+        '<p class="aide-dossier">Enregistré dans ce navigateur, sur ce poste. Rien n\'est envoyé.</p>' +
+        '<p class="message-dossier" id="dossier-message" role="status"></p>' +
+        '<div class="actions-fenetre"><button class="btn ghost" type="button" id="dossier-copie" hidden>Enregistrer une copie</button>' +
+        '<button class="btn" type="submit" id="dossier-valider">Enregistrer</button></div></form>');
+      var ecrit = function (enCopie) {
+        var nom = $("dossier-nom").value.trim(), libelle = $("dossier-libelle").value.trim();
+        if (!nom) { $("dossier-nom").focus(); return; }
+        var r = releve();
+        var pose = function (id, creeLe) {
+          return enregistre({ id: id, creeLe: creeLe, dossier: nom, libelle: libelle, outil: outil.fichier, nomOutil: outil.nom, champs: r.champs, etat: r.etat })
+            .then(function (f) { courante = f; majRappel(); fenetreEnregistrer.close(); });
+        };
+        var echec = function (e) { $("dossier-message").textContent = "L'enregistrement a échoué (" + (e && e.message || "erreur") + ")."; };
+        if (courante && !enCopie) { pose(courante.id, courante.creeLe).catch(echec); return; }
+        // Nouvelle fiche : si ce dossier a déjà une fiche du même libellé pour cet outil, on propose de la remplacer.
+        liste({ outil: outil.fichier, dossier: nom }).then(function (l) {
+          var meme = l.filter(function (f) { return (f.libelle || "") === libelle; })[0];
+          if (!meme) return pose();
+          fenetreEnregistrer.close();
+          M.confirmer("Remplacer la fiche existante ?", "« " + titreFiche(meme) + " » existe déjà pour cet outil, enregistrée le " + jourFr(meme.modifieLe) + ".",
+            "Remplacer", function () { pose(meme.id, meme.creeLe).catch(echec); });
+        }).catch(echec);
+      };
+      fenetreEnregistrer.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); ecrit(false); });
+      $("dossier-copie").addEventListener("click", function () { ecrit(true); });
+    }
+    var champ = $("dossier");
+    $("dossier-nom").value = courante ? courante.dossier : (champ && champ.value.trim()) || "";
+    $("dossier-libelle").value = courante ? (courante.libelle || "") : "";
+    $("dossier-message").textContent = "";
+    $("dossier-copie").hidden = !courante;
+    $("dossier-valider").textContent = courante ? "Mettre à jour" : "Enregistrer";
+    toutes().then(function (l) {
+      var noms = {}, liste = $("dossiers-connus");
+      liste.textContent = "";
+      l.forEach(function (f) {
+        if (!f.dossier || noms[f.dossier]) return;
+        noms[f.dossier] = true;
+        var o = document.createElement("option");
+        o.value = f.dossier;
+        liste.appendChild(o);
+      });
+    }, function () {});
+    fenetreEnregistrer.showModal();
+    $("dossier-nom").focus();
+    $("dossier-nom").select();
+  }
+
+  function ouvrir() {
+    if (!fenetreOuvrir) {
+      fenetreOuvrir = fenetre("fenetre-ouvrir", "Ouvrir un enregistrement",
+        '<input id="ouvrir-recherche" class="recherche-dossier" type="search" placeholder="Chercher un dossier" aria-label="Chercher un dossier" autocomplete="off" spellcheck="false">' +
+        '<ul class="liste-fiches" id="ouvrir-liste"></ul>' +
+        '<p class="message-dossier" id="ouvrir-vide"></p>' +
+        '<p class="aide-dossier"><a href="dossiers.html">Tous mes dossiers</a> : renommer, supprimer, exporter, importer.</p>');
+    }
+    var fiches = [];
+    var remplit = function () {
+      var q = $("ouvrir-recherche").value.trim().toLowerCase(), ul = $("ouvrir-liste"), n = 0;
+      ul.textContent = "";
+      fiches.forEach(function (f) {
+        if (q && titreFiche(f).toLowerCase().indexOf(q) === -1) return;
+        n++;
+        var li = document.createElement("li"), b = document.createElement("button"), nom = document.createElement("strong"), date = document.createElement("span");
+        b.type = "button";
+        nom.textContent = titreFiche(f);
+        date.textContent = jourFr(f.modifieLe);
+        b.append(nom, date);
+        b.addEventListener("click", function () { fenetreOuvrir.close(); ouvreFiche(f); });
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      $("ouvrir-vide").textContent = n ? "" : (fiches.length ? "Aucun dossier ne correspond." : "Aucun enregistrement pour cet outil. Renseignez l'outil puis cliquez sur « Enregistrer ».");
+    };
+    $("ouvrir-recherche").value = "";
+    liste({ outil: outil.fichier }).then(function (l) {
+      fiches = l;
+      // La recherche garde la liste la plus récente, même si la fenêtre a déjà servi.
+      $("ouvrir-recherche").oninput = remplit;
+      remplit();
+    }, function () { $("ouvrir-vide").textContent = "Les enregistrements n'ont pas pu être lus."; });
+    fenetreOuvrir.showModal();
+    $("ouvrir-recherche").focus();
+  }
+
+  // Pose les boutons sur la page d'un outil, à côté de « Réinitialiser », puis ouvre la fiche
+  // demandée par l'adresse (« ?fiche=… », depuis la page Mes dossiers).
+  function installe(o) {
+    var reinit = $("reinit");
+    if (!reinit || !window.indexedDB || !champsPage().length) return;
+    outil = o;
+    var barre = reinit.parentNode, actions = document.createElement("div");
+    actions.className = "actions-dossier";
+    var bouton = function (id, texte, titre, faire) {
+      var b = document.createElement("button");
+      b.type = "button"; b.id = id; b.className = "btn ghost"; b.textContent = texte; b.title = titre;
+      b.addEventListener("click", faire);
+      actions.appendChild(b);
+    };
+    bouton("ouvrir-dossier", "Ouvrir", "Rouvrir un enregistrement de cet outil", ouvrir);
+    bouton("enregistrer-dossier", "Enregistrer", "Enregistrer le contenu de l'outil dans un dossier, sur ce poste", enregistrer);
+    barre.appendChild(actions);
+    actions.appendChild(reinit);
+    var rappel = document.createElement("p");
+    rappel.id = "rappel-dossier";
+    rappel.className = "rappel-dossier";
+    rappel.hidden = true;
+    barre.parentNode.insertBefore(rappel, barre.nextSibling);
+    // « Réinitialiser » revient aux données de départ : plus de fiche ouverte.
+    document.addEventListener("mini-outils-reinitialise", function () { if (!enRestauration) { courante = null; majRappel(); } });
+
+    var id = new URLSearchParams(location.search).get("fiche");
+    if (!id) return;
+    history.replaceState(null, "", location.pathname);
+    lit(id).then(function (f) { if (f && f.outil === outil.fichier) ouvreFiche(f); }, function () {});
+  }
+
+  // Feuille de style des dossiers, à part de commun.css.
+  var style = document.createElement("link");
+  style.rel = "stylesheet";
+  style.href = "dossiers.css";
+  document.head.appendChild(style);
+
+  // Sur un outil : une fois la page prête, et après que « Réinitialiser » a relevé ses valeurs de départ.
+  var o = M.outilPage && M.outilPage();
+  if (o) {
+    var pret = function () { setTimeout(function () { installe(o); }, 0); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pret); else pret();
+  }
+
+  return { toutes: toutes, liste: liste, lit: lit, enregistre: enregistre, supprime: supprime, supprimeDossier: supprimeDossier, renommeDossier: renommeDossier,
+           exporte: exporte, importe: importe, telecharge: telecharge, nomExport: nomExport, jourFr: jourFr, titreFiche: titreFiche,
+           releve: releve, restaure: restaure, fenetre: fenetre };
+})();

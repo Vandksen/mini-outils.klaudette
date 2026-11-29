@@ -299,9 +299,9 @@ tbody tr.total td { font-weight: 700; color: var(--blue); }
 
       $("resultat").textContent = euro(du);
       $("vInterets").textContent = euro(r.interets);
-      $("vIndemnite").textContent = avecIndemnite ? euro(indemnite) + (factures > 1 ? " · " + factures + " factures" : "") : "Sans objet";
-      $("vJours").textContent = r.jours + " · du " + M.dateFr(r.tranches[0].debut) + " au " + M.dateFr(fin);
-      $("vTaux").textContent = pct(derniere.applique) + " · " + nomMultiple + " × " + pct(derniere.legal);
+      $("vIndemnite").textContent = avecIndemnite ? euro(indemnite) + (factures > 1 ? " — " + factures + " factures" : "") : "Sans objet";
+      $("vJours").textContent = r.jours + " — du " + M.dateFr(r.tranches[0].debut) + " au " + M.dateFr(fin);
+      $("vTaux").textContent = pct(derniere.applique) + " — " + nomMultiple + " × " + pct(derniere.legal);
       $("vTotal").textContent = euro(montant + du);
 
       r.tranches.forEach(function (t) {

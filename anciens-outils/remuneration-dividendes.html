@@ -323,9 +323,9 @@ tbody tr.meilleur td { color: var(--blue); font-weight: 700; background: rgba(17
       var ecart = Math.abs(sarl.meilleur.net - sas.meilleur.net);
 
       $("resultat").textContent = euro(mieux.net);
-      $("vMeilleure").textContent = nomForme(mieux) + " · " + decrit(mieux);
-      $("vSarl").textContent = euro(sarl.meilleur.net) + " · " + sarl.meilleur.part + " % en rémunération";
-      $("vSas").textContent = euro(sas.meilleur.net) + " · " + sas.meilleur.part + " % en rémunération";
+      $("vMeilleure").textContent = nomForme(mieux) + " — " + decrit(mieux);
+      $("vSarl").textContent = euro(sarl.meilleur.net) + " — " + sarl.meilleur.part + " % en rémunération";
+      $("vSas").textContent = euro(sas.meilleur.net) + " — " + sas.meilleur.part + " % en rémunération";
       $("vEcart").textContent = ecart ? euro(ecart) + " en faveur de la " + nomForme(mieux) : "Aucun";
 
       if (sas.meilleur.part === 0) alertes.push("SAS tout en dividendes : sans rémunération, le président ne valide aucun trimestre de retraite et n'a pas de couverture sociale par son mandat.");

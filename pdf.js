@@ -282,7 +282,7 @@
 
     // Pied de la page en cours ; le numéro n'est écrit que pour un document de plusieurs pages.
     var piedPage = function (numero) {
-      pied(doc, jour, (numero ? "Page " + doc.nbPages() + " · " : "") + "Calcul à contrôler");
+      pied(doc, jour, (numero ? "Page " + doc.nbPages() + " — " : "") + "Calcul à contrôler");
     };
     var saut = function () {
       piedPage(true);

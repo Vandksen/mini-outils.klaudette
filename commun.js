@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.40.2";
+  var VERSION = "1.40.3";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -805,7 +805,7 @@ window.MiniOutils = (function () {
       tete.className = "pile-lot";
       td.colSpan = 7;
       var nom = document.createElement("span");
-      nom.textContent = lot.nom + " · " + lot.lignes.length + " lignes";
+      nom.textContent = lot.nom + " — " + lot.lignes.length + " lignes";
       var retirer = document.createElement("button");
       retirer.type = "button";
       retirer.className = "btn ghost";
@@ -836,7 +836,7 @@ window.MiniOutils = (function () {
         corps.appendChild(tr);
       });
     });
-    $("pile-bilan").textContent = n + " lignes · " + (totD === totC ? "équilibre OK" : "écart de " + affiche(Math.abs(totD - totC)));
+    $("pile-bilan").textContent = n + " lignes — " + (totD === totC ? "équilibre OK" : "écart de " + affiche(Math.abs(totD - totC)));
     $("pile-debit").textContent = affiche(totD);
     $("pile-credit").textContent = affiche(totC);
   }

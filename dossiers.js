@@ -133,7 +133,7 @@ window.MiniDossiers = (function () {
     var d = new Date(iso);
     return isNaN(d) ? "" : M.deux(d.getDate()) + "/" + M.deux(d.getMonth() + 1) + "/" + d.getFullYear() + " à " + M.deux(d.getHours()) + "h" + M.deux(d.getMinutes());
   }
-  function titreFiche(f) { return (f.dossier || "Sans dossier") + (f.libelle ? " · " + f.libelle : ""); }
+  function titreFiche(f) { return (f.dossier || "Sans dossier") + (f.libelle ? " — " + f.libelle : ""); }
 
   // ---------- Relevé et restauration des champs d'un outil ----------
   // Tous les champs de la page qui ont un identifiant, sauf les fichiers déposés.
@@ -199,7 +199,7 @@ window.MiniDossiers = (function () {
     var r = $("rappel-dossier");
     if (!r) return;
     r.classList.toggle("sans-fiche", !courante);
-    r.textContent = courante ? "Dossier : " + titreFiche(courante) + " · enregistré le " + jourFr(courante.modifieLe) : "Dossier : aucun enregistrement ouvert";
+    r.textContent = courante ? "Dossier : " + titreFiche(courante) + " — enregistré le " + jourFr(courante.modifieLe) : "Dossier : aucun enregistrement ouvert";
   }
   function ouvreFiche(f) {
     restaure(f);

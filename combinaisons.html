@@ -135,7 +135,7 @@ tr.combinaison.retenue button { background: var(--blue); border-color: var(--blu
 
 <footer class="site-footer">
   <div class="conteneur">
-    <span>Colonnes copiées : date · journal · pièce · libellé · débit · crédit</span>
+    <span>Colonnes copiées : date — journal — pièce — libellé — débit — crédit</span>
     <span>Calcul effectué dans votre navigateur, rien n'est envoyé.</span>
   </div>
 </footer>
@@ -334,7 +334,7 @@ tr.combinaison.retenue button { background: var(--blue); border-color: var(--blu
 
     affiche(blocage);
     $("resultat").textContent = solutions.length ? pluriel(solutions.length, "combinaison") : "—";
-    $("reglement").textContent = contexte ? (reglement ? M.dateFr(reglement.date) + " · " + M.affiche(Math.abs(reglement.v)) + (reglement.v < 0 ? " au crédit" : " au débit") : "Non") : "—";
+    $("reglement").textContent = contexte ? (reglement ? M.dateFr(reglement.date) + " — " + M.affiche(Math.abs(reglement.v)) + (reglement.v < 0 ? " au crédit" : " au débit") : "Non") : "—";
     $("nbExaminees").textContent = lignes.length ? String(lignes.length) : "—";
     $("nbLettrees").textContent = lues ? String(lettrees) : "—";
     $("solde").textContent = lignes.length ? M.affiche(Math.abs(solde)) + (solde < 0 ? " créditeur" : (solde > 0 ? " débiteur" : "")) : "—";
@@ -359,8 +359,8 @@ tr.combinaison.retenue button { background: var(--blue); border-color: var(--blu
       var bouton = document.createElement("button");
       bouton.type = "button";
       bouton.setAttribute("aria-pressed", k === choisie ? "true" : "false");
-      bouton.textContent = "Combinaison " + (k + 1) + " · " + pluriel(s.lignes.length, "ligne") + " · total " + M.affiche(Math.abs(s.somme)) +
-                           (s.ecart ? " · écart " + M.affiche(Math.abs(s.ecart)) : " · exacte") + (k === choisie ? " · retenue" : "");
+      bouton.textContent = "Combinaison " + (k + 1) + " — " + pluriel(s.lignes.length, "ligne") + " — total " + M.affiche(Math.abs(s.somme)) +
+                           (s.ecart ? " — écart " + M.affiche(Math.abs(s.ecart)) : " — exacte") + (k === choisie ? " — retenue" : "");
       bouton.title = "Retenir cette combinaison pour la copie et la note";
       bouton.addEventListener("click", function () { choisie = k; affiche(blocage); });
       td.appendChild(bouton);

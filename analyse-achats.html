@@ -339,7 +339,7 @@ details.explication .lecture { padding: 10px 12px; border-left: 3px solid var(--
 
 <footer class="site-footer">
   <div class="conteneur">
-    <span>Colonnes copiées : date · fournisseur ou client · journal · pièce · libellé · montant</span>
+    <span>Colonnes copiées : date — fournisseur ou client — journal — pièce — libellé — montant</span>
     <span>Calcul effectué dans votre navigateur, rien n'est envoyé.</span>
   </div>
 </footer>
@@ -709,7 +709,7 @@ details.explication .lecture { padding: 10px 12px; border-left: 3px solid var(--
       tr.className = "excede";
       cellule(tr, M.dateFr(l.date));
       cellule(tr, l.nom.toUpperCase(), "lib");
-      cellule(tr, l.piece + (l.facture ? " · " + l.facture : ""));
+      cellule(tr, l.piece + (l.facture ? " — " + l.facture : ""));
       cellule(tr, l.libelle, "lib");
       cellule(tr, M.affiche(l.montant), "droite");
       corps.appendChild(tr);
@@ -784,8 +784,8 @@ details.explication .lecture { padding: 10px 12px; border-left: 3px solid var(--
       var tr = document.createElement("tr");
       cellule(tr, d.g.nom, "lib");
       cellule(tr, M.affiche(d.a.montant), "droite");
-      cellule(tr, M.dateFr(d.a.date) + (d.a.piece ? " · " + d.a.piece : ""));
-      cellule(tr, M.dateFr(d.b.date) + (d.b.piece ? " · " + d.b.piece : ""));
+      cellule(tr, M.dateFr(d.a.date) + (d.a.piece ? " — " + d.a.piece : ""));
+      cellule(tr, M.dateFr(d.b.date) + (d.b.piece ? " — " + d.b.piece : ""));
       cellule(tr, d.motif);
       cd.appendChild(tr);
     });
@@ -859,9 +859,9 @@ details.explication .lecture { padding: 10px 12px; border-left: 3px solid var(--
     if (!auDessus.length) copie = "";
 
     $("resultat").textContent = blocage ? "—" : pluriel(liste.length, T.tiers);
-    $("nbRecurrents").textContent = blocage ? "—" : recurrents.length + " · " + M.affiche(totRecurrents) + " €";
+    $("nbRecurrents").textContent = blocage ? "—" : recurrents.length + " — " + M.affiche(totRecurrents) + " €";
     $("nbPonctuels").textContent = blocage ? "—" : String(ponctuels.length);
-    $("nbAuDessus").textContent = blocage ? "—" : auDessus.length + (auDessus.length ? " · " + M.affiche(totAuDessus) + " €" : "");
+    $("nbAuDessus").textContent = blocage ? "—" : auDessus.length + (auDessus.length ? " — " + M.affiche(totAuDessus) + " €" : "");
     $("nbDoublons").textContent = blocage ? "—" : (tropDeDoublons ? "plus de " : "") + doublons.length;
     $("benfordCourt").textContent = blocage || !b.n ? "—" : b.niveau + (petit ? " (non significatif)" : indicatif ? " (indicatif)" : "");
     $("total").textContent = blocage ? "—" : M.affiche(total) + " €";
@@ -894,7 +894,7 @@ details.explication .lecture { padding: 10px 12px; border-left: 3px solid var(--
      .ligne("Écritures lues", String(d.lues)).ligne("Total du compte", M.affiche(d.total) + " €");
     f.section("Synthèse");
     f.ligne(T.TiersP + " reconnus", String(d.liste.length))
-     .ligne(T.TiersP + " récurrents (" + d.recurrence + " lignes ou plus)", d.recurrents.length + " · " + M.affiche(d.totRecurrents) + " €")
+     .ligne(T.TiersP + " récurrents (" + d.recurrence + " lignes ou plus)", d.recurrents.length + " — " + M.affiche(d.totRecurrents) + " €")
      .ligne(T.TiersP + " ponctuels", String(d.ponctuels.length))
      .ligne("Doublons possibles", String(d.doublons.length));
     f.total(T.OpsPonct + " au-dessus de " + M.affiche(d.seuil) + " € : " + d.auDessus.length, M.affiche(d.totAuDessus) + " €");

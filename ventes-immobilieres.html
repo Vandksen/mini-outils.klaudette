@@ -246,7 +246,7 @@
       li.setAttribute("aria-selected", String(k === active));
       li.textContent = nomCommune(c);
       var s = document.createElement("small");
-      s.textContent = c.dep + " · " + c.nb + " vente" + (c.nb > 1 ? "s" : "");
+      s.textContent = c.dep + " — " + c.nb + " vente" + (c.nb > 1 ? "s" : "");
       li.appendChild(s);
       li.addEventListener("mousedown", function (e) { e.preventDefault(); choisit(c); });
       ul.appendChild(li);
@@ -344,7 +344,7 @@
     for (var k = affichees; k < fin; k++) {
       var v = filtrees[k], tr = document.createElement("tr"), d = v.date;
       cellule(tr, d.slice(6) + "/" + d.slice(4, 6) + "/" + d.slice(0, 4));
-      cellule(tr, (v.adresse || "—") + (v.cp ? " · " + v.cp : ""), "lib");
+      cellule(tr, ([v.adresse, v.cp].filter(Boolean).join(" — ") || "—"), "lib");
       cellule(tr, TYPES[v.type] + (v.nb > 1 ? " ×" + v.nb : "") + (NATURES[v.nature] ? " (" + NATURES[v.nature] + ")" : ""));
       cellule(tr, v.surface ? v.surface + " m2" : "", "droite");
       cellule(tr, v.pieces ? String(v.pieces) : "", "droite");

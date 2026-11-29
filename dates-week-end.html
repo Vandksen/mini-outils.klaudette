@@ -140,7 +140,7 @@
 
 <footer class="site-footer">
   <div class="conteneur">
-    <span>Colonnes copiées : date · jour · journal · pièce · libellé · débit · crédit</span>
+    <span>Colonnes copiées : date — jour — journal — pièce — libellé — débit — crédit</span>
     <span>Calcul effectué dans votre navigateur, rien n'est envoyé.</span>
   </div>
 </footer>
@@ -264,7 +264,7 @@
       cellule(tr, M.dateFr(l.date));
       cellule(tr, JOURS[l.jour]);
       cellule(tr, l.journal, "compte");
-      cellule(tr, l.piece + (l.facture ? " · " + l.facture : ""));
+      cellule(tr, l.piece + (l.facture ? " — " + l.facture : ""));
       cellule(tr, l.libelle, "lib");
       cellule(tr, l.debit ? M.affiche(l.debit) : "", "droite");
       cellule(tr, l.credit ? M.affiche(l.credit) : "", "droite");

@@ -436,7 +436,7 @@ body.sans-defilement { overflow: hidden; }
       l.push("Total : " + a(s.ir));
       return l.join("\n");
     },
-    option: function (s) { return s.dividende ? "Impôt au forfait " + a(s.irForfait) + " · au barème " + a(s.irBareme) : ""; },
+    option: function (s) { return s.dividende ? "Impôt au forfait " + a(s.irForfait) + " — au barème " + a(s.irBareme) : ""; },
     net: function (s) {
       return [a(s.remuneration), s.dividende ? "+ " + a(s.dividende) : "", s.cotisationsPersonnelles ? "− cotisations " + a(s.cotisationsPersonnelles) : "",
               s.ps ? "− " + a(s.ps) : "", "− " + a(s.ir), "= " + a(s.net)].filter(Boolean).join(" ");
@@ -462,11 +462,11 @@ body.sans-defilement { overflow: hidden; }
     ["dont liées aux dividendes", function (s) { return M.affiche(s.cotisationsDividendes); }, "sous",
      "En SARL, la part des dividendes du gérant majoritaire qui dépasse 10 % du capital, des primes et du compte courant supporte les cotisations sociales " +
      "à la place des prélèvements sociaux. La ligne donne le supplément de cotisations que ces dividendes entraînent. En SAS, les dividendes n'en supportent pas.", CALCULS.liees],
-    [function (p) { return "Impôt sur les sociétés · " + (p.isReduit ? pct(BA.is.reduit) + " puis " : "") + pct(BA.is.normal); }, function (s) { return M.affiche(s.is); }, "",
+    [function (p) { return "Impôt sur les sociétés — " + (p.isReduit ? pct(BA.is.reduit) + " puis " : "") + pct(BA.is.normal); }, function (s) { return M.affiche(s.is); }, "",
      "Même sans rémunération, l'impôt sur les sociétés est dû. La rémunération est une charge : elle diminue le bénéfice imposable. " +
      "Un dividende n'est pas une charge : c'est une part du bénéfice, distribuée après l'impôt. " +
      "Ce qui n'est pas versé en rémunération reste donc dans le bénéfice, supporte l'impôt sur les sociétés, et seul le reste peut être distribué.", CALCULS.is],
-    ["Prélèvements sociaux · " + pct(BA.dividendes.ps), function (s) { return M.affiche(s.ps); }, "", "", CALCULS.ps],
+    ["Prélèvements sociaux — " + pct(BA.dividendes.ps), function (s) { return M.affiche(s.ps); }, "", "", CALCULS.ps],
     ["Impôt sur le revenu", function (s) { return M.affiche(s.ir); }, "", "", CALCULS.ir],
     ["Dividendes imposés", function (s) { return s.dividende ? (s.bareme ? "barème" : "forfait " + pct(BA.dividendes.pfu)) : "—"; }, "", "", CALCULS.option],
     "Ce qu'il reste au dirigeant",
@@ -503,9 +503,9 @@ body.sans-defilement { overflow: hidden; }
       var ecart = Math.abs(e.sarl.net - e.sas.net);
 
       $("resultat").textContent = euro(e.meilleur.net);
-      $("vMeilleure").textContent = nomForme(e.meilleur) + " · " + decrit(e.meilleur);
-      $("vSas").textContent = euro(e.sas.net) + " · " + decrit(e.sas);
-      $("vSarl").textContent = euro(e.sarl.net) + " · " + decrit(e.sarl);
+      $("vMeilleure").textContent = nomForme(e.meilleur) + " — " + decrit(e.meilleur);
+      $("vSas").textContent = euro(e.sas.net) + " — " + decrit(e.sas);
+      $("vSarl").textContent = euro(e.sarl.net) + " — " + decrit(e.sarl);
       $("vEcart").textContent = ecart ? euro(ecart) + " en faveur de la " + nomForme(e.meilleur) : "Aucun";
 
       var tete = document.createElement("tr");

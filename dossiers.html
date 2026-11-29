@@ -31,14 +31,14 @@
     <p class="eyebrow">Sur ce poste</p>
     <h1>Mes <em>dossiers.</em></h1>
     <p class="lead"><strong>But de la page :</strong> retrouver ce que vous avez enregistré depuis les outils, dossier par dossier, pour le rouvrir, le renommer, le supprimer ou l'emporter sur un autre poste.</p>
-    <p class="avis-dossiers">Vos dossiers sont gardés <strong>dans ce navigateur, sur ce poste</strong> : rien n'est envoyé. Effacer les données de navigation les supprime. Pour les conserver ou les retrouver ailleurs, <strong>exportez-les</strong> dans un fichier, puis importez ce fichier sur l'autre poste.</p>
+    <p class="avis-dossiers">Vos dossiers sont gardés <strong>dans ce navigateur, sur ce poste</strong> : rien n'est envoyé. Effacer les données de navigation les supprime. Pour les conserver ou les retrouver ailleurs, <strong>exportez-les</strong> dans un fichier « .mo », puis importez ce fichier sur l'autre poste.</p>
 
     <div class="outils-dossiers">
       <input id="recherche" class="recherche-dossier" type="search" placeholder="Chercher un dossier ou un outil" aria-label="Chercher un dossier ou un outil" autocomplete="off" spellcheck="false">
       <span class="compteur" id="compteur" role="status"></span>
       <button class="btn ghost" id="exporter" type="button">Tout exporter</button>
       <button class="btn ghost" id="importer" type="button">Importer un fichier</button>
-      <input id="fichier" type="file" accept="application/json,.json" hidden>
+      <input id="fichier" type="file" accept=".mo,.json,application/json" hidden>
     </div>
     <p class="message-dossier" id="message" role="status"></p>
     <div id="liste"></div>
@@ -184,11 +184,8 @@
     D.exporte().then(function (c) { D.telecharge(c, D.nomExport()); message(pluriel(c.fiches.length, "enregistrement") + " exporté" + (c.fiches.length > 1 ? "s" : "") + "."); }, echec);
   });
   $("importer").addEventListener("click", function () { $("fichier").click(); });
-  $("fichier").addEventListener("change", function () {
-    var f = this.files && this.files[0];
-    this.value = "";
-    if (!f) return;
-    f.text().then(function (t) {
+  function importeFichier(f) {
+    return f.text().then(function (t) {
       var contenu;
       try { contenu = JSON.parse(t); } catch (e) { throw new Error("fichier illisible"); }
       return D.importe(contenu);
@@ -196,7 +193,28 @@
       message("Import terminé : " + pluriel(b.ajoutees, "enregistrement") + " ajouté" + (b.ajoutees > 1 ? "s" : "") + ", " + b.remplacees + " mis à jour, " + b.ignorees + " déjà à jour ou ignoré" + (b.ignorees > 1 ? "s" : "") + ".");
       return charge();
     }).catch(function (e) { message("Import impossible : " + (e && e.message || "erreur") + ".", true); });
+  }
+  $("fichier").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    this.value = "";
+    if (f) importeFichier(f);
   });
+  // Application installée (Chrome ou Edge, sur ordinateur) : un double-clic sur un fichier « .mo »
+  // ouvre cette page (file_handlers du manifeste) et remet le fichier ici. L'import est proposé,
+  // pas lancé d'office.
+  if (window.launchQueue) {
+    window.launchQueue.setConsumer(function (lancement) {
+      var poignee = lancement.files && lancement.files[0];
+      if (!poignee) return;
+      poignee.getFile().then(function (f) {
+        M.confirmer("Importer ce fichier ?", "« " + f.name + " » : ses enregistrements seront ajoutés à vos dossiers. Un enregistrement déjà présent n'est remplacé que si celui du fichier est plus récent.",
+          "Importer", function () { importeFichier(f); });
+        // La fenêtre de confirmation porte un balai, fait pour les suppressions : il est masqué le temps de celle-ci.
+        var fenetre = document.querySelector("dialog.confirmation"), balai = fenetre && fenetre.querySelector(".confirmation-icone");
+        if (balai) { balai.style.display = "none"; fenetre.addEventListener("close", function () { balai.style.display = ""; }, { once: true }); }
+      }, function () { message("Import impossible : fichier illisible.", true); });
+    });
+  }
   charge();
 })();
 </script>

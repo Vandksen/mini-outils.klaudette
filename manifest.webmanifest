@@ -17,6 +17,9 @@
     { "src": "icones/icone-m-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icones/icone-m-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
+  "file_handlers": [
+    { "action": "./dossiers.html", "accept": { "application/x-mini-outils": [".mo"] } }
+  ],
   "shortcuts": [
     { "name": "Calcul de FNP", "url": "./fnp.html" },
     { "name": "Abonnement mensuel", "url": "./abo-mensuel.html" },

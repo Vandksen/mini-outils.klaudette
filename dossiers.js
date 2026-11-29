@@ -81,7 +81,9 @@ window.MiniDossiers = (function () {
     });
   }
 
-  // ---------- Export et import (fichier JSON) ----------
+  // ---------- Export et import ----------
+  // Fichier « .mo » (comme Mini-Outils) : du JSON, sous une extension propre au site. Les exports
+  // d'avant, en « .json », ont le même contenu et s'importent toujours.
   function exporte(dossier) {
     return liste(dossier === undefined ? {} : { dossier: dossier }).then(function (l) {
       return { format: FORMAT, version: 1, exporteLe: new Date().toISOString(), fiches: l };
@@ -113,7 +115,7 @@ window.MiniDossiers = (function () {
   }
   function telecharge(contenu, nom) {
     var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(contenu, null, 1)], { type: "application/json" }));
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(contenu, null, 1)], { type: "application/x-mini-outils" }));
     a.download = nom;
     document.body.appendChild(a);
     a.click();
@@ -123,7 +125,7 @@ window.MiniDossiers = (function () {
   function nomExport(dossier) {
     var d = new Date(), jour = d.getFullYear() + "-" + M.deux(d.getMonth() + 1) + "-" + M.deux(d.getDate());
     var suffixe = dossier ? "-" + dossier.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) : "";
-    return "mini-outils-dossiers" + suffixe + "-" + jour + ".json";
+    return "mini-outils-dossiers" + suffixe + "-" + jour + ".mo";
   }
   function jourFr(iso) {
     var d = new Date(iso);

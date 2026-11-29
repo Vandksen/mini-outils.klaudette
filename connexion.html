@@ -107,6 +107,7 @@
     if (!s) return;
     $("titreCompte").textContent = s.email;
     $("lienAdmin").hidden = !s.admin;
+    if (s.bloque) message("Ce compte est bloqué : les outils PRO lui sont fermés. Les autres outils restent libres.", true);
     var ul = $("listePro");
     ul.textContent = "";
     M.outilsPro.forEach(function (o) {

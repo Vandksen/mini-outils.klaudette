@@ -32,6 +32,11 @@
 #comptes input.bascule:checked::before { transform: translateX(20px); background: var(--on-blue); }
 #comptes input.bascule:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #comptes input.bascule:disabled { opacity: .5; cursor: default; }
+#comptes input.bascule.blocage:checked { background: var(--rouge); border-color: var(--rouge); }
+#comptes tr.bloque td:first-child { color: var(--muted); text-decoration: line-through; }
+#comptes tr.bloque .role { display: inline-block; text-decoration: none; color: var(--rouge); }
+#comptes .supprimer { height: 28px; padding: 0 12px; font-size: 12px; color: var(--rouge); border-color: var(--rouge); }
+#comptes .supprimer:hover:not(:disabled) { background: var(--rouge); border-color: var(--rouge); color: #fff; }
 .message-admin { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 .message-admin.erreur { color: var(--rouge); }
 .message-admin:empty { display: none; }
@@ -51,7 +56,7 @@
   <div class="conteneur prose">
     <p class="eyebrow">Administration</p>
     <h1>Accès <em>aux outils PRO.</em></h1>
-    <p class="lead"><strong>But de la page :</strong> ouvrir ou fermer l'accès de chaque compte à chaque outil PRO. Un compte apparaît ici dès sa première connexion ; une bascule activée lui ouvre l'outil aussitôt, à sa prochaine ouverture de la page.</p>
+    <p class="lead"><strong>But de la page :</strong> ouvrir ou fermer l'accès de chaque compte à chaque outil PRO, bloquer un compte ou le supprimer. Un compte apparaît ici dès sa première connexion ; une bascule activée lui ouvre l'outil aussitôt, à sa prochaine ouverture de la page. Un compte bloqué garde ses réglages mais n'ouvre plus aucun outil PRO.</p>
 
     <div id="zoneAdmin" hidden>
       <div class="outils-admin">
@@ -96,7 +101,8 @@
   function entetes() {
     var tr = $("entetes");
     tr.textContent = "";
-    [["Adresse mail", ""], ["Inscrit le", ""]].concat(M.outilsPro.map(function (o) { return [o.nom, "centre"]; })).forEach(function (c) {
+    [["Adresse mail", ""], ["Inscrit le", ""]].concat(M.outilsPro.map(function (o) { return [o.nom, "centre"]; }))
+      .concat([["Bloqué", "centre"], ["", "centre"]]).forEach(function (c) {
       var th = document.createElement("th");
       th.textContent = c[0];
       if (c[1]) th.className = c[1];
@@ -112,7 +118,9 @@
       n++;
       var tr = document.createElement("tr"), td = document.createElement("td");
       td.textContent = c.email;
+      tr.className = c.bloque ? "bloque" : "";
       if (c.admin) { var r = document.createElement("span"); r.className = "role"; r.textContent = "Admin"; r.title = "Administrateur : accès à tous les outils PRO"; td.appendChild(r); }
+      if (c.bloque) { var e = document.createElement("span"); e.className = "role"; e.textContent = "Bloqué"; e.title = "Compte bloqué : aucun outil PRO"; td.appendChild(e); }
       tr.appendChild(td);
       td = document.createElement("td");
       td.className = "date"; td.textContent = dateFr(c.creeLe);
@@ -139,6 +147,50 @@
         cell.appendChild(b);
         tr.appendChild(cell);
       });
+      // Blocage : le compte garde ses accès réglés, mais plus aucun outil PRO ne s'ouvre.
+      var cb = document.createElement("td"), bb = document.createElement("input");
+      cb.className = "centre";
+      bb.type = "checkbox"; bb.className = "bascule blocage"; bb.setAttribute("role", "switch");
+      bb.checked = !!c.bloque;
+      bb.disabled = c.admin;   // un administrateur ne se bloque pas
+      bb.setAttribute("aria-label", "Bloquer le compte " + c.email);
+      bb.addEventListener("change", function () {
+        var bloquer = bb.checked;
+        bb.disabled = true;
+        C.bloqueCompte(c.id, bloquer).then(function () {
+          c.bloque = bloquer;
+          affiche();
+          message((bloquer ? "Compte bloqué" : "Compte débloqué") + " : " + c.email + ".");
+        }, function (err) {
+          bb.checked = !bloquer; bb.disabled = false;
+          message("La modification n'a pas été enregistrée (" + err.message + ").", true);
+        });
+      });
+      cb.appendChild(bb);
+      tr.appendChild(cb);
+      // Suppression, après confirmation.
+      var cs = document.createElement("td");
+      cs.className = "centre";
+      if (!c.admin) {
+        var bs = document.createElement("button");
+        bs.type = "button"; bs.className = "btn ghost supprimer"; bs.textContent = "Supprimer";
+        bs.setAttribute("aria-label", "Supprimer le compte " + c.email);
+        bs.addEventListener("click", function () {
+          M.confirmer("Supprimer ce compte ?", c.email + " : le compte et ses accès seront effacés, sans retour possible. La même adresse pourra se réinscrire, sans aucun accès ; pour l'écarter durablement, bloquez-la plutôt.", "Supprimer", function () {
+            bs.disabled = true;
+            C.supprimeCompte(c.id).then(function () {
+              liste = liste.filter(function (x) { return x.id !== c.id; });
+              affiche();
+              message("Compte supprimé : " + c.email + ".");
+            }, function (err) {
+              bs.disabled = false;
+              message("Le compte n'a pas été supprimé (" + err.message + ").", true);
+            });
+          });
+        });
+        cs.appendChild(bs);
+      }
+      tr.appendChild(cs);
       corps.appendChild(tr);
     });
     $("compteur").textContent = n + (n > 1 ? " comptes" : " compte") + (q ? " sur " + liste.length : "");

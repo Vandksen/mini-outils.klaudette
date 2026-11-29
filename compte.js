@@ -18,7 +18,7 @@ window.MiniCompte = (function () {
   // Elle peut figurer ici. Ne jamais y mettre une clé secrète (« sb_secret_… » ou « service_role »).
   var CLE_PUBLIQUE = "sb_publishable_XDVRR_M8nZnrHbreYLjBGg_uLhT3yFD";
 
-  // Session gardée sur le poste : { acces, rafraichir, expire, id, email, admin, outils }.
+  // Session gardée sur le poste : { acces, rafraichir, expire, id, email, admin, bloque, outils }.
   // Le menu (commun.js, entreeCompte) lit la même clé.
   var CLE_SESSION = "mini-outils-compte";
   var CLE_RETOUR = "mini-outils-compte-retour";   // page à rouvrir après la connexion
@@ -86,11 +86,12 @@ window.MiniCompte = (function () {
     return jeton().then(function (j) {
       var s = lit();
       return Promise.all([
-        appel("GET", "/rest/v1/comptes?select=admin&id=eq." + s.id, null, j),
+        appel("GET", "/rest/v1/comptes?select=admin,bloque&id=eq." + s.id, null, j),
         appel("GET", "/rest/v1/acces?select=outil&compte=eq." + s.id, null, j)
       ]).then(function (r) {
         var t = lit() || s;
         t.admin = !!(r[0] && r[0][0] && r[0][0].admin);
+        t.bloque = !!(r[0] && r[0][0] && r[0][0].bloque);
         t.outils = (r[1] || []).map(function (l) { return l.outil; });
         ecrit(t);
         return t;
@@ -142,25 +143,26 @@ window.MiniCompte = (function () {
   // Session connue sur le poste (sans appel au serveur), ou null.
   function session() {
     var s = lit();
-    return s && s.email ? { id: s.id, email: s.email, admin: !!s.admin, outils: s.outils || [] } : null;
+    return s && s.email ? { id: s.id, email: s.email, admin: !!s.admin, bloque: !!s.bloque, outils: s.outils || [] } : null;
   }
-  // Le compte connecté a-t-il accès à cet outil PRO ? D'après la session gardée ; un administrateur a tout.
+  // Le compte connecté a-t-il accès à cet outil PRO ? D'après la session gardée ; un administrateur
+  // a tout, un compte bloqué n'a rien.
   function aAcces(outil) {
     var s = session();
-    return !!s && (s.admin || s.outils.indexOf(outil) !== -1);
+    return !!s && !s.bloque && (s.admin || s.outils.indexOf(outil) !== -1);
   }
 
   // ---------- Administration (refusé par la base si le compte n'est pas administrateur) ----------
   function comptes() {
     return jeton().then(function (j) {
       return Promise.all([
-        appel("GET", "/rest/v1/comptes?select=id,email,admin,cree_le&order=email", null, j),
+        appel("GET", "/rest/v1/comptes?select=id,email,admin,bloque,cree_le&order=email", null, j),
         appel("GET", "/rest/v1/acces?select=compte,outil", null, j)
       ]);
     }).then(function (r) {
       var parCompte = {};
       (r[1] || []).forEach(function (a) { (parCompte[a.compte] = parCompte[a.compte] || []).push(a.outil); });
-      return (r[0] || []).map(function (c) { return { id: c.id, email: c.email, admin: c.admin, creeLe: c.cree_le, outils: parCompte[c.id] || [] }; });
+      return (r[0] || []).map(function (c) { return { id: c.id, email: c.email, admin: c.admin, bloque: c.bloque, creeLe: c.cree_le, outils: parCompte[c.id] || [] }; });
     });
   }
   function donneAcces(compte, outil) {
@@ -172,6 +174,15 @@ window.MiniCompte = (function () {
     return jeton().then(function (j) {
       return appel("DELETE", "/rest/v1/acces?compte=eq." + compte + "&outil=eq." + encodeURIComponent(outil), null, j, { Prefer: "return=minimal" });
     });
+  }
+
+  // Bloque ou débloque un compte : bloqué, il peut se connecter mais n'ouvre plus aucun outil PRO.
+  function bloqueCompte(compte, bloquer) {
+    return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/bloque_compte", { cible: compte, bloquer: !!bloquer }, j); });
+  }
+  // Supprime un compte et ses accès. La même adresse peut se réinscrire, sans aucun accès.
+  function supprimeCompte(compte) {
+    return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/supprime_compte", { cible: compte }, j); });
   }
 
   // ---------- Verrou d'un outil PRO ----------
@@ -189,7 +200,8 @@ window.MiniCompte = (function () {
       cadre.hidden = ok;
       var texte = cadre.querySelector(".titre-verrou"), lien = cadre.querySelector("a.btn");
       if (texte) texte.textContent = !configure() ? "Les comptes ne sont pas encore ouverts." :
-        (s ? "Votre compte (" + s.email + ") n'a pas encore accès à cet outil." : "Connectez-vous pour utiliser cet outil.");
+        (s && s.bloque ? "Votre compte (" + s.email + ") est bloqué." :
+         s ? "Votre compte (" + s.email + ") n'a pas encore accès à cet outil." : "Connectez-vous pour utiliser cet outil.");
       if (lien) {
         lien.textContent = s ? "Voir mon compte" : "Se connecter";
         lien.href = "connexion.html" + (s ? "" : "?retour=" + encodeURIComponent(outil + ".html"));
@@ -204,5 +216,6 @@ window.MiniCompte = (function () {
   }
 
   return { configure: configure, session: session, aAcces: aAcces, demandeLien: demandeLien, retourLien: retourLien, retourPrevu: retourPrevu,
-           profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces, verrouPro: verrouPro };
+           profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces,
+           bloqueCompte: bloqueCompte, supprimeCompte: supprimeCompte, verrouPro: verrouPro };
 })();

@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.38.7";
+  var VERSION = "1.39.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -66,9 +66,10 @@ window.MiniOutils = (function () {
   // Catégorie « Dashboard » du menu : outils qui s'appuient sur les comptes 4886 et 4887
   // tenus par cycle. Pour y ajouter une page :
   // une ligne ici, de la même forme que dans OUTILS.
-  var DASHBOARD = [
-    { fichier: "etalement.html", nom: "Cutter", type: "calcul" }
-  ];
+  // Vide depuis le retrait de « Cutter » (rangé dans anciens-outils, à reprendre plus tard) :
+  // la catégorie n'est alors affichée ni dans le menu ni sur l'accueil. Pour le remettre :
+  //   { fichier: "etalement.html", nom: "Cutter", type: "calcul" }
+  var DASHBOARD = [];
   // Catégorie « Référentiel » du menu : pages de consultation, lisibles aussi sur téléphone.
   // Pour y ajouter une page : une ligne ici, de la même forme que dans OUTILS.
   // pro: true (dans n'importe quelle catégorie) : outil PRO, réservé aux comptes qui y ont accès
@@ -255,10 +256,10 @@ window.MiniOutils = (function () {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
-      rubrique("dashboard", "Dashboard", DASHBOARD.length ? DASHBOARD.map(function (o, i) {
+      (!DASHBOARD.length ? "" : rubrique("dashboard", "Dashboard", DASHBOARD.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
-      }).join("") : '<span class="entree-vide">À venir</span>', "outil") +
+      }).join(""), "outil")) +
       rubrique("referentiel", "Référentiel", REFERENTIEL.map(function (o, i) {
         return '<a class="entree" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span>' +

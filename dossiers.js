@@ -6,7 +6,8 @@
      - le stockage : une « fiche » par enregistrement, { id, dossier, outil, nomOutil, libelle,
        champs, etat, creeLe, modifieLe } ; un dossier est le nom que partagent plusieurs fiches ;
      - le relevé et la restauration des champs d'un outil, sans code propre à chaque page ;
-     - sur chaque outil, les boutons « Ouvrir » et « Enregistrer », à côté de « Réinitialiser ».
+     - sur chaque outil, les boutons « Ouvrir », « Enregistrer », « Importer » et « Exporter »,
+       à côté de « Réinitialiser ».
 
    Une page qui garde un choix hors de ses champs (case cochée dans un tableau, par exemple) le
    déclare avec MiniOutils.etatDossier({ lit: function () { … }, ecrit: function (etat) { … } }). */
@@ -122,10 +123,11 @@ window.MiniDossiers = (function () {
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
-  function nomExport(dossier) {
+  // debut : début du nom du fichier, « mini-outils-dossiers » si rien n'est donné.
+  function nomExport(dossier, debut) {
     var d = new Date(), jour = d.getFullYear() + "-" + M.deux(d.getMonth() + 1) + "-" + M.deux(d.getDate());
     var suffixe = dossier ? "-" + dossier.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) : "";
-    return "mini-outils-dossiers" + suffixe + "-" + jour + ".mo";
+    return (debut || "mini-outils-dossiers") + suffixe + "-" + jour + ".mo";
   }
   function jourFr(iso) {
     var d = new Date(iso);
@@ -299,6 +301,45 @@ window.MiniDossiers = (function () {
     $("ouvrir-recherche").focus();
   }
 
+  // Message sous les boutons de l'outil (export, import).
+  function messageOutil(texte, erreur) {
+    var m = $("message-outil");
+    if (!m) return;
+    m.textContent = texte;
+    m.classList.toggle("erreur", !!erreur);
+  }
+  // Exporte le contenu affiché par l'outil dans un fichier « .mo », sans rien enregistrer sur le
+  // poste. Si une fiche est ouverte, le fichier garde son identité (dossier, libellé) : importé,
+  // il la met à jour au lieu d'en créer une autre.
+  function exporteOutil() {
+    var r = releve(), maintenant = new Date().toISOString(), champ = $("dossier");
+    var f = { id: courante ? courante.id : identifiant(), dossier: courante ? courante.dossier : (champ && champ.value.trim()) || "",
+              outil: outil.fichier, nomOutil: outil.nom, libelle: courante ? (courante.libelle || "") : "",
+              champs: r.champs, etat: r.etat, creeLe: courante ? courante.creeLe : maintenant, modifieLe: maintenant };
+    var nom = nomExport(f.dossier, "mini-outils-" + outil.fichier.replace(/\.html$/, ""));
+    telecharge({ format: FORMAT, version: 1, exporteLe: maintenant, fiches: [f] }, nom);
+    messageOutil("Contenu exporté dans « " + nom + " ».");
+  }
+  // Importe un fichier « .mo » (ou un ancien « .json ») : ses enregistrements rejoignent les dossiers
+  // du poste, et celui de cet outil est ouvert. S'il y en a plusieurs, la fenêtre « Ouvrir » les propose.
+  function importeOutil(fichier) {
+    messageOutil("");
+    fichier.text().then(function (t) {
+      var contenu;
+      try { contenu = JSON.parse(t); } catch (e) { throw new Error("fichier illisible"); }
+      return importe(contenu).then(function (b) {
+        var ici = contenu.fiches.filter(function (f) { return ficheValide(f) && f.outil === outil.fichier; });
+        var total = b.ajoutees + b.remplacees + b.ignorees;
+        if (!ici.length) {
+          messageOutil(total ? "Fichier importé dans vos dossiers, mais il ne contient aucun enregistrement pour cet outil." : "Ce fichier ne contient aucun enregistrement.", !total);
+          return;
+        }
+        if (ici.length > 1) { messageOutil(ici.length + " enregistrements importés pour cet outil : choisissez celui à ouvrir."); ouvrir(); return; }
+        return lit(ici[0].id).then(function (f) { if (f) { ouvreFiche(f); messageOutil("Enregistrement importé et ouvert."); } });
+      });
+    }).catch(function (e) { messageOutil("Import impossible : " + (e && e.message || "erreur") + ".", true); });
+  }
+
   // Pose les boutons sur la page d'un outil, à côté de « Réinitialiser », puis ouvre la fiche
   // demandée par l'adresse (« ?fiche=… », depuis la page Mes dossiers).
   function installe(o) {
@@ -311,10 +352,12 @@ window.MiniDossiers = (function () {
     var cadre = document.createElement("div"), actions = document.createElement("div");
     cadre.className = "panel cadre-dossier";
     actions.className = "actions-dossier";
-    // Icônes des deux boutons : Folder Open et Floppy Disk (Phosphor, graisse Fill).
+    // Icônes des boutons : Folder Open, Floppy Disk, Upload Simple et Download Simple (Phosphor, graisse Fill).
     var icone = function (trace) { return '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + trace + '"/></svg>'; };
     var ICONE_OUVRIR = icone("M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208h0a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Z");
     var ICONE_ENREGISTRER = icone("M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM208,208H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z");
+    var ICONE_IMPORTER = icone("M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM88,80h32v64a8,8,0,0,0,16,0V80h32a8,8,0,0,0,5.66-13.66l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,88,80Z");
+    var ICONE_EXPORTER = icone("M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40A8,8,0,0,0,168,96H136V32a8,8,0,0,0-16,0V96H88a8,8,0,0,0-5.66,13.66Z");
     var bouton = function (id, image, texte, titre, faire) {
       var b = document.createElement("button");
       b.type = "button"; b.id = id; b.className = "btn ghost btn-icone"; b.innerHTML = image + texte; b.title = titre;
@@ -323,16 +366,32 @@ window.MiniDossiers = (function () {
     };
     bouton("ouvrir-dossier", ICONE_OUVRIR, "Ouvrir", "Rouvrir un enregistrement de cet outil", ouvrir);
     bouton("enregistrer-dossier", ICONE_ENREGISTRER, "Enregistrer", "Enregistrer le contenu de l'outil dans un dossier, sur ce poste", enregistrer);
+    // Import et export d'un fichier « .mo », sans passer par la page Mes dossiers.
+    var choix = document.createElement("input");
+    choix.type = "file"; choix.accept = ".mo,.json,application/json"; choix.hidden = true;
+    choix.addEventListener("change", function () {
+      var f = choix.files && choix.files[0];
+      choix.value = "";
+      if (f) importeOutil(f);
+    });
+    bouton("importer-dossier", ICONE_IMPORTER, "Importer", "Ouvrir un fichier « .mo » exporté depuis Mini-outils", function () { choix.click(); });
+    bouton("exporter-dossier", ICONE_EXPORTER, "Exporter", "Exporter le contenu de l'outil dans un fichier « .mo »", exporteOutil);
     actions.appendChild(reinit);
     var rappel = document.createElement("p");
     rappel.id = "rappel-dossier";
     rappel.className = "rappel-dossier";
+    var info = document.createElement("p");
+    info.id = "message-outil";
+    info.className = "message-dossier";
+    info.setAttribute("role", "status");
     cadre.appendChild(rappel);
     cadre.appendChild(actions);
+    cadre.appendChild(choix);
+    cadre.appendChild(info);
     repere.parentNode.insertBefore(cadre, repere);
     majRappel();
     // « Réinitialiser » revient aux données de départ : plus de fiche ouverte.
-    document.addEventListener("mini-outils-reinitialise", function () { if (!enRestauration) { courante = null; majRappel(); } });
+    document.addEventListener("mini-outils-reinitialise", function () { if (!enRestauration) { courante = null; majRappel(); messageOutil(""); } });
 
     var id = new URLSearchParams(location.search).get("fiche");
     if (!id) return;

@@ -194,8 +194,8 @@ window.MiniDossiers = (function () {
   function majRappel() {
     var r = $("rappel-dossier");
     if (!r) return;
-    r.hidden = !courante;
-    r.textContent = courante ? "Dossier : " + titreFiche(courante) + " · enregistré le " + jourFr(courante.modifieLe) : "";
+    r.classList.toggle("sans-fiche", !courante);
+    r.textContent = courante ? "Dossier : " + titreFiche(courante) + " · enregistré le " + jourFr(courante.modifieLe) : "Dossier : aucun enregistrement ouvert";
   }
   function ouvreFiche(f) {
     restaure(f);
@@ -303,7 +303,11 @@ window.MiniDossiers = (function () {
     var reinit = $("reinit");
     if (!reinit || !window.indexedDB || !champsPage().length) return;
     outil = o;
-    var barre = reinit.parentNode, actions = document.createElement("div");
+    // Encadré à part, sur toute la largeur, au-dessus des cadres de l'outil : à gauche la fiche
+    // ouverte (majRappel), à droite les trois boutons. « Réinitialiser » quitte le titre du premier cadre.
+    var premier = reinit.closest(".panel"), repere = premier.closest(".grille") || premier;
+    var cadre = document.createElement("div"), actions = document.createElement("div");
+    cadre.className = "panel cadre-dossier";
     actions.className = "actions-dossier";
     // Icônes des deux boutons : Folder Open et Floppy Disk (Phosphor, graisse Fill).
     var icone = function (trace) { return '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + trace + '"/></svg>'; };
@@ -317,13 +321,14 @@ window.MiniDossiers = (function () {
     };
     bouton("ouvrir-dossier", ICONE_OUVRIR, "Ouvrir", "Rouvrir un enregistrement de cet outil", ouvrir);
     bouton("enregistrer-dossier", ICONE_ENREGISTRER, "Enregistrer", "Enregistrer le contenu de l'outil dans un dossier, sur ce poste", enregistrer);
-    barre.appendChild(actions);
     actions.appendChild(reinit);
     var rappel = document.createElement("p");
     rappel.id = "rappel-dossier";
     rappel.className = "rappel-dossier";
-    rappel.hidden = true;
-    barre.parentNode.insertBefore(rappel, barre.nextSibling);
+    cadre.appendChild(rappel);
+    cadre.appendChild(actions);
+    repere.parentNode.insertBefore(cadre, repere);
+    majRappel();
     // « Réinitialiser » revient aux données de départ : plus de fiche ouverte.
     document.addEventListener("mini-outils-reinitialise", function () { if (!enRestauration) { courante = null; majRappel(); } });
 

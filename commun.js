@@ -1486,7 +1486,7 @@ window.MiniOutils = (function () {
   }
 
   // Sur téléphone, à l'arrivée sur le site : une page bleue en plein écran prévient que le site
-  // s'utilise surtout sur ordinateur ; le bouton blanc la referme. Affichée une seule fois
+  // s'utilise surtout sur ordinateur ; le bouton blanc la referme et mène à l'accueil. Affichée une seule fois
   // par appareil (localStorage : elle ne revient ni d'une page à l'autre ni aux visites suivantes).
   // C'est le CSS (écran de 820 px de large au plus) qui l'affiche : rien sur ordinateur.
   function avisMobile() {
@@ -1508,6 +1508,9 @@ window.MiniOutils = (function () {
       "</div>";
     avis.querySelector("button").addEventListener("click", function () {
       try { localStorage.setItem(CLE, "1"); } catch (e) { /* rien */ }
+      // Le bouton mène à l'accueil : depuis une autre page, l'avis reste affiché jusqu'au changement de page.
+      var page = location.pathname.split("/").pop() || "index.html";
+      if (page !== "index.html") { location.href = "index.html"; return; }
       racine.classList.remove("avis-mobile-ouvert");
       avis.remove();
     });

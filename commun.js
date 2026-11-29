@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.38.4";
+  var VERSION = "1.38.5";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -200,6 +200,8 @@ window.MiniOutils = (function () {
   // Pile d'écritures : Cards Three (Phosphor, graisse Fill) identifie la fonction ; Broom la vide.
   var ICONE_PILE = '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,104v96a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V104A16,16,0,0,1,48,88H208A16,16,0,0,1,224,104ZM56,72H200a8,8,0,0,0,0-16H56a8,8,0,0,0,0,16ZM72,40H184a8,8,0,0,0,0-16H72a8,8,0,0,0,0,16Z"/></svg>';
   var ICONE_BALAI = '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M235.29,216.7C212.86,205.69,200,182.12,200,152V134.69a15.94,15.94,0,0,0-10.09-14.87l-28.65-11.46A8,8,0,0,1,156.79,98l22.32-56.67C184,28.79,178,14.21,165.34,9.51a24,24,0,0,0-30.7,13.71L112.25,80.08a8,8,0,0,1-10.41,4.5L73.11,73.08a15.91,15.91,0,0,0-17.38,3.66C34.68,98.4,24,123.71,24,152a111.53,111.53,0,0,0,31.15,77.53A8.06,8.06,0,0,0,61,232H232a8,8,0,0,0,8-7.51A8.21,8.21,0,0,0,235.29,216.7ZM115.11,216a87.52,87.52,0,0,1-24.26-41.71,8.21,8.21,0,0,0-9.25-6.18A8,8,0,0,0,75.28,178a105.33,105.33,0,0,0,18.36,38H64.44A95.62,95.62,0,0,1,40,152a85.92,85.92,0,0,1,7.73-36.3l137.8,55.13c3,18.06,10.55,33.5,21.89,45.19Z"/></svg>';
+  // Bouton « Réinitialiser » des outils : Arrow Counter Clockwise (Phosphor, graisse Fill).
+  var ICONE_REINIT = '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L60.63,81.29l17,17A8,8,0,0,1,72,112H24a8,8,0,0,1-8-8V56A8,8,0,0,1,29.66,50.3L49.31,70,60.25,60A96,96,0,0,1,224,128Z"/></svg>';
   // Icône de l'entrée « Accueil » du menu : House (Phosphor, graisse Fill).
   var ICONE_ACCUEIL = '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg>';
 
@@ -282,14 +284,14 @@ window.MiniOutils = (function () {
       // Écritures empilées depuis les outils : bloc au-dessus du bouton d'installation (voir majPile).
       '<div class="pile-zone" id="pile-zone" hidden></div>' +
       '<div class="pied">' +
-      // Compte connecté sur ce poste : le mot « Connecté », qui mène à la page du compte et
-      // donne l'adresse au survol (voir majCompte).
-      '<div class="compte-pied" id="compte-pied" hidden><a class="compte-email" id="compte-email" href="connexion.html"></a></div>' +
       '<button id="installer" type="button">Installer l’application</button>' +
       '<span id="installer-info" role="status" hidden></span>' +
       // Deux lignes pour gagner de la place : « bêta » reste sur la pastille du logo.
-      '<span>Calcul dans votre navigateur</span>' +
-      '<span>Rien n\'est envoyé · <a class="version" href="versions.html" title="Version ' + VERSION + ' (bêta) : suivi des versions">v' + VERSION + '</a></span></div>';
+      // Compte connecté sur ce poste (voir majCompte) : la première ligne dit tout en plus court et
+      // la seconde commence par « Connecté », qui mène à la page du compte et donne l'adresse au survol.
+      '<span id="pied-calcul"></span>' +
+      '<span><a class="compte-email" id="compte-email" href="connexion.html" hidden>Connecté</a>' +
+      '<span id="pied-envoi">Rien n\'est envoyé</span> · <a class="version" href="versions.html" title="Version ' + VERSION + ' (bêta) : suivi des versions">v' + VERSION + '</a></span></div>';
     // Pastille PRO au bout de l'entrée de chaque outil PRO, et libellé de l'entrée du compte.
     OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).forEach(function (o) {
       var a = o.pro && nav.querySelector('a.entree[href="' + o.fichier + '"]');
@@ -299,8 +301,9 @@ window.MiniOutils = (function () {
       var c = compteConnecte(), a = $("entree-compte");
       a.querySelector(".lib").textContent = c ? "Mon compte" : "Connexion";
       a.title = c ? "Mon compte : " + c.email : "Connexion";
-      $("compte-pied").hidden = !c;
-      $("compte-email").textContent = c ? "Connecté" : "";
+      $("pied-calcul").textContent = c ? "Calcul local · rien n'est envoyé" : "Calcul dans votre navigateur";
+      $("pied-envoi").hidden = !!c;
+      $("compte-email").hidden = !c;
       $("compte-email").title = c ? c.email : "";
     };
     majCompte();
@@ -1104,8 +1107,8 @@ window.MiniOutils = (function () {
     var bouton = document.createElement("button");
     bouton.type = "button";
     bouton.id = "reinit";
-    bouton.className = "btn ghost";
-    bouton.textContent = "Réinitialiser";
+    bouton.className = "btn ghost btn-icone";
+    bouton.innerHTML = ICONE_REINIT + "Réinitialiser";
     bouton.title = "Remettre les données de départ de l'outil";
     barre.appendChild(bouton);
     // Données de départ : relevées au chargement complet de la page. Un champ de fichier ne

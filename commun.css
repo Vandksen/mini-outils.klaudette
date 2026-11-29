@@ -179,15 +179,14 @@ body { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: 1
    texte (calcul dans le navigateur, version) ; il disparaît tout à fait si l'application est installée. */
 #menu:has(.pile-zone:not([hidden])) .pied > span:not(#installer-info) { display: none; }
 #menu:has(.pile-zone:not([hidden])) .pied #installer { margin-bottom: 0; }
-#menu:has(.pile-zone:not([hidden])) .pied:has(#installer[hidden]):has(.compte-pied[hidden]) { display: none; }
-/* Compte connecté, en tête du pied : le mot « Connecté », avec l'adresse au survol. */
-/* Un trait, sur toute la largeur du menu comme celui du haut du pied, le sépare de la suite. */
-#menu .pied .compte-pied { margin: 0 -26px 14px; padding: 0 26px 14px; border-bottom: 1px solid rgba(248, 243, 230, .16); line-height: 1.7; }
-#menu .pied .compte-pied[hidden] { display: none; }
-#menu .pied .compte-email { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--on-blue); text-decoration: none; }
+#menu:has(.pile-zone:not([hidden])) .pied:has(#installer[hidden]) { display: none; }
+/* Compte connecté : « Connecté », avec son point vert, en tête de la ligne de la version ;
+   l'adresse est donnée au survol. */
+#menu .pied span span { display: inline; }
+#menu .pied span span[hidden] { display: none; }
+#menu .pied .compte-email { color: var(--on-blue); text-decoration: none; }
 #menu .pied .compte-email::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #5fd38d; }
 #menu .pied .compte-email:hover { text-decoration: underline; text-underline-offset: 3px; }
-#menu:has(.pile-zone:not([hidden])) .pied:has(#installer[hidden]) .compte-pied { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
 /* Encart slogan en bas du menu, au-dessus du trait : carré à bords arrondis, de la largeur
    du bouton d'installation, sur l'image du bandeau d'accueil. */
 .encart-zone { padding: 0 26px 16px; }
@@ -302,7 +301,8 @@ body { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: 1
 .confirmation-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .confirmation-actions .btn.ghost { height: 38px; padding: 0 18px; font-size: 14px; }
 /* Bouton « Empiler les écritures » des outils, avec l'icône de la pile. */
-.bouton-empiler svg { vertical-align: -3px; margin-right: 7px; }
+/* Même réglage pour tout bouton qui porte une icône devant son libellé (Ouvrir, Enregistrer, Réinitialiser). */
+.bouton-empiler svg, .btn-icone svg { vertical-align: -3px; margin-right: 7px; }
 #installer[hidden], [data-installer][hidden] { display: none; }
 #installer {
   display: block; width: 100%; height: 36px; margin: 0 0 12px; padding: 0 14px; cursor: pointer;

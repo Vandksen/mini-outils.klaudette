@@ -305,14 +305,18 @@ window.MiniDossiers = (function () {
     outil = o;
     var barre = reinit.parentNode, actions = document.createElement("div");
     actions.className = "actions-dossier";
-    var bouton = function (id, texte, titre, faire) {
+    // Icônes des deux boutons : Folder Open et Floppy Disk (Phosphor, graisse Fill).
+    var icone = function (trace) { return '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + trace + '"/></svg>'; };
+    var ICONE_OUVRIR = icone("M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208h0a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Z");
+    var ICONE_ENREGISTRER = icone("M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM208,208H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z");
+    var bouton = function (id, image, texte, titre, faire) {
       var b = document.createElement("button");
-      b.type = "button"; b.id = id; b.className = "btn ghost"; b.textContent = texte; b.title = titre;
+      b.type = "button"; b.id = id; b.className = "btn ghost btn-icone"; b.innerHTML = image + texte; b.title = titre;
       b.addEventListener("click", faire);
       actions.appendChild(b);
     };
-    bouton("ouvrir-dossier", "Ouvrir", "Rouvrir un enregistrement de cet outil", ouvrir);
-    bouton("enregistrer-dossier", "Enregistrer", "Enregistrer le contenu de l'outil dans un dossier, sur ce poste", enregistrer);
+    bouton("ouvrir-dossier", ICONE_OUVRIR, "Ouvrir", "Rouvrir un enregistrement de cet outil", ouvrir);
+    bouton("enregistrer-dossier", ICONE_ENREGISTRER, "Enregistrer", "Enregistrer le contenu de l'outil dans un dossier, sur ce poste", enregistrer);
     barre.appendChild(actions);
     actions.appendChild(reinit);
     var rappel = document.createElement("p");

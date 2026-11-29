@@ -1,0 +1,76 @@
+// Contrôles du moteur de comparaison de la rémunération du dirigeant.
+// À lancer depuis la racine du dépôt : node scripts/controle-remuneration.js
+// 1. Des égalités qui doivent toujours tenir (rien ne se perd entre la société, les caisses, l'État et le dirigeant).
+// 2. Quelques montants recalculés à la main.
+// 3. Les quatre hypothèses de la présentation Maison Herez (2023), affichées en regard pour comparer
+//    les ordres de grandeur : les barèmes ont changé depuis, les montants ne peuvent pas être identiques.
+"use strict";
+var M = require("../remuneration-moteur.js");
+var echecs = 0;
+function verifie(nom, obtenu, attendu) {
+  var bon = obtenu === attendu;
+  if (!bon) echecs++;
+  console.log((bon ? "ok    " : "ÉCHEC ") + nom + (bon ? "" : " : obtenu " + obtenu + ", attendu " + attendu));
+}
+function euros(c) { return Math.round(c / 100).toLocaleString("fr-FR"); }
+function hypotheses(enveloppe, imposition) {
+  return { enveloppe: enveloppe * 100, base: 0, parts: 100, couple: false, autres: 0, imposition: imposition || "pfu", isReduit: false };
+}
+
+// --- 1. Égalités ---
+[80000, 200000, 500000, 2000000].forEach(function (e) {
+  ["sas", "sarl"].forEach(function (forme) {
+    [0, 37, 100].forEach(function (part) {
+      var p = hypotheses(e), s = M.scenario(forme, part, p);
+      verifie(forme + " " + e + " € à " + part + " % : net + cotisations + IS + PS + IR = enveloppe",
+              s.net + s.cotisations + s.is + s.ps + s.ir, p.enveloppe);
+    });
+  });
+});
+var b = M.bulletinPourCout(8000000);
+verifie("SAS : le brut trouvé coûte 80 000 € à un centime près", 8000000 - b.cout <= 1 && b.cout <= 8000000, true);
+
+// --- 2. Montants recalculés à la main ---
+verifie("Assiette TNS de 80 000 € : 74 %", M.assietteTNS(8000000), 5920000);
+verifie("Assiette TNS de 300 000 € : abattement plafonné à 130 % du PASS", M.assietteTNS(30000000), 30000000 - 6247800);
+var c = M.cotisationsTNS(5920000);
+verifie("Retraite de base sur 59 200 € : 17,87 % du PASS + 0,72 % au-delà", c.retraiteBase, 858832 + 8021);
+verifie("Retraite complémentaire sur 59 200 € : 8,10 % du PASS + 9,10 % au-delà", c.retraiteCompl, 389286 + 101374);
+verifie("Allocations familiales à 125 % du PASS : taux de 1,55 %", M.cotisationsTNS(6007500).af, 93116);
+verifie("Maladie à 3 PASS : 8,50 %", M.cotisationsTNS(14418000).maladie, 1225530);
+verifie("Impôt sur le revenu, 50 000 € imposables, 1 part", M.impotRevenu(5000000, 100), 810399);
+verifie("Impôt sur les sociétés, 100 000 € au taux réduit", M.impotSocietes(10000000, true), 637500 + 1437500);
+verifie("Tout dividendes SAS, 500 000 € : PFU, prélèvements sociaux et hauts revenus",
+        M.scenario("sas", 0, hypotheses(500000)).net, 37500000 - 4800000 - 6975000 - 375000);
+
+var sansSeuil = M.scenario("sarl", 0, hypotheses(80000)), sousSeuil = hypotheses(80000);
+sousSeuil.base = 100000000;   // 10 % de 1 000 000 € : tout le dividende reste sous le seuil
+verifie("SARL tout en dividendes : cotisations liées aux dividendes = total moins les minimales",
+        sansSeuil.cotisationsDividendes, sansSeuil.cotisations - M.cotisationsTNS(0).total);
+verifie("SARL, dividendes sous le seuil de 10 % : aucune cotisation liée aux dividendes", M.scenario("sarl", 0, sousSeuil).cotisationsDividendes, 0);
+verifie("SAS : aucune cotisation liée aux dividendes", M.scenario("sas", 0, hypotheses(80000)).cotisationsDividendes, 0);
+
+var pf = M.scenario("sarl", 40, hypotheses(80000, "pfu")), ba = M.scenario("sarl", 40, hypotheses(80000, "bareme"));
+verifie("« mieux » retient le moins élevé du forfait et du barème", M.scenario("sarl", 40, hypotheses(80000, "mieux")).ir, Math.min(pf.ir, ba.ir));
+
+// --- 3. Hypothèses de la présentation (1 part, pas d'autre revenu, impôt sur les sociétés à 25 %,
+// dividendes imposés au plus favorable du forfait et du barème) ---
+var REFERENCE = {   // revenu disponible puis cotisation retraite, valeurs 2023 de la présentation
+  80000: [[39400, 16000], [45300, 0], [46000, 12000], [43000, 11000]],
+  200000: [[86800, 39700], [105000, 0], [104200, 20100], [101900, 17200]],
+  500000: [[183700, 95700], [258750, 0], [232100, 23600], [266107, 23100]],
+  2000000: [[731400, 123900], [1002500, 0], [842500, 31300], [1071300, 28900]]
+};
+console.log("\nCoût entreprise | mode | disponible 2026 (présentation 2023) | retraite 2026 (présentation 2023)");
+Object.keys(REFERENCE).forEach(function (e) {
+  var etude = M.etude(hypotheses(Number(e), "mieux"));
+  etude.modes.forEach(function (m, i) {
+    console.log([euros(e * 100), m.nom, euros(m.s.net) + " (" + REFERENCE[e][i][0].toLocaleString("fr-FR") + ")",
+                 euros(m.s.retraite) + " (" + REFERENCE[e][i][1].toLocaleString("fr-FR") + ")"].join(" | "));
+  });
+  console.log("  optimum SAS : " + etude.sas.part + " % en salaire, " + euros(etude.sas.net) +
+              " ; optimum SARL : " + etude.sarl.part + " % en rémunération, " + euros(etude.sarl.net));
+});
+
+console.log(echecs ? "\n" + echecs + " contrôle(s) en échec" : "\nTous les contrôles passent");
+process.exit(echecs ? 1 : 0);

@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.40.1";
+  var VERSION = "1.40.2";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -292,7 +292,7 @@ window.MiniOutils = (function () {
       // la seconde commence par « Connecté », qui mène à la page du compte et donne l'adresse au survol.
       '<span id="pied-calcul"></span>' +
       '<span><a class="compte-email" id="compte-email" href="connexion.html" hidden>Connecté</a>' +
-      '<span id="pied-envoi">Rien n\'est envoyé</span> · <a class="version" href="versions.html" title="Version ' + VERSION + ' (bêta) : suivi des versions">v' + VERSION + '</a></span></div>';
+      '<span id="pied-envoi">Rien n\'est envoyé</span> — <a class="version" href="versions.html" title="Version ' + VERSION + ' (bêta) : suivi des versions">v' + VERSION + '</a></span></div>';
     // Pastille PRO au bout de l'entrée de chaque outil PRO, et libellé de l'entrée du compte.
     OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).forEach(function (o) {
       var a = o.pro && nav.querySelector('a.entree[href="' + o.fichier + '"]');
@@ -302,7 +302,7 @@ window.MiniOutils = (function () {
       var c = compteConnecte(), a = $("entree-compte");
       a.querySelector(".lib").textContent = c ? "Mon compte" : "Connexion";
       a.title = c ? "Mon compte : " + c.email : "Connexion";
-      $("pied-calcul").textContent = c ? "Calcul local · rien n'est envoyé" : "Calcul dans votre navigateur";
+      $("pied-calcul").textContent = c ? "Calcul local — rien n'est envoyé" : "Calcul dans votre navigateur";
       $("pied-envoi").hidden = !!c;
       $("compte-email").hidden = !c;
       $("compte-email").title = c ? c.email : "";

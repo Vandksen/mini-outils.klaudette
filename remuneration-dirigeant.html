@@ -45,7 +45,8 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
           box-shadow: 0 8px 24px rgba(17, 54, 219, .25); pointer-events: none; }
 #calcul[hidden] { display: none; }
 #tModes td[data-calcul] { cursor: copy; }
-#calcul .aide-copie { display: block; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(248, 243, 230, .3); font-family: var(--sans); opacity: .85; }
+#calcul .aide-copie svg { width: 14px; height: 14px; flex: none; fill: currentColor; }
+#calcul .aide-copie { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(248, 243, 230, .3); font-family: var(--sans); opacity: .85; }
 #tModes tr.groupe td { padding: 7px 10px; background: var(--chip); color: var(--muted); font-size: .78em; font-weight: 700;
                        letter-spacing: .08em; text-transform: uppercase; border-bottom: 0; }
 #tModes tr.resultat-ligne td { background: rgba(17, 54, 219, .10); color: var(--blue); font-weight: 700; border-bottom-color: var(--blue); }
@@ -85,6 +86,9 @@ body.sans-defilement { overflow: hidden; }
     <p class="lead"><strong>But de la page :</strong> comparer, pour une même somme consacrée au dirigeant par la société, ce qu'il reste au dirigeant selon qu'il est payé en rémunération de gérant majoritaire (travailleur non salarié), en salaire de président de SAS (assimilé salarié) ou en dividendes, et ce qui part en cotisations de retraite dans chaque cas.</p>
     <p class="lead">Les cotisations sont calculées au barème 2026, tranche par tranche. La comparaison est refaite à chaque saisie.</p>
 
+    <!-- Outil PRO : l'outil reste visible, flouté, derrière le cadre de connexion (compte.js, verrouPro). -->
+    <div class="zone-pro" id="zonePro">
+    <div class="contenu-pro">
     <div class="grille">
 
       <div class="colonne">
@@ -196,6 +200,17 @@ body.sans-defilement { overflow: hidden; }
       </div>
 
     </div>
+    </div>
+
+    <div class="verrou-pro" hidden>
+      <div class="panel carte-compte">
+        <span class="logo-compte" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor"><path id="traceLogo"/></svg></span>
+        <p class="eyebrow">Outil PRO</p>
+        <p class="titre-verrou"></p>
+        <a class="btn" href="connexion.html">Se connecter</a>
+      </div>
+    </div>
+    </div>
   </div>
 </main>
 
@@ -212,6 +227,7 @@ body.sans-defilement { overflow: hidden; }
 <div id="calcul" hidden></div>
 
 <script src="commun.js"></script>
+<script src="compte.js"></script>
 <script src="pdf.js"></script>
 <script src="remuneration-moteur.js"></script>
 <script>
@@ -286,12 +302,15 @@ body.sans-defilement { overflow: hidden; }
   }
   // Calcul d'un montant : encadré placé juste sous le montant survolé, aligné sur son bord droit ;
   // au-dessus s'il n'y a pas la place dessous.
+  var ICONE_COPIE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-8,128H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg>';
+  var ICONE_FAIT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>';
   function montreCalcul(td) {
     var c = $("calcul"), r = (td.querySelector(".montant") || td).getBoundingClientRect();
     c.textContent = td.getAttribute("data-calcul");
     var aide = document.createElement("span");             // un clic sur le montant copie le calcul
     aide.className = "aide-copie";
-    aide.textContent = td === calculCopie ? "Calcul copié" : td === copieRefusee ? "Copie impossible dans ce navigateur" : "Cliquer sur le montant pour copier ce calcul";
+    aide.innerHTML = td === calculCopie ? ICONE_FAIT : ICONE_COPIE;       // icône « copier », puis coche une fois copié
+    aide.appendChild(document.createTextNode(td === calculCopie ? "Calcul copié" : td === copieRefusee ? "Copie impossible dans ce navigateur" : "Cliquer sur le montant pour copier ce calcul"));
     c.appendChild(aide);
     c.hidden = false;
     var l = c.offsetWidth, h = c.offsetHeight;
@@ -668,6 +687,11 @@ body.sans-defilement { overflow: hidden; }
     $(id).addEventListener("change", calcule);
   });
   calcule();
+
+  // Outil PRO : la page reste floutée tant que le compte connecté n'a pas l'accès
+  // « remuneration-dirigeant » (compte.js). Barrière d'affichage, pas une protection du calcul.
+  $("traceLogo").setAttribute("d", M.TRACE_COMPTE);
+  window.MiniCompte.verrouPro("remuneration-dirigeant", $("zonePro"), function () { $("enveloppe").focus({ preventScroll: true }); });
 })();
 </script>
 </body>

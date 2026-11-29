@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.36.0";
+  var VERSION = "1.36.1";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -1485,6 +1485,36 @@ window.MiniOutils = (function () {
     contenu.insertBefore(bloc, principal);
   }
 
+  // Sur téléphone, à l'arrivée sur le site : une page bleue en plein écran prévient que le site
+  // s'utilise surtout sur ordinateur ; le bouton blanc la referme. Affichée une fois par visite
+  // (sessionStorage : elle ne revient pas d'une page à l'autre, mais à la visite suivante).
+  // C'est le CSS (écran de 820 px de large au plus) qui l'affiche : rien sur ordinateur.
+  function avisMobile() {
+    var CLE = "mini-outils-avis-mobile";
+    try { if (sessionStorage.getItem(CLE)) return; } catch (e) { /* stockage indisponible : on affiche */ }
+    var racine = document.documentElement;
+    var avis = document.createElement("div");
+    avis.id = "avis-mobile";
+    avis.setAttribute("role", "dialog");
+    avis.setAttribute("aria-modal", "true");
+    avis.setAttribute("aria-labelledby", "avis-mobile-titre");
+    avis.innerHTML = '<div class="avis-mobile-texte">' +
+      '<p class="eyebrow">Sur téléphone</p>' +
+      '<h2 id="avis-mobile-titre">Mini-outils s’utilise surtout <em>sur ordinateur.</em></h2>' +
+      '<p>Les outils affichent des tableaux d’écritures qui ne sont pas lisibles sur un écran de téléphone. ' +
+      'Ici, vous pouvez consulter les pages d’information et le référentiel ; pour utiliser les outils, ' +
+      'ouvrez Mini-outils depuis un ordinateur.</p>' +
+      '<button type="button" class="btn grand">J’ai compris, accéder au site</button>' +
+      "</div>";
+    avis.querySelector("button").addEventListener("click", function () {
+      try { sessionStorage.setItem(CLE, "1"); } catch (e) { /* rien */ }
+      racine.classList.remove("avis-mobile-ouvert");
+      avis.remove();
+    });
+    racine.classList.add("avis-mobile-ouvert");
+    document.body.appendChild(avis);
+  }
+
   // Sélecteur à segments : une liste déroulante de classe « segments » est remplacée à
   // l'écran par des boutons accolés, un par choix. La liste reste dans la page, masquée :
   // les calculs lisent toujours sa valeur et « Réinitialiser » agit sur elle comme avant.
@@ -1656,6 +1686,7 @@ window.MiniOutils = (function () {
   calendrier();
   menu();
   mobile();
+  avisMobile();
   pied();
   consentement();
   installation();

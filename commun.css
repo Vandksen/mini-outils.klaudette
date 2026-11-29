@@ -328,7 +328,7 @@ body::before {
 #copier-lien:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #copier-lien.fait { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
 #barre-mobile { display: none; }
-.mobile-info, .mobile-seul { display: none; }
+.mobile-info, .mobile-seul, #avis-mobile { display: none; }
 #fond { display: none; }
 
 main { padding: 56px 0 72px; }
@@ -912,6 +912,21 @@ body.filtres-replies #filtres { display: none; }
     background: transparent; color: var(--blue); border: 1px solid rgba(17, 54, 219, .35);
     font-family: var(--sans); font-size: 14px; font-weight: 500; letter-spacing: 0;
   }
+  /* Téléphone : avis d'arrivée (avisMobile, commun.js), page bleue en plein écran au-dessus
+     de tout, bandeau de mesure d'audience compris ; la page ne défile pas dessous. */
+  html.avis-mobile-ouvert { overflow: hidden; }
+  #avis-mobile {
+    display: flex; position: fixed; z-index: 100; inset: 0; overflow-y: auto;
+    padding: 32px 24px; background: var(--blue); color: var(--on-blue);
+  }
+  .avis-mobile-texte { margin: auto; max-width: 460px; }
+  #avis-mobile .eyebrow { margin: 0 0 14px; color: var(--on-blue-muted); }
+  #avis-mobile h2 { margin: 0 0 16px; color: var(--on-blue); font-size: clamp(32px, 9vw, 44px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.06; }
+  #avis-mobile h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: calc(-0.01em + var(--serif-approche)); font-size: calc(1.08em * var(--serif-echelle)); }
+  #avis-mobile p:not(.eyebrow) { margin: 0 0 28px; font-size: 18px; line-height: 1.5; }
+  #avis-mobile .btn { width: 100%; height: auto; min-height: 52px; padding: 12px 20px; white-space: normal; background: #fff; color: var(--blue); border-color: #fff; }
+  #avis-mobile .btn:hover { background: var(--on-blue); border-color: var(--on-blue); color: var(--ink); }
+  #avis-mobile .btn:focus-visible { outline-color: #fff; }
   .final { min-height: 360px; padding: 32px 22px; }
   .final::before { background: rgba(8, 20, 110, .55); }
 }
@@ -948,5 +963,6 @@ body.filtres-replies #filtres { display: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
   body { display: block; }
+  #avis-mobile { display: none !important; }
   #menu, #barre-mobile, .btn { display: none !important; }
 }

@@ -92,7 +92,7 @@ body { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: 1
 /* Le nom du site seul, sans la clé (réservée aux icônes) : une case vaut 3 px. */
 .logo svg { flex: none; }
 .logo svg.mot { width: auto; height: 24px; }
-#menu h2:not(:first-child) { margin-top: 22px; }
+#menu h2:not(:first-child) { margin-top: 15px; }
 /* Titre de catégorie : un bouton qui replie ou déplie ses entrées (accordéon). */
 #menu .rubrique {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; width: calc(100% + 16px); margin: 0 -8px; padding: 4px 8px;

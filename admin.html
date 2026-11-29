@@ -19,6 +19,14 @@
 .outils-admin input { flex: 1; min-width: 220px; height: 40px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
                       background: #fff; border: 1px solid var(--line); border-radius: 8px; }
 .outils-admin input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.invitation { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0 0; padding: 16px; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; }
+.invitation .titre-invitation { flex-basis: 100%; margin: 0; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+.invitation input { flex: 1; min-width: 220px; height: 40px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
+                    background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.invitation input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.invitation .btn { height: 40px; }
+.invitation .aide { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+#comptes tr.nouveau td { background: rgba(17, 54, 219, .07); }
 .outils-admin .compteur { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 #comptes td { vertical-align: middle; }
 #comptes td.centre, #tableComptes th.centre { text-align: center; }
@@ -56,9 +64,16 @@
   <div class="conteneur prose">
     <p class="eyebrow">Administration</p>
     <h1>Accès <em>aux outils PRO.</em></h1>
-    <p class="lead"><strong>But de la page :</strong> ouvrir ou fermer l'accès de chaque compte à chaque outil PRO, bloquer un compte ou le supprimer. Un compte apparaît ici dès sa première connexion ; une bascule activée lui ouvre l'outil aussitôt, à sa prochaine ouverture de la page. Un compte bloqué garde ses réglages mais n'ouvre plus aucun outil PRO.</p>
+    <p class="lead"><strong>But de la page :</strong> inviter une personne, ouvrir ou fermer l'accès de chaque compte à chaque outil PRO, bloquer un compte ou le supprimer. Un compte apparaît ici dès sa première connexion ; une bascule activée lui ouvre l'outil aussitôt, à sa prochaine ouverture de la page. Un compte bloqué garde ses réglages mais n'ouvre plus aucun outil PRO.</p>
 
     <div id="zoneAdmin" hidden>
+      <form class="invitation" id="formInvitation">
+        <p class="titre-invitation">Inviter une personne</p>
+        <label for="invite" class="sr-only">Adresse mail à inviter</label>
+        <input id="invite" type="email" autocomplete="off" spellcheck="false" inputmode="email" placeholder="prenom.nom@cabinet.fr" required>
+        <button class="btn" id="inviter" type="submit">Envoyer l'invitation</button>
+        <p class="aide">La personne reçoit le mail de connexion (lien valable une heure) et son compte apparaît aussitôt dans la liste : ouvrez-lui ses outils sans attendre son premier clic.</p>
+      </form>
       <div class="outils-admin">
         <label for="filtre" class="sr-only">Chercher une adresse</label>
         <input id="filtre" type="search" placeholder="Chercher une adresse mail" autocomplete="off" spellcheck="false">
@@ -91,6 +106,7 @@
   "use strict";
   var M = window.MiniOutils, C = window.MiniCompte, $ = M.$;
   var liste = [];
+  var nouveau = "";   // adresse qui vient d'être invitée : sa ligne est mise en avant
 
   function message(texte, erreur) {
     $("message").textContent = texte || "";
@@ -118,7 +134,7 @@
       n++;
       var tr = document.createElement("tr"), td = document.createElement("td");
       td.textContent = c.email;
-      tr.className = c.bloque ? "bloque" : "";
+      tr.className = (c.bloque ? "bloque" : "") + (c.email.toLowerCase() === nouveau ? " nouveau" : "");
       if (c.admin) { var r = document.createElement("span"); r.className = "role"; r.textContent = "Admin"; r.title = "Administrateur : accès à tous les outils PRO"; td.appendChild(r); }
       if (c.bloque) { var e = document.createElement("span"); e.className = "role"; e.textContent = "Bloqué"; e.title = "Compte bloqué : aucun outil PRO"; td.appendChild(e); }
       tr.appendChild(td);
@@ -213,6 +229,31 @@
       });
     }).catch(function (err) { message("Les comptes n'ont pas pu être lus (" + err.message + ").", true); });
   }
+
+  // Invitation : le mail part, puis la liste est relue pour montrer le nouveau compte.
+  $("formInvitation").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("invite").value.trim().toLowerCase();
+    if (!email) return;
+    var connu = liste.some(function (c) { return c.email.toLowerCase() === email; });
+    $("inviter").disabled = true;
+    message("Envoi de l'invitation…");
+    C.invite(email).then(function () {
+      return C.comptes().then(function (l) {
+        liste = l; nouveau = email;
+        $("invite").value = ""; $("filtre").value = "";
+        affiche();
+        var ligne = document.querySelector("#comptes tr.nouveau");
+        if (ligne) ligne.scrollIntoView({ block: "nearest" });
+      }, function () {}).then(function () {
+        message(connu ? "Ce compte existait déjà : un nouveau lien de connexion a été envoyé à " + email + "."
+                      : "Invitation envoyée à " + email + ". Son compte est dans la liste : ouvrez-lui ses outils.");
+      });
+    }, function (err) {
+      message(err.statut === 429 ? "Trop d'envois : patientez une minute avant de renvoyer une invitation (30 mails par heure au plus)."
+                                 : "L'invitation n'a pas pu être envoyée (" + err.message + ").", true);
+    }).then(function () { $("inviter").disabled = false; });
+  });
 
   $("filtre").addEventListener("input", affiche);
   $("actualiser").addEventListener("click", charge);

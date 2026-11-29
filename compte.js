@@ -176,6 +176,14 @@ window.MiniCompte = (function () {
     });
   }
 
+  // Invite une adresse : son compte est créé aussitôt et elle reçoit le mail de connexion (le même
+  // lien magique que sur connexion.html, valable une heure). Passé ce délai, la personne demande
+  // elle-même un nouveau lien : son compte et ses accès l'attendent. L'appel part sans le jeton de
+  // l'administrateur et ne touche pas à la page de retour de ce poste.
+  function invite(email) {
+    if (!configure()) return Promise.reject(new Error("Les comptes ne sont pas encore ouverts."));
+    return appel("POST", "/auth/v1/otp?redirect_to=" + encodeURIComponent(adresseConnexion()), { email: email, create_user: true });
+  }
   // Bloque ou débloque un compte : bloqué, il peut se connecter mais n'ouvre plus aucun outil PRO.
   function bloqueCompte(compte, bloquer) {
     return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/bloque_compte", { cible: compte, bloquer: !!bloquer }, j); });
@@ -217,5 +225,5 @@ window.MiniCompte = (function () {
 
   return { configure: configure, session: session, aAcces: aAcces, demandeLien: demandeLien, retourLien: retourLien, retourPrevu: retourPrevu,
            profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces,
-           bloqueCompte: bloqueCompte, supprimeCompte: supprimeCompte, verrouPro: verrouPro };
+           invite: invite, bloqueCompte: bloqueCompte, supprimeCompte: supprimeCompte, verrouPro: verrouPro };
 })();

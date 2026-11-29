@@ -192,6 +192,18 @@ window.MiniCompte = (function () {
   function supprimeCompte(compte) {
     return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/supprime_compte", { cible: compte }, j); });
   }
+  // Journal des actions, les plus récentes d'abord (table « journal », tenue par la base).
+  function journal(nombre) {
+    return jeton().then(function (j) {
+      return appel("GET", "/rest/v1/journal?select=id,fait_le,action,cible,outil,par&order=fait_le.desc,id.desc&limit=" + (nombre || 200), null, j);
+    }).then(function (l) {
+      return (l || []).map(function (x) { return { id: x.id, faitLe: x.fait_le, action: x.action, cible: x.cible || "", outil: x.outil || "", par: x.par || "" }; });
+    });
+  }
+  // Inscrit au journal une invitation qui vient de partir (le mail ne passe pas par la base).
+  function noteInvitation(email) {
+    return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/note_invitation", { adresse: email }, j); });
+  }
 
   // ---------- Verrou d'un outil PRO ----------
   // zone : élément de classe « zone-pro » qui contient « .contenu-pro » (l'outil) et « .verrou-pro »
@@ -225,5 +237,6 @@ window.MiniCompte = (function () {
 
   return { configure: configure, session: session, aAcces: aAcces, demandeLien: demandeLien, retourLien: retourLien, retourPrevu: retourPrevu,
            profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces,
-           invite: invite, bloqueCompte: bloqueCompte, supprimeCompte: supprimeCompte, verrouPro: verrouPro };
+           invite: invite, bloqueCompte: bloqueCompte, supprimeCompte: supprimeCompte, journal: journal, noteInvitation: noteInvitation,
+           verrouPro: verrouPro };
 })();

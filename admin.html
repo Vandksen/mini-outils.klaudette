@@ -45,6 +45,16 @@
 #comptes tr.bloque .role { display: inline-block; text-decoration: none; color: var(--rouge); }
 #comptes .supprimer { height: 28px; padding: 0 12px; font-size: 12px; color: var(--rouge); border-color: var(--rouge); }
 #comptes .supprimer:hover:not(:disabled) { background: var(--rouge); border-color: var(--rouge); color: #fff; }
+/* Journal des actions. */
+.journal-tete { display: flex; align-items: baseline; gap: 12px; margin: 40px 0 0; }
+.journal-tete h2 { margin: 0; flex: 1; }
+.journal-tete .compteur { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+#journal td { vertical-align: baseline; }
+#journal .date { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+#journal .action { white-space: nowrap; font-weight: 500; }
+#journal .action.alerte { color: var(--rouge); }
+#journal .par { color: var(--muted); }
+.journal-vide { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
 .message-admin { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 .message-admin.erreur { color: var(--rouge); }
 .message-admin:empty { display: none; }
@@ -64,7 +74,7 @@
   <div class="conteneur prose">
     <p class="eyebrow">Administration</p>
     <h1>Accès <em>aux outils PRO.</em></h1>
-    <p class="lead"><strong>But de la page :</strong> inviter une personne, ouvrir ou fermer l'accès de chaque compte à chaque outil PRO, bloquer un compte ou le supprimer. Un compte apparaît ici dès sa première connexion ; une bascule activée lui ouvre l'outil aussitôt, à sa prochaine ouverture de la page. Un compte bloqué garde ses réglages mais n'ouvre plus aucun outil PRO.</p>
+    <p class="lead"><strong>But de la page :</strong> inviter une personne, ouvrir ou fermer l'accès de chaque compte à chaque outil PRO, bloquer un compte ou le supprimer, et retrouver ces actions dans le journal en bas de page. Un compte apparaît ici dès sa première connexion ; une bascule activée lui ouvre l'outil aussitôt, à sa prochaine ouverture de la page. Un compte bloqué garde ses réglages mais n'ouvre plus aucun outil PRO.</p>
 
     <div id="zoneAdmin" hidden>
       <form class="invitation" id="formInvitation">
@@ -88,6 +98,20 @@
       </div>
     </div>
     <p class="message-admin" id="message" role="status"></p>
+
+    <div id="zoneJournal" hidden>
+      <div class="journal-tete">
+        <h2>Journal des actions</h2>
+        <span class="compteur" id="compteurJournal" role="status"></span>
+      </div>
+      <p class="journal-vide" id="journalVide" hidden></p>
+      <div class="cadre-table" id="cadreJournal">
+        <table>
+          <thead><tr><th>Date</th><th>Action</th><th>Compte</th><th>Outil</th><th>Par</th></tr></thead>
+          <tbody id="journal"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -113,6 +137,58 @@
     $("message").classList.toggle("erreur", !!erreur);
   }
   function dateFr(iso) { var d = M.lireDate(String(iso).slice(0, 10)); return d ? M.dateFr(d) : ""; }
+
+  // ---------- Journal des actions ----------
+  // Tenu par la base (scripts/supabase.sql) ; relu après chaque action de la page.
+  var ACTIONS = {
+    compte_cree: "Compte créé", compte_supprime: "Compte supprimé", compte_bloque: "Compte bloqué", compte_debloque: "Compte débloqué",
+    acces_ouvert: "Accès ouvert", acces_ferme: "Accès fermé", invitation: "Invitation envoyée"
+  };
+  var LIMITE_JOURNAL = 200;
+  function heureFr(iso) {
+    var d = new Date(iso), deux = function (n) { return (n < 10 ? "0" : "") + n; };
+    return isNaN(d) ? "" : deux(d.getDate()) + "/" + deux(d.getMonth() + 1) + "/" + d.getFullYear() + " " + deux(d.getHours()) + ":" + deux(d.getMinutes());
+  }
+  function nomOutil(cle) {
+    var o = M.outilsPro.filter(function (x) { return x.cle === cle; })[0];
+    return o ? o.nom : cle;
+  }
+  function afficheJournal(lignes) {
+    var corps = $("journal");
+    corps.textContent = "";
+    lignes.forEach(function (l) {
+      var tr = document.createElement("tr");
+      var cellule = function (texte, classe) {
+        var td = document.createElement("td");
+        td.textContent = texte;
+        if (classe) td.className = classe;
+        tr.appendChild(td);
+      };
+      cellule(heureFr(l.faitLe), "date");
+      cellule(ACTIONS[l.action] || l.action, "action" + (l.action === "compte_supprime" || l.action === "compte_bloque" ? " alerte" : ""));
+      cellule(l.cible);
+      cellule(l.outil ? nomOutil(l.outil) : "");
+      // Sans auteur : la personne s'est inscrite elle-même, ou l'action vient de la base.
+      cellule(l.par || "—", "par");
+      corps.appendChild(tr);
+    });
+    $("cadreJournal").hidden = !lignes.length;
+    $("journalVide").hidden = !!lignes.length;
+    if (!lignes.length) $("journalVide").textContent = "Aucune action enregistrée pour l'instant.";
+    $("compteurJournal").textContent = !lignes.length ? "" :
+      lignes.length >= LIMITE_JOURNAL ? "les " + LIMITE_JOURNAL + " dernières" : lignes.length + (lignes.length > 1 ? " actions" : " action");
+  }
+  function chargeJournal() {
+    return C.journal(LIMITE_JOURNAL).then(afficheJournal, function (err) {
+      // Table absente : le script de la base n'a pas été relancé depuis l'ajout du journal.
+      $("journal").textContent = "";
+      $("cadreJournal").hidden = true;
+      $("compteurJournal").textContent = "";
+      $("journalVide").hidden = false;
+      $("journalVide").textContent = err.statut === 404 ? "Le journal n'est pas encore installé : relancez scripts/supabase.sql dans l'éditeur SQL de Supabase."
+                                                        : "Le journal n'a pas pu être lu (" + err.message + ").";
+    }).then(function () { $("zoneJournal").hidden = false; });
+  }
 
   function entetes() {
     var tr = $("entetes");
@@ -155,6 +231,7 @@
             c.outils = c.outils.filter(function (x) { return x !== o.cle; });
             if (donne) c.outils.push(o.cle);
             message((donne ? "Accès ouvert" : "Accès fermé") + " : " + c.email + ", " + o.nom + ".");
+            chargeJournal();
           }, function (err) {
             b.checked = !donne;
             message("La modification n'a pas été enregistrée (" + err.message + ").", true);
@@ -177,6 +254,7 @@
           c.bloque = bloquer;
           affiche();
           message((bloquer ? "Compte bloqué" : "Compte débloqué") + " : " + c.email + ".");
+          chargeJournal();
         }, function (err) {
           bb.checked = !bloquer; bb.disabled = false;
           message("La modification n'a pas été enregistrée (" + err.message + ").", true);
@@ -198,6 +276,7 @@
               liste = liste.filter(function (x) { return x.id !== c.id; });
               affiche();
               message("Compte supprimé : " + c.email + ".");
+              chargeJournal();
             }, function (err) {
               bs.disabled = false;
               message("Le compte n'a pas été supprimé (" + err.message + ").", true);
@@ -215,6 +294,7 @@
   function charge() {
     var s = C.session();
     $("zoneAdmin").hidden = true;
+    $("zoneJournal").hidden = true;
     if (!C.configure()) { message("Les comptes ne sont pas encore ouverts."); return; }
     if (!s) { message("Connectez-vous avec le compte administrateur pour gérer les accès."); return; }
     message("Chargement…");
@@ -226,6 +306,7 @@
         affiche();
         $("zoneAdmin").hidden = false;
         message("");
+        chargeJournal();
       });
     }).catch(function (err) { message("Les comptes n'ont pas pu être lus (" + err.message + ").", true); });
   }
@@ -239,7 +320,8 @@
     $("inviter").disabled = true;
     message("Envoi de l'invitation…");
     C.invite(email).then(function () {
-      return C.comptes().then(function (l) {
+      // L'invitation est inscrite au journal, puis la liste et le journal sont relus.
+      return C.noteInvitation(email).catch(function () {}).then(function () { chargeJournal(); return C.comptes(); }).then(function (l) {
         liste = l; nouveau = email;
         $("invite").value = ""; $("filtre").value = "";
         affiche();

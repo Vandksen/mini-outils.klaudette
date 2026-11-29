@@ -8,7 +8,9 @@
 --   * « acces » liste les outils PRO ouverts à chaque compte : une ligne = un accès ;
 --   * seul un compte « admin » peut voir tous les comptes, donner ou retirer un accès, bloquer
 --     ou supprimer un compte (page admin.html du site) ; les autres ne voient que leur propre
---     compte et leurs accès.
+--     compte et leurs accès ;
+--   * « journal » garde la trace de chaque action (compte créé, accès ouvert ou fermé, blocage,
+--     suppression, invitation) ; seul un administrateur peut le lire.
 -- Les règles ci-dessous (RLS) sont appliquées par la base elle-même : la clé publique du site
 -- ne permet rien de plus.
 
@@ -147,6 +149,111 @@ $$;
 
 revoke execute on function public.bloque_compte(uuid, boolean), public.supprime_compte(uuid) from public, anon;
 grant execute on function public.bloque_compte(uuid, boolean), public.supprime_compte(uuid) to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
+-- Journal des actions (version 1.41.0) : qui a fait quoi, et quand. Il est tenu par la base
+-- elle-même (déclencheurs ci-dessous) : une action faite ailleurs que sur admin.html, dans
+-- l'éditeur SQL par exemple, y figure aussi. Les adresses sont recopiées en clair : une ligne
+-- reste lisible après la suppression du compte. Seul un administrateur peut le lire ; personne
+-- ne peut le modifier depuis le site.
+--   action : compte_cree, compte_supprime, compte_bloque, compte_debloque, acces_ouvert,
+--            acces_ferme, invitation.
+-- ---------------------------------------------------------------------------------------------
+create table if not exists public.journal (
+  id bigint generated always as identity primary key,
+  fait_le timestamptz not null default now(),
+  action text not null,
+  cible text,                                -- adresse du compte concerné
+  outil text,                                -- outil PRO concerné (accès ouvert ou fermé)
+  par text                                   -- adresse de l'auteur ; vide : la personne elle-même ou la base
+);
+create index if not exists journal_fait_le on public.journal (fait_le desc);
+
+alter table public.journal enable row level security;
+
+drop policy if exists "journal : lire, admin seulement" on public.journal;
+create policy "journal : lire, admin seulement" on public.journal
+  for select to authenticated
+  using ((select public.est_admin()));
+
+revoke all on public.journal from anon, authenticated;
+grant select on public.journal to authenticated;
+
+-- Ajoute une ligne au journal ; l'auteur est le compte connecté, s'il y en a un.
+create or replace function public.note_journal(p_action text, p_cible text, p_outil text default null)
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  insert into public.journal (action, cible, outil, par)
+  values (p_action, p_cible, p_outil, (select email from public.comptes where id = (select auth.uid())));
+$$;
+
+create or replace function public.journal_comptes()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'INSERT' then
+    perform public.note_journal('compte_cree', new.email);
+  elsif tg_op = 'DELETE' then
+    perform public.note_journal('compte_supprime', old.email);
+  elsif new.bloque is distinct from old.bloque then
+    perform public.note_journal(case when new.bloque then 'compte_bloque' else 'compte_debloque' end, new.email);
+  end if;
+  return null;
+end;
+$$;
+
+drop trigger if exists journal_comptes on public.comptes;
+create trigger journal_comptes after insert or update or delete on public.comptes
+  for each row execute function public.journal_comptes();
+
+-- Accès fermés par la suppression d'un compte : pas de ligne, la suppression suffit.
+create or replace function public.journal_acces()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  ligne record;
+  adresse text;
+begin
+  if tg_op = 'INSERT' then ligne := new; else ligne := old; end if;
+  select email into adresse from public.comptes where id = ligne.compte;
+  if adresse is null then return null; end if;
+  perform public.note_journal(case when tg_op = 'INSERT' then 'acces_ouvert' else 'acces_ferme' end, adresse, ligne.outil);
+  return null;
+end;
+$$;
+
+drop trigger if exists journal_acces on public.acces;
+create trigger journal_acces after insert or delete on public.acces
+  for each row execute function public.journal_acces();
+
+-- Invitation envoyée depuis admin.html : le mail part sans passer par la base, la page le signale.
+create or replace function public.note_invitation(adresse text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.est_admin() then
+    raise exception 'Réservé à l''administrateur' using errcode = '42501';
+  end if;
+  perform public.note_journal('invitation', lower(trim(adresse)));
+end;
+$$;
+
+revoke execute on function public.note_journal(text, text, text), public.journal_comptes(), public.journal_acces()
+  from public, anon, authenticated;
+revoke execute on function public.note_invitation(text) from public, anon;
+grant execute on function public.note_invitation(text) to authenticated;
 
 -- ---------------------------------------------------------------------------------------------
 -- Nommer l'administrateur : à lancer à part, APRÈS s'être connecté une première fois sur le site

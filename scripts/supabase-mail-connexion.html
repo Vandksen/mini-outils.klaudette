@@ -1,0 +1,26 @@
+<!-- Mini-outils — mail de connexion (lien magique), aux couleurs du site.
+     À coller dans Supabase : Authentication > Emails > Templates, pour « Confirm sign up »
+     (première connexion) et « Magic link or OTP » (connexions suivantes).
+     Objet des deux mails : Votre lien de connexion à Mini-outils
+     {{ .ConfirmationURL }} est remplacé par Supabase par le lien de connexion. -->
+<div style="margin:0;padding:32px 16px;background:#F4EFE3;font-family:'Inter Tight',Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;color:#1B2450;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;margin:0 auto;border-collapse:separate;">
+    <tr>
+      <td style="background:#1136DB;border-radius:12px 12px 0 0;padding:20px 28px;font-family:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;font-size:15px;font-weight:700;letter-spacing:.14em;color:#F8F3E6;">MINI-OUTILS</td>
+    </tr>
+    <tr>
+      <td style="background:#FCF9F1;border:1px solid #E0DACA;border-top:0;border-radius:0 0 12px 12px;padding:32px 28px;">
+        <p style="margin:0 0 10px;font-family:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#1136DB;">Compte</p>
+        <h1 style="margin:0 0 18px;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.01em;color:#1136DB;">Votre lien <em style="font-family:'Instrument Serif',Georgia,'Times New Roman',serif;font-weight:400;font-style:italic;">de connexion.</em></h1>
+        <p style="margin:0 0 24px;font-size:16px;line-height:1.55;color:#1B2450;">Cliquez sur le bouton pour vous connecter à Mini-outils. Aucun mot de passe n'est nécessaire.</p>
+        <p style="margin:0 0 28px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#1136DB;color:#F8F3E6;border-radius:999px;padding:13px 28px;font-size:15px;font-weight:600;text-decoration:none;">Me connecter</a></p>
+        <p style="margin:0 0 8px;font-size:13px;line-height:1.55;color:#565D78;">Ce lien est valable une heure et ne sert qu'une fois. Ouvrez-le sur le poste où vous utilisez Mini-outils.</p>
+        <p style="margin:0;font-size:13px;line-height:1.55;color:#565D78;">Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur :<br><a href="{{ .ConfirmationURL }}" style="color:#1136DB;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+        <p style="margin:24px 0 0;padding-top:18px;border-top:1px solid #E0DACA;font-size:13px;line-height:1.55;color:#565D78;">Vous n'avez rien demandé ? Ignorez ce message : sans clic sur le lien, il ne se passe rien.</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:18px 28px 0;text-align:center;font-family:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;font-size:11px;line-height:1.6;color:#565D78;">Écritures comptables prêtes à coller · <a href="https://mini-outils.fr" style="color:#1136DB;text-decoration:none;">mini-outils.fr</a></td>
+    </tr>
+  </table>
+</div>

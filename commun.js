@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.37.2";
+  var VERSION = "1.37.3";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -282,9 +282,8 @@ window.MiniOutils = (function () {
       // Écritures empilées depuis les outils : bloc au-dessus du bouton d'installation (voir majPile).
       '<div class="pile-zone" id="pile-zone" hidden></div>' +
       '<div class="pied">' +
-      // Compte connecté sur ce poste : adresse (vers la page du compte) et déconnexion (voir majCompte).
-      '<div class="compte-pied" id="compte-pied" hidden><a class="compte-email" id="compte-email" href="connexion.html"></a>' +
-      '<span>Connecté · <button type="button" id="deconnexion">Se déconnecter</button></span></div>' +
+      // Compte connecté sur ce poste : son adresse, qui mène à la page du compte (voir majCompte).
+      '<div class="compte-pied" id="compte-pied" hidden><a class="compte-email" id="compte-email" href="connexion.html"></a></div>' +
       '<button id="installer" type="button">Installer l’application</button>' +
       '<span id="installer-info" role="status" hidden></span>' +
       // Deux lignes pour gagner de la place : « bêta » reste sur la pastille du logo.
@@ -304,21 +303,6 @@ window.MiniOutils = (function () {
       $("compte-email").title = c ? "Mon compte : " + c.email : "";
     };
     majCompte();
-    // Déconnexion depuis le menu. compte.js n'est chargé que par quelques pages : il est demandé
-    // ici au besoin. Ces pages-là (connexion, administration, outils PRO) dépendent du compte :
-    // elles sont rechargées ; ailleurs, seul le menu change.
-    $("deconnexion").addEventListener("click", function () {
-      var charge = !!window.MiniCompte;
-      var fin = function () {
-        try { localStorage.removeItem("mini-outils-compte"); } catch (e) {}
-        if (charge) location.reload(); else majCompte();
-      };
-      var lance = function () { window.MiniCompte.deconnecte().then(fin, fin); };
-      if (charge) return lance();
-      var s = document.createElement("script");
-      s.src = "compte.js"; s.onload = lance; s.onerror = fin;
-      document.head.appendChild(s);
-    });
     window.addEventListener("storage", function (e) { if (e.key === "mini-outils-compte") majCompte(); });
     window.addEventListener("mini-outils-compte", majCompte);
     majPile(false);

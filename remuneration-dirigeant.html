@@ -180,6 +180,18 @@ body.sans-defilement { overflow: hidden; }
             </table>
           </div>
         </section>
+
+        <section class="panel">
+          <div class="barre">
+            <p class="eyebrow">06 — Note</p>
+            <div class="actions">
+              <span class="etat" id="etatNote" role="status"></span>
+              <button class="btn ghost" id="copierNote" type="button">Copier la note</button>
+              <button class="btn ghost" id="pdf" type="button">Télécharger le justificatif PDF</button>
+            </div>
+          </div>
+          <p class="note" id="note"></p>
+        </section>
       </div>
 
     </div>
@@ -199,6 +211,7 @@ body.sans-defilement { overflow: hidden; }
 <div id="calcul" hidden></div>
 
 <script src="commun.js"></script>
+<script src="pdf.js"></script>
 <script src="remuneration-moteur.js"></script>
 <script>
 (function () {
@@ -206,7 +219,7 @@ body.sans-defilement { overflow: hidden; }
   var M = window.MiniOutils, $ = M.$, R = window.MoteurRemuneration;
   var TAB = String.fromCharCode(9);
   var ids = ["dossier", "enveloppe", "base", "parts", "couple", "autres", "imposition", "isReduit", "tauxAT"];
-  var copie = "";
+  var copie = "", note = "", dernier = null;   // dernier : dernière étude valide, reprise par le justificatif PDF
 
   var BA = R.BAREMES;
   function euro(c) { return M.affiche(c) + " €"; }
@@ -431,7 +444,7 @@ body.sans-defilement { overflow: hidden; }
     else if (!bon.tauxAT) blocage = "Renseignez le taux d'accidents du travail.";
 
     ["tTete", "tModes", "tTns", "tSas"].forEach(function (id) { $(id).textContent = ""; });
-    copie = "";
+    copie = ""; note = ""; dernier = null;
     if (!blocage) {
       var e = R.etude(p);
       var colonnes = e.modes.concat([{ nom: "Meilleur mélange SAS", s: e.sas }, { nom: "Meilleur mélange SARL", s: e.sarl }]);
@@ -470,6 +483,30 @@ body.sans-defilement { overflow: hidden; }
       });
       copie = texte.join("\r\n");
 
+      // Note à copier : hypothèses, meilleure répartition de chaque forme, conclusion.
+      var detail = function (s) {
+        return nomForme(s) + ", " + decrit(s) + " : rémunération nette " + M.affiche(s.remuneration) + " Euros ; dividende brut " + M.affiche(s.dividende) +
+               " Euros ; cotisations sociales " + M.affiche(s.cotisations) + " Euros, dont " + M.affiche(s.retraite) + " Euros de retraite" +
+               (s.cotisationsDividendes ? " et " + M.affiche(s.cotisationsDividendes) + " Euros liés aux dividendes au-delà du seuil de 10 %" : "") +
+               " ; impôt sur les sociétés " + M.affiche(s.is) + " Euros ; prélèvements sociaux " + M.affiche(s.ps) + " Euros ; impôt sur le revenu " + M.affiche(s.ir) +
+               " Euros" + (s.dividende ? ", dividendes imposés " + (s.bareme ? "au barème" : "au forfait de " + pct(BA.dividendes.pfu)) : "") +
+               " ; revenu disponible " + M.affiche(s.net) + " Euros, soit " + pct(s.preleve) + " de prélèvements.";
+      };
+      var nbParts = pct(p.parts).replace(" %", "");
+      note = (v.dossier ? v.dossier + " - " : "") + "Comparaison de la rémunération du dirigeant pour " + M.affiche(p.enveloppe) + " Euros consacrés au dirigeant, " +
+             "soit le résultat avant rémunération du dirigeant et avant impôt sur les sociétés. " +
+             "Hypothèses : " + nbParts + " part" + (p.parts > 100 ? "s" : "") + " de quotient familial" + (p.couple ? ", imposition commune" : "") +
+             (p.autres ? ", " + M.affiche(p.autres) + " Euros d'autres revenus imposables" : "") +
+             ", " + M.affiche(p.base) + " Euros de capital, primes et compte courant détenus par le gérant" +
+             ", impôt sur les sociétés à " + (p.isReduit ? "15 % jusqu'à 42.500 Euros puis 25 %" : "25 %") + ", prélèvements sociaux de " + pct(BA.dividendes.ps) +
+             ", cotisations au barème " + BA.annee + " (artisan ou commerçant pour le gérant de SARL, cadre sans assurance chômage pour le président de SAS, accidents du travail à " + pct(p.tauxAccidents) + "). " +
+             "Tout en salaire de président de SAS : revenu disponible " + M.affiche(e.modes[0].s.net) + " Euros, dont " + M.affiche(e.modes[0].s.retraite) + " Euros de cotisations de retraite versées. " +
+             "Tout en rémunération de gérant de SARL : revenu disponible " + M.affiche(e.modes[2].s.net) + " Euros, dont " + M.affiche(e.modes[2].s.retraite) + " Euros de cotisations de retraite versées. " +
+             "Meilleure répartition en " + detail(e.sas) + " Meilleure répartition en " + detail(e.sarl) + " " +
+             (ecart ? "La " + nomForme(e.meilleur) + " laisse " + M.affiche(ecart) + " Euros de plus au dirigeant. " : "Les deux formes laissent le même revenu disponible. ") +
+             "Estimation : les droits acquis (retraite, prévoyance, indemnités journalières) ne sont pas valorisés et diffèrent selon la forme.";
+      dernier = { dossier: v.dossier, p: p, e: e, colonnes: colonnes, nbParts: nbParts, ecart: ecart };
+
       // Détail du gérant majoritaire, tout en rémunération.
       var g = e.modes[2].s, d = g.detail, part = function (m) { return g.assiette ? pct(m * 10000 / g.assiette) : "—"; };
       ligne($("tTns"), ["Assiette : coût moins l'abattement de 26 %", M.affiche(g.assiette), ""]);
@@ -499,6 +536,11 @@ body.sans-defilement { overflow: hidden; }
     }
     $("vide").hidden = !blocage;
     $("vide").textContent = blocage;
+    note = M.aLaLigne(note);   // une phrase par ligne, à l'écran comme dans la copie
+    M.afficheNote($("note"), note || "La note s'affichera une fois la configuration complète.");
+    $("copierNote").disabled = !note;
+    $("pdf").disabled = !dernier;
+    $("etatNote").textContent = "";
     $("copier").disabled = !copie;
     $("etat").textContent = "";
     var ul = $("alertes");
@@ -509,6 +551,71 @@ body.sans-defilement { overflow: hidden; }
       ul.appendChild(li);
     });
   }
+
+  // Justificatif PDF : hypothèses, tableau de comparaison, détail des cotisations des deux
+  // modes « tout en rémunération », conclusion. Le PDF n'a pas le signe « − » : tiret simple.
+  function justificatif(d) {
+    var f = window.MiniPdf.fiche("Rémunération du dirigeant");
+    var p = d.p, e = d.e, forme = function (s) { return s.forme === "sarl" ? "SARL" : "SAS"; };
+    f.section("Hypothèses");
+    f.ligne("Dossier", d.dossier).ligne("Somme consacrée au dirigeant (résultat avant rémunération et impôt sur les sociétés)", euro(p.enveloppe))
+     .ligne("Capital, primes et compte courant du gérant", euro(p.base))
+     .ligne("Parts du foyer fiscal", d.nbParts + (p.couple ? ", imposition commune" : ""))
+     .ligne("Autres revenus imposables du foyer", euro(p.autres))
+     .ligne("Imposition des dividendes", p.imposition === "mieux" ? "La plus favorable du forfait et du barème" : (p.imposition === "bareme" ? "Barème progressif" : "Forfait de " + pct(BA.dividendes.pfu)))
+     .ligne("Impôt sur les sociétés", p.isReduit ? "15 % jusqu'à 42 500 €, puis 25 %" : "25 %")
+     .ligne("Cotisations", "Barème " + BA.annee + ", accidents du travail " + pct(p.tauxAccidents));
+    f.section("Comparaison");
+    var noms = ["Salaire SAS", "Div. SAS", "Rém. SARL", "Div. SARL", "Mél. SAS", "Mél. SARL"];
+    // Libellés raccourcis : la colonne du PDF est plus étroite que celle de l'écran.
+    var COURTS = { "Ce que reçoit le dirigeant avant impôt": "Reçu avant impôt", "Ce qu'il reste au dirigeant": "Reste au dirigeant" };
+    var colonnes = [{ nom: "", largeur: 157, taille: 8 }].concat(noms.map(function (n) { return { nom: n, largeur: 57, droite: true, taille: 8 }; }));
+    var lignes = [];
+    LIGNES.forEach(function (l) {
+      var x;
+      if (typeof l === "string") { x = [COURTS[l] || l]; x.gras = true; }
+      else {
+        x = [typeof l[0] === "function" ? l[0](p) : l[0]].concat(d.colonnes.map(function (c) { return l[1](c.s, p); }));
+        x[0] = x[0].replace("Impôt sur les sociétés", "Impôt sociétés");
+        x.gras = l[2] === "resultat-ligne";
+        if (l[2] === "sous") x[0] = "  " + x[0];
+      }
+      lignes.push(x);
+    });
+    f.tableau(colonnes, lignes);
+    f.total("Meilleur revenu disponible : " + forme(e.meilleur) + ", " + decrit(e.meilleur), euro(e.meilleur.net));
+    var g = e.modes[2].s, b = e.modes[0].s.detail, moins = function (t) { return t.replace(/−/g, "-"); };
+    f.section("Cotisations du gérant majoritaire, tout en rémunération");
+    var tns = g.detail.lignes.map(function (l) { return [l.nom, moins(produits(l.parts)), M.affiche(l.montant)]; });
+    var totalTns = ["Total sur une assiette de " + M.affiche(g.assiette) + " €", "", M.affiche(g.detail.total)];
+    totalTns.gras = true;
+    f.tableau([{ nom: "Cotisation", largeur: 170 }, { nom: "Calcul", largeur: 239, taille: 8 }, { nom: "Montant", largeur: 90, droite: true }], tns.concat([totalTns]));
+    f.section("Bulletin du président de SAS, tout en salaire");
+    var sas = b.lignes.filter(function (l) { return l.patronale || l.salariale; }).map(function (l) {
+      return [l.nom, M.affiche(l.base), l.patronale ? M.affiche(l.patronale) : "", l.salariale ? M.affiche(l.salariale) : ""];
+    });
+    var totalSas = ["Total pour un brut de " + M.affiche(b.brut) + " €", "", M.affiche(b.patronales), M.affiche(b.salariales)];
+    totalSas.gras = true;
+    f.tableau([{ nom: "Cotisation", largeur: 229 }, { nom: "Base", largeur: 90, droite: true }, { nom: "Part patronale", largeur: 90, droite: true },
+               { nom: "Part salariale", largeur: 90, droite: true }], sas.concat([totalSas]));
+    f.texte("Estimation établie au barème " + BA.annee + " : artisan ou commerçant pour le gérant majoritaire, cadre sans assurance chômage pour le président. " +
+            "Ne sont pas calculés : la décote, le plafonnement du quotient familial, la réserve légale, la prévoyance et la retraite facultatives, la taxe sur les salaires. " +
+            "Les droits acquis (retraite, prévoyance, indemnités journalières) ne sont pas valorisés et diffèrent selon la forme.");
+    return f;
+  }
+  $("copierNote").addEventListener("click", function () {
+    var fait = function () { $("etatNote").textContent = "Note copiée"; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(note).then(fait, function () { $("etatNote").textContent = "Copie impossible dans ce navigateur"; });
+    } else $("etatNote").textContent = "Copie impossible dans ce navigateur";
+  });
+  $("pdf").addEventListener("click", function () {
+    if (!dernier) return;
+    var nom = window.MiniPdf.nomFichier(["Remuneration du dirigeant", dernier.dossier].filter(Boolean).join(" "));
+    justificatif(dernier).telecharger(nom + ".pdf");
+    $("etatNote").textContent = "Justificatif téléchargé";
+  });
+  window.justificatifPdf = function () { return dernier ? justificatif(dernier) : null; };   // pour les contrôles
 
   // Plein écran du panneau de comparaison ; Échap ou le même bouton en sort.
   function pleinEcran(etat) {

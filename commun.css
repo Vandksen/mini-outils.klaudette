@@ -335,7 +335,7 @@ body::before {
 #copier-lien:hover { background: var(--chip); }
 #copier-lien:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 #copier-lien.fait { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
-#barre-mobile { display: none; }
+#barre-mobile, #fermer-menu { display: none; }
 .mobile-info, .mobile-seul, #avis-mobile { display: none; }
 #fond { display: none; }
 
@@ -885,9 +885,29 @@ body.filtres-replies #filtres { display: none; }
     color: var(--blue); font-weight: 500; letter-spacing: 0.06em;
   }
   #ouvrir {
-    width: 42px; height: 42px; flex: none; border-radius: 50%; border: 0; cursor: pointer;
-    background: var(--blue); color: var(--on-blue); font-size: 18px; line-height: 1;
+    display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; cursor: pointer;
+    background: var(--blue); color: var(--on-blue);
   }
+  #barre-mobile > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .logo-barre { display: flex; align-items: center; min-height: 44px; }
+  /* Une case vaut 3 px, comme dans le menu : le dessin reste net. */
+  .logo-barre svg.mot { display: block; width: auto; height: 24px; }
+  /* Volet du menu : la page ne défile pas dessous, une croix le referme, le logo passe à gauche
+     pour lui laisser la place. */
+  html:has(body.menu-ouvert) { overflow: hidden; }
+  #fermer-menu {
+    display: grid; place-items: center; position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; padding: 0; cursor: pointer;
+    border-radius: 50%; border: 1px solid rgba(248, 243, 230, .30); background: transparent; color: var(--on-blue);
+  }
+  #menu .logo { justify-content: flex-start; padding: 22px 64px 22px 28px; }
+  /* Le doigt demande des cibles plus hautes et un texte plus gros ; à 16 px, iOS ne zoome pas dans la recherche. */
+  #recherche-menu { height: 44px; font-size: 16px; }
+  #recherche-menu::placeholder { font-size: 14px; }
+  .entree { padding: 11px 12px; font-size: 16px; }
+  /* Peu d'entrées sans les outils : toutes les catégories restent dépliées, leurs titres ne sont plus des boutons. */
+  #menu .groupe:not(.outil)[hidden] { display: block !important; }
+  #menu .rubrique { pointer-events: none; }
+  #menu .rubrique .chevron { display: none; }
   .conteneur { padding: 0 16px; }
   main { padding: 36px 0 48px; }
   /* Téléphone : le bouton redevient un rond, avec l'icône seule. */

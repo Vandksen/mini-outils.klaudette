@@ -1,0 +1,208 @@
+/* Mini-outils — compte et accès aux outils PRO.
+   La connexion passe par Supabase (lien magique reçu par mail, sans mot de passe). Ce fichier
+   parle directement à l'interface de Supabase, sans bibliothèque :
+     /auth/v1  : envoi du lien, session, déconnexion ;
+     /rest/v1  : tables « comptes » et « acces » (voir scripts/supabase.sql).
+   Il est chargé par connexion.html, admin.html et les pages des outils PRO. Le menu (commun.js)
+   lit seulement la session gardée sur le poste, sans ce fichier.
+
+   Barrière d'affichage, pas une protection des données : un outil PRO reste flouté tant que le
+   compte connecté n'y a pas accès, mais les fichiers du site restent publics. */
+window.MiniCompte = (function () {
+  "use strict";
+
+  // ---------- Réglage : projet Supabase « Mini-outils » ----------
+  // URL du projet (Project Settings > Data API), sans barre finale, par ex. "https://abcdefgh.supabase.co".
+  var URL_PROJET = "https://rhlcvqkukljfqfnyjmpy.supabase.co";
+  // Clé PUBLIQUE du projet (Project Settings > API Keys > Publishable key, « sb_publishable_… »).
+  // Elle peut figurer ici. Ne jamais y mettre une clé secrète (« sb_secret_… » ou « service_role »).
+  var CLE_PUBLIQUE = "sb_publishable_XDVRR_M8nZnrHbreYLjBGg_uLhT3yFD";
+
+  // Session gardée sur le poste : { acces, rafraichir, expire, id, email, admin, outils }.
+  // Le menu (commun.js, entreeCompte) lit la même clé.
+  var CLE_SESSION = "mini-outils-compte";
+  var CLE_RETOUR = "mini-outils-compte-retour";   // page à rouvrir après la connexion
+
+  function configure() { return !!(URL_PROJET && CLE_PUBLIQUE); }
+  function lit() { try { return JSON.parse(localStorage.getItem(CLE_SESSION)) || null; } catch (e) { return null; } }
+  function ecrit(s) { try { localStorage.setItem(CLE_SESSION, JSON.stringify(s)); } catch (e) {} }
+  function efface() { try { localStorage.removeItem(CLE_SESSION); } catch (e) {} }
+  function maintenant() { return Math.floor(Date.now() / 1000); }
+
+  // Appel de Supabase. jeton : jeton d'accès de l'utilisateur, s'il y en a un. Rend le JSON de
+  // la réponse (null si elle est vide) ; en cas de refus, une erreur qui porte « statut ».
+  function appel(methode, chemin, corps, jeton, entetes) {
+    var h = { apikey: CLE_PUBLIQUE };
+    if (jeton) h.Authorization = "Bearer " + jeton;
+    if (corps !== undefined && corps !== null) h["Content-Type"] = "application/json";
+    Object.keys(entetes || {}).forEach(function (k) { h[k] = entetes[k]; });
+    return fetch(URL_PROJET + chemin, { method: methode, headers: h, body: corps !== undefined && corps !== null ? JSON.stringify(corps) : undefined })
+      .then(function (rep) {
+        return rep.text().then(function (texte) {
+          var donnees = null;
+          try { donnees = texte ? JSON.parse(texte) : null; } catch (e) {}
+          if (rep.ok) return donnees;
+          var err = new Error((donnees && (donnees.msg || donnees.message || donnees.error_description || donnees.error)) || ("Erreur " + rep.status));
+          err.statut = rep.status;
+          err.code = donnees && (donnees.error_code || donnees.code);
+          throw err;
+        });
+      });
+  }
+
+  // Date d'expiration (secondes) inscrite dans un jeton d'accès.
+  function expiration(jeton) {
+    try {
+      var p = jeton.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      return JSON.parse(atob(p + "===".slice((p.length + 3) % 4))).exp || 0;
+    } catch (e) { return 0; }
+  }
+
+  // Jeton d'accès valide : celui de la session, renouvelé s'il expire dans la minute.
+  // Session refusée par Supabase (compte supprimé, session révoquée) : elle est effacée.
+  var renouvellement = null;
+  function jeton() {
+    var s = lit();
+    if (!s || !configure()) return Promise.reject(new Error("Non connecté"));
+    if (s.expire - maintenant() > 60) return Promise.resolve(s.acces);
+    if (!renouvellement) {
+      renouvellement = appel("POST", "/auth/v1/token?grant_type=refresh_token", { refresh_token: s.rafraichir })
+        .then(function (r) {
+          var t = lit() || s;
+          t.acces = r.access_token; t.rafraichir = r.refresh_token; t.expire = expiration(r.access_token);
+          ecrit(t);
+          return t.acces;
+        }, function (err) {
+          if (err.statut === 400 || err.statut === 401 || err.statut === 403) efface();
+          throw err;
+        })
+        .then(function (x) { renouvellement = null; return x; }, function (e) { renouvellement = null; throw e; });
+    }
+    return renouvellement;
+  }
+
+  // Relit le compte et ses accès, et les range dans la session. Rend la session.
+  function profil() {
+    return jeton().then(function (j) {
+      var s = lit();
+      return Promise.all([
+        appel("GET", "/rest/v1/comptes?select=admin&id=eq." + s.id, null, j),
+        appel("GET", "/rest/v1/acces?select=outil&compte=eq." + s.id, null, j)
+      ]).then(function (r) {
+        var t = lit() || s;
+        t.admin = !!(r[0] && r[0][0] && r[0][0].admin);
+        t.outils = (r[1] || []).map(function (l) { return l.outil; });
+        ecrit(t);
+        return t;
+      });
+    });
+  }
+
+  // Adresse de connexion.html, où le lien du mail ramène.
+  function adresseConnexion() { return location.origin + location.pathname.replace(/[^\/]*$/, "") + "connexion.html"; }
+
+  // Envoie le lien magique. retour : page à rouvrir une fois connecté (facultatif).
+  function demandeLien(email, retour) {
+    if (!configure()) return Promise.reject(new Error("Les comptes ne sont pas encore ouverts."));
+    try { if (retour) localStorage.setItem(CLE_RETOUR, retour); else localStorage.removeItem(CLE_RETOUR); } catch (e) {}
+    return appel("POST", "/auth/v1/otp?redirect_to=" + encodeURIComponent(adresseConnexion()), { email: email, create_user: true });
+  }
+
+  // À l'ouverture de connexion.html : si l'adresse porte les jetons du lien magique
+  // (« #access_token=…&refresh_token=… »), ouvre la session. Rend la session, ou null s'il n'y
+  // avait pas de lien ; un lien expiré ou déjà utilisé donne une erreur.
+  function retourLien() {
+    var p = new URLSearchParams(location.hash.replace(/^#/, ""));
+    if (!p.get("access_token") && !p.get("error_description") && !p.get("error")) return Promise.resolve(null);
+    history.replaceState(null, "", location.pathname + location.search);   // les jetons ne restent pas dans l'adresse
+    if (!p.get("access_token")) {
+      var perime = p.get("error_code") === "otp_expired";
+      return Promise.reject(new Error(perime ? "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau." : (p.get("error_description") || "Connexion refusée.")));
+    }
+    var acces = p.get("access_token");
+    return appel("GET", "/auth/v1/user", null, acces).then(function (u) {
+      ecrit({ acces: acces, rafraichir: p.get("refresh_token"), expire: expiration(acces), id: u.id, email: u.email, admin: false, outils: [] });
+      return profil();
+    });
+  }
+  // Page à rouvrir après la connexion (lue une seule fois) : un fichier du site, rien d'autre.
+  function retourPrevu() {
+    var r = "";
+    try { r = localStorage.getItem(CLE_RETOUR) || ""; localStorage.removeItem(CLE_RETOUR); } catch (e) {}
+    return /^[a-z0-9-]+\.html$/.test(r) ? r : "";
+  }
+
+  function deconnecte() {
+    var s = lit();
+    efface();
+    if (!s || !configure()) return Promise.resolve();
+    return appel("POST", "/auth/v1/logout", null, s.acces).catch(function () {});
+  }
+
+  // Session connue sur le poste (sans appel au serveur), ou null.
+  function session() {
+    var s = lit();
+    return s && s.email ? { id: s.id, email: s.email, admin: !!s.admin, outils: s.outils || [] } : null;
+  }
+  // Le compte connecté a-t-il accès à cet outil PRO ? D'après la session gardée ; un administrateur a tout.
+  function aAcces(outil) {
+    var s = session();
+    return !!s && (s.admin || s.outils.indexOf(outil) !== -1);
+  }
+
+  // ---------- Administration (refusé par la base si le compte n'est pas administrateur) ----------
+  function comptes() {
+    return jeton().then(function (j) {
+      return Promise.all([
+        appel("GET", "/rest/v1/comptes?select=id,email,admin,cree_le&order=email", null, j),
+        appel("GET", "/rest/v1/acces?select=compte,outil", null, j)
+      ]);
+    }).then(function (r) {
+      var parCompte = {};
+      (r[1] || []).forEach(function (a) { (parCompte[a.compte] = parCompte[a.compte] || []).push(a.outil); });
+      return (r[0] || []).map(function (c) { return { id: c.id, email: c.email, admin: c.admin, creeLe: c.cree_le, outils: parCompte[c.id] || [] }; });
+    });
+  }
+  function donneAcces(compte, outil) {
+    return jeton().then(function (j) {
+      return appel("POST", "/rest/v1/acces?on_conflict=compte,outil", { compte: compte, outil: outil }, j, { Prefer: "return=minimal,resolution=ignore-duplicates" });
+    });
+  }
+  function retireAcces(compte, outil) {
+    return jeton().then(function (j) {
+      return appel("DELETE", "/rest/v1/acces?compte=eq." + compte + "&outil=eq." + encodeURIComponent(outil), null, j, { Prefer: "return=minimal" });
+    });
+  }
+
+  // ---------- Verrou d'un outil PRO ----------
+  // zone : élément de classe « zone-pro » qui contient « .contenu-pro » (l'outil) et « .verrou-pro »
+  // (le cadre affiché par-dessus). L'outil est débloqué aussitôt d'après la session du poste, puis
+  // l'accès est revérifié auprès de Supabase. surOuverture : appelée quand l'outil se débloque.
+  function verrouPro(outil, zone, surOuverture) {
+    var contenu = zone.querySelector(".contenu-pro"), cadre = zone.querySelector(".verrou-pro");
+    var ouvert = null;
+    var applique = function () {
+      var s = session(), ok = aAcces(outil);
+      zone.classList.toggle("verrouillee", !ok);
+      contenu.inert = !ok;
+      if (ok) contenu.removeAttribute("aria-hidden"); else contenu.setAttribute("aria-hidden", "true");
+      cadre.hidden = ok;
+      var texte = cadre.querySelector(".titre-verrou"), lien = cadre.querySelector("a.btn");
+      if (texte) texte.textContent = !configure() ? "Les comptes ne sont pas encore ouverts." :
+        (s ? "Votre compte (" + s.email + ") n'a pas encore accès à cet outil." : "Connectez-vous pour utiliser cet outil.");
+      if (lien) {
+        lien.textContent = s ? "Voir mon compte" : "Se connecter";
+        lien.href = "connexion.html" + (s ? "" : "?retour=" + encodeURIComponent(outil + ".html"));
+      }
+      if (ok && ouvert !== true && surOuverture) surOuverture();
+      ouvert = ok;
+    };
+    applique();
+    if (session() && configure()) profil().then(applique, applique);
+    // Connexion ou déconnexion dans un autre onglet.
+    window.addEventListener("storage", function (e) { if (e.key === CLE_SESSION) applique(); });
+  }
+
+  return { configure: configure, session: session, aAcces: aAcces, demandeLien: demandeLien, retourLien: retourLien, retourPrevu: retourPrevu,
+           profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces, verrouPro: verrouPro };
+})();

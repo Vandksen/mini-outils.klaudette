@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1136DB">
+<meta name="robots" content="noindex">
+<meta name="description" content="Administration des comptes et des accès aux outils PRO de Mini-outils.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-m-180.png">
+<title>Administration des accès — Mini-outils</title>
+<link rel="stylesheet" href="commun.css">
+<!-- Polices de tout écran, demandées dès l'en-tête plutôt qu'après la lecture du style. -->
+<link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+.outils-admin { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0 12px; }
+.outils-admin input { flex: 1; min-width: 220px; height: 40px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
+                      background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
+.outils-admin input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.outils-admin .compteur { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+#comptes td { vertical-align: middle; }
+#comptes td.centre, #tableComptes th.centre { text-align: center; }
+#comptes .date { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+#comptes .role { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--blue); margin-left: 8px; }
+/* Bascule d'accès, hors d'un « .champ ». */
+#comptes input.bascule { appearance: none; -webkit-appearance: none; position: relative; width: 44px; height: 24px; margin: 0; border-radius: 999px;
+                         background: var(--chip); border: 1px solid var(--line); cursor: pointer; transition: background .15s; vertical-align: middle; }
+#comptes input.bascule::before { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); transition: transform .15s, background .15s; }
+#comptes input.bascule:checked { background: var(--blue); border-color: var(--blue); }
+#comptes input.bascule:checked::before { transform: translateX(20px); background: var(--on-blue); }
+#comptes input.bascule:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+#comptes input.bascule:disabled { opacity: .5; cursor: default; }
+.message-admin { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.message-admin.erreur { color: var(--rouge); }
+.message-admin:empty { display: none; }
+</style>
+</head>
+<body>
+
+<nav id="menu" aria-label="Outils"></nav>
+<div id="fond"></div>
+<div id="contenu">
+<div id="barre-mobile">
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <span>MINI-OUTILS</span>
+</div>
+
+<main>
+  <div class="conteneur prose">
+    <p class="eyebrow">Administration</p>
+    <h1>Accès <em>aux outils PRO.</em></h1>
+    <p class="lead"><strong>But de la page :</strong> ouvrir ou fermer l'accès de chaque compte à chaque outil PRO. Un compte apparaît ici dès sa première connexion ; une bascule activée lui ouvre l'outil aussitôt, à sa prochaine ouverture de la page.</p>
+
+    <div id="zoneAdmin" hidden>
+      <div class="outils-admin">
+        <label for="filtre" class="sr-only">Chercher une adresse</label>
+        <input id="filtre" type="search" placeholder="Chercher une adresse mail" autocomplete="off" spellcheck="false">
+        <span class="compteur" id="compteur" role="status"></span>
+        <button class="btn ghost" id="actualiser" type="button">Actualiser</button>
+      </div>
+      <div class="cadre-table">
+        <table id="tableComptes">
+          <thead><tr id="entetes"></tr></thead>
+          <tbody id="comptes"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="message-admin" id="message" role="status"></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="conteneur">
+    <span>Administration réservée</span>
+    <span>Seule votre adresse mail est enregistrée, pour vous reconnaître.</span>
+  </div>
+</footer>
+</div>
+
+<script src="commun.js"></script>
+<script src="compte.js"></script>
+<script>
+(function () {
+  "use strict";
+  var M = window.MiniOutils, C = window.MiniCompte, $ = M.$;
+  var liste = [];
+
+  function message(texte, erreur) {
+    $("message").textContent = texte || "";
+    $("message").classList.toggle("erreur", !!erreur);
+  }
+  function dateFr(iso) { var d = M.lireDate(String(iso).slice(0, 10)); return d ? M.dateFr(d) : ""; }
+
+  function entetes() {
+    var tr = $("entetes");
+    tr.textContent = "";
+    [["Adresse mail", ""], ["Inscrit le", ""]].concat(M.outilsPro.map(function (o) { return [o.nom, "centre"]; })).forEach(function (c) {
+      var th = document.createElement("th");
+      th.textContent = c[0];
+      if (c[1]) th.className = c[1];
+      tr.appendChild(th);
+    });
+  }
+
+  function affiche() {
+    var q = $("filtre").value.trim().toLowerCase(), corps = $("comptes"), n = 0;
+    corps.textContent = "";
+    liste.forEach(function (c) {
+      if (q && c.email.toLowerCase().indexOf(q) === -1) return;
+      n++;
+      var tr = document.createElement("tr"), td = document.createElement("td");
+      td.textContent = c.email;
+      if (c.admin) { var r = document.createElement("span"); r.className = "role"; r.textContent = "Admin"; r.title = "Administrateur : accès à tous les outils PRO"; td.appendChild(r); }
+      tr.appendChild(td);
+      td = document.createElement("td");
+      td.className = "date"; td.textContent = dateFr(c.creeLe);
+      tr.appendChild(td);
+      M.outilsPro.forEach(function (o) {
+        var cell = document.createElement("td"), b = document.createElement("input");
+        cell.className = "centre";
+        b.type = "checkbox"; b.className = "bascule"; b.setAttribute("role", "switch");
+        b.checked = c.admin || c.outils.indexOf(o.cle) !== -1;
+        b.disabled = c.admin;   // un administrateur a déjà tout
+        b.setAttribute("aria-label", "Accès de " + c.email + " à " + o.nom);
+        b.addEventListener("change", function () {
+          var donne = b.checked;
+          b.disabled = true;
+          (donne ? C.donneAcces(c.id, o.cle) : C.retireAcces(c.id, o.cle)).then(function () {
+            c.outils = c.outils.filter(function (x) { return x !== o.cle; });
+            if (donne) c.outils.push(o.cle);
+            message((donne ? "Accès ouvert" : "Accès fermé") + " : " + c.email + ", " + o.nom + ".");
+          }, function (err) {
+            b.checked = !donne;
+            message("La modification n'a pas été enregistrée (" + err.message + ").", true);
+          }).then(function () { b.disabled = false; });
+        });
+        cell.appendChild(b);
+        tr.appendChild(cell);
+      });
+      corps.appendChild(tr);
+    });
+    $("compteur").textContent = n + (n > 1 ? " comptes" : " compte") + (q ? " sur " + liste.length : "");
+  }
+
+  function charge() {
+    var s = C.session();
+    $("zoneAdmin").hidden = true;
+    if (!C.configure()) { message("Les comptes ne sont pas encore ouverts."); return; }
+    if (!s) { message("Connectez-vous avec le compte administrateur pour gérer les accès."); return; }
+    message("Chargement…");
+    C.profil().then(function (p) {
+      if (!p.admin) { message("Cette page est réservée à l'administrateur."); return; }
+      return C.comptes().then(function (l) {
+        liste = l;
+        entetes();
+        affiche();
+        $("zoneAdmin").hidden = false;
+        message("");
+      });
+    }).catch(function (err) { message("Les comptes n'ont pas pu être lus (" + err.message + ").", true); });
+  }
+
+  $("filtre").addEventListener("input", affiche);
+  $("actualiser").addEventListener("click", charge);
+  charge();
+})();
+</script>
+</body>
+</html>

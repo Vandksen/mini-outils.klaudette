@@ -147,9 +147,29 @@ body { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: 1
 .entree:hover { background: rgba(248, 243, 230, .10); color: var(--on-blue); }
 .entree[aria-current="page"] { background: var(--cream); color: var(--blue); font-weight: 500; box-shadow: 0 6px 18px rgba(8, 20, 90, .25); }
 .entree[aria-current="page"] .num { color: var(--blue); }
-/* Cadenas des pages sous code, au bout de l'entrée. */
-.entree .verrou { flex: none; align-self: center; display: grid; color: var(--on-blue-muted); }
-.entree[aria-current="page"] .verrou { color: var(--blue); }
+/* Texte réservé aux lecteurs d'écran. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Pastille des outils PRO : au bout de l'entrée du menu, sur la carte de l'accueil, sur la page. */
+.pastille-pro {
+  display: inline-flex; align-items: center; height: 16px; padding: 0 6px; border-radius: 4px; flex: none; align-self: center;
+  background: var(--blue); color: var(--on-blue); font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .08em;
+  font-style: normal; white-space: nowrap; vertical-align: 2px;
+}
+.entree .pastille-pro { background: var(--cream); color: var(--blue); }
+.entree[aria-current="page"] .pastille-pro { background: var(--blue); color: var(--on-blue); }
+.eyebrow .pastille-pro { margin-left: 8px; }
+/* Outil PRO verrouillé (compte.js, verrouPro) : l'outil reste visible, flouté et hors d'atteinte,
+   derrière le cadre de connexion. */
+.zone-pro { position: relative; }
+.zone-pro.verrouillee .contenu-pro { filter: blur(3px); opacity: .7; pointer-events: none; user-select: none; }
+.verrou-pro { position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: 40px 16px; }
+.verrou-pro[hidden] { display: none; }
+.carte-compte { width: 100%; max-width: 380px; display: grid; gap: 12px; text-align: center; justify-items: center; }
+.carte-compte .eyebrow { margin: 0; }
+.carte-compte .titre-verrou { margin: 0; font-size: 16px; color: var(--ink); }
+.carte-compte .btn { width: 100%; justify-content: center; }
+.logo-compte { display: grid; place-items: center; width: 56px; height: 56px; color: var(--blue); }
+.logo-compte svg { width: 56px; height: 56px; }
 #menu .pied {
   padding: 14px 26px 20px; border-top: 1px solid rgba(248, 243, 230, .16); color: var(--on-blue-muted);
   font-family: var(--mono); font-size: 11px; line-height: 2;

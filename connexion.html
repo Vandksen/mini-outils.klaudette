@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1136DB">
+<meta name="robots" content="noindex">
+<meta name="description" content="Connexion à son compte Mini-outils par lien magique, sans mot de passe, pour utiliser les outils PRO.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-m-180.png">
+<title>Connexion — Mini-outils</title>
+<link rel="stylesheet" href="commun.css">
+<!-- Polices de tout écran, demandées dès l'en-tête plutôt qu'après la lecture du style. -->
+<link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+.page-compte .panel { max-width: 460px; margin: 28px 0 0; }
+.page-compte .carte-compte { max-width: none; text-align: left; justify-items: stretch; }
+.page-compte .logo-compte { justify-self: center; }
+.page-compte .carte-compte .eyebrow, .page-compte .titre-verrou { text-align: center; }
+.champ-mail { width: 100%; height: 44px; padding: 0 14px; font-family: var(--mono); font-size: 14px; color: var(--ink);
+              background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
+.champ-mail:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.message-compte { margin: 0; font-size: 14px; color: var(--muted); }
+.message-compte.erreur { color: var(--rouge); }
+.message-compte:empty { display: none; }
+.liste-pro { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.liste-pro li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+.liste-pro .etat-acces { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); white-space: nowrap; }
+.liste-pro li.ouvert .etat-acces { color: var(--blue); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<nav id="menu" aria-label="Outils"></nav>
+<div id="fond"></div>
+<div id="contenu">
+<div id="barre-mobile">
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <span>MINI-OUTILS</span>
+</div>
+
+<main>
+  <div class="conteneur prose page-compte">
+    <p class="eyebrow">Compte</p>
+    <h1>Connexion <em>sans mot de passe.</em></h1>
+    <p class="lead"><strong>But de la page :</strong> se connecter à son compte pour utiliser les outils PRO. Saisissez votre adresse mail : vous recevez un lien, un clic dessus et vous êtes connecté sur ce poste. Les autres outils restent libres, sans compte.</p>
+
+    <section class="panel carte-compte" id="cadre">
+      <span class="logo-compte" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor"><path id="traceLogo"/></svg></span>
+
+      <!-- Non connecté : demande du lien. -->
+      <form id="formConnexion" hidden>
+        <div class="carte-compte">
+          <p class="titre-verrou">Recevoir mon lien de connexion</p>
+          <label for="email" class="sr-only">Adresse mail</label>
+          <input id="email" class="champ-mail" type="email" autocomplete="email" inputmode="email" placeholder="prenom.nom@cabinet.fr" required>
+          <button class="btn" id="envoyer" type="submit">Recevoir le lien</button>
+        </div>
+      </form>
+
+      <!-- Connecté : le compte et ses accès. -->
+      <div id="blocCompte" hidden>
+        <div class="carte-compte">
+          <p class="titre-verrou" id="titreCompte"></p>
+          <ul class="liste-pro" id="listePro"></ul>
+          <a class="btn" id="lienAdmin" href="admin.html" hidden>Gérer les accès</a>
+          <button class="btn ghost" id="deconnexion" type="button">Se déconnecter</button>
+        </div>
+      </div>
+
+      <p class="message-compte" id="message" role="status"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="conteneur">
+    <span>Connexion par lien magique, sans mot de passe</span>
+    <span>Seule votre adresse mail est enregistrée, pour vous reconnaître.</span>
+  </div>
+</footer>
+</div>
+
+<script src="commun.js"></script>
+<script src="compte.js"></script>
+<script>
+(function () {
+  "use strict";
+  var M = window.MiniOutils, C = window.MiniCompte, $ = M.$;
+  $("traceLogo").setAttribute("d", M.TRACE_COMPTE);
+  var retour = new URLSearchParams(location.search).get("retour") || "";
+
+  function message(texte, erreur) {
+    $("message").textContent = texte || "";
+    $("message").classList.toggle("erreur", !!erreur);
+  }
+  function previentMenu() { window.dispatchEvent(new Event("mini-outils-compte")); }
+
+  // Affiche le formulaire ou le compte, selon la session du poste.
+  function affiche() {
+    var s = C.session();
+    $("formConnexion").hidden = !!s || !C.configure();
+    $("blocCompte").hidden = !s;
+    if (!C.configure()) { message("Les comptes ne sont pas encore ouverts : revenez bientôt."); return; }
+    if (!s) return;
+    $("titreCompte").textContent = s.email;
+    $("lienAdmin").hidden = !s.admin;
+    var ul = $("listePro");
+    ul.textContent = "";
+    M.outilsPro.forEach(function (o) {
+      var ok = C.aAcces(o.cle), li = document.createElement("li"), a = document.createElement("a"), e = document.createElement("span");
+      li.className = ok ? "ouvert" : "";
+      a.href = o.fichier; a.textContent = o.nom;
+      e.className = "etat-acces"; e.textContent = ok ? "Accès ouvert" : "Pas d'accès";
+      li.append(a, e);
+      ul.appendChild(li);
+    });
+  }
+
+  $("formConnexion").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("email").value.trim();
+    if (!email) return;
+    $("envoyer").disabled = true;
+    message("Envoi du lien…");
+    C.demandeLien(email, retour).then(function () {
+      message("Lien envoyé à " + email + ". Ouvrez le mail sur ce poste et cliquez sur le lien : il est valable une heure. Pensez à regarder dans les indésirables.");
+    }, function (err) {
+      var attente = err.statut === 429;
+      message(attente ? "Trop de demandes : patientez une minute avant de redemander un lien." : "Le lien n'a pas pu être envoyé (" + err.message + ").", true);
+    }).then(function () { $("envoyer").disabled = false; });
+  });
+
+  $("deconnexion").addEventListener("click", function () {
+    C.deconnecte().then(function () { previentMenu(); message("Vous êtes déconnecté."); affiche(); });
+  });
+
+  // Retour du lien magique, sinon session déjà ouverte : on relit les accès.
+  affiche();
+  C.retourLien().then(function (s) {
+    if (s) {
+      previentMenu();
+      var page = C.retourPrevu();
+      if (page) { location.replace(page); return; }
+      message("Vous êtes connecté.");
+      affiche();
+    } else if (C.session() && C.configure()) {
+      return C.profil().then(affiche, function () { previentMenu(); affiche(); });
+    }
+  }, function (err) { message(err.message, true); affiche(); });
+})();
+</script>
+</body>
+</html>

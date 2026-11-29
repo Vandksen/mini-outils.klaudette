@@ -180,7 +180,7 @@ body { display: grid; grid-template-columns: 276px minmax(0, 1fr); min-height: 1
 #menu:has(.pile-zone:not([hidden])) .pied > span:not(#installer-info) { display: none; }
 #menu:has(.pile-zone:not([hidden])) .pied #installer { margin-bottom: 0; }
 #menu:has(.pile-zone:not([hidden])) .pied:has(#installer[hidden]):has(.compte-pied[hidden]) { display: none; }
-/* Compte connecté, en tête du pied : son adresse, coupée si elle est trop longue. */
+/* Compte connecté, en tête du pied : le mot « Connecté », avec l'adresse au survol. */
 /* Un trait, sur toute la largeur du menu comme celui du haut du pied, le sépare de la suite. */
 #menu .pied .compte-pied { margin: 0 -26px 14px; padding: 0 26px 14px; border-bottom: 1px solid rgba(248, 243, 230, .16); line-height: 1.7; }
 #menu .pied .compte-pied[hidden] { display: none; }

@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.38.0";
+  var VERSION = "1.38.1";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -282,7 +282,8 @@ window.MiniOutils = (function () {
       // Écritures empilées depuis les outils : bloc au-dessus du bouton d'installation (voir majPile).
       '<div class="pile-zone" id="pile-zone" hidden></div>' +
       '<div class="pied">' +
-      // Compte connecté sur ce poste : son adresse, qui mène à la page du compte (voir majCompte).
+      // Compte connecté sur ce poste : le mot « Connecté », qui mène à la page du compte et
+      // donne l'adresse au survol (voir majCompte).
       '<div class="compte-pied" id="compte-pied" hidden><a class="compte-email" id="compte-email" href="connexion.html"></a></div>' +
       '<button id="installer" type="button">Installer l’application</button>' +
       '<span id="installer-info" role="status" hidden></span>' +
@@ -299,8 +300,8 @@ window.MiniOutils = (function () {
       a.querySelector(".lib").textContent = c ? "Mon compte" : "Connexion";
       a.title = c ? "Mon compte : " + c.email : "Connexion";
       $("compte-pied").hidden = !c;
-      $("compte-email").textContent = c ? c.email : "";
-      $("compte-email").title = c ? "Mon compte : " + c.email : "";
+      $("compte-email").textContent = c ? "Connecté" : "";
+      $("compte-email").title = c ? c.email : "";
     };
     majCompte();
     window.addEventListener("storage", function (e) { if (e.key === "mini-outils-compte") majCompte(); });

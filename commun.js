@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.36.1";
+  var VERSION = "1.36.2";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -1486,12 +1486,12 @@ window.MiniOutils = (function () {
   }
 
   // Sur téléphone, à l'arrivée sur le site : une page bleue en plein écran prévient que le site
-  // s'utilise surtout sur ordinateur ; le bouton blanc la referme. Affichée une fois par visite
-  // (sessionStorage : elle ne revient pas d'une page à l'autre, mais à la visite suivante).
+  // s'utilise surtout sur ordinateur ; le bouton blanc la referme. Affichée une seule fois
+  // par appareil (localStorage : elle ne revient ni d'une page à l'autre ni aux visites suivantes).
   // C'est le CSS (écran de 820 px de large au plus) qui l'affiche : rien sur ordinateur.
   function avisMobile() {
     var CLE = "mini-outils-avis-mobile";
-    try { if (sessionStorage.getItem(CLE)) return; } catch (e) { /* stockage indisponible : on affiche */ }
+    try { if (localStorage.getItem(CLE)) return; } catch (e) { /* stockage indisponible : on affiche */ }
     var racine = document.documentElement;
     var avis = document.createElement("div");
     avis.id = "avis-mobile";
@@ -1507,7 +1507,7 @@ window.MiniOutils = (function () {
       '<button type="button" class="btn grand">J’ai compris, accéder au site</button>' +
       "</div>";
     avis.querySelector("button").addEventListener("click", function () {
-      try { sessionStorage.setItem(CLE, "1"); } catch (e) { /* rien */ }
+      try { localStorage.setItem(CLE, "1"); } catch (e) { /* rien */ }
       racine.classList.remove("avis-mobile-ouvert");
       avis.remove();
     });

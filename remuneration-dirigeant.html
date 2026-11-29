@@ -44,7 +44,8 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
           font-family: var(--mono); font-size: 11.7px; line-height: 1.55; color: var(--on-blue); background: var(--blue);
           box-shadow: 0 8px 24px rgba(17, 54, 219, .25); pointer-events: none; }
 #calcul[hidden] { display: none; }
-#tModes td[data-calcul] { cursor: default; }
+#tModes td[data-calcul] { cursor: copy; }
+#calcul .aide-copie { display: block; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(248, 243, 230, .3); font-family: var(--sans); opacity: .85; }
 #tModes tr.groupe td { padding: 7px 10px; background: var(--chip); color: var(--muted); font-size: .78em; font-weight: 700;
                        letter-spacing: .08em; text-transform: uppercase; border-bottom: 0; }
 #tModes tr.resultat-ligne td { background: rgba(17, 54, 219, .10); color: var(--blue); font-weight: 700; border-bottom-color: var(--blue); }
@@ -264,7 +265,7 @@ body.sans-defilement { overflow: hidden; }
   window.addEventListener("scroll", cacheBulle, true);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") cacheBulle(); });
 
-  function ligne(corps, cellules, classe, colonneForte, info, calculs) {
+  function ligne(corps, cellules, classe, colonneForte, info, calculs, titres) {
     var tr = document.createElement("tr");
     if (classe) tr.className = classe;
     cellules.forEach(function (t, k) {
@@ -276,6 +277,7 @@ body.sans-defilement { overflow: hidden; }
         m.textContent = t;
         td.appendChild(m);
         td.setAttribute("data-calcul", calculs[k]);
+        td.setAttribute("data-titre", cellules[0] + " (" + titres[k] + ") : " + t);
       } else td.textContent = t;
       if (!k && info) td.appendChild(boutonInfo(info));
       tr.appendChild(td);
@@ -287,12 +289,41 @@ body.sans-defilement { overflow: hidden; }
   function montreCalcul(td) {
     var c = $("calcul"), r = (td.querySelector(".montant") || td).getBoundingClientRect();
     c.textContent = td.getAttribute("data-calcul");
+    var aide = document.createElement("span");             // un clic sur le montant copie le calcul
+    aide.className = "aide-copie";
+    aide.textContent = td === calculCopie ? "Calcul copié" : td === copieRefusee ? "Copie impossible dans ce navigateur" : "Cliquer sur le montant pour copier ce calcul";
+    c.appendChild(aide);
     c.hidden = false;
     var l = c.offsetWidth, h = c.offsetHeight;
     c.style.left = Math.max(8, Math.min(r.right - l, window.innerWidth - l - 8)) + "px";
     c.style.top = (r.bottom + 5 + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 5) : r.bottom + 5) + "px";
   }
-  function cacheCalcul() { $("calcul").hidden = true; }
+  function cacheCalcul() { $("calcul").hidden = true; calculCopie = null; copieRefusee = null; }
+  // Clic sur un montant : son calcul part dans le presse-papiers, précédé de la ligne et de la colonne.
+  // Si le navigateur refuse l'accès direct au presse-papiers, la copie passe par une zone de texte.
+  var calculCopie = null, copieRefusee = null;
+  $("tModes").addEventListener("click", function (e) {
+    var td = e.target.closest ? e.target.closest("td[data-calcul]") : null;
+    if (!td) return;
+    var texte = td.getAttribute("data-titre") + "\n" + td.getAttribute("data-calcul");
+    var fait = function (reussi) {
+      calculCopie = reussi ? td : null;
+      copieRefusee = reussi ? null : td;
+      montreCalcul(td);
+    };
+    var secours = function () {
+      var ta = document.createElement("textarea"), reussi = false;
+      ta.value = texte;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { reussi = document.execCommand("copy"); } catch (err) { reussi = false; }
+      document.body.removeChild(ta);
+      fait(reussi);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { fait(true); }, secours);
+    else secours();
+  });
   $("tModes").addEventListener("mouseover", function (e) {
     var td = e.target.closest ? e.target.closest("td[data-calcul]") : null;
     if (td) montreCalcul(td); else cacheCalcul();
@@ -478,7 +509,8 @@ body.sans-defilement { overflow: hidden; }
           return;
         }
         var cellules = [typeof l[0] === "function" ? l[0](p) : l[0]].concat(colonnes.map(function (c) { return l[1](c.s, p); }));
-        ligne($("tModes"), cellules, l[2], forte, l[3], l[4] ? [""].concat(colonnes.map(function (c) { return l[4](c.s, p); })) : null);
+        ligne($("tModes"), cellules, l[2], forte, l[3], l[4] ? [""].concat(colonnes.map(function (c) { return l[4](c.s, p); })) : null,
+              [""].concat(colonnes.map(function (c) { return c.nom; })));
         texte.push(cellules.map(function (t, k) { return k ? t.replace(/\s/g, "") : t; }).join(TAB));
       });
       copie = texte.join("\r\n");

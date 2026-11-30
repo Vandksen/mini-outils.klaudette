@@ -338,7 +338,7 @@ body.sans-defilement { overflow: hidden; }
   window.addEventListener("scroll", cacheBulle, true);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") cacheBulle(); });
 
-  function ligne(corps, cellules, classe, colonneForte, info, calculs, titres) {
+  function ligne(corps, cellules, classe, colonneForte, info, calculs, titres, rang) {
     var tr = document.createElement("tr");
     if (classe) tr.className = classe;
     cellules.forEach(function (t, k) {
@@ -350,7 +350,10 @@ body.sans-defilement { overflow: hidden; }
         m.textContent = t;
         td.appendChild(m);
         td.setAttribute("data-calcul", calculs[k]);
-        td.setAttribute("data-titre", cellules[0] + " (" + titres[k] + ") : " + t);
+        // Numéro de la note : le numéro de la colonne, puis celui de la ligne sur deux chiffres (101, 102… 201…).
+        var numero = k + (rang < 10 ? "0" : "") + rang;
+        td.setAttribute("data-numero", numero);
+        td.setAttribute("data-titre", numero + " — " + cellules[0] + " (" + titres[k] + ") : " + t);
       } else td.textContent = t;
       if (!k && info) td.appendChild(boutonInfo(info));
       tr.appendChild(td);
@@ -363,7 +366,7 @@ body.sans-defilement { overflow: hidden; }
   var ICONE_FAIT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>';
   function montreCalcul(td) {
     var c = $("calcul"), r = (td.querySelector(".montant") || td).getBoundingClientRect();
-    c.textContent = td.getAttribute("data-calcul");
+    c.textContent = "Note " + td.getAttribute("data-numero") + "\n" + td.getAttribute("data-calcul");
     var aide = document.createElement("span");             // un clic sur le montant copie le calcul
     aide.className = "aide-copie";
     aide.innerHTML = td === calculCopie ? ICONE_FAIT : ICONE_COPIE;       // icône « copier », puis coche une fois copié
@@ -922,7 +925,7 @@ body.sans-defilement { overflow: hidden; }
         tete.appendChild(th);
       });
       $("tTete").appendChild(tete);
-      var texte = [[""].concat(colonnes.map(function (c) { return c.nom; })).join(TAB)];
+      var texte = [[""].concat(colonnes.map(function (c) { return c.nom; })).join(TAB)], rang = 0;
       LIGNES.forEach(function (l) {
         if (typeof l === "string") {                       // bandeau de groupe, sur toute la largeur
           var tr = document.createElement("tr"), td = document.createElement("td");
@@ -933,10 +936,11 @@ body.sans-defilement { overflow: hidden; }
           $("tModes").appendChild(tr);
           return;
         }
+        if (l[4]) rang++;                                  // une ligne masquée garde son numéro : la numérotation ne bouge pas
         if (l[5] && !l[5](p)) return;
         var cellules = [typeof l[0] === "function" ? l[0](p) : l[0]].concat(colonnes.map(function (c) { return l[1](c.s, p); }));
         ligne($("tModes"), cellules, l[2], forte, l[3], l[4] ? [""].concat(colonnes.map(function (c) { return l[4](c.s, p); })) : null,
-              [""].concat(colonnes.map(function (c) { return c.nom; })));
+              [""].concat(colonnes.map(function (c) { return c.nom; })), rang);
         texte.push(cellules.map(function (t, k) { return k ? t.replace(/\s/g, "") : t; }).join(TAB));
       });
       copie = texte.join("\r\n");

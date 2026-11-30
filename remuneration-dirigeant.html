@@ -593,10 +593,10 @@ body.sans-defilement { overflow: hidden; }
     ["dont liées aux dividendes", function (s) { return M.affiche(s.cotisationsDividendes); }, "sous",
      "En SARL, la part des dividendes du gérant majoritaire qui dépasse 10 % du capital, des primes et du compte courant supporte les cotisations sociales " +
      "à la place des prélèvements sociaux. La ligne donne le supplément de cotisations que ces dividendes entraînent. En SAS, les dividendes n'en supportent pas.", CALCULS.liees],
-    ["en % de la rémunération nette", function (s) { var n = s.cout - cotisRem(s); return n > 0 ? pct(cotisRem(s) * 10000 / n) : "—"; }, "sous",
+    ["en % de la rémunération nette", function (s) { var n = s.cout - cotisRem(s); return n > 0 ? Math.round(cotisRem(s) * 100 / n) + " %" : "—"; }, "sous",
      "Poids des cotisations sur la rémunération : ce qu'il faut verser de cotisations pour 100 € de rémunération nette. " +
      "En SAS, parts patronale et salariale réunies. En SARL, hors supplément lié aux dividendes.", CALCULS.tauxRem],
-    ["en % du dividende brut", function (s) { return s.dividende ? pct(s.cotisationsDividendes * 10000 / s.dividende) : "—"; }, "sous",
+    ["en % du dividende brut", function (s) { return s.dividende ? Math.round(s.cotisationsDividendes * 100 / s.dividende) + " %" : "—"; }, "sous",
      "Poids des cotisations sociales sur le dividende. Il est nul en SAS, et en SARL tant que le dividende reste sous le seuil de 10 %. " +
      "Les prélèvements sociaux, comptés plus bas, ne sont pas des cotisations.", CALCULS.tauxDiv],
     [function (p) { return "Impôt sur les sociétés — " + (p.isReduit ? pct(BA.is.reduit) + " puis " : "") + pct(BA.is.normal); }, function (s) { return M.affiche(s.is); }, "",
@@ -613,7 +613,7 @@ body.sans-defilement { overflow: hidden; }
      "Bénéfice après impôt sur les sociétés qui n'a pas besoin d'être distribué pour atteindre le revenu visé. Il reste disponible pour la société ; " +
      "s'il est distribué plus tard, il supportera l'impôt et les prélèvements sociaux des dividendes à ce moment-là.", CALCULS.reserve,
      function (p) { return !!p.cible; }],
-    ["Prélevé", function (s) { return pct(s.preleve); }, "",
+    ["Prélevé", function (s) { return Math.round(s.preleve / 100) + " %"; }, "",
      "Cotisations, impôt sur les sociétés, prélèvements sociaux et impôt sur le revenu, rapportés à la somme consacrée au dirigeant.", CALCULS.preleve],
     "Droits acquis sur l'année, estimation",
     ["Trimestres de retraite validés", function (s) { return String(s.droits.trimestres); }, "",

@@ -610,6 +610,26 @@ body.sans-defilement { overflow: hidden; }
      "Hors prévoyance facultative.", CALCULS.ij]
   ];
 
+  // Explication de chaque scénario, dans une bulle d'info sur le titre de sa colonne.
+  function infoScenario(s, p) {
+    if (s.strategie === "net") {
+      return p.cible ? "Borne basse : la répartition qui fournit le revenu visé en laissant le plus dans la société, sans tenir compte des droits acquis. " +
+                       "Elle peut ne valider aucun trimestre de retraite."
+                     : "Borne basse : la répartition qui laisse le plus au dirigeant cette année, sans tenir compte des droits acquis. " +
+                       "Elle peut ne valider aucun trimestre de retraite.";
+    }
+    if (s.strategie === "trimestres") {
+      return "La répartition la plus favorable parmi celles qui valident quatre trimestres de retraite dans l'année. " +
+             "Un trimestre est validé par tranche de " + M.affiche(BA.droits.heuresTrimestre * BA.smic) + " € de revenu cotisé. " +
+             "C'est le scénario retenu par défaut quand il est atteignable.";
+    }
+    return "Protection maximale : la rémunération est fixée au niveau où le revenu cotisé atteint le plafond de la sécurité sociale (" +
+           M.affiche(BA.pass).replace(/,00$/, "") + " € en " + BA.annee + "), pas au-delà. " +
+           "C'est là que les droits de base cessent de progresser : la pension de base est calculée dans la limite du plafond, " +
+           "les indemnités journalières du gérant de SARL aussi. Au-dessus, la rémunération n'achète plus que des points de retraite complémentaire. " +
+           "La recommandation dit ce que ce scénario coûte en plus, la pension qu'il rapporte en plus, et le nombre d'années de retraite pour retrouver la mise.";
+  }
+
   // Conclusion rédigée : ce qu'il faut faire, puis pourquoi. Une phrase par élément.
   function conclusion(e, p, formes, retenu) {
     var l = [], E = function (c) { return M.affiche(c) + " Euros"; };
@@ -880,6 +900,7 @@ body.sans-defilement { overflow: hidden; }
         var th = document.createElement("th");
         th.textContent = t;
         th.className = (k ? "droite" : "") + (k === forte ? " meilleur" : "");
+        if (k) th.appendChild(boutonInfo(infoScenario(colonnes[k - 1].s, p)));
         tete.appendChild(th);
       });
       $("tTete").appendChild(tete);

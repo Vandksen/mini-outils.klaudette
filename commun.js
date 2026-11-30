@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.42.9";
+  var VERSION = "1.42.10";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -90,16 +90,16 @@ window.MiniOutils = (function () {
     "........................",
     "........................",
     "........................",
-    "...1111........1111.....",
-    "...1111........1111.....",
-    "...111111....11111133...",
-    "...111111....11111133...",
+    "...11111......11111.....",
+    "...111111....111111.....",
+    "...1111111..111111133...",
     "...111111111111111133...",
-    "...111111111111111133...",
+    "...111131111113111133...",
     "...111133111133111133...",
-    "...111133111133111133...",
+    "...111133.11333111133...",
     "...111133..3333111133...",
-    "...111133..3333111133...",
+    "...111133...33.111133...",
+    "...111133......111133...",
     "...111133......111133...",
     "...111133......111133...",
     "...111133......111133...",
@@ -146,16 +146,45 @@ window.MiniOutils = (function () {
     S: [".1111.", "11..11", "11....", ".1111.", "....11", "11..11", ".1111."]
   };
   var PENTE = [2, 2, 1, 1, 1, 0, 0];
+  // Le « M » est dessiné sur une trame deux fois plus fine (demi-cases, 16 × 14) : son centre est un
+  // vrai « V », deux diagonales qui descendent des montants et se rejoignent. Il garde la largeur
+  // de 8 cases de LETTRES.M, qui ne sert plus qu'à l'espacement. Le même dessin, avec son ombre,
+  // fait l'icône du site (PIXELS).
+  var M_DEMI = [
+    "11111......11111",
+    "111111....111111",
+    "1111111..1111111",
+    "1111111111111111",
+    "1111.111111.1111",
+    "1111..1111..1111",
+    "1111...11...1111",
+    "1111........1111",
+    "1111........1111",
+    "1111........1111",
+    "1111........1111",
+    "1111........1111",
+    "1111........1111",
+    "1111........1111"
+  ];
+  // Tracé d'une lettre posée à la case x0, penchée ou non, en coordonnées de cases.
+  function traceLettre(lettre, x0, incline) {
+    var demi = lettre === "M", dessin = demi ? M_DEMI : LETTRES[lettre], pas = demi ? 0.5 : 1, trace = "";
+    dessin.forEach(function (ligne, y) {
+      var pente = incline ? PENTE[Math.floor(y * pas)] : 0;
+      for (var x = 0; x < ligne.length; x++) {
+        if (ligne[x] !== "1") continue;
+        var f = x; while (f < ligne.length && ligne[f] === "1") f++;
+        trace += "M" + (x0 + x * pas + pente) + " " + y * pas + "h" + (f - x) * pas + "v" + pas + "h-" + (f - x) * pas + "z";
+        x = f;
+      }
+    });
+    return trace;
+  }
   function motPixel(droit, penche, couleur, ombre) {
     var trace = "", x0 = 0;
     (droit + penche).split("").forEach(function (lettre, i) {
-      var dessin = LETTRES[lettre], incline = i >= droit.length;
-      dessin.forEach(function (ligne, y) {
-        for (var x = 0; x < ligne.length; x++) {
-          if (ligne[x] === "1") trace += "M" + (x0 + x + (incline ? PENTE[y] : 0)) + " " + y + "h1v1h-1z";
-        }
-      });
-      x0 += dessin[0].length + 1;
+      trace += traceLettre(lettre, x0, i >= droit.length);
+      x0 += LETTRES[lettre][0].length + 1;
     });
     var l = x0 + 2, h = 8;
     return '<svg class="mot" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + l + ' ' + h + '" width="' + l * 2 + '" height="' + h * 2 +
@@ -163,28 +192,11 @@ window.MiniOutils = (function () {
       '<path fill="' + couleur + '" d="' + trace + '"/></svg>';
   }
   var MOT_LOGO = motPixel("MINI-", "OUTILS", "#ffffff", "#0A1F8C");
-  // Le « M » seul, pour le menu replié en bande étroite (voir replieMenu). Affiché plus grand que
-  // dans le nom, il est dessiné sur une trame deux fois plus fine (demi-cases) : son centre est
-  // un vrai « V », deux diagonales qui descendent des montants et se rejoignent à mi-hauteur,
-  // au lieu de la barre pleine et de l'encoche du « M » du nom.
+  // Le « M » seul, pour le menu replié en bande étroite (voir replieMenu) : le même que dans le nom.
   var LETTRE_LOGO = (function (couleur, ombre) {
-    var trace = "", L = 18, H = 14;
-    for (var y = 0; y < H; y++) {
-      var ligne = [];
-      for (var x = 0; x < L; x++) {
-        var montant = x < 4 || x >= L - 4;
-        var diagonale = y < 7 && ((x >= y + 1 && x <= y + 4) || (x >= 13 - y && x <= 16 - y));
-        ligne.push(montant || diagonale || (y === 7 && x >= 8 && x <= 9));
-      }
-      for (var d = 0; d < L; d++) {
-        if (!ligne[d]) continue;
-        var f = d; while (f < L && ligne[f]) f++;
-        trace += "M" + d + " " + y + "h" + (f - d) + "v1h-" + (f - d) + "z";
-        d = f;
-      }
-    }
-    return '<svg class="mot lettre-m" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (L + 2) + ' ' + (H + 2) + '" width="40" height="32" ' +
-      'shape-rendering="crispEdges" aria-hidden="true"><path fill="' + ombre + '" transform="translate(2 2)" d="' + trace + '"/>' +
+    var trace = traceLettre("M", 0, false);
+    return '<svg class="mot lettre-m" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 8" width="36" height="32" ' +
+      'shape-rendering="crispEdges" aria-hidden="true"><path fill="' + ombre + '" transform="translate(1 1)" d="' + trace + '"/>' +
       '<path fill="' + couleur + '" d="' + trace + '"/></svg>';
   })("#ffffff", "#0A1F8C");
   // Le même nom en bleu, pour la barre du haut sur petit écran (fond crème).

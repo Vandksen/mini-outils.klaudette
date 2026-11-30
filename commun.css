@@ -73,8 +73,8 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 }
 #menu :focus-visible { outline: 2px solid var(--on-blue); outline-offset: 2px; }
 /* Ordinateur : bouton à droite de la recherche du menu, qui le replie en une bande étroite (replieMenu,
-   commun.js) ; il y reste seul, pour le rouvrir. Sur téléphone, le menu est un volet : pas de bouton. */
-#replier-menu { display: none; }
+   commun.js) ; il y reste, sous le « M » du logo, pour le rouvrir. Sur téléphone, le menu est un volet : pas de bouton. */
+#replier-menu, .logo svg.lettre-m { display: none; }
 @media (min-width: 821px) {
   #replier-menu {
     display: grid; place-items: center; position: absolute; z-index: 2; top: 75px; right: 14px; width: 32px; height: 32px; padding: 0;
@@ -85,8 +85,12 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   #menu #recherche-menu:placeholder-shown { padding-left: 8px; padding-right: 8px; }
   #menu .effacer-recherche { margin-right: 32px; }
   body.menu-replie { --menu: 52px; }
-  body.menu-replie #replier-menu { top: 12px; right: 10px; }
-  body.menu-replie #menu > :not(#replier-menu) { display: none !important; }
+  /* Bande étroite : le « M » du logo (lien vers l'accueil) en haut, le bouton dessous. */
+  body.menu-replie #replier-menu { top: 58px; right: 10px; }
+  body.menu-replie #menu > :not(#replier-menu):not(.logo) { display: none !important; }
+  body.menu-replie .logo { padding: 20px 0 0; }
+  body.menu-replie .logo svg.mot:not(.lettre-m), body.menu-replie .logo .beta { display: none; }
+  body.menu-replie .logo svg.lettre-m { display: block; }
 }
 .logo {
   display: flex; align-items: center; justify-content: center; gap: 10px; padding: 26px 26px 23px;

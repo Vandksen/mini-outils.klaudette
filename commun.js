@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.42.8";
+  var VERSION = "1.42.9";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -163,6 +163,8 @@ window.MiniOutils = (function () {
       '<path fill="' + couleur + '" d="' + trace + '"/></svg>';
   }
   var MOT_LOGO = motPixel("MINI-", "OUTILS", "#ffffff", "#0A1F8C");
+  // Le « M » seul, pour le menu replié en bande étroite (voir replieMenu).
+  var LETTRE_LOGO = motPixel("M", "", "#ffffff", "#0A1F8C").replace('class="mot"', 'class="mot lettre-m"');
   // Le même nom en bleu, pour la barre du haut sur petit écran (fond crème).
   var MOT_LOGO_BLEU = motPixel("MINI-", "OUTILS", "#1136DB", "#9BB0FF");
   // Barre du haut et volet du menu sur petit écran : trois traits pour ouvrir, une croix pour fermer.
@@ -246,7 +248,7 @@ window.MiniOutils = (function () {
       '<button type="button" id="fermer-menu" aria-label="Fermer le menu" title="Fermer le menu">' + ICONE_FERMER + '</button>' +
       // Ordinateur : bouton qui replie le menu en une bande étroite, où il reste seul pour le rouvrir.
       '<button type="button" id="replier-menu" aria-controls="menu">' + ICONE_REPLIER + '</button>' +
-      '<a class="logo" href="index.html" title="Accueil" aria-label="Mini-outils, version bêta, accueil"><span class="logo-mot">' + MOT_LOGO + BETA + '</span></a>' +
+      '<a class="logo" href="index.html" title="Accueil" aria-label="Mini-outils, version bêta, accueil"><span class="logo-mot">' + MOT_LOGO + LETTRE_LOGO + BETA + '</span></a>' +
       '<div class="recherche-menu"><input id="recherche-menu" type="search" autocomplete="off" spellcheck="false" ' +
       'placeholder="Chercher un outil en cliquant ' + RACCOURCI + '" aria-label="Rechercher un outil dans le menu" aria-keyshortcuts="Control+F Meta+F" title="Ctrl+F ou ⌘F">' +
       '<button type="button" id="effacer-recherche" class="effacer-recherche" aria-label="Annuler la recherche" title="Annuler la recherche" hidden>' +
@@ -328,7 +330,7 @@ window.MiniOutils = (function () {
     window.addEventListener("mini-outils-compte", majCompte);
     majPile(false);
     // Menu replié sur ordinateur (classe « menu-replie » : le CSS n'en garde qu'une bande étroite
-    // avec ce bouton). Le choix est gardé sur ce poste et repris sur toutes les pages.
+    // avec le « M » du logo et ce bouton). Le choix est gardé sur ce poste et repris sur toutes les pages.
     var CLE_REPLIE = "mini-outils-menu-replie", boutonReplier = $("replier-menu");
     replieMenu = function (etat, memorise) {
       document.body.classList.toggle("menu-replie", etat);

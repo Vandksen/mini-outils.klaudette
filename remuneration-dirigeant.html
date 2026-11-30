@@ -570,7 +570,10 @@ body.sans-defilement { overflow: hidden; }
     ij: function (s) {
       var d = s.droits, D = BA.droits;
       if (s.forme === "sarl") {
-        return d.ij ? "Revenu cotisé, plafonné : " + a(Math.min(s.assiette, BA.pass)) + " / " + D.ijTns.diviseur + " = " + a(d.ij) + " par jour"
+        return d.ij ? "Revenu cotisé, dans la limite du plafond de la sécurité sociale (PASS : " + a(BA.pass) + ") : " +
+                      a(Math.min(s.assiette, BA.pass)) + " / " + D.ijTns.diviseur + " = " + a(d.ij) + " par jour\n" +
+                      "L'indemnité journalière d'un indépendant vaut 1/" + D.ijTns.diviseur + " du revenu annuel cotisé, soit la moitié du revenu d'une journée (" +
+                      D.ijTns.diviseur + " = 2 × 365 jours)."
                     : "Revenu cotisé " + a(s.assiette) + " inférieur à " + a(D.ijTns.seuil) + " : pas d'indemnité";
       }
       var ouverture = D.ijSalarie.heuresOuverture * BA.smic, plafond = Math.round(D.ijSalarie.plafondSmic / 100 * BA.smicActuel * D.ijSalarie.heuresMois);

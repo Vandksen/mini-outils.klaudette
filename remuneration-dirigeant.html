@@ -37,9 +37,9 @@ table.modes th:first-child { width: 26%; }
 table.modes td { white-space: normal; }
 table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wrap: break-word; }
 #tModes td { border-bottom: 1px solid var(--line); }
-/* Lignes hautes : sous chaque montant, la place de son calcul, écrit en petit et montré au survol
-   du montant. Le calcul s'étend vers la gauche, par-dessus la place vide des cellules voisines. */
-#tModes tr:not(.groupe) td { position: relative; padding-top: 12px; padding-bottom: 26px; vertical-align: top; }
+/* Lignes serrées : le calcul d'un montant s'affiche dans un encadré flottant, au survol, et ne
+   demande plus de place sous le montant. */
+#tModes tr:not(.groupe) td { position: relative; padding-top: 6px; padding-bottom: 6px; vertical-align: top; }
 #calcul { position: fixed; z-index: 190; max-width: min(620px, 92vw); padding: 8px 12px; border-radius: 8px; white-space: pre-line; text-align: left;
           font-family: var(--mono); font-size: 11.7px; line-height: 1.55; color: var(--on-blue); background: var(--blue);
           box-shadow: 0 8px 24px rgba(17, 54, 219, .25); pointer-events: none; }
@@ -47,7 +47,7 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
 #tModes td[data-calcul] { cursor: copy; }
 #calcul .aide-copie svg { width: 14px; height: 14px; flex: none; fill: currentColor; }
 #calcul .aide-copie { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(248, 243, 230, .3); font-family: var(--sans); opacity: .85; }
-#tModes tr.groupe td { padding: 7px 10px; background: var(--chip); color: var(--muted); font-size: .78em; font-weight: 700;
+#tModes tr.groupe td { padding: 5px 10px; background: var(--chip); color: var(--muted); font-size: .78em; font-weight: 700;
                        letter-spacing: .08em; text-transform: uppercase; border-bottom: 0; }
 #tModes tr.resultat-ligne td { background: rgba(17, 54, 219, .10); color: var(--blue); font-weight: 700; border-bottom-color: var(--blue); }
 #tModes tr.resultat-ligne td:first-child, #tModes tr.sous td:first-child { padding-left: 10px; }
@@ -65,7 +65,7 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
 .panel.plein-ecran { position: fixed; inset: 0; z-index: 100; margin: 0; border-radius: 0; overflow: auto; padding: 32px clamp(20px, 5vw, 72px); }
 .panel.plein-ecran table { font-size: 1.25em; }
 .panel.plein-ecran th { padding-top: 14px; padding-bottom: 14px; }
-.panel.plein-ecran #tModes tr:not(.groupe) td { padding-top: 16px; padding-bottom: 32px; }
+.panel.plein-ecran #tModes tr:not(.groupe) td { padding-top: 9px; padding-bottom: 9px; }
 body.sans-defilement { overflow: hidden; }
 /* Recommandation : ce que désigne le grand chiffre, puis la conclusion rédigée. */
 .sous-resultat { margin: 10px 0 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }

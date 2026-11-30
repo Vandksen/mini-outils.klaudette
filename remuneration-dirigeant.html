@@ -63,8 +63,14 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
 .info { display: inline-flex; vertical-align: -3px; margin-left: 6px; padding: 0; border: 0; background: none; color: var(--blue); cursor: help; }
 .info svg { width: 16px; height: 16px; fill: currentColor; }
 .info:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 50%; }
-#bulle { position: fixed; z-index: 200; max-width: 400px; white-space: pre-line; padding: 12px 14px; border-radius: 10px; background: var(--blue); color: var(--on-blue); font-family: var(--sans);
-         font-size: 14px; line-height: 1.5; box-shadow: 0 8px 24px rgba(17, 54, 219, .25); }
+/* Même aspect que la note de calcul : encadré clair, repère bleu à gauche, titre en gras, texte dessous. */
+#bulle { position: fixed; z-index: 200; max-width: min(460px, 92vw); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px;
+         padding: 12px 18px 12px 14px; border-radius: 10px; text-align: left; background: var(--paper); color: var(--ink);
+         border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(27, 36, 80, .18); }
+#bulle .numero { display: flex; height: 22px; align-items: center; color: var(--blue); }
+#bulle .numero svg { width: 18px; height: 18px; fill: currentColor; }
+#bulle .libelle { font-family: var(--sans); font-size: 15px; font-weight: 700; line-height: 22px; }
+#bulle .detail { grid-column: 2; font-family: var(--sans); font-size: 13.5px; line-height: 1.5; color: var(--muted); white-space: pre-line; }
 #bulle[hidden] { display: none; }
 /* Panneau de comparaison en plein écran : il recouvre le menu et la page, le tableau prend la place. */
 .panel.plein-ecran { position: fixed; inset: 0; z-index: 100; margin: 0; border-radius: 0; overflow: auto; padding: 32px clamp(20px, 5vw, 72px); }
@@ -89,10 +95,10 @@ body.sans-defilement { overflow: hidden; }
 .legende { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 10px; padding: 0; list-style: none; font-size: 13px; color: var(--ink); }
 .legende li { display: flex; align-items: center; gap: 6px; }
 .legende svg { flex: none; }
-#infoCourbe { position: absolute; z-index: 5; min-width: 190px; max-width: 280px; padding: 9px 12px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line);
-              box-shadow: 0 8px 24px rgba(27, 36, 80, .14); font-size: 13px; line-height: 1.5; color: var(--ink); pointer-events: none; }
+#infoCourbe { position: absolute; z-index: 5; min-width: 190px; max-width: 280px; padding: 12px 16px 12px 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line);
+              box-shadow: 0 10px 28px rgba(27, 36, 80, .18); font-size: 13px; line-height: 1.5; color: var(--ink); pointer-events: none; }
 #infoCourbe[hidden] { display: none; }
-#infoCourbe strong { display: block; font-family: var(--mono); font-weight: 500; }
+#infoCourbe strong { display: block; margin-bottom: 4px; font-family: var(--sans); font-size: 15px; font-weight: 700; }
 #infoCourbe .rang { display: flex; align-items: center; gap: 6px; }
 #infoCourbe .rang span:last-child { margin-left: auto; font-family: var(--mono); }
 #infoCourbe .puce, .seuils .puce { flex: none; width: 10px; height: 10px; border-radius: 50%; }
@@ -312,7 +318,15 @@ body.sans-defilement { overflow: hidden; }
   function montreBulle(bouton) {
     clearTimeout(fermeture);
     var b = $("bulle"), r = bouton.getBoundingClientRect();
-    b.textContent = bouton.getAttribute("data-info");
+    b.textContent = "";
+    var repere = document.createElement("span"), titre = document.createElement("span"), texte = document.createElement("span");
+    repere.className = "numero";
+    repere.innerHTML = ICONE_INFO;
+    titre.className = "libelle";
+    titre.textContent = bouton.getAttribute("data-titre");
+    texte.className = "detail";
+    texte.textContent = bouton.getAttribute("data-info");
+    b.appendChild(repere); b.appendChild(titre); b.appendChild(texte);
     b.hidden = false;
     var l = b.offsetWidth, h = b.offsetHeight;
     b.style.left = Math.max(8, Math.min(r.left, window.innerWidth - l - 8)) + "px";
@@ -325,12 +339,13 @@ body.sans-defilement { overflow: hidden; }
   }
   $("bulle").addEventListener("mouseenter", function () { surBulle = true; clearTimeout(fermeture); });
   $("bulle").addEventListener("mouseleave", function () { surBulle = false; cacheBientot(); });
-  function boutonInfo(texte) {
+  function boutonInfo(texte, titre) {
     var b = document.createElement("button");
     b.type = "button";
     b.className = "info";
     b.innerHTML = ICONE_INFO;
     b.setAttribute("data-info", texte);
+    b.setAttribute("data-titre", titre);
     b.setAttribute("aria-label", "Explication : " + texte);
     b.setAttribute("aria-describedby", "bulle");
     b.addEventListener("mouseenter", function () { montreBulle(b); });
@@ -362,7 +377,7 @@ body.sans-defilement { overflow: hidden; }
         td.setAttribute("data-libelle", libelle);
         td.setAttribute("data-titre", numero + " — " + libelle);
       } else td.textContent = t;
-      if (!k && info) td.appendChild(boutonInfo(info));
+      if (!k && info) td.appendChild(boutonInfo(info, t));
       tr.appendChild(td);
     });
     corps.appendChild(tr);
@@ -955,7 +970,7 @@ body.sans-defilement { overflow: hidden; }
         var th = document.createElement("th");
         th.textContent = t;
         th.className = (k ? "droite" : "") + (k === forte ? " meilleur" : "");
-        if (k) th.appendChild(boutonInfo(infoScenario(colonnes[k - 1].s, p)));
+        if (k) th.appendChild(boutonInfo(infoScenario(colonnes[k - 1].s, p), t));
         tete.appendChild(th);
       });
       $("tTete").appendChild(tete);

@@ -63,7 +63,7 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
 .info { display: inline-flex; vertical-align: -3px; margin-left: 6px; padding: 0; border: 0; background: none; color: var(--blue); cursor: help; }
 .info svg { width: 16px; height: 16px; fill: currentColor; }
 .info:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 50%; }
-#bulle { position: fixed; z-index: 200; max-width: 340px; padding: 12px 14px; border-radius: 10px; background: var(--blue); color: var(--on-blue); font-family: var(--sans);
+#bulle { position: fixed; z-index: 200; max-width: 400px; white-space: pre-line; padding: 12px 14px; border-radius: 10px; background: var(--blue); color: var(--on-blue); font-family: var(--sans);
          font-size: 14px; line-height: 1.5; box-shadow: 0 8px 24px rgba(17, 54, 219, .25); }
 #bulle[hidden] { display: none; }
 /* Panneau de comparaison en plein écran : il recouvre le menu et la page, le tableau prend la place. */
@@ -667,11 +667,22 @@ body.sans-defilement { overflow: hidden; }
              "Un trimestre est validé par tranche de " + M.affiche(BA.droits.heuresTrimestre * BA.smic) + " € de revenu cotisé. " +
              "C'est le scénario retenu par défaut quand il est atteignable.";
     }
-    return "Protection maximale : la rémunération est fixée au niveau où le revenu cotisé atteint le plafond de la sécurité sociale (" +
-           M.affiche(BA.pass).replace(/,00$/, "") + " € en " + BA.annee + "), pas au-delà. " +
-           "C'est là que les droits de base cessent de progresser : la pension de base est calculée dans la limite du plafond, " +
-           "les indemnités journalières du gérant de SARL aussi. Au-dessus, la rémunération n'achète plus que des points de retraite complémentaire. " +
-           "La recommandation dit ce que ce scénario coûte en plus, la pension qu'il rapporte en plus, et le nombre d'années de retraite pour retrouver la mise.";
+    // « Jusqu'au plafond » : le plafond ne se compare pas au même montant selon la forme, la bulle le dit.
+    var plafond = M.affiche(BA.pass).replace(/,00$/, "") + " €", l = [];
+    l.push("Protection maximale : la rémunération s'arrête au plafond de la sécurité sociale, " + plafond + " en " + BA.annee + ".");
+    if (s.forme === "sas") {
+      l.push("En SAS, ce plafond se compare au salaire brut. " + (s.droits.auPlafond
+        ? "Le salaire brut est donc de " + euro(s.brut) + " : il coûte " + euro(s.cout) + " à la société avec les cotisations patronales, et laisse " + euro(s.remuneration) + " nets au président."
+        : "La somme disponible ne permet pas de l'atteindre : tout part en salaire, pour un brut de " + euro(s.brut) + "."));
+    } else {
+      l.push("En SARL, ce plafond n'est ni un brut ni un net : il se compare au revenu cotisé, c'est-à-dire la rémunération, cotisations comprises, moins un abattement de 26 %. " + (s.droits.auPlafond
+        ? "Il faut donc " + euro(s.cout) + " de rémunération, cotisations comprises, pour l'atteindre ; le gérant en reçoit " + euro(s.cout - cotisRem(s)) + " nets."
+        : "La somme disponible ne permet pas de l'atteindre : tout part en rémunération."));
+    }
+    l.push("Pourquoi s'arrêter là : la pension de retraite de base est calculée sur le revenu dans la limite du plafond" +
+           (s.forme === "sarl" ? ", l'indemnité journalière de maladie aussi" : "") + ". Au-dessus, on ne gagne plus que des points de retraite complémentaire.");
+    l.push("La recommandation dit ce que ce scénario coûte en plus, la pension qu'il rapporte en plus, et le nombre d'années de retraite pour retrouver la mise.");
+    return l.join("\n\n");
   }
 
   // Conclusion rédigée : ce qu'il faut faire, puis pourquoi. Une phrase par élément.

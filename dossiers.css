@@ -10,6 +10,16 @@
 .rappel-dossier.sans-fiche { color: var(--muted); }
 /* Message d'export ou d'import : une ligne entière, sous le rappel et les boutons. */
 .cadre-dossier .message-dossier { flex-basis: 100%; margin: 0; }
+/* Encadré sur fond bleu : texte et boutons en clair, comme le bloc bleu du bas de l'accueil. */
+.cadre-dossier { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.cadre-dossier .rappel-dossier { color: var(--on-blue); }
+.cadre-dossier .rappel-dossier.sans-fiche { color: var(--on-blue-muted); }
+.cadre-dossier .btn.ghost { color: var(--on-blue); border-color: rgba(248, 243, 230, .7); }
+.cadre-dossier .btn.ghost:hover:not(:disabled) { background: var(--on-blue); border-color: var(--on-blue); color: var(--blue); }
+.cadre-dossier .btn:focus-visible { outline-color: var(--on-blue); }
+.cadre-dossier .btn:disabled { color: var(--on-blue-muted); border-color: rgba(248, 243, 230, .3); }
+.cadre-dossier .message-dossier { color: var(--on-blue-muted); }
+.cadre-dossier .message-dossier.erreur { color: #FFD2CC; font-weight: 500; }
 @media print { .cadre-dossier { display: none; } }
 
 /* Fenêtres « Enregistrer » et « Ouvrir ». */

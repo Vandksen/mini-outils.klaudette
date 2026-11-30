@@ -458,6 +458,8 @@ body.sans-defilement { overflow: hidden; }
     if (d.decote) l.push("Décote : " + a(couple ? BA.decote.couple : BA.decote.seul) + " − " + a(d.brut) + " × " + tx(BA.decote.taux) + " = " + a(d.decote) + ", impôt ramené à " + a(d.impot));
     return l.join("\n");
   }
+  // Cotisations dues sur la rémunération seule : en SARL, le total moins le supplément lié aux dividendes.
+  function cotisRem(s) { return s.cotisations - s.cotisationsDividendes; }
   var CALCULS = {
     remuneration: function (s, p) { return a(s.cout) + " / " + a(p.enveloppe) + " = " + partTexte(s.part); },
     benefice: function (s, p) { return a(p.enveloppe) + " − " + a(s.cout) + " = " + a(p.enveloppe - s.cout) + ", soit " + partTexte(100 - s.part); },
@@ -487,6 +489,16 @@ body.sans-defilement { overflow: hidden; }
       if (s.forme !== "sarl") return "Pas de cotisations sur les dividendes en SAS";
       if (!s.soumis) return "Aucun dividende au-delà du seuil de 10 %";
       return "Total " + a(s.cotisations) + " − cotisations de la rémunération seule " + a(s.cotisations - s.cotisationsDividendes) + " = " + a(s.cotisationsDividendes);
+    },
+    tauxRem: function (s) {
+      var c = cotisRem(s), net = s.cout - c;
+      if (net <= 0) return s.cout ? "Les cotisations absorbent toute la rémunération" : "Pas de rémunération";
+      return "Cotisations de la rémunération " + a(c) + " / rémunération nette " + a(net) + " = " + pct(c * 10000 / net);
+    },
+    tauxDiv: function (s) {
+      if (!s.dividende) return "Pas de dividende";
+      if (s.forme !== "sarl") return "Pas de cotisations sur les dividendes en SAS";
+      return "Cotisations liées aux dividendes " + a(s.cotisationsDividendes) + " / dividende brut " + a(s.dividende) + " = " + pct(s.cotisationsDividendes * 10000 / s.dividende);
     },
     is: function (s, p) {
       var benefice = p.enveloppe - s.cout;
@@ -581,6 +593,12 @@ body.sans-defilement { overflow: hidden; }
     ["dont liées aux dividendes", function (s) { return M.affiche(s.cotisationsDividendes); }, "sous",
      "En SARL, la part des dividendes du gérant majoritaire qui dépasse 10 % du capital, des primes et du compte courant supporte les cotisations sociales " +
      "à la place des prélèvements sociaux. La ligne donne le supplément de cotisations que ces dividendes entraînent. En SAS, les dividendes n'en supportent pas.", CALCULS.liees],
+    ["en % de la rémunération nette", function (s) { var n = s.cout - cotisRem(s); return n > 0 ? pct(cotisRem(s) * 10000 / n) : "—"; }, "sous",
+     "Poids des cotisations sur la rémunération : ce qu'il faut verser de cotisations pour 100 € de rémunération nette. " +
+     "En SAS, parts patronale et salariale réunies. En SARL, hors supplément lié aux dividendes.", CALCULS.tauxRem],
+    ["en % du dividende brut", function (s) { return s.dividende ? pct(s.cotisationsDividendes * 10000 / s.dividende) : "—"; }, "sous",
+     "Poids des cotisations sociales sur le dividende. Il est nul en SAS, et en SARL tant que le dividende reste sous le seuil de 10 %. " +
+     "Les prélèvements sociaux, comptés plus bas, ne sont pas des cotisations.", CALCULS.tauxDiv],
     [function (p) { return "Impôt sur les sociétés — " + (p.isReduit ? pct(BA.is.reduit) + " puis " : "") + pct(BA.is.normal); }, function (s) { return M.affiche(s.is); }, "",
      "Même sans rémunération, l'impôt sur les sociétés est dû. La rémunération est une charge : elle diminue le bénéfice imposable. " +
      "Un dividende n'est pas une charge : c'est une part du bénéfice, distribuée après l'impôt. " +

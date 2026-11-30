@@ -457,8 +457,13 @@ body.sans-defilement { overflow: hidden; }
     return l.nom + " : " + a(l.base) + " × " + (l.tauxPatronal && l.tauxSalarial ? "(" + tx(l.tauxPatronal) + " + " + tx(l.tauxSalarial) + ")" : tx(t)) + " = " + a(m);
   }
   function assietteTexte(s) {
-    return "Assiette : " + a(s.revenuBrut) + (s.soumis ? " (rémunération " + a(s.cout) + " + dividendes au-delà du seuil " + a(s.soumis) + ")" : "") +
+    return "Assiette des cotisations : " + (s.soumis ? "rémunération, cotisations comprises " + a(s.cout) + " + dividendes au-delà du seuil de 10 % " + a(s.soumis) + " = " + a(s.revenuBrut) + ", " : "rémunération, cotisations comprises " + a(s.revenuBrut)) +
            " − abattement " + a(s.revenuBrut - s.assiette) + " = " + a(s.assiette);
+  }
+  // Seuil de 10 % de la SARL et part du dividende brut qui le dépasse.
+  function seuil10(p) { return R.taux(p.base || 0, BA.tns.seuilDividendes); }
+  function seuilTexte(s, p) {
+    return "Seuil de 10 % : capital, primes et compte courant du gérant " + a(p.base || 0) + " × 10 % = " + a(seuil10(p));
   }
   // Impôt sur le revenu pour un revenu imposable : barème tranche par tranche, puis plafonnement
   // du quotient familial et décote quand ils jouent.
@@ -479,91 +484,143 @@ body.sans-defilement { overflow: hidden; }
   function cotisRem(s) { return s.cotisations - s.cotisationsDividendes; }
   var CALCULS = {
     remuneration: function (s, p) {
-      return (s.priseEnCharge ? "Rémunération décidée " + a(s.cout - s.priseEnCharge) + " + cotisations sur dividendes prises en charge par la société " + a(s.priseEnCharge) + " = " + a(s.cout) + "\n" : "") +
-             a(s.cout) + " / " + a(p.enveloppe) + " = " + partTexte(s.part);
+      return (s.priseEnCharge ? "Rémunération décidée " + a(s.cout - s.priseEnCharge) + " + cotisations sur dividendes prises en charge par la société " + a(s.priseEnCharge) +
+                                " = rémunération, cotisations comprises " + a(s.cout) + "\n" : "") +
+             "Rémunération, cotisations comprises " + a(s.cout) + " / somme consacrée au dirigeant " + a(p.enveloppe) + " = " + partTexte(s.part);
     },
-    benefice: function (s, p) { return a(p.enveloppe) + " − " + a(s.cout) + " = " + a(p.enveloppe - s.cout) + ", soit " + partTexte(100 - s.part); },
+    benefice: function (s, p) {
+      return "Somme consacrée au dirigeant " + a(p.enveloppe) + " − rémunération, cotisations comprises " + a(s.cout) + " = bénéfice " + a(p.enveloppe - s.cout) + "\n" +
+             "Bénéfice " + a(p.enveloppe - s.cout) + " / somme consacrée au dirigeant " + a(p.enveloppe) + " = " + partTexte(100 - s.part);
+    },
     nette: function (s) {
       if (!s.cout) return "";
-      return s.forme === "sarl"
-        ? a(s.cout) + " − cotisations " + a(s.cotisations - s.cotisationsPersonnelles) + " = " + a(s.remuneration)
-        : "Brut : " + a(s.cout) + " − part patronale " + a(s.detail.patronales) + " = " + a(s.brut) + "\n" +
-          "Net : " + a(s.brut) + " − part salariale " + a(s.detail.salariales) + " = " + a(s.remuneration);
+      if (s.forme === "sarl") {
+        return s.cotisationsPersonnelles
+          ? "Rémunération, cotisations comprises " + a(s.cout) + " − (cotisations sociales " + a(s.cotisations) + " − part payée par le gérant sur ses dividendes " +
+            a(s.cotisationsPersonnelles) + ") = rémunération nette " + a(s.remuneration)
+          : "Rémunération, cotisations comprises " + a(s.cout) + " − cotisations sociales " + a(s.cotisations) + " = rémunération nette " + a(s.remuneration);
+      }
+      return "Salaire brut : rémunération, cotisations comprises " + a(s.cout) + " − part patronale " + a(s.detail.patronales) + " = " + a(s.brut) + "\n" +
+             "Rémunération nette : salaire brut " + a(s.brut) + " − part salariale " + a(s.detail.salariales) + " = " + a(s.remuneration) + "\n" +
+             "(Parts patronale " + a(s.detail.patronales) + " + salariale " + a(s.detail.salariales) + " = cotisations sociales " + a(s.cotisations) + ")";
     },
     dividende: function (s, p) {
       if (!(p.enveloppe - s.cout)) return "";
-      return a(p.enveloppe - s.cout) + " − impôt sur les sociétés " + a(s.is) + (s.reserve ? " − laissé dans la société " + a(s.reserve) : "") + " = " + a(s.dividende);
+      return "Bénéfice : somme consacrée au dirigeant " + a(p.enveloppe) + " − rémunération, cotisations comprises " + a(s.cout) + " = " + a(p.enveloppe - s.cout) + "\n" +
+             "Dividende brut : bénéfice " + a(p.enveloppe - s.cout) + " − impôt sur les sociétés " + a(s.is) +
+             (s.reserve ? " − laissé dans la société " + a(s.reserve) : "") + " = " + a(s.dividende);
     },
     cotisations: function (s) {
       if (!s.cotisations) return "";
-      if (s.forme === "sarl") return [assietteTexte(s)].concat(s.detail.lignes.map(posteTNS), ["Total : " + a(s.cotisations)]).join("\n");
+      if (s.forme === "sarl") return [assietteTexte(s)].concat(s.detail.lignes.map(posteTNS), ["Total : cotisations sociales " + a(s.cotisations)]).join("\n");
       return ["Salaire brut : " + a(s.brut)].concat(s.detail.lignes.filter(function (l) { return l.patronale || l.salariale; }).map(posteSAS),
-             ["Total : patronales " + a(s.detail.patronales) + " + salariales " + a(s.detail.salariales) + " = " + a(s.cotisations)]).join("\n");
+             ["Total : part patronale " + a(s.detail.patronales) + " + part salariale " + a(s.detail.salariales) + " = cotisations sociales " + a(s.cotisations)]).join("\n");
     },
     retraite: function (s) {
       if (!s.retraite) return "";
       var lignes = s.detail.lignes.filter(function (l) { return l.retraite && (l.montant || l.patronale || l.salariale); });
-      return lignes.map(s.forme === "sarl" ? posteTNS : posteSAS).concat(["Total : " + a(s.retraite)]).join("\n");
+      return lignes.map(s.forme === "sarl" ? posteTNS : posteSAS).concat(["Total : dont retraite " + a(s.retraite)]).join("\n");
     },
-    liees: function (s) {
+    liees: function (s, p) {
       if (s.forme !== "sarl") return "Pas de cotisations sur les dividendes en SAS";
-      if (!s.soumis) return "Aucun dividende au-delà du seuil de 10 %";
-      return "Total " + a(s.cotisations) + " − cotisations de la rémunération seule " + a(s.cotisations - s.cotisationsDividendes) + " = " + a(s.cotisationsDividendes);
+      if (!s.soumis) return seuilTexte(s, p) + "\nDividende brut " + a(s.dividende) + " sous ce seuil : aucune cotisation sur les dividendes";
+      return seuilTexte(s, p) + "\n" +
+             "Part au-delà du seuil : dividende brut " + a(s.dividende) + " − seuil " + a(seuil10(p)) + " = " + a(s.soumis) + ", ajoutée à l'assiette des cotisations\n" +
+             "Cotisations sociales " + a(s.cotisations) + " − cotisations qu'aurait coûtées la rémunération seule " + a(cotisRem(s)) + " = " + a(s.cotisationsDividendes);
     },
     tauxRem: function (s) {
-      var c = cotisRem(s), net = s.cout - c;
+      var c = cotisRem(s), net = s.cout - c, l = [];
       if (net <= 0) return s.cout ? "Les cotisations absorbent toute la rémunération" : "Pas de rémunération";
-      return "Cotisations de la rémunération " + a(c) + " / rémunération nette " + a(net) + " = " + pct(c * 10000 / net);
+      if (s.cotisationsDividendes) l.push("Cotisations de la rémunération : cotisations sociales " + a(s.cotisations) + " − dont liées aux dividendes " + a(s.cotisationsDividendes) + " = " + a(c));
+      l.push(net === s.remuneration
+        ? (s.cotisationsDividendes ? "Cotisations de la rémunération " + a(c) : "Cotisations sociales " + a(c)) + " / rémunération nette " + a(net) + " = " + pct(c * 10000 / net)
+        : "Rémunération hors cotisations : rémunération, cotisations comprises " + a(s.cout) + " − " + a(c) + " = " + a(net) + "\n" + a(c) + " / " + a(net) + " = " + pct(c * 10000 / net));
+      return l.join("\n");
     },
     tauxDiv: function (s) {
       if (!s.dividende) return "Pas de dividende";
       if (s.forme !== "sarl") return "Pas de cotisations sur les dividendes en SAS";
-      return "Cotisations liées aux dividendes " + a(s.cotisationsDividendes) + " / dividende brut " + a(s.dividende) + " = " + pct(s.cotisationsDividendes * 10000 / s.dividende);
+      return "Dont liées aux dividendes " + a(s.cotisationsDividendes) + " / dividende brut " + a(s.dividende) + " = " + pct(s.cotisationsDividendes * 10000 / s.dividende);
     },
     is: function (s, p) {
       var benefice = p.enveloppe - s.cout;
       if (benefice <= 0) return "";
-      var reduit = p.isReduit ? Math.min(benefice, BA.is.plafondReduit) : 0, reste = benefice - reduit;
-      return produits([[reduit, BA.is.reduit], [reste, BA.is.normal]].filter(function (x) { return x[0]; })) + " = " + a(s.is);
+      var l = ["Bénéfice imposable : somme consacrée au dirigeant " + a(p.enveloppe) + " − rémunération, cotisations comprises " + a(s.cout) + " = " + a(benefice)];
+      if (!p.isReduit) {
+        l.push("Taux normal : bénéfice " + a(benefice) + " × " + tx(BA.is.normal) + " = " + a(s.is));
+        return l.join("\n");
+      }
+      var reduit = Math.min(benefice, BA.is.plafondReduit), reste = benefice - reduit;
+      var mReduit = R.taux(reduit, BA.is.reduit), mNormal = R.taux(reste, BA.is.normal);
+      l.push("Taux réduit de " + tx(BA.is.reduit) + " sur les " + a(BA.is.plafondReduit) + " premiers euros de bénéfice : " + a(reduit) + " × " + tx(BA.is.reduit) + " = " + a(mReduit));
+      if (reste) {
+        l.push("Taux normal de " + tx(BA.is.normal) + " au-delà : " + a(benefice) + " − " + a(BA.is.plafondReduit) + " = " + a(reste) + ", × " + tx(BA.is.normal) + " = " + a(mNormal));
+        l.push("Total : " + a(mReduit) + " + " + a(mNormal) + " = " + a(s.is));
+      } else {
+        l.push("Le bénéfice reste sous " + a(BA.is.plafondReduit) + " : rien au taux normal de " + tx(BA.is.normal));
+      }
+      return l.join("\n");
     },
-    ps: function (s) {
+    ps: function (s, p) {
       if (!s.dividende) return "";
-      return (s.soumis ? "Dividende sous le seuil de 10 % : " + a(s.dividende) + " − " + a(s.soumis) + " = " + a(s.basePS) + "\n" : "") +
-             a(s.basePS) + " × " + tx(BA.dividendes.ps) + " = " + a(s.ps);
+      var taux = tx(BA.dividendes.ps);
+      if (s.forme !== "sarl") return "Dividende brut " + a(s.dividende) + " × " + taux + " = " + a(s.ps);
+      if (!s.soumis) return seuilTexte(s, p) + "\nDividende brut " + a(s.dividende) + " sous ce seuil : il supporte en entier les prélèvements sociaux\n" +
+                            "Dividende brut " + a(s.dividende) + " × " + taux + " = " + a(s.ps);
+      return seuilTexte(s, p) + "\n" +
+             "En SARL, le dividende brut " + a(s.dividende) + " se coupe en deux au seuil :\n" +
+             "• jusqu'au seuil, " + a(s.basePS) + " : prélèvements sociaux\n" +
+             "• au-delà, " + a(s.dividende) + " − " + a(s.basePS) + " = " + a(s.soumis) + " : cotisations sociales (ligne « dont liées aux dividendes »), pas de prélèvements sociaux\n" +
+             "Prélèvements sociaux : " + a(s.basePS) + " × " + taux + " = " + a(s.ps);
     },
     ir: function (s, p) {
       var l = [], d = BA.dividendes;
-      var revenu = "Revenu imposable : " + (s.imposableRemuneration < 0 ? "cotisations déductibles " : "rémunération ") + a(s.imposableRemuneration) +
+      if (s.cout) {
+        l.push(s.forme === "sarl"
+          ? "Rémunération imposable : rémunération, cotisations comprises " + a(s.cout) + " − cotisations sociales " + a(s.cotisations) +
+            " + CSG-CRDS non déductible " + a(s.detail.csgNonDeductible) + " = " + a(s.imposableRemuneration)
+          : "Rémunération imposable : rémunération nette " + a(s.remuneration) + " + CSG-CRDS non déductible " + a(s.imposableRemuneration - s.remuneration) + " = " + a(s.imposableRemuneration));
+      }
+      if (s.dividendeImposable) l.push("Dividendes imposables : dividende brut " + a(s.dividende) + " − abattement de 40 % " + a(R.taux(s.dividende, d.abattement)) +
+                                       " − CSG déductible (" + tx(d.csgDeductible) + " de " + a(s.basePS) + ") " + a(R.taux(s.basePS, d.csgDeductible)) + " = " + a(s.dividendeImposable));
+      var revenu = "Revenu imposable : " + (s.imposableRemuneration < 0 ? "cotisations déductibles " : "rémunération imposable ") + a(s.imposableRemuneration) +
                    (s.deduction ? " − déduction de 10 % " + a(s.deduction) : "");
-      if (s.dividendeImposable) revenu += " + dividendes " + a(s.dividendeImposable);
-      if (p.autres) revenu += " + autres revenus " + a(p.autres);
+      if (s.dividendeImposable) revenu += " + dividendes imposables " + a(s.dividendeImposable);
+      if (p.autres) revenu += " + autres revenus du foyer " + a(p.autres);
       l.push(revenu + " = " + a(s.imposable));
-      if (s.dividendeImposable) l.push("Dividendes imposables : " + a(s.dividende) + " − abattement de 40 % " + a(R.taux(s.dividende, d.abattement)) +
-                                       " − CSG déductible " + a(R.taux(s.basePS, d.csgDeductible)) + " = " + a(s.dividendeImposable));
+      var bareme = R.impotDetail(s.imposable, p.parts, p.couple).impot;
       l.push("Barème : " + baremeTexte(s.imposable, p.parts, p.couple));
-      if (!s.bareme && s.dividende) l.push("Forfait sur les dividendes : " + a(s.dividende) + " × " + tx(d.pfu) + " = " + a(R.taux(s.dividende, d.pfu)));
-      if (s.irAutres) l.push("Impôt des autres revenus, retiré : " + a(s.irAutres));
+      var forfait = !s.bareme && s.dividende ? R.taux(s.dividende, d.pfu) : 0;
+      if (forfait) l.push("Forfait sur les dividendes : dividende brut " + a(s.dividende) + " × " + tx(d.pfu) + " = " + a(forfait));
       if (s.cehr) l.push("Contribution sur les hauts revenus : " + a(s.cehr));
-      l.push("Total : " + a(s.ir));
+      if (s.irAutres) l.push("Impôt qu'auraient payé les autres revenus seuls, retiré : " + a(s.irAutres));
+      var termes = [a(bareme)];
+      if (forfait) termes.push("+ " + a(forfait));
+      if (s.cehr) termes.push("+ " + a(s.cehr));
+      if (s.irAutres) termes.push("− " + a(s.irAutres));
+      l.push("Total : " + (termes.length > 1 ? termes.join(" ") + " = " : "") + a(s.ir));
       return l.join("\n");
     },
-    option: function (s) { return s.dividende ? "Impôt au forfait " + a(s.irForfait) + " — au barème " + a(s.irBareme) : ""; },
+    option: function (s) { return s.dividende ? "Impôt sur le revenu avec les dividendes au forfait " + a(s.irForfait) + " — au barème " + a(s.irBareme) + " : le moins élevé est retenu, sauf choix imposé" : ""; },
     net: function (s) {
-      return [a(s.remuneration), s.dividende ? "+ " + a(s.dividende) : "", s.cotisationsPersonnelles ? "− cotisations " + a(s.cotisationsPersonnelles) : "",
-              s.ps ? "− " + a(s.ps) : "", "− " + a(s.ir), "= " + a(s.net)].filter(Boolean).join(" ");
+      return ["Rémunération nette " + a(s.remuneration), s.dividende ? "+ dividende brut " + a(s.dividende) : "",
+              s.cotisationsPersonnelles ? "− cotisations payées par le gérant " + a(s.cotisationsPersonnelles) : "",
+              s.ps ? "− prélèvements sociaux " + a(s.ps) : "", "− impôt sur le revenu " + a(s.ir), "= " + a(s.net)].filter(Boolean).join(" ");
     },
-    mois: function (s) { return a(s.net) + " / 12 = " + a(Math.round(s.net / 12)); },
-    reserve: function (s) {
-      return "Bénéfice après impôt sur les sociétés " + a(s.distribuable) + " − dividende " + a(s.dividende) + " = " + a(s.reserve);
+    mois: function (s) { return "Revenu disponible " + a(s.net) + " / 12 = " + a(Math.round(s.net / 12)); },
+    reserve: function (s, p) {
+      return "Somme consacrée au dirigeant " + a(p.enveloppe) + " − rémunération, cotisations comprises " + a(s.cout) + " − impôt sur les sociétés " + a(s.is) +
+             " = bénéfice après impôt " + a(s.distribuable) + "\n" +
+             "Bénéfice après impôt " + a(s.distribuable) + " − dividende brut " + a(s.dividende) + " = " + a(s.reserve);
     },
     reserveNette: function (s) {
       if (!s.reserve) return "";
-      return "Revenu disponible si tout était distribué cette année " + a(s.netToutDistribue) + " − revenu disponible retenu " + a(s.net) + " = " + a(s.reserveNette) + "\n" +
-             "Soit " + pct(s.reserveNette * 10000 / s.reserve) + " de " + a(s.reserve) + " : impôt sur le revenu, prélèvements sociaux" +
+      return "Revenu disponible si tout était distribué cette année " + a(s.netToutDistribue) + " − revenu disponible " + a(s.net) + " = " + a(s.reserveNette) + "\n" +
+             "Soit " + pct(s.reserveNette * 10000 / s.reserve) + " du montant laissé dans la société " + a(s.reserve) + " : impôt sur le revenu, prélèvements sociaux" +
              (s.forme === "sarl" ? " et cotisations au-delà du seuil de 10 %" : "") + " retirés";
     },
     preleve: function (s, p) {
-      return "(cotisations " + a(s.cotisations) + " + impôt sur les sociétés " + a(s.is) + " + prélèvements sociaux " + a(s.ps) + " + impôt sur le revenu " + a(s.ir) + ") / " +
+      return "(cotisations sociales " + a(s.cotisations) + " + impôt sur les sociétés " + a(s.is) + " + prélèvements sociaux " + a(s.ps) + " + impôt sur le revenu " + a(s.ir) + ") / somme consacrée au dirigeant " +
              a(p.enveloppe) + " = " + pct(s.preleve);
     },
     trimestres: function (s) {
@@ -630,7 +687,8 @@ body.sans-defilement { overflow: hidden; }
      "Même sans rémunération, l'impôt sur les sociétés est dû. La rémunération est une charge : elle diminue le bénéfice imposable. " +
      "Un dividende n'est pas une charge : c'est une part du bénéfice, distribuée après l'impôt. " +
      "Ce qui n'est pas versé en rémunération reste donc dans le bénéfice, supporte l'impôt sur les sociétés, et seul le reste peut être distribué.", CALCULS.is],
-    ["Prélèvements sociaux — " + pct(BA.dividendes.ps), function (s) { return M.affiche(s.ps); }, "", "", CALCULS.ps],
+    ["Prélèvements sociaux — " + pct(BA.dividendes.ps), function (s) { return M.affiche(s.ps); }, "",
+     "Prélèvements sociaux sur les dividendes. En SARL, seule la part du dividende jusqu'au seuil de 10 % les supporte ; au-delà, ce sont les cotisations sociales.", CALCULS.ps],
     ["Impôt sur le revenu", function (s) { return M.affiche(s.ir); }, "", "", CALCULS.ir],
     ["Dividendes imposés", function (s) { return s.dividende ? (s.bareme ? "barème" : "forfait " + pct(BA.dividendes.pfu)) : "—"; }, "", "", CALCULS.option],
     "Ce qu'il reste",

@@ -163,8 +163,30 @@ window.MiniOutils = (function () {
       '<path fill="' + couleur + '" d="' + trace + '"/></svg>';
   }
   var MOT_LOGO = motPixel("MINI-", "OUTILS", "#ffffff", "#0A1F8C");
-  // Le « M » seul, pour le menu replié en bande étroite (voir replieMenu).
-  var LETTRE_LOGO = motPixel("M", "", "#ffffff", "#0A1F8C").replace('class="mot"', 'class="mot lettre-m"');
+  // Le « M » seul, pour le menu replié en bande étroite (voir replieMenu). Affiché plus grand que
+  // dans le nom, il est dessiné sur une trame deux fois plus fine (demi-cases) : son centre est
+  // un vrai « V », deux diagonales qui descendent des montants et se rejoignent à mi-hauteur,
+  // au lieu de la barre pleine et de l'encoche du « M » du nom.
+  var LETTRE_LOGO = (function (couleur, ombre) {
+    var trace = "", L = 18, H = 14;
+    for (var y = 0; y < H; y++) {
+      var ligne = [];
+      for (var x = 0; x < L; x++) {
+        var montant = x < 4 || x >= L - 4;
+        var diagonale = y < 7 && ((x >= y + 1 && x <= y + 4) || (x >= 13 - y && x <= 16 - y));
+        ligne.push(montant || diagonale || (y === 7 && x >= 8 && x <= 9));
+      }
+      for (var d = 0; d < L; d++) {
+        if (!ligne[d]) continue;
+        var f = d; while (f < L && ligne[f]) f++;
+        trace += "M" + d + " " + y + "h" + (f - d) + "v1h-" + (f - d) + "z";
+        d = f;
+      }
+    }
+    return '<svg class="mot lettre-m" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (L + 2) + ' ' + (H + 2) + '" width="40" height="32" ' +
+      'shape-rendering="crispEdges" aria-hidden="true"><path fill="' + ombre + '" transform="translate(2 2)" d="' + trace + '"/>' +
+      '<path fill="' + couleur + '" d="' + trace + '"/></svg>';
+  })("#ffffff", "#0A1F8C");
   // Le même nom en bleu, pour la barre du haut sur petit écran (fond crème).
   var MOT_LOGO_BLEU = motPixel("MINI-", "OUTILS", "#1136DB", "#9BB0FF");
   // Barre du haut et volet du menu sur petit écran : trois traits pour ouvrir, une croix pour fermer.

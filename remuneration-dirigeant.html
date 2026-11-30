@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1136DB">
-<meta name="description" content="Aide à la décision sur la rémunération du dirigeant de SARL ou de SAS : revenu net visé, trois scénarios, droits acquis (trimestres, points, pension estimée), courbe selon la part en rémunération, barème 2026.">
+<meta name="description" content="Aide à la décision sur la rémunération du dirigeant de SARL ou de SAS : revenu net visé, trois scénarios, droits acquis (trimestres, points, pension estimée), barème 2026.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-m-180.png">
 <title>Rémunération du dirigeant — Mini-outils</title>
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Mini-outils">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Rémunération du dirigeant — Mini-outils">
-<meta property="og:description" content="Aide à la décision sur la rémunération du dirigeant de SARL ou de SAS : revenu net visé, trois scénarios, droits acquis (trimestres, points, pension estimée), courbe selon la part en rémunération, barème 2026.">
+<meta property="og:description" content="Aide à la décision sur la rémunération du dirigeant de SARL ou de SAS : revenu net visé, trois scénarios, droits acquis (trimestres, points, pension estimée), barème 2026.">
 <meta property="og:url" content="https://mini-outils.fr/remuneration-dirigeant.html">
 <link rel="canonical" href="https://mini-outils.fr/remuneration-dirigeant.html">
 <meta property="og:image" content="https://mini-outils.fr/images/og-tempete.jpg">
@@ -81,32 +81,6 @@ body.sans-defilement { overflow: hidden; }
 /* Recommandation : ce que désigne le grand chiffre, puis la conclusion rédigée. */
 .sous-resultat { margin: 10px 0 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 #conclusion { margin-bottom: 18px; }
-/* Courbe : SAS en bleu, SARL en orange (couleurs contrôlées pour les daltoniens), texte à l'encre. */
-:root { --serie-sas: #1136DB; --serie-sarl: #C2570C; }
-.courbe { position: relative; }
-.courbe svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
-.courbe text { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
-.courbe text.nom-serie { font-family: var(--sans); font-size: 13px; font-weight: 700; fill: var(--ink); }
-.courbe .grille-h { stroke: var(--line); stroke-width: 1; }
-.courbe .axe { stroke: var(--muted); stroke-width: 1; }
-.courbe .serie { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.courbe .seuil-is, .courbe .cible { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
-.courbe .viseur { stroke: var(--ink); stroke-width: 1; opacity: .45; }
-.legende { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 10px; padding: 0; list-style: none; font-size: 13px; color: var(--ink); }
-.legende li { display: flex; align-items: center; gap: 6px; }
-.legende svg { flex: none; }
-#infoCourbe { position: absolute; z-index: 5; min-width: 190px; max-width: 280px; padding: 12px 16px 12px 14px; border-radius: 10px; background: var(--paper); border: 1px solid var(--line);
-              box-shadow: 0 10px 28px rgba(27, 36, 80, .18); font-size: 13px; line-height: 1.5; color: var(--ink); pointer-events: none; }
-#infoCourbe[hidden] { display: none; }
-#infoCourbe strong { display: block; margin-bottom: 4px; font-family: var(--sans); font-size: 15px; font-weight: 700; }
-#infoCourbe .rang { display: flex; align-items: center; gap: 6px; }
-#infoCourbe .rang span:last-child { margin-left: auto; font-family: var(--mono); }
-#infoCourbe .puce, .seuils .puce { flex: none; width: 10px; height: 10px; border-radius: 50%; }
-#infoCourbe em { display: block; font-style: normal; color: var(--muted); }
-.seuils { margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; }
-.seuils li { display: grid; grid-template-columns: 10px 64px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); }
-.seuils .puce { align-self: center; }
-.seuils .part { font-family: var(--mono); font-size: 13px; text-align: right; }
 </style>
 </head>
 <body>
@@ -227,15 +201,8 @@ body.sans-defilement { overflow: hidden; }
           <div class="vide" id="vide" hidden></div>
         </section>
 
-        <section class="panel" id="panneauCourbe">
-          <p class="eyebrow" id="titreCourbe">04 — Courbe</p>
-          <ul class="legende" id="legende"></ul>
-          <div class="courbe" id="courbe"><div id="infoCourbe" hidden></div></div>
-          <ul class="seuils" id="seuils"></ul>
-        </section>
-
         <section class="panel" id="panneauTns">
-          <p class="eyebrow">05 — Cotisations du gérant majoritaire, tout en rémunération</p>
+          <p class="eyebrow">04 — Cotisations du gérant majoritaire, tout en rémunération</p>
           <div class="cadre-table">
             <table>
               <thead><tr><th>Cotisation</th><th class="droite">Montant</th><th class="droite">En % de l'assiette</th></tr></thead>
@@ -245,7 +212,7 @@ body.sans-defilement { overflow: hidden; }
         </section>
 
         <section class="panel" id="panneauSas">
-          <p class="eyebrow">06 — Bulletin du président de SAS, tout en salaire</p>
+          <p class="eyebrow">05 — Bulletin du président de SAS, tout en salaire</p>
           <div class="cadre-table">
             <table>
               <thead><tr><th>Cotisation</th><th class="droite">Base</th><th class="droite">Part patronale</th><th class="droite">Part salariale</th></tr></thead>
@@ -256,7 +223,7 @@ body.sans-defilement { overflow: hidden; }
 
         <section class="panel">
           <div class="barre">
-            <p class="eyebrow">07 — Note</p>
+            <p class="eyebrow">06 — Note</p>
             <div class="actions">
               <span class="etat" id="etatNote" role="status"></span>
               <button class="btn ghost" id="copierNote" type="button">Copier la note</button>
@@ -448,7 +415,7 @@ body.sans-defilement { overflow: hidden; }
   $("tModes").addEventListener("mouseleave", cacheCalculBientot);
   window.addEventListener("scroll", cacheCalcul, true);
 
-  var NOM = { sas: "SAS", sarl: "SARL" }, COULEUR = { sas: "var(--serie-sas)", sarl: "var(--serie-sarl)" };
+  var NOM = { sas: "SAS", sarl: "SARL" };
   function nomRem(s) { return s.forme === "sarl" ? "rémunération" : "salaire"; }
   function leRem(s) { return s.forme === "sarl" ? "la rémunération" : "le salaire"; }
   function nombre(x, decimales) { return x.toFixed(decimales).replace(".", ","); }
@@ -758,160 +725,6 @@ body.sans-defilement { overflow: hidden; }
     return l;
   }
 
-  // ---------- Courbe ----------
-  // Valeur tracée selon la part en rémunération : le revenu disponible, ou, avec un revenu visé
-  // atteignable, ce qui reste dans la société. Les seuils sont de petits traits sur la courbe.
-  var NS = "http://www.w3.org/2000/svg", graphe = null;
-  var G = { l: 760, h: 330, gauche: 70, droite: 52, haut: 20, bas: 42 };
-  function pasRond(etendue) {
-    var brut = etendue / 4, p10 = Math.pow(10, Math.floor(Math.log(brut) / Math.LN10)), r = brut / p10;
-    return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * p10;
-  }
-  function dessine(e, p, formes, retenu) {
-    var reserve = !!p.cible && formes.some(function (f) { return e[f].points.some(function (s) { return s.atteint; }); });
-    var valeur = function (s) { return reserve ? s.reserve : s.net; };
-    var trace = function (s) { return !reserve || s.atteint; };
-    var min = Infinity, max = -Infinity;
-    formes.forEach(function (f) { e[f].points.forEach(function (s) { if (trace(s)) { min = Math.min(min, valeur(s)); max = Math.max(max, valeur(s)); } }); });
-    if (p.cible && !reserve) { min = Math.min(min, p.cible); max = Math.max(max, p.cible); }
-    if (max - min < 10000) { max += 5000; min = Math.max(0, min - 5000); }
-    var pas = pasRond((max - min) * 1.1), bas = Math.max(0, Math.floor((min - (max - min) * .05) / pas) * pas), haut = Math.ceil((max + (max - min) * .05) / pas) * pas;
-    var lp = G.l - G.gauche - G.droite, hp = G.h - G.haut - G.bas;
-    var X = function (part) { return G.gauche + part / 100 * lp; }, Y = function (v) { return G.haut + (haut - v) / (haut - bas) * hp; };
-    var n = function (x) { return (Math.round(x * 10) / 10).toString(); };
-    var h = [];
-    for (var v = bas; v <= haut + 1; v += pas) {
-      h.push('<line class="grille-h" x1="' + G.gauche + '" x2="' + (G.l - G.droite) + '" y1="' + n(Y(v)) + '" y2="' + n(Y(v)) + '"/>');
-      h.push('<text x="' + (G.gauche - 8) + '" y="' + n(Y(v) + 4) + '" text-anchor="end">' + M.affiche(Math.round(v)).replace(/,00$/, "") + '</text>');
-    }
-    for (var x = 0; x <= 100; x += 20) h.push('<text x="' + n(X(x)) + '" y="' + (G.h - G.bas + 18) + '" text-anchor="middle">' + x + ' %</text>');
-    h.push('<text x="' + n(X(50)) + '" y="' + (G.h - 4) + '" text-anchor="middle">Part de la somme versée en rémunération, cotisations comprises</text>');
-    h.push('<line class="axe" x1="' + G.gauche + '" x2="' + (G.l - G.droite) + '" y1="' + n(Y(bas)) + '" y2="' + n(Y(bas)) + '"/>');
-    var seuilIS = e[formes[0]].seuils.filter(function (s) { return s.cle === "is"; })[0];
-    if (seuilIS) {
-      h.push('<line class="seuil-is" x1="' + n(X(seuilIS.part)) + '" x2="' + n(X(seuilIS.part)) + '" y1="' + G.haut + '" y2="' + n(Y(bas)) + '"/>');
-      h.push('<text x="' + n(X(seuilIS.part) + (seuilIS.part > 80 ? -5 : 5)) + '" y="' + (G.haut + 9) + '"' + (seuilIS.part > 80 ? ' text-anchor="end"' : '') + '>Bénéfice à 42 500 €</text>');
-    }
-    if (p.cible && !reserve) {
-      h.push('<line class="cible" x1="' + G.gauche + '" x2="' + (G.l - G.droite) + '" y1="' + n(Y(p.cible)) + '" y2="' + n(Y(p.cible)) + '"/>');
-      h.push('<text x="' + (G.gauche + 6) + '" y="' + n(Y(p.cible) - 5) + '">Revenu visé</text>');
-    }
-    var fins = [];
-    formes.forEach(function (f) {
-      var chemin = "", leve = true, dernier = null;
-      e[f].points.forEach(function (s) {
-        if (!trace(s)) { leve = true; return; }
-        chemin += (leve ? "M" : "L") + n(X(s.part)) + " " + n(Y(valeur(s)));
-        leve = false; dernier = s;
-      });
-      if (!dernier) return;
-      h.push('<path class="serie" stroke="' + COULEUR[f] + '" d="' + chemin + '"/>');
-      e[f].seuils.forEach(function (se) {
-        if (se.cle === "is") return;
-        var s = e[f].points[Math.round(se.part * 2)];
-        if (s && trace(s)) h.push('<line stroke="' + COULEUR[f] + '" stroke-width="2" x1="' + n(X(s.part)) + '" x2="' + n(X(s.part)) + '" y1="' + n(Y(valeur(s)) - 8) + '" y2="' + n(Y(valeur(s)) + 8) + '"/>');
-      });
-      fins.push({ f: f, x: X(dernier.part), y: Y(valeur(dernier)) });
-    });
-    // Les trois scénarios de chaque forme : un rond creux ; le scénario retenu, un rond plein.
-    formes.forEach(function (f) {
-      R.STRATEGIES.forEach(function (st) {
-        var s = e[f].scenarios[st.cle];
-        if (!trace(s) || s === retenu) return;
-        h.push('<circle cx="' + n(X(s.part)) + '" cy="' + n(Y(valeur(s))) + '" r="4.5" fill="var(--paper)" stroke="' + COULEUR[f] + '" stroke-width="2"/>');
-      });
-    });
-    if (trace(retenu)) h.push('<circle cx="' + n(X(retenu.part)) + '" cy="' + n(Y(valeur(retenu))) + '" r="7" fill="' + COULEUR[retenu.forme] + '" stroke="var(--paper)" stroke-width="2"/>');
-    // Nom de chaque courbe à son extrémité ; deux noms trop proches sont écartés.
-    fins.sort(function (u, w) { return u.y - w.y; });
-    if (fins.length > 1 && fins[1].y - fins[0].y < 15) { var milieu = (fins[0].y + fins[1].y) / 2; fins[0].y = milieu - 7.5; fins[1].y = milieu + 7.5; }
-    var limite = Y(bas) - 8;                               // au-dessus de l'axe, pour ne pas toucher « 100 % »
-    for (var k = fins.length - 1; k >= 0; k--) { if (fins[k].y > limite) fins[k].y = limite; limite = fins[k].y - 15; }
-    fins.forEach(function (u) { h.push('<text class="nom-serie" x="' + n(Math.min(u.x + 9, G.l - G.droite + 9)) + '" y="' + n(u.y + 4) + '">' + NOM[u.f] + '</text>'); });
-    h.push('<line class="viseur" id="viseur" y1="' + G.haut + '" y2="' + n(Y(bas)) + '" hidden/>');
-
-    var cadre = $("courbe"), ancien = cadre.querySelector("svg");
-    if (ancien) cadre.removeChild(ancien);
-    var svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "0 0 " + G.l + " " + G.h);
-    svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", (reserve ? "Ce qui reste dans la société" : "Revenu disponible") + " selon la part en rémunération. Les montants des scénarios figurent dans le tableau.");
-    svg.innerHTML = h.join("");
-    cadre.insertBefore(svg, cadre.firstChild);
-    $("infoCourbe").hidden = true;
-    $("titreCourbe").textContent = "04 — " + (reserve ? "Ce qui reste dans la société" : "Revenu disponible") + ", selon la part en rémunération";
-    graphe = { e: e, p: p, formes: formes, reserve: reserve, valeur: valeur, trace: trace, X: X };
-
-    // Légende : les courbes (s'il y en a deux) et les marques.
-    var lg = $("legende");
-    lg.textContent = "";
-    var entree = function (dessin, texte) {
-      var li = document.createElement("li");
-      li.innerHTML = '<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">' + dessin + '</svg>';
-      li.appendChild(document.createTextNode(texte));
-      lg.appendChild(li);
-    };
-    if (formes.length > 1) formes.forEach(function (f) { entree('<line x1="1" x2="21" y1="7" y2="7" stroke="' + COULEUR[f] + '" stroke-width="2"/>', NOM[f]); });
-    entree('<circle cx="11" cy="7" r="6" fill="' + COULEUR[retenu.forme] + '"/>', "Scénario retenu");
-    entree('<circle cx="11" cy="7" r="4.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>', "Autres scénarios");
-    entree('<line x1="1" x2="21" y1="7" y2="7" stroke="var(--ink)" stroke-width="2"/><line x1="11" x2="11" y1="0" y2="14" stroke="var(--ink)" stroke-width="2"/>', "Seuil qui casse la courbe");
-
-    // Liste des seuils, dans l'ordre de la courbe.
-    var liste = [];
-    formes.forEach(function (f, k) { e[f].seuils.forEach(function (se) { if (se.cle !== "is" || !k) liste.push({ f: se.cle === "is" ? "" : f, se: se }); }); });
-    liste.sort(function (u, w) { return u.se.part - w.se.part; });
-    var ul = $("seuils");
-    ul.textContent = "";
-    liste.forEach(function (u) {
-      var li = document.createElement("li"), puce = document.createElement("span"), part = document.createElement("span"), nom = document.createElement("span");
-      puce.className = "puce";
-      puce.style.background = u.f ? COULEUR[u.f] : "var(--muted)";
-      part.className = "part";
-      part.textContent = partTexte(u.se.part);
-      nom.textContent = (u.f && formes.length > 1 ? NOM[u.f] + " — " : "") + u.se.nom;
-      li.appendChild(puce); li.appendChild(part); li.appendChild(nom);
-      ul.appendChild(li);
-    });
-  }
-  // Survol de la courbe : un trait vertical et les valeurs du point le plus proche.
-  function survole(ev) {
-    var svg = $("courbe").querySelector("svg");
-    if (!graphe || !svg) return;
-    var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * G.l;
-    var i = Math.max(0, Math.min(200, Math.round((x - G.gauche) / (G.l - G.gauche - G.droite) * 200))), part = i / 2;
-    var viseur = svg.querySelector("#viseur"), info = $("infoCourbe");
-    viseur.setAttribute("x1", graphe.X(part)); viseur.setAttribute("x2", graphe.X(part));
-    viseur.removeAttribute("hidden");
-    info.textContent = "";
-    var titre = document.createElement("strong");
-    titre.textContent = partTexte(part) + " en rémunération";
-    info.appendChild(titre);
-    var notes = [];
-    graphe.formes.forEach(function (f) {
-      var s = graphe.e[f].points[i], rang = document.createElement("div"), puce = document.createElement("span"), nom = document.createElement("span"), val = document.createElement("span");
-      rang.className = "rang"; puce.className = "puce"; puce.style.background = COULEUR[f];
-      nom.textContent = NOM[f] + " — " + pluriel(s.droits.trimestres, "trim.").replace("trim.s", "trim.");
-      val.textContent = graphe.trace(s) ? euro(graphe.valeur(s)) : "visé non atteint";
-      rang.appendChild(puce); rang.appendChild(nom); rang.appendChild(val);
-      info.appendChild(rang);
-      graphe.e[f].seuils.forEach(function (se) { if (Math.abs(se.part - part) <= .5) notes.push(se.nom); });
-      R.STRATEGIES.forEach(function (st) { var sc = graphe.e[f].scenarios[st.cle]; if (Math.abs(sc.part - part) <= .5) notes.push(NOM[f] + " — scénario « " + sc.nom + " »"); });
-    });
-    notes.filter(function (t, k) { return notes.indexOf(t) === k; }).forEach(function (t) { var em = document.createElement("em"); em.textContent = t; info.appendChild(em); });
-    info.hidden = false;
-    var cadre = $("courbe").getBoundingClientRect(), px = (graphe.X(part) / G.l) * r.width, l = info.offsetWidth;
-    info.style.left = Math.max(0, px + 14 + l > cadre.width ? px - 14 - l : px + 14) + "px";
-    info.style.top = "8px";
-  }
-  function quitteCourbe() {
-    var v = $("courbe").querySelector("#viseur");
-    if (v) v.setAttribute("hidden", "");
-    $("infoCourbe").hidden = true;
-  }
-  $("courbe").addEventListener("pointermove", survole);
-  $("courbe").addEventListener("pointerdown", survole);
-  $("courbe").addEventListener("pointerleave", quitteCourbe);
-
   function calcule() {
     var v = {};
     ids.forEach(function (id) { v[id] = $(id).value.trim(); });
@@ -944,7 +757,6 @@ body.sans-defilement { overflow: hidden; }
     ["tTete", "tModes", "tTns", "tSas"].forEach(function (id) { $(id).textContent = ""; });
     copie = ""; note = ""; dernier = null;
     var phrases = [];
-    $("panneauCourbe").hidden = !!blocage;
     if (!blocage) {
       var e = R.etude(p);
       var colonnes = [];
@@ -993,7 +805,6 @@ body.sans-defilement { overflow: hidden; }
         texte.push(cellules.map(function (t, k) { return k ? t.replace(/\s/g, "") : t; }).join(TAB));
       });
       copie = texte.join("\r\n");
-      dessine(e, p, formes, retenu);
 
       // Note à copier : la conclusion d'abord, puis les hypothèses et le détail du scénario retenu.
       var detail = function (s) {

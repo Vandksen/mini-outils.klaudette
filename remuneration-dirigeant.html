@@ -40,13 +40,18 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
 /* Lignes serrées : le calcul d'un montant s'affiche dans un encadré flottant, au survol, et ne
    demande plus de place sous le montant. */
 #tModes tr:not(.groupe) td { position: relative; padding-top: 6px; padding-bottom: 6px; vertical-align: top; }
-#calcul { position: fixed; z-index: 190; max-width: min(620px, 92vw); padding: 8px 12px; border-radius: 8px; white-space: pre-line; text-align: left;
-          font-family: var(--mono); font-size: 11.7px; line-height: 1.55; color: var(--on-blue); background: var(--blue);
-          box-shadow: 0 8px 24px rgba(17, 54, 219, .25); pointer-events: none; }
+/* Note de calcul : encadré clair, numéro de la note en bleu à gauche, libellé et montant en gras,
+   calcul dessous. Il reste affiché tant que la souris est sur le montant ou sur l'encadré. */
+#calcul { position: fixed; z-index: 190; max-width: min(640px, 92vw); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 18px;
+          padding: 12px 18px 12px 14px; border-radius: 10px; text-align: left; background: var(--paper); color: var(--ink);
+          border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(27, 36, 80, .18); }
 #calcul[hidden] { display: none; }
+#calcul .numero { font-family: var(--mono); font-size: 13px; font-weight: 700; line-height: 22px; color: var(--blue); }
+#calcul .libelle { font-family: var(--sans); font-size: 15px; font-weight: 700; line-height: 22px; }
+#calcul .detail { grid-column: 2; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
 #tModes td[data-calcul] { cursor: copy; }
 #calcul .aide-copie svg { width: 14px; height: 14px; flex: none; fill: currentColor; }
-#calcul .aide-copie { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-top: 5px; border-top: 1px solid rgba(248, 243, 230, .3); font-family: var(--sans); opacity: .85; }
+#calcul .aide-copie { grid-column: 2; display: flex; align-items: center; gap: 6px; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line); font-family: var(--sans); font-size: 12px; color: var(--muted); }
 #tModes tr.groupe td { padding: 5px 10px; background: var(--chip); color: var(--muted); font-size: .78em; font-weight: 700;
                        letter-spacing: .08em; text-transform: uppercase; border-bottom: 0; }
 #tModes tr.resultat-ligne td { background: rgba(17, 54, 219, .10); color: var(--blue); font-weight: 700; border-bottom-color: var(--blue); }
@@ -353,7 +358,9 @@ body.sans-defilement { overflow: hidden; }
         // Numéro de la note : le numéro de la colonne, puis celui de la ligne sur deux chiffres (101, 102… 201…).
         var numero = k + (rang < 10 ? "0" : "") + rang;
         td.setAttribute("data-numero", numero);
-        td.setAttribute("data-titre", numero + " — " + cellules[0] + " (" + titres[k] + ") : " + t);
+        var libelle = cellules[0] + " (" + titres[k] + ") : " + t;
+        td.setAttribute("data-libelle", libelle);
+        td.setAttribute("data-titre", numero + " — " + libelle);
       } else td.textContent = t;
       if (!k && info) td.appendChild(boutonInfo(info));
       tr.appendChild(td);
@@ -366,7 +373,14 @@ body.sans-defilement { overflow: hidden; }
   var ICONE_FAIT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" aria-hidden="true"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>';
   function montreCalcul(td) {
     var c = $("calcul"), r = (td.querySelector(".montant") || td).getBoundingClientRect();
-    c.textContent = "Note " + td.getAttribute("data-numero") + "\n" + td.getAttribute("data-calcul");
+    clearTimeout(fermetureCalcul);
+    c.textContent = "";
+    [["numero", "data-numero"], ["libelle", "data-libelle"], ["detail", "data-calcul"]].forEach(function (x) {
+      var e = document.createElement("span");
+      e.className = x[0];
+      e.textContent = td.getAttribute(x[1]);
+      c.appendChild(e);
+    });
     var aide = document.createElement("span");             // un clic sur le montant copie le calcul
     aide.className = "aide-copie";
     aide.innerHTML = td === calculCopie ? ICONE_FAIT : ICONE_COPIE;       // icône « copier », puis coche une fois copié
@@ -377,7 +391,16 @@ body.sans-defilement { overflow: hidden; }
     c.style.left = Math.max(8, Math.min(r.right - l, window.innerWidth - l - 8)) + "px";
     c.style.top = (r.bottom + 5 + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 5) : r.bottom + 5) + "px";
   }
-  function cacheCalcul() { $("calcul").hidden = true; calculCopie = null; copieRefusee = null; }
+  function cacheCalcul() { clearTimeout(fermetureCalcul); surCalcul = false; $("calcul").hidden = true; calculCopie = null; copieRefusee = null; }
+  // La note reste affichée tant que la souris est sur le montant ou sur l'encadré : la fermeture
+  // attend un court instant, le temps de passer de l'un à l'autre.
+  var fermetureCalcul = null, surCalcul = false;
+  function cacheCalculBientot() {
+    clearTimeout(fermetureCalcul);
+    fermetureCalcul = setTimeout(function () { if (!surCalcul) cacheCalcul(); }, 250);
+  }
+  $("calcul").addEventListener("mouseenter", function () { surCalcul = true; clearTimeout(fermetureCalcul); });
+  $("calcul").addEventListener("mouseleave", function () { surCalcul = false; cacheCalculBientot(); });
   // Clic sur un montant : son calcul part dans le presse-papiers, précédé de la ligne et de la colonne.
   // Si le navigateur refuse l'accès direct au presse-papiers, la copie passe par une zone de texte.
   var calculCopie = null, copieRefusee = null;
@@ -405,9 +428,9 @@ body.sans-defilement { overflow: hidden; }
   });
   $("tModes").addEventListener("mouseover", function (e) {
     var td = e.target.closest ? e.target.closest("td[data-calcul]") : null;
-    if (td) montreCalcul(td); else cacheCalcul();
+    if (td) montreCalcul(td); else cacheCalculBientot();
   });
-  $("tModes").addEventListener("mouseleave", cacheCalcul);
+  $("tModes").addEventListener("mouseleave", cacheCalculBientot);
   window.addEventListener("scroll", cacheCalcul, true);
 
   var NOM = { sas: "SAS", sarl: "SARL" }, COULEUR = { sas: "var(--serie-sas)", sarl: "var(--serie-sarl)" };

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1136DB">
-<meta name="description" content="Comparateur de la rémunération du dirigeant pour une même somme consacrée au dirigeant : rémunération de gérant majoritaire, salaire de président de SAS et dividendes, cotisations calculées au barème 2026.">
+<meta name="description" content="Aide à la décision sur la rémunération du dirigeant de SARL ou de SAS : revenu net visé, trois scénarios, droits acquis (trimestres, points, pension estimée), courbe selon la part en rémunération, barème 2026.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-m-180.png">
 <title>Rémunération du dirigeant — Mini-outils</title>
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Mini-outils">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Rémunération du dirigeant — Mini-outils">
-<meta property="og:description" content="Comparateur de la rémunération du dirigeant pour une même somme consacrée au dirigeant : rémunération de gérant majoritaire, salaire de président de SAS et dividendes, cotisations calculées au barème 2026.">
+<meta property="og:description" content="Aide à la décision sur la rémunération du dirigeant de SARL ou de SAS : revenu net visé, trois scénarios, droits acquis (trimestres, points, pension estimée), courbe selon la part en rémunération, barème 2026.">
 <meta property="og:url" content="https://mini-outils.fr/remuneration-dirigeant.html">
 <link rel="canonical" href="https://mini-outils.fr/remuneration-dirigeant.html">
 <meta property="og:image" content="https://mini-outils.fr/images/og-tempete.jpg">
@@ -67,6 +67,35 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
 .panel.plein-ecran th { padding-top: 14px; padding-bottom: 14px; }
 .panel.plein-ecran #tModes tr:not(.groupe) td { padding-top: 16px; padding-bottom: 32px; }
 body.sans-defilement { overflow: hidden; }
+/* Recommandation : ce que désigne le grand chiffre, puis la conclusion rédigée. */
+.sous-resultat { margin: 10px 0 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+#conclusion { margin-bottom: 18px; }
+/* Courbe : SAS en bleu, SARL en orange (couleurs contrôlées pour les daltoniens), texte à l'encre. */
+:root { --serie-sas: #1136DB; --serie-sarl: #C2570C; }
+.courbe { position: relative; }
+.courbe svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.courbe text { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+.courbe text.nom-serie { font-family: var(--sans); font-size: 13px; font-weight: 700; fill: var(--ink); }
+.courbe .grille-h { stroke: var(--line); stroke-width: 1; }
+.courbe .axe { stroke: var(--muted); stroke-width: 1; }
+.courbe .serie { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.courbe .seuil-is, .courbe .cible { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 4; }
+.courbe .viseur { stroke: var(--ink); stroke-width: 1; opacity: .45; }
+.legende { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 10px; padding: 0; list-style: none; font-size: 13px; color: var(--ink); }
+.legende li { display: flex; align-items: center; gap: 6px; }
+.legende svg { flex: none; }
+#infoCourbe { position: absolute; z-index: 5; min-width: 190px; max-width: 280px; padding: 9px 12px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line);
+              box-shadow: 0 8px 24px rgba(27, 36, 80, .14); font-size: 13px; line-height: 1.5; color: var(--ink); pointer-events: none; }
+#infoCourbe[hidden] { display: none; }
+#infoCourbe strong { display: block; font-family: var(--mono); font-weight: 500; }
+#infoCourbe .rang { display: flex; align-items: center; gap: 6px; }
+#infoCourbe .rang span:last-child { margin-left: auto; font-family: var(--mono); }
+#infoCourbe .puce, .seuils .puce { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+#infoCourbe em { display: block; font-style: normal; color: var(--muted); }
+.seuils { margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.seuils li { display: grid; grid-template-columns: 10px 64px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); }
+.seuils .puce { align-self: center; }
+.seuils .part { font-family: var(--mono); font-size: 13px; text-align: right; }
 </style>
 </head>
 <body>
@@ -83,8 +112,8 @@ body.sans-defilement { overflow: hidden; }
   <div class="conteneur">
     <p class="eyebrow">Simulation — dirigeant de SARL ou de SAS</p>
     <h1>Rémunération <em>du dirigeant.</em></h1>
-    <p class="lead"><strong>But de la page :</strong> comparer, pour une même somme consacrée au dirigeant par la société, ce qu'il reste au dirigeant selon qu'il est payé en rémunération de gérant majoritaire (travailleur non salarié), en salaire de président de SAS (assimilé salarié) ou en dividendes, et ce qui part en cotisations de retraite dans chaque cas.</p>
-    <p class="lead">Les cotisations sont calculées au barème 2026, tranche par tranche. La comparaison est refaite à chaque saisie.</p>
+    <p class="lead"><strong>But de la page :</strong> dire quelle rémunération retenir pour le dirigeant, et pourquoi. La page part du revenu net dont il a besoin, cherche la répartition entre rémunération et dividendes qui le fournit au moindre coût, et montre ce qui reste dans la société.</p>
+    <p class="lead">Trois scénarios sont chiffrés pour chaque forme de société, avec les droits acquis en face des cotisations : trimestres, points, pension estimée, indemnité journalière. Barème 2026, calcul refait à chaque saisie.</p>
 
     <!-- Outil PRO : l'outil reste visible, flouté, derrière le cadre de connexion (compte.js, verrouPro). -->
     <div class="zone-pro" id="zonePro">
@@ -98,8 +127,27 @@ body.sans-defilement { overflow: hidden; }
             <label for="dossier">Dossier<span class="aide">Facultatif</span></label>
             <input id="dossier" type="text" value="Restaurant MIRABELLE">
           </div>
+          <div class="champ pleine">
+            <label for="perimetre">Forme de la société</label>
+            <select id="perimetre" class="segments">
+              <option value="deux">Je compare</option>
+              <option value="sarl">SARL</option>
+              <option value="sas">SAS</option>
+            </select>
+          </div>
+          <div class="champ pleine">
+            <label for="question">Question posée</label>
+            <select id="question" class="segments">
+              <option value="vise">Revenu net visé</option>
+              <option value="tout">Tout distribuer</option>
+            </select>
+          </div>
+          <div class="champ" id="champCible">
+            <label for="cible">Revenu net visé par mois<span class="aide">Ce dont le dirigeant a besoin, après cotisations et impôt sur le revenu</span></label>
+            <input id="cible" class="droite" type="text" inputmode="decimal" value="3000,00">
+          </div>
           <div class="champ">
-            <label for="enveloppe">Somme consacrée au dirigeant<span class="aide">Tout ce que la société sort pour son dirigeant : rémunération, cotisations, impôt sur les sociétés et dividendes</span></label>
+            <label for="enveloppe">Somme consacrée au dirigeant<span class="aide">Résultat avant rémunération du dirigeant et avant impôt sur les sociétés : ce que la société peut sortir pour lui</span></label>
             <input id="enveloppe" class="droite" type="text" inputmode="decimal" value="80000,00">
           </div>
           <div class="champ">
@@ -111,7 +159,7 @@ body.sans-defilement { overflow: hidden; }
             <input id="parts" class="droite" type="text" inputmode="decimal" placeholder="1" value="1">
           </div>
           <div class="champ">
-            <label for="couple">Imposition commune<span class="aide">Couple marié ou pacsé : seuils de la contribution sur les hauts revenus</span></label>
+            <label for="couple">Imposition commune<span class="aide">Couple marié ou pacsé : décote, quotient familial et contribution sur les hauts revenus</span></label>
             <input id="couple" type="checkbox" class="bascule" role="switch">
           </div>
           <div class="champ">
@@ -140,17 +188,19 @@ body.sans-defilement { overflow: hidden; }
 
       <div class="colonne">
         <section class="panel">
-          <p class="eyebrow">02 — Meilleur net pour le dirigeant</p>
+          <p class="eyebrow">02 — Recommandation</p>
+          <p class="sous-resultat" id="lResultat"></p>
           <p class="resultat" id="resultat"></p>
-          <div class="champ"><span class="etiquette">Répartition la plus favorable</span><span class="valeur droite" id="vMeilleure"></span></div>
-          <div class="champ"><span class="etiquette">Meilleur net en SAS</span><span class="valeur droite" id="vSas"></span></div>
-          <div class="champ"><span class="etiquette">Meilleur net en SARL</span><span class="valeur droite" id="vSarl"></span></div>
-          <div class="champ"><span class="etiquette">Écart entre les deux formes</span><span class="valeur droite" id="vEcart"></span></div>
+          <p class="note" id="conclusion"></p>
+          <div class="champ"><span class="etiquette">Scénario retenu</span><span class="valeur droite" id="vRetenu"></span></div>
+          <div class="champ"><span class="etiquette">Revenu disponible</span><span class="valeur droite" id="vNet"></span></div>
+          <div class="champ" id="chReserve"><span class="etiquette">Laissé dans la société</span><span class="valeur droite" id="vReserve"></span></div>
+          <div class="champ"><span class="etiquette">Droits acquis sur l'année</span><span class="valeur droite" id="vDroits"></span></div>
         </section>
 
         <section class="panel" id="panneauModes">
           <div class="barre">
-            <p class="eyebrow">03 — Les quatre modes et le meilleur mélange</p>
+            <p class="eyebrow">03 — Trois scénarios</p>
             <div class="actions">
               <span class="etat" id="etat" role="status"></span>
               <button class="btn ghost" id="pleinEcran" type="button" aria-pressed="false">Plein écran</button>
@@ -166,8 +216,15 @@ body.sans-defilement { overflow: hidden; }
           <div class="vide" id="vide" hidden></div>
         </section>
 
-        <section class="panel">
-          <p class="eyebrow">04 — Cotisations du gérant majoritaire, tout en rémunération</p>
+        <section class="panel" id="panneauCourbe">
+          <p class="eyebrow" id="titreCourbe">04 — Courbe</p>
+          <ul class="legende" id="legende"></ul>
+          <div class="courbe" id="courbe"><div id="infoCourbe" hidden></div></div>
+          <ul class="seuils" id="seuils"></ul>
+        </section>
+
+        <section class="panel" id="panneauTns">
+          <p class="eyebrow">05 — Cotisations du gérant majoritaire, tout en rémunération</p>
           <div class="cadre-table">
             <table>
               <thead><tr><th>Cotisation</th><th class="droite">Montant</th><th class="droite">En % de l'assiette</th></tr></thead>
@@ -176,8 +233,8 @@ body.sans-defilement { overflow: hidden; }
           </div>
         </section>
 
-        <section class="panel">
-          <p class="eyebrow">05 — Bulletin du président de SAS, tout en salaire</p>
+        <section class="panel" id="panneauSas">
+          <p class="eyebrow">06 — Bulletin du président de SAS, tout en salaire</p>
           <div class="cadre-table">
             <table>
               <thead><tr><th>Cotisation</th><th class="droite">Base</th><th class="droite">Part patronale</th><th class="droite">Part salariale</th></tr></thead>
@@ -188,7 +245,7 @@ body.sans-defilement { overflow: hidden; }
 
         <section class="panel">
           <div class="barre">
-            <p class="eyebrow">06 — Note</p>
+            <p class="eyebrow">07 — Note</p>
             <div class="actions">
               <span class="etat" id="etatNote" role="status"></span>
               <button class="btn ghost" id="copierNote" type="button">Copier la note</button>
@@ -216,7 +273,7 @@ body.sans-defilement { overflow: hidden; }
 
 <footer class="site-footer">
   <div class="conteneur">
-    <span>Estimation : barèmes 2026, artisan ou commerçant pour le gérant, cadre sans assurance chômage pour le président</span>
+    <span>Estimation : barèmes 2026, artisan ou commerçant pour le gérant, cadre sans assurance chômage pour le président ; droits à la retraite estimés aux valeurs de l'année</span>
     <span>Calcul effectué dans votre navigateur, rien n'est envoyé.</span>
   </div>
 </footer>
@@ -235,7 +292,7 @@ body.sans-defilement { overflow: hidden; }
   "use strict";
   var M = window.MiniOutils, $ = M.$, R = window.MoteurRemuneration;
   var TAB = String.fromCharCode(9);
-  var ids = ["dossier", "enveloppe", "base", "parts", "couple", "autres", "imposition", "isReduit", "tauxAT"];
+  var ids = ["dossier", "perimetre", "question", "cible", "enveloppe", "base", "parts", "couple", "autres", "imposition", "isReduit", "tauxAT"];
   var copie = "", note = "", dernier = null;   // dernier : dernière étude valide, reprise par le justificatif PDF
 
   var BA = R.BAREMES;
@@ -350,9 +407,24 @@ body.sans-defilement { overflow: hidden; }
   $("tModes").addEventListener("mouseleave", cacheCalcul);
   window.addEventListener("scroll", cacheCalcul, true);
 
+  var NOM = { sas: "SAS", sarl: "SARL" }, COULEUR = { sas: "var(--serie-sas)", sarl: "var(--serie-sarl)" };
+  function nomRem(s) { return s.forme === "sarl" ? "rémunération" : "salaire"; }
+  function leRem(s) { return s.forme === "sarl" ? "la rémunération" : "le salaire"; }
+  function nombre(x, decimales) { return x.toFixed(decimales).replace(".", ","); }
+  function partTexte(x) { return nombre(Math.round(x * 10) / 10, 1).replace(",0", "") + " %"; }
   function decrit(s) {
-    var nom = s.forme === "sarl" ? "rémunération" : "salaire";
-    return s.part === 0 ? "tout en dividendes" : (s.part === 100 ? "tout en " + nom : s.part + " % en " + nom + ", le reste en dividendes");
+    if (!s.cout) return "sans " + nomRem(s);
+    return s.part >= 99.95 ? "tout en " + nomRem(s) : partTexte(s.part) + " en " + nomRem(s);
+  }
+  function pluriel(n, mot) { return n + " " + mot + (n > 1 ? "s" : ""); }
+  // Classement de deux répartitions : avec un revenu visé atteint, ce qui reste dans la société ; sinon le revenu disponible.
+  function vaut(s, p) { return p.cible && s.atteint ? 1e15 + s.reserve : s.net; }
+  // Scénario retenu pour une forme : quatre trimestres validés au moindre coût ; à défaut, le premier scénario.
+  function choix(analyse, p) {
+    var n = analyse.scenarios.net, t = analyse.scenarios.trimestres;
+    if (t.horsPortee || t.droits.trimestres < 4) return n;
+    if (p.cible && n.atteint && !t.atteint) return n;
+    return t;
   }
 
   // Lignes du tableau de comparaison : [libellé, valeur d'une répartition]. Le libellé porte le
@@ -371,20 +443,24 @@ body.sans-defilement { overflow: hidden; }
     return "Assiette : " + a(s.revenuBrut) + (s.soumis ? " (rémunération " + a(s.cout) + " + dividendes au-delà du seuil " + a(s.soumis) + ")" : "") +
            " − abattement " + a(s.revenuBrut - s.assiette) + " = " + a(s.assiette);
   }
-  // Barème de l'impôt sur le revenu, tranche par tranche, pour un revenu imposable et des parts.
-  function baremeTexte(revenu, parts) {
-    var q = Math.max(0, revenu) * 100 / parts, bas = 0, morceaux = [];
+  // Impôt sur le revenu pour un revenu imposable : barème tranche par tranche, puis plafonnement
+  // du quotient familial et décote quand ils jouent.
+  function baremeTexte(revenu, parts, couple) {
+    var q = Math.max(0, revenu) * 100 / parts, bas = 0, morceaux = [], d = R.impotDetail(revenu, parts, couple);
     BA.ir.forEach(function (t) {
       if (q > bas && t[1]) morceaux.push(a(Math.round(Math.min(q, t[0]) - bas)) + " × " + tx(t[1]));
       bas = t[0];
     });
     if (!morceaux.length) return "0,00 (revenu sous la première tranche)";
     var nb = (parts / 100).toString().replace(".", ",");
-    return (parts === 100 ? morceaux.join(" + ") : "(" + morceaux.join(" + ") + ") × " + nb + " parts") + " = " + a(R.impotRevenu(revenu, parts));
+    var l = [(parts === 100 ? morceaux.join(" + ") : "(" + morceaux.join(" + ") + ") × " + nb + " parts") + " = " + a(d.bareme)];
+    if (d.plafonne) l.push("Quotient familial plafonné : impôt sans les demi-parts " + a(d.sansDemiParts) + " − avantage maximal " + a(d.avantageMax) + " = " + a(d.brut));
+    if (d.decote) l.push("Décote : " + a(couple ? BA.decote.couple : BA.decote.seul) + " − " + a(d.brut) + " × " + tx(BA.decote.taux) + " = " + a(d.decote) + ", impôt ramené à " + a(d.impot));
+    return l.join("\n");
   }
   var CALCULS = {
-    remuneration: function (s, p) { return a(p.enveloppe) + " × " + s.part + " % = " + a(s.cout); },
-    dividendes: function (s, p) { return a(p.enveloppe) + " − " + a(s.cout) + " = " + a(p.enveloppe - s.cout); },
+    remuneration: function (s, p) { return a(s.cout) + " / " + a(p.enveloppe) + " = " + partTexte(s.part); },
+    benefice: function (s, p) { return a(p.enveloppe) + " − " + a(s.cout) + " = " + a(p.enveloppe - s.cout) + ", soit " + partTexte(100 - s.part); },
     nette: function (s) {
       if (!s.cout) return "";
       return s.forme === "sarl"
@@ -392,7 +468,10 @@ body.sans-defilement { overflow: hidden; }
         : "Brut : " + a(s.cout) + " − part patronale " + a(s.detail.patronales) + " = " + a(s.brut) + "\n" +
           "Net : " + a(s.brut) + " − part salariale " + a(s.detail.salariales) + " = " + a(s.remuneration);
     },
-    dividende: function (s, p) { return p.enveloppe - s.cout ? a(p.enveloppe - s.cout) + " − impôt sur les sociétés " + a(s.is) + " = " + a(s.dividende) : ""; },
+    dividende: function (s, p) {
+      if (!(p.enveloppe - s.cout)) return "";
+      return a(p.enveloppe - s.cout) + " − impôt sur les sociétés " + a(s.is) + (s.reserve ? " − laissé dans la société " + a(s.reserve) : "") + " = " + a(s.dividende);
+    },
     cotisations: function (s) {
       if (!s.cotisations) return "";
       if (s.forme === "sarl") return [assietteTexte(s)].concat(s.detail.lignes.map(posteTNS), ["Total : " + a(s.cotisations)]).join("\n");
@@ -429,7 +508,7 @@ body.sans-defilement { overflow: hidden; }
       l.push(revenu + " = " + a(s.imposable));
       if (s.dividendeImposable) l.push("Dividendes imposables : " + a(s.dividende) + " − abattement de 40 % " + a(R.taux(s.dividende, d.abattement)) +
                                        " − CSG déductible " + a(R.taux(s.basePS, d.csgDeductible)) + " = " + a(s.dividendeImposable));
-      l.push("Barème : " + baremeTexte(s.imposable, p.parts));
+      l.push("Barème : " + baremeTexte(s.imposable, p.parts, p.couple));
       if (!s.bareme && s.dividende) l.push("Forfait sur les dividendes : " + a(s.dividende) + " × " + tx(d.pfu) + " = " + a(R.taux(s.dividende, d.pfu)));
       if (s.irAutres) l.push("Impôt des autres revenus, retiré : " + a(s.irAutres));
       if (s.cehr) l.push("Contribution sur les hauts revenus : " + a(s.cehr));
@@ -441,18 +520,58 @@ body.sans-defilement { overflow: hidden; }
       return [a(s.remuneration), s.dividende ? "+ " + a(s.dividende) : "", s.cotisationsPersonnelles ? "− cotisations " + a(s.cotisationsPersonnelles) : "",
               s.ps ? "− " + a(s.ps) : "", "− " + a(s.ir), "= " + a(s.net)].filter(Boolean).join(" ");
     },
-    preleve: function (s, p) { return "(" + a(p.enveloppe) + " − " + a(s.net) + ") / " + a(p.enveloppe) + " = " + pct(s.preleve); }
+    mois: function (s) { return a(s.net) + " / 12 = " + a(Math.round(s.net / 12)); },
+    reserve: function (s) {
+      var d = BA.dividendes, plusTard = s.reserve - R.taux(s.reserve, d.pfu + d.ps);
+      return "Bénéfice après impôt sur les sociétés " + a(s.distribuable) + " − dividende " + a(s.dividende) + " = " + a(s.reserve) +
+             (s.reserve ? "\nDistribué plus tard au forfait : " + a(s.reserve) + " − " + tx(d.pfu + d.ps) + " = " + a(plusTard) + " pour le dirigeant" : "");
+    },
+    preleve: function (s, p) {
+      return "(cotisations " + a(s.cotisations) + " + impôt sur les sociétés " + a(s.is) + " + prélèvements sociaux " + a(s.ps) + " + impôt sur le revenu " + a(s.ir) + ") / " +
+             a(p.enveloppe) + " = " + pct(s.preleve);
+    },
+    trimestres: function (s) {
+      var d = s.droits, seuil = BA.droits.heuresTrimestre * BA.smic;
+      return (s.forme === "sarl" ? "Revenu cotisé " + a(d.revenu) + (d.revenu > s.assiette ? " (assiette minimale)" : "") : "Salaire brut " + a(d.revenu)) +
+             " / " + a(seuil) + " (" + BA.droits.heuresTrimestre + " heures de Smic) = " + nombre(d.revenu / seuil, 1) + ", soit " + pluriel(d.trimestres, "trimestre") + " (4 au plus)";
+    },
+    points: function (s) {
+      var d = s.droits, r = s.forme === "sarl" ? BA.droits.rci : BA.droits.agirc;
+      if (!d.cotisationPoints) return "";
+      return (s.forme === "sarl" ? "Cotisation de retraite complémentaire " : "Cotisation au taux de calcul des points (" + tx(r.taux1) + " puis " + tx(r.taux2) + ") ") +
+             a(d.cotisationPoints) + " / prix d'achat du point " + nombre(r.achat, 4) + " = " + nombre(d.points, 1) + " points";
+    },
+    pension: function (s) {
+      var d = s.droits, D = BA.droits;
+      return "Retraite de base : " + a(d.plafonne) + " × " + tx(D.tauxPlein) + " × " + d.trimestres + " / " + D.dureeRequise + " trimestres = " + a(d.pensionBase) + "\n" +
+             "Retraite complémentaire : " + nombre(d.points, 1) + " points × " + nombre(d.valeurPoint, 4) + " = " + a(d.pensionCompl) + "\n" +
+             "Total par an : " + a(d.pension);
+    },
+    ij: function (s) {
+      var d = s.droits, D = BA.droits;
+      if (s.forme === "sarl") {
+        return d.ij ? "Revenu cotisé, plafonné : " + a(Math.min(s.assiette, BA.pass)) + " / " + D.ijTns.diviseur + " = " + a(d.ij) + " par jour"
+                    : "Revenu cotisé " + a(s.assiette) + " inférieur à " + a(D.ijTns.seuil) + " : pas d'indemnité";
+      }
+      var ouverture = D.ijSalarie.heuresOuverture * BA.smic, plafond = Math.round(D.ijSalarie.plafondSmic / 100 * BA.smicActuel * D.ijSalarie.heuresMois);
+      if (!d.ij) return "Salaire brut " + a(s.brut) + " inférieur à " + a(ouverture) + " (2 030 heures de Smic sur l'année) : droit non ouvert";
+      return "Salaire mensuel retenu : " + a(Math.min(Math.round(s.brut / 12), plafond)) + " (plafond de 1,4 Smic : " + a(plafond) + ")\n" +
+             "× 3 / 91,25 × " + tx(D.ijSalarie.taux) + " = " + a(d.ij) + " par jour";
+    }
   };
 
+  // Une ligne : [libellé, valeur, classe, explication, calcul, condition d'affichage].
   var LIGNES = [
     "Répartition",
     ["Somme consacrée au dirigeant", function (s, p) { return M.affiche(p.enveloppe); }, "",
-     "Somme que la société consacre à son dirigeant, la même dans chaque colonne. Elle couvre la rémunération et ses cotisations, " +
+     "Somme que la société peut consacrer à son dirigeant, la même dans chaque colonne. Elle couvre la rémunération et ses cotisations, " +
      "puis l'impôt sur les sociétés et les dividendes sur ce qui n'est pas versé en rémunération. " +
      "En comptabilité, c'est le résultat avant rémunération du dirigeant et avant impôt sur les sociétés."],
-    ["Part en rémunération", function (s) { return s.part + " %"; }, "", "", CALCULS.remuneration],
-    ["Part en dividendes", function (s) { return (100 - s.part) + " %"; }, "",
-     "Part de la somme qui n'est pas versée en rémunération. Elle supporte d'abord l'impôt sur les sociétés ; le reste est distribué en dividendes.", CALCULS.dividendes],
+    ["Rémunération, cotisations comprises", function (s) { return M.affiche(s.cout); }, "",
+     "Ce que la rémunération coûte à la société : le net versé au dirigeant et toutes les cotisations.", CALCULS.remuneration],
+    ["Part en rémunération", function (s) { return partTexte(s.part); }, "sous", "", CALCULS.remuneration],
+    ["Part en bénéfice", function (s) { return partTexte(100 - s.part); }, "sous",
+     "Part de la somme qui n'est pas versée en rémunération. Elle supporte d'abord l'impôt sur les sociétés ; le reste est distribué en dividendes ou laissé dans la société.", CALCULS.benefice],
     "Ce que reçoit le dirigeant avant impôt",
     ["Rémunération nette", function (s) { return M.affiche(s.remuneration); }, "", "", CALCULS.nette],
     ["Dividende brut", function (s) { return M.affiche(s.dividende); }, "", "", CALCULS.dividende],
@@ -469,44 +588,292 @@ body.sans-defilement { overflow: hidden; }
     ["Prélèvements sociaux · " + pct(BA.dividendes.ps), function (s) { return M.affiche(s.ps); }, "", "", CALCULS.ps],
     ["Impôt sur le revenu", function (s) { return M.affiche(s.ir); }, "", "", CALCULS.ir],
     ["Dividendes imposés", function (s) { return s.dividende ? (s.bareme ? "barème" : "forfait " + pct(BA.dividendes.pfu)) : "—"; }, "", "", CALCULS.option],
-    "Ce qu'il reste au dirigeant",
+    "Ce qu'il reste",
     ["Revenu disponible", function (s) { return M.affiche(s.net); }, "resultat-ligne", "", CALCULS.net],
-    ["Prélevé", function (s) { return pct(s.preleve); }, "", "", CALCULS.preleve]
+    ["soit par mois", function (s) { return M.affiche(Math.round(s.net / 12)); }, "sous", "", CALCULS.mois],
+    ["Laissé dans la société", function (s) { return M.affiche(s.reserve); }, "resultat-ligne",
+     "Bénéfice après impôt sur les sociétés qui n'a pas besoin d'être distribué pour atteindre le revenu visé. Il reste disponible pour la société ; " +
+     "s'il est distribué plus tard, il supportera l'impôt et les prélèvements sociaux des dividendes à ce moment-là.", CALCULS.reserve,
+     function (p) { return !!p.cible; }],
+    ["Prélevé", function (s) { return pct(s.preleve); }, "",
+     "Cotisations, impôt sur les sociétés, prélèvements sociaux et impôt sur le revenu, rapportés à la somme consacrée au dirigeant.", CALCULS.preleve],
+    "Droits acquis sur l'année, estimation",
+    ["Trimestres de retraite validés", function (s) { return String(s.droits.trimestres); }, "",
+     "Un trimestre de retraite de base est validé par tranche de 150 heures de Smic de revenu cotisé, dans la limite de quatre par an. " +
+     "Le gérant majoritaire en valide trois avec la seule cotisation minimale ; le président de SAS n'en valide aucun sans salaire.", CALCULS.trimestres],
+    ["Points de retraite complémentaire", function (s) { return nombre(s.droits.points, 1); }, "", "", CALCULS.points],
+    ["Pension annuelle estimée", function (s) { return M.affiche(s.droits.pension); }, "",
+     "Ce que l'année rapporte de pension, par an, une fois à la retraite. Estimation : carrière complète au taux plein, année retenue dans le revenu annuel moyen, " +
+     "valeurs du point de l'année. Elle sert à comparer les scénarios entre eux, pas à prévoir une pension.", CALCULS.pension],
+    ["Indemnité journalière de maladie", function (s) { return s.droits.ij ? M.affiche(s.droits.ij) : "aucune"; }, "",
+     "Indemnité de la sécurité sociale par jour d'arrêt, après le délai de carence, si le revenu de l'année se maintenait. " +
+     "Hors prévoyance facultative.", CALCULS.ij]
   ];
+
+  // Conclusion rédigée : ce qu'il faut faire, puis pourquoi. Une phrase par élément.
+  function conclusion(e, p, formes, retenu) {
+    var l = [], E = function (c) { return M.affiche(c) + " Euros"; };
+    var an = e[retenu.forme], maxNet = an.scenarios.net, plafond = an.scenarios.plafond, F = NOM[retenu.forme];
+    var visee = p.cible && retenu.atteint;
+    if (p.cible && !retenu.atteint) {
+      l.push("Le revenu visé de " + E(Math.round(p.cible / 12)) + " nets par mois n'est pas atteignable avec " + E(p.enveloppe) +
+             " : le maximum est de " + E(Math.round(maxNet.net / 12)) + " par mois (" + NOM[maxNet.forme] + ", " + decrit(maxNet) + ").");
+    }
+    l.push((visee ? "Pour " + E(Math.round(p.cible / 12)) + " nets par mois, en " + F + " : " : "Pour " + E(p.enveloppe) + " consacrés au dirigeant, en " + F + " : ") +
+           (retenu.cout ? "verser " + E(retenu.cout) + " de " + nomRem(retenu) + ", cotisations comprises" + (retenu.forme === "sas" ? " (salaire brut de " + E(retenu.brut) + ")" : "")
+                        : "ne pas verser de " + nomRem(retenu)) +
+           (retenu.dividende ? (retenu.cout ? ", et " : ", distribuer ") + E(retenu.dividende) + " de dividendes" : (retenu.cout ? ", sans dividende" : "")) + ".");
+    l.push("Le dirigeant dispose de " + E(retenu.net) + (visee ? " et il reste " + E(retenu.reserve) + " dans la société après impôt sur les sociétés" : "") + ".");
+    var d = retenu.droits;
+    l.push("L'année valide " + pluriel(d.trimestres, "trimestre") + " de retraite et rapporte environ " + E(d.pension) + " de pension par an ; " +
+           (d.ij ? "l'indemnité journalière de maladie serait de " + E(d.ij) + "." : "elle n'ouvre pas droit aux indemnités journalières de maladie."));
+    var mesure = function (s) { return visee ? s.reserve : s.net; };
+    if (maxNet !== retenu && mesure(maxNet) !== mesure(retenu)) {
+      l.push("Valider quatre trimestres coûte " + E(mesure(maxNet) - mesure(retenu)) + " par rapport au " + (visee ? "moindre coût" : "maximum de net") +
+             (maxNet.droits.trimestres ? ", qui ne valide que " + pluriel(maxNet.droits.trimestres, "trimestre") : ", qui ne valide aucun trimestre") + ".");
+    } else if (d.trimestres >= 4) {
+      l.push("C'est aussi la répartition " + (visee ? "la moins coûteuse pour la société." : "qui laisse le plus au dirigeant."));
+    } else {
+      l.push("Quatre trimestres ne peuvent pas être validés avec cette somme.");
+    }
+    if (!plafond.horsPortee && plafond.cout > retenu.cout && (!p.cible || plafond.atteint === retenu.atteint)) {
+      var cout = mesure(retenu) - mesure(plafond), gain = plafond.droits.pension - d.pension;
+      if (cout > 0 && gain > 0) {
+        l.push("Porter " + leRem(retenu) + " au plafond de la sécurité sociale coûterait " + E(cout) + " de plus pour environ " + E(gain) + " de pension par an en plus" +
+               (visee && plafond.net > retenu.net + 100 ? " et un revenu disponible de " + E(plafond.net) : "") +
+               ", soit " + Math.ceil(cout / gain) + " années de retraite pour retrouver la mise.");
+      }
+    } else if (d.auPlafond) l.push((retenu.forme === "sarl" ? "La rémunération retenue" : "Le salaire retenu") + " atteint déjà le plafond de la sécurité sociale.");
+    // Pente : ce que changent dix points de rémunération en plus ou en moins.
+    var dix = Math.round(p.enveloppe / 10), pente = [];
+    [[1, "en plus"], [-1, "en moins"]].forEach(function (x) {
+      var c = retenu.cout + x[0] * dix;
+      if (c < 0 || c > p.enveloppe) return;
+      var voisin = R.point(retenu.forme, c, p);
+      if (p.cible && voisin.atteint !== retenu.atteint) { pente.push("dix points " + x[1] + " ne permettent plus d'atteindre le revenu visé"); return; }
+      var ecart = mesure(voisin) - mesure(retenu);
+      pente.push("dix points " + x[1] + (ecart >= 0 ? " ajoutent " : " retirent ") + E(Math.abs(ecart)));
+    });
+    if (pente.length) l.push("Sensibilité, sur " + (visee ? "ce qui reste dans la société" : "le revenu disponible") + " : " + pente.join(" ; ") + ".");
+    if (formes.length > 1) {
+      var autre = formes[0] === retenu.forme ? formes[1] : formes[0], s2 = choix(e[autre], p);
+      if (p.cible && s2.atteint !== retenu.atteint) l.push("En " + NOM[autre] + ", le revenu visé n'est pas atteint.");
+      else {
+        var ecart2 = mesure(retenu) - mesure(s2);
+        l.push(ecart2 ? "En " + NOM[autre] + ", le même choix (" + decrit(s2) + ") laisse " + E(Math.abs(ecart2)) + (ecart2 > 0 ? " de moins" : " de plus") +
+                        (visee ? " dans la société" : " au dirigeant") + ", avec " + pluriel(s2.droits.trimestres, "trimestre") + " et environ " + E(s2.droits.pension) + " de pension par an."
+                      : "En " + NOM[autre] + ", le même choix donne le même résultat.");
+      }
+    }
+    return l;
+  }
+
+  // ---------- Courbe ----------
+  // Valeur tracée selon la part en rémunération : le revenu disponible, ou, avec un revenu visé
+  // atteignable, ce qui reste dans la société. Les seuils sont de petits traits sur la courbe.
+  var NS = "http://www.w3.org/2000/svg", graphe = null;
+  var G = { l: 760, h: 330, gauche: 70, droite: 52, haut: 20, bas: 42 };
+  function pasRond(etendue) {
+    var brut = etendue / 4, p10 = Math.pow(10, Math.floor(Math.log(brut) / Math.LN10)), r = brut / p10;
+    return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * p10;
+  }
+  function dessine(e, p, formes, retenu) {
+    var reserve = !!p.cible && formes.some(function (f) { return e[f].points.some(function (s) { return s.atteint; }); });
+    var valeur = function (s) { return reserve ? s.reserve : s.net; };
+    var trace = function (s) { return !reserve || s.atteint; };
+    var min = Infinity, max = -Infinity;
+    formes.forEach(function (f) { e[f].points.forEach(function (s) { if (trace(s)) { min = Math.min(min, valeur(s)); max = Math.max(max, valeur(s)); } }); });
+    if (p.cible && !reserve) { min = Math.min(min, p.cible); max = Math.max(max, p.cible); }
+    if (max - min < 10000) { max += 5000; min = Math.max(0, min - 5000); }
+    var pas = pasRond((max - min) * 1.1), bas = Math.max(0, Math.floor((min - (max - min) * .05) / pas) * pas), haut = Math.ceil((max + (max - min) * .05) / pas) * pas;
+    var lp = G.l - G.gauche - G.droite, hp = G.h - G.haut - G.bas;
+    var X = function (part) { return G.gauche + part / 100 * lp; }, Y = function (v) { return G.haut + (haut - v) / (haut - bas) * hp; };
+    var n = function (x) { return (Math.round(x * 10) / 10).toString(); };
+    var h = [];
+    for (var v = bas; v <= haut + 1; v += pas) {
+      h.push('<line class="grille-h" x1="' + G.gauche + '" x2="' + (G.l - G.droite) + '" y1="' + n(Y(v)) + '" y2="' + n(Y(v)) + '"/>');
+      h.push('<text x="' + (G.gauche - 8) + '" y="' + n(Y(v) + 4) + '" text-anchor="end">' + M.affiche(Math.round(v)).replace(/,00$/, "") + '</text>');
+    }
+    for (var x = 0; x <= 100; x += 20) h.push('<text x="' + n(X(x)) + '" y="' + (G.h - G.bas + 18) + '" text-anchor="middle">' + x + ' %</text>');
+    h.push('<text x="' + n(X(50)) + '" y="' + (G.h - 4) + '" text-anchor="middle">Part de la somme versée en rémunération, cotisations comprises</text>');
+    h.push('<line class="axe" x1="' + G.gauche + '" x2="' + (G.l - G.droite) + '" y1="' + n(Y(bas)) + '" y2="' + n(Y(bas)) + '"/>');
+    var seuilIS = e[formes[0]].seuils.filter(function (s) { return s.cle === "is"; })[0];
+    if (seuilIS) {
+      h.push('<line class="seuil-is" x1="' + n(X(seuilIS.part)) + '" x2="' + n(X(seuilIS.part)) + '" y1="' + G.haut + '" y2="' + n(Y(bas)) + '"/>');
+      h.push('<text x="' + n(X(seuilIS.part) + (seuilIS.part > 80 ? -5 : 5)) + '" y="' + (G.haut + 9) + '"' + (seuilIS.part > 80 ? ' text-anchor="end"' : '') + '>Bénéfice à 42 500 €</text>');
+    }
+    if (p.cible && !reserve) {
+      h.push('<line class="cible" x1="' + G.gauche + '" x2="' + (G.l - G.droite) + '" y1="' + n(Y(p.cible)) + '" y2="' + n(Y(p.cible)) + '"/>');
+      h.push('<text x="' + (G.gauche + 6) + '" y="' + n(Y(p.cible) - 5) + '">Revenu visé</text>');
+    }
+    var fins = [];
+    formes.forEach(function (f) {
+      var chemin = "", leve = true, dernier = null;
+      e[f].points.forEach(function (s) {
+        if (!trace(s)) { leve = true; return; }
+        chemin += (leve ? "M" : "L") + n(X(s.part)) + " " + n(Y(valeur(s)));
+        leve = false; dernier = s;
+      });
+      if (!dernier) return;
+      h.push('<path class="serie" stroke="' + COULEUR[f] + '" d="' + chemin + '"/>');
+      e[f].seuils.forEach(function (se) {
+        if (se.cle === "is") return;
+        var s = e[f].points[Math.round(se.part * 2)];
+        if (s && trace(s)) h.push('<line stroke="' + COULEUR[f] + '" stroke-width="2" x1="' + n(X(s.part)) + '" x2="' + n(X(s.part)) + '" y1="' + n(Y(valeur(s)) - 8) + '" y2="' + n(Y(valeur(s)) + 8) + '"/>');
+      });
+      fins.push({ f: f, x: X(dernier.part), y: Y(valeur(dernier)) });
+    });
+    // Les trois scénarios de chaque forme : un rond creux ; le scénario retenu, un rond plein.
+    formes.forEach(function (f) {
+      R.STRATEGIES.forEach(function (st) {
+        var s = e[f].scenarios[st.cle];
+        if (!trace(s) || s === retenu) return;
+        h.push('<circle cx="' + n(X(s.part)) + '" cy="' + n(Y(valeur(s))) + '" r="4.5" fill="var(--paper)" stroke="' + COULEUR[f] + '" stroke-width="2"/>');
+      });
+    });
+    if (trace(retenu)) h.push('<circle cx="' + n(X(retenu.part)) + '" cy="' + n(Y(valeur(retenu))) + '" r="7" fill="' + COULEUR[retenu.forme] + '" stroke="var(--paper)" stroke-width="2"/>');
+    // Nom de chaque courbe à son extrémité ; deux noms trop proches sont écartés.
+    fins.sort(function (u, w) { return u.y - w.y; });
+    if (fins.length > 1 && fins[1].y - fins[0].y < 15) { var milieu = (fins[0].y + fins[1].y) / 2; fins[0].y = milieu - 7.5; fins[1].y = milieu + 7.5; }
+    var limite = Y(bas) - 8;                               // au-dessus de l'axe, pour ne pas toucher « 100 % »
+    for (var k = fins.length - 1; k >= 0; k--) { if (fins[k].y > limite) fins[k].y = limite; limite = fins[k].y - 15; }
+    fins.forEach(function (u) { h.push('<text class="nom-serie" x="' + n(Math.min(u.x + 9, G.l - G.droite + 9)) + '" y="' + n(u.y + 4) + '">' + NOM[u.f] + '</text>'); });
+    h.push('<line class="viseur" id="viseur" y1="' + G.haut + '" y2="' + n(Y(bas)) + '" hidden/>');
+
+    var cadre = $("courbe"), ancien = cadre.querySelector("svg");
+    if (ancien) cadre.removeChild(ancien);
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + G.l + " " + G.h);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", (reserve ? "Ce qui reste dans la société" : "Revenu disponible") + " selon la part en rémunération. Les montants des scénarios figurent dans le tableau.");
+    svg.innerHTML = h.join("");
+    cadre.insertBefore(svg, cadre.firstChild);
+    $("infoCourbe").hidden = true;
+    $("titreCourbe").textContent = "04 — " + (reserve ? "Ce qui reste dans la société" : "Revenu disponible") + ", selon la part en rémunération";
+    graphe = { e: e, p: p, formes: formes, reserve: reserve, valeur: valeur, trace: trace, X: X };
+
+    // Légende : les courbes (s'il y en a deux) et les marques.
+    var lg = $("legende");
+    lg.textContent = "";
+    var entree = function (dessin, texte) {
+      var li = document.createElement("li");
+      li.innerHTML = '<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true">' + dessin + '</svg>';
+      li.appendChild(document.createTextNode(texte));
+      lg.appendChild(li);
+    };
+    if (formes.length > 1) formes.forEach(function (f) { entree('<line x1="1" x2="21" y1="7" y2="7" stroke="' + COULEUR[f] + '" stroke-width="2"/>', NOM[f]); });
+    entree('<circle cx="11" cy="7" r="6" fill="' + COULEUR[retenu.forme] + '"/>', "Scénario retenu");
+    entree('<circle cx="11" cy="7" r="4.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>', "Autres scénarios");
+    entree('<line x1="1" x2="21" y1="7" y2="7" stroke="var(--ink)" stroke-width="2"/><line x1="11" x2="11" y1="0" y2="14" stroke="var(--ink)" stroke-width="2"/>', "Seuil qui casse la courbe");
+
+    // Liste des seuils, dans l'ordre de la courbe.
+    var liste = [];
+    formes.forEach(function (f, k) { e[f].seuils.forEach(function (se) { if (se.cle !== "is" || !k) liste.push({ f: se.cle === "is" ? "" : f, se: se }); }); });
+    liste.sort(function (u, w) { return u.se.part - w.se.part; });
+    var ul = $("seuils");
+    ul.textContent = "";
+    liste.forEach(function (u) {
+      var li = document.createElement("li"), puce = document.createElement("span"), part = document.createElement("span"), nom = document.createElement("span");
+      puce.className = "puce";
+      puce.style.background = u.f ? COULEUR[u.f] : "var(--muted)";
+      part.className = "part";
+      part.textContent = partTexte(u.se.part);
+      nom.textContent = (u.f && formes.length > 1 ? NOM[u.f] + " · " : "") + u.se.nom;
+      li.appendChild(puce); li.appendChild(part); li.appendChild(nom);
+      ul.appendChild(li);
+    });
+  }
+  // Survol de la courbe : un trait vertical et les valeurs du point le plus proche.
+  function survole(ev) {
+    var svg = $("courbe").querySelector("svg");
+    if (!graphe || !svg) return;
+    var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * G.l;
+    var i = Math.max(0, Math.min(200, Math.round((x - G.gauche) / (G.l - G.gauche - G.droite) * 200))), part = i / 2;
+    var viseur = svg.querySelector("#viseur"), info = $("infoCourbe");
+    viseur.setAttribute("x1", graphe.X(part)); viseur.setAttribute("x2", graphe.X(part));
+    viseur.removeAttribute("hidden");
+    info.textContent = "";
+    var titre = document.createElement("strong");
+    titre.textContent = partTexte(part) + " en rémunération";
+    info.appendChild(titre);
+    var notes = [];
+    graphe.formes.forEach(function (f) {
+      var s = graphe.e[f].points[i], rang = document.createElement("div"), puce = document.createElement("span"), nom = document.createElement("span"), val = document.createElement("span");
+      rang.className = "rang"; puce.className = "puce"; puce.style.background = COULEUR[f];
+      nom.textContent = NOM[f] + " · " + pluriel(s.droits.trimestres, "trim.").replace("trim.s", "trim.");
+      val.textContent = graphe.trace(s) ? euro(graphe.valeur(s)) : "visé non atteint";
+      rang.appendChild(puce); rang.appendChild(nom); rang.appendChild(val);
+      info.appendChild(rang);
+      graphe.e[f].seuils.forEach(function (se) { if (Math.abs(se.part - part) <= .5) notes.push(se.nom); });
+      R.STRATEGIES.forEach(function (st) { var sc = graphe.e[f].scenarios[st.cle]; if (Math.abs(sc.part - part) <= .5) notes.push(NOM[f] + " · scénario « " + sc.nom + " »"); });
+    });
+    notes.filter(function (t, k) { return notes.indexOf(t) === k; }).forEach(function (t) { var em = document.createElement("em"); em.textContent = t; info.appendChild(em); });
+    info.hidden = false;
+    var cadre = $("courbe").getBoundingClientRect(), px = (graphe.X(part) / G.l) * r.width, l = info.offsetWidth;
+    info.style.left = Math.max(0, px + 14 + l > cadre.width ? px - 14 - l : px + 14) + "px";
+    info.style.top = "8px";
+  }
+  function quitteCourbe() {
+    var v = $("courbe").querySelector("#viseur");
+    if (v) v.setAttribute("hidden", "");
+    $("infoCourbe").hidden = true;
+  }
+  $("courbe").addEventListener("pointermove", survole);
+  $("courbe").addEventListener("pointerdown", survole);
+  $("courbe").addEventListener("pointerleave", quitteCourbe);
 
   function calcule() {
     var v = {};
     ids.forEach(function (id) { v[id] = $(id).value.trim(); });
+    var vise = v.question === "vise", mensuel = M.centimes(v.cible);
     var p = { enveloppe: M.centimes(v.enveloppe), base: montantOuZero("base"), autres: montantOuZero("autres"),
               parts: v.parts === "" ? 100 : M.centimes(v.parts), couple: $("couple").checked, imposition: v.imposition,
-              isReduit: $("isReduit").checked, tauxAccidents: M.centimes(v.tauxAT) };
+              isReduit: $("isReduit").checked, tauxAccidents: M.centimes(v.tauxAT), cible: vise ? mensuel * 12 : 0 };
+    var formes = v.perimetre === "deux" ? ["sas", "sarl"] : [v.perimetre];
     var bon = {
       enveloppe: !isNaN(p.enveloppe) && p.enveloppe > 0, base: !isNaN(p.base) && p.base >= 0, autres: !isNaN(p.autres) && p.autres >= 0,
-      parts: !isNaN(p.parts) && p.parts >= 100 && p.parts <= 2000, tauxAT: !isNaN(p.tauxAccidents) && p.tauxAccidents >= 0 && v.tauxAT !== ""
+      parts: !isNaN(p.parts) && p.parts >= 100 && p.parts <= 2000, tauxAT: !isNaN(p.tauxAccidents) && p.tauxAccidents >= 0 && v.tauxAT !== "",
+      cible: !vise || (!isNaN(mensuel) && mensuel > 0)
     };
     Object.keys(bon).forEach(function (id) { $(id).classList.toggle("erreur", !bon[id] && !(id === "enveloppe" && v.enveloppe === "")); });
+    $("champCible").hidden = !vise;
+    $("chReserve").hidden = !vise;
+    $("panneauTns").hidden = formes.indexOf("sarl") < 0;
+    $("panneauSas").hidden = formes.indexOf("sas") < 0;
+    $("base").closest(".champ").hidden = formes.indexOf("sarl") < 0;
+    $("tauxAT").closest(".champ").hidden = formes.indexOf("sas") < 0;
 
     var alertes = [], blocage = "";
     if (v.enveloppe === "") blocage = "Renseignez la somme consacrée au dirigeant.";
     else if (!bon.enveloppe) blocage = "La somme consacrée au dirigeant doit être un nombre positif, par exemple 80000,00.";
+    else if (!bon.cible) blocage = "Renseignez le revenu net visé par mois, par exemple 3000,00.";
     else if (!bon.parts) blocage = "Le nombre de parts du foyer doit être compris entre 1 et 20.";
     else if (!bon.base || !bon.autres) blocage = "Un montant de la configuration n'est pas un nombre valide.";
     else if (!bon.tauxAT) blocage = "Renseignez le taux d'accidents du travail.";
 
     ["tTete", "tModes", "tTns", "tSas"].forEach(function (id) { $(id).textContent = ""; });
     copie = ""; note = ""; dernier = null;
+    var phrases = [];
+    $("panneauCourbe").hidden = !!blocage;
     if (!blocage) {
       var e = R.etude(p);
-      var colonnes = e.modes.concat([{ nom: "Meilleur mélange SAS", s: e.sas }, { nom: "Meilleur mélange SARL", s: e.sarl }]);
-      var forte = 1 + (e.meilleur === e.sas ? 4 : 5);
-      var nomForme = function (s) { return s.forme === "sarl" ? "SARL" : "SAS"; };
-      var ecart = Math.abs(e.sarl.net - e.sas.net);
+      var colonnes = [];
+      formes.forEach(function (f) {
+        R.STRATEGIES.forEach(function (st) { var s = e[f].scenarios[st.cle]; colonnes.push({ nom: (formes.length > 1 ? NOM[f] + " · " : "") + s.nom, s: s }); });
+      });
+      var retenu = choix(e[formes[0]], p);
+      if (formes.length > 1 && vaut(choix(e[formes[1]], p), p) > vaut(retenu, p)) retenu = choix(e[formes[1]], p);
+      var forte = 1;
+      colonnes.forEach(function (c, k) { if (c.s === retenu) forte = k + 1; });
+      var visee = p.cible && retenu.atteint;
 
-      $("resultat").textContent = euro(e.meilleur.net);
-      $("vMeilleure").textContent = nomForme(e.meilleur) + " · " + decrit(e.meilleur);
-      $("vSas").textContent = euro(e.sas.net) + " · " + decrit(e.sas);
-      $("vSarl").textContent = euro(e.sarl.net) + " · " + decrit(e.sarl);
-      $("vEcart").textContent = ecart ? euro(ecart) + " en faveur de la " + nomForme(e.meilleur) : "Aucun";
+      $("lResultat").textContent = visee ? "Reste dans la société" : (p.cible ? "Revenu visé hors d'atteinte · revenu disponible maximal" : "Revenu disponible");
+      $("resultat").textContent = euro(visee ? retenu.reserve : retenu.net);
+      $("vRetenu").textContent = NOM[retenu.forme] + " · " + retenu.nom.toLowerCase() + " · " + decrit(retenu);
+      $("vNet").textContent = euro(retenu.net) + " · " + euro(Math.round(retenu.net / 12)) + " par mois";
+      $("vReserve").textContent = euro(retenu.reserve);
+      $("vDroits").textContent = pluriel(retenu.droits.trimestres, "trimestre") + " · pension " + euro(retenu.droits.pension) + " par an";
+      phrases = conclusion(e, p, formes, retenu);
 
       var tete = document.createElement("tr");
       [""].concat(colonnes.map(function (c) { return c.nom; })).forEach(function (t, k) {
@@ -527,36 +894,39 @@ body.sans-defilement { overflow: hidden; }
           $("tModes").appendChild(tr);
           return;
         }
+        if (l[5] && !l[5](p)) return;
         var cellules = [typeof l[0] === "function" ? l[0](p) : l[0]].concat(colonnes.map(function (c) { return l[1](c.s, p); }));
         ligne($("tModes"), cellules, l[2], forte, l[3], l[4] ? [""].concat(colonnes.map(function (c) { return l[4](c.s, p); })) : null,
               [""].concat(colonnes.map(function (c) { return c.nom; })));
         texte.push(cellules.map(function (t, k) { return k ? t.replace(/\s/g, "") : t; }).join(TAB));
       });
       copie = texte.join("\r\n");
+      dessine(e, p, formes, retenu);
 
-      // Note à copier : hypothèses, meilleure répartition de chaque forme, conclusion.
+      // Note à copier : la conclusion d'abord, puis les hypothèses et le détail du scénario retenu.
       var detail = function (s) {
-        return nomForme(s) + ", " + decrit(s) + " : rémunération nette " + M.affiche(s.remuneration) + " Euros ; dividende brut " + M.affiche(s.dividende) +
+        return NOM[s.forme] + ", " + s.nom.toLowerCase() + " (" + decrit(s) + ") : rémunération nette " + M.affiche(s.remuneration) + " Euros ; dividende brut " + M.affiche(s.dividende) +
                " Euros ; cotisations sociales " + M.affiche(s.cotisations) + " Euros, dont " + M.affiche(s.retraite) + " Euros de retraite" +
                (s.cotisationsDividendes ? " et " + M.affiche(s.cotisationsDividendes) + " Euros liés aux dividendes au-delà du seuil de 10 %" : "") +
                " ; impôt sur les sociétés " + M.affiche(s.is) + " Euros ; prélèvements sociaux " + M.affiche(s.ps) + " Euros ; impôt sur le revenu " + M.affiche(s.ir) +
                " Euros" + (s.dividende ? ", dividendes imposés " + (s.bareme ? "au barème" : "au forfait de " + pct(BA.dividendes.pfu)) : "") +
-               " ; revenu disponible " + M.affiche(s.net) + " Euros, soit " + pct(s.preleve) + " de prélèvements.";
+               " ; revenu disponible " + M.affiche(s.net) + " Euros" + (p.cible ? " ; laissé dans la société " + M.affiche(s.reserve) + " Euros" : "") +
+               " ; " + pluriel(s.droits.trimestres, "trimestre") + ", pension estimée " + M.affiche(s.droits.pension) + " Euros par an.";
       };
       var nbParts = pct(p.parts).replace(" %", "");
-      note = (v.dossier ? v.dossier + " - " : "") + "Comparaison de la rémunération du dirigeant pour " + M.affiche(p.enveloppe) + " Euros consacrés au dirigeant, " +
-             "soit le résultat avant rémunération du dirigeant et avant impôt sur les sociétés. " +
-             "Hypothèses : " + nbParts + " part" + (p.parts > 100 ? "s" : "") + " de quotient familial" + (p.couple ? ", imposition commune" : "") +
+      var autres = colonnes.filter(function (c) { return c.s !== retenu; }).map(function (c) { return detail(c.s); });
+      note = (v.dossier ? v.dossier + " - " : "") + "Rémunération du dirigeant. " + phrases.join(" ") + " " +
+             "Hypothèses : " + M.affiche(p.enveloppe) + " Euros de résultat avant rémunération du dirigeant et avant impôt sur les sociétés, " +
+             nbParts + " part" + (p.parts > 100 ? "s" : "") + " de quotient familial" + (p.couple ? ", imposition commune" : "") +
              (p.autres ? ", " + M.affiche(p.autres) + " Euros d'autres revenus imposables" : "") +
-             ", " + M.affiche(p.base) + " Euros de capital, primes et compte courant détenus par le gérant" +
+             (formes.indexOf("sarl") >= 0 ? ", " + M.affiche(p.base) + " Euros de capital, primes et compte courant détenus par le gérant" : "") +
              ", impôt sur les sociétés à " + (p.isReduit ? "15 % jusqu'à 42.500 Euros puis 25 %" : "25 %") + ", prélèvements sociaux de " + pct(BA.dividendes.ps) +
-             ", cotisations au barème " + BA.annee + " (artisan ou commerçant pour le gérant de SARL, cadre sans assurance chômage pour le président de SAS, accidents du travail à " + pct(p.tauxAccidents) + "). " +
-             "Tout en salaire de président de SAS : revenu disponible " + M.affiche(e.modes[0].s.net) + " Euros, dont " + M.affiche(e.modes[0].s.retraite) + " Euros de cotisations de retraite versées. " +
-             "Tout en rémunération de gérant de SARL : revenu disponible " + M.affiche(e.modes[2].s.net) + " Euros, dont " + M.affiche(e.modes[2].s.retraite) + " Euros de cotisations de retraite versées. " +
-             "Meilleure répartition en " + detail(e.sas) + " Meilleure répartition en " + detail(e.sarl) + " " +
-             (ecart ? "La " + nomForme(e.meilleur) + " laisse " + M.affiche(ecart) + " Euros de plus au dirigeant. " : "Les deux formes laissent le même revenu disponible. ") +
-             "Estimation : les droits acquis (retraite, prévoyance, indemnités journalières) ne sont pas valorisés et diffèrent selon la forme.";
-      dernier = { dossier: v.dossier, p: p, e: e, colonnes: colonnes, nbParts: nbParts, ecart: ecart };
+             ", cotisations au barème " + BA.annee + " (" + formes.map(function (f) {
+               return f === "sarl" ? "artisan ou commerçant pour le gérant de SARL" : "cadre sans assurance chômage pour le président de SAS, accidents du travail à " + pct(p.tauxAccidents);
+             }).join(", ") + "). " +
+             "Scénario retenu : " + detail(retenu) + " Autres scénarios : " + autres.join(" ") + " " +
+             "Estimation : la pension est estimée aux valeurs de l'année, pour une carrière complète au taux plein ; elle sert à comparer les scénarios.";
+      dernier = { dossier: v.dossier, p: p, e: e, colonnes: colonnes, nbParts: nbParts, formes: formes, retenu: retenu, phrases: phrases };
 
       // Détail du gérant majoritaire, tout en rémunération.
       var g = e.modes[2].s, d = g.detail, part = function (m) { return g.assiette ? pct(m * 10000 / g.assiette) : "—"; };
@@ -578,15 +948,18 @@ body.sans-defilement { overflow: hidden; }
       ligne($("tSas"), ["Total des cotisations", "", M.affiche(b.patronales), M.affiche(b.salariales)], "total");
       ligne($("tSas"), ["Salaire net", M.affiche(b.net), "", ""], "total");
 
-      if (e.sas.part === 0) alertes.push("SAS tout en dividendes : sans salaire, le président ne valide aucun trimestre de retraite et n'a pas de couverture sociale par son mandat.");
-      if (e.sarl.part < 100 && e.sarl.soumis) alertes.push("SARL : " + euro(e.sarl.soumis) + " de dividendes dépassent le seuil de 10 % et supportent les cotisations sociales, déductibles de la rémunération imposable.");
-      alertes.push("Les cotisations de retraite n'ouvrent pas les mêmes droits d'un mode à l'autre : le revenu disponible ne suffit pas à choisir.");
-      alertes.push("Non calculés : décote, plafonnement du quotient familial, réserve légale, prévoyance et retraite facultatives, taxe sur les salaires.");
+      if (retenu.forme === "sas" && !retenu.droits.ij) alertes.push("SAS : avec ce salaire, le président n'a pas droit aux indemnités journalières de maladie. Une prévoyance facultative peut couvrir ce risque.");
+      if (retenu.forme === "sarl" && retenu.soumis) alertes.push("SARL : " + euro(retenu.soumis) + " de dividendes dépassent le seuil de 10 % et supportent les cotisations sociales, déductibles de la rémunération imposable.");
+      if (retenu.forme === "sarl") alertes.push("SARL : les cotisations du gérant sont appelées sur le revenu de l'année précédente puis régularisées. La première année, la trésorerie ne suit pas ce calcul.");
+      alertes.push("Droits estimés : pension pour une carrière complète au taux plein, aux valeurs du point de l'année ; indemnité journalière si le revenu se maintient.");
+      alertes.push("Non calculés : plafonds particuliers du quotient familial (parent isolé, invalidité), réserve légale, prévoyance et retraite facultatives, taxe sur les salaires.");
     } else {
-      ["resultat", "vMeilleure", "vSas", "vSarl", "vEcart"].forEach(function (id) { $(id).textContent = "—"; });
+      ["resultat", "vRetenu", "vNet", "vReserve", "vDroits"].forEach(function (id) { $(id).textContent = "—"; });
+      $("lResultat").textContent = "";
     }
     $("vide").hidden = !blocage;
     $("vide").textContent = blocage;
+    M.afficheNote($("conclusion"), phrases.join("\n") || "La recommandation s'affichera une fois la configuration complète.");
     note = M.aLaLigne(note);   // une phrase par ligne, à l'écran comme dans la copie
     M.afficheNote($("note"), note || "La note s'affichera une fois la configuration complète.");
     $("copierNote").disabled = !note;
@@ -603,55 +976,71 @@ body.sans-defilement { overflow: hidden; }
     });
   }
 
-  // Justificatif PDF : hypothèses, tableau de comparaison, détail des cotisations des deux
-  // modes « tout en rémunération », conclusion. Le PDF n'a pas le signe « − » : tiret simple.
+  // Justificatif PDF : recommandation, hypothèses, tableau des scénarios, détail des cotisations
+  // des modes « tout en rémunération ». Le PDF n'a pas le signe « − » : tiret simple.
   function justificatif(d) {
     var f = window.MiniPdf.fiche("Rémunération du dirigeant");
-    var p = d.p, e = d.e, forme = function (s) { return s.forme === "sarl" ? "SARL" : "SAS"; };
+    var p = d.p, e = d.e, r = d.retenu, moins = function (t) { return t.replace(/−/g, "-"); };
+    f.section("Recommandation");
+    f.texte(moins(d.phrases.join(" ")));
     f.section("Hypothèses");
-    f.ligne("Dossier", d.dossier).ligne("Somme consacrée au dirigeant (résultat avant rémunération et impôt sur les sociétés)", euro(p.enveloppe))
-     .ligne("Capital, primes et compte courant du gérant", euro(p.base))
-     .ligne("Parts du foyer fiscal", d.nbParts + (p.couple ? ", imposition commune" : ""))
+    f.ligne("Dossier", d.dossier).ligne("Forme de la société", d.formes.map(function (x) { return NOM[x]; }).join(" et "))
+     .ligne("Somme consacrée au dirigeant (résultat avant rémunération et impôt sur les sociétés)", euro(p.enveloppe))
+     .ligne("Question posée", p.cible ? "Revenu net visé : " + euro(Math.round(p.cible / 12)) + " par mois, soit " + euro(p.cible) + " par an" : "Toute la somme est distribuée");
+    if (d.formes.indexOf("sarl") >= 0) f.ligne("Capital, primes et compte courant du gérant", euro(p.base));
+    f.ligne("Parts du foyer fiscal", d.nbParts + (p.couple ? ", imposition commune" : ""))
      .ligne("Autres revenus imposables du foyer", euro(p.autres))
      .ligne("Imposition des dividendes", p.imposition === "mieux" ? "La plus favorable du forfait et du barème" : (p.imposition === "bareme" ? "Barème progressif" : "Forfait de " + pct(BA.dividendes.pfu)))
      .ligne("Impôt sur les sociétés", p.isReduit ? "15 % jusqu'à 42 500 €, puis 25 %" : "25 %")
-     .ligne("Cotisations", "Barème " + BA.annee + ", accidents du travail " + pct(p.tauxAccidents));
-    f.section("Comparaison");
-    var noms = ["Salaire SAS", "Div. SAS", "Rém. SARL", "Div. SARL", "Mél. SAS", "Mél. SARL"];
+     .ligne("Cotisations", "Barème " + BA.annee + (d.formes.indexOf("sas") >= 0 ? ", accidents du travail " + pct(p.tauxAccidents) : ""));
+    f.section("Trois scénarios" + (d.formes.length > 1 ? " par forme" : ""));
     // Libellés raccourcis : la colonne du PDF est plus étroite que celle de l'écran.
-    var COURTS = { "Ce que reçoit le dirigeant avant impôt": "Reçu avant impôt", "Ce qu'il reste au dirigeant": "Reste au dirigeant" };
-    var colonnes = [{ nom: "", largeur: 157, taille: 8 }].concat(noms.map(function (n) { return { nom: n, largeur: 57, droite: true, taille: 8 }; }));
+    var COURTS = { "Ce que reçoit le dirigeant avant impôt": "Reçu avant impôt", "Droits acquis sur l'année, estimation": "Droits acquis (estimation)",
+                   "Rémunération, cotisations comprises": "Rémunération et cotisations", "Trimestres de retraite validés": "Trimestres validés",
+                   "Points de retraite complémentaire": "Points complémentaires", "Indemnité journalière de maladie": "Indemnité journalière" };
+    var deux = d.formes.length > 1;
+    var NOMS = { net: p.cible ? (deux ? "coût min." : "Moindre coût") : (deux ? "max. net" : "Maximum de net"), trimestres: deux ? "4 trim." : "Quatre trimestres", plafond: deux ? "plafond" : "Jusqu'au plafond" };
+    var large = deux ? 57 : 114;
+    var colonnes = [{ nom: "", largeur: 157, taille: 8 }].concat(d.colonnes.map(function (c) {
+      return { nom: (deux ? NOM[c.s.forme] + " " : "") + NOMS[c.s.strategie], largeur: large, droite: true, taille: 8 };
+    }));
     var lignes = [];
     LIGNES.forEach(function (l) {
       var x;
       if (typeof l === "string") { x = [COURTS[l] || l]; x.gras = true; }
       else {
+        if (l[5] && !l[5](p)) return;
         x = [typeof l[0] === "function" ? l[0](p) : l[0]].concat(d.colonnes.map(function (c) { return l[1](c.s, p); }));
-        x[0] = x[0].replace("Impôt sur les sociétés", "Impôt sociétés");
+        x[0] = (COURTS[x[0]] || x[0]).replace("Impôt sur les sociétés", "Impôt sociétés");
         x.gras = l[2] === "resultat-ligne";
         if (l[2] === "sous") x[0] = "  " + x[0];
       }
       lignes.push(x);
     });
     f.tableau(colonnes, lignes);
-    f.total("Meilleur revenu disponible : " + forme(e.meilleur) + ", " + decrit(e.meilleur), euro(e.meilleur.net));
-    var g = e.modes[2].s, b = e.modes[0].s.detail, moins = function (t) { return t.replace(/−/g, "-"); };
-    f.section("Cotisations du gérant majoritaire, tout en rémunération");
-    var tns = g.detail.lignes.map(function (l) { return [l.nom, moins(produits(l.parts)), M.affiche(l.montant)]; });
-    var totalTns = ["Total sur une assiette de " + M.affiche(g.assiette) + " €", "", M.affiche(g.detail.total)];
-    totalTns.gras = true;
-    f.tableau([{ nom: "Cotisation", largeur: 170 }, { nom: "Calcul", largeur: 239, taille: 8 }, { nom: "Montant", largeur: 90, droite: true }], tns.concat([totalTns]));
-    f.section("Bulletin du président de SAS, tout en salaire");
-    var sas = b.lignes.filter(function (l) { return l.patronale || l.salariale; }).map(function (l) {
-      return [l.nom, M.affiche(l.base), l.patronale ? M.affiche(l.patronale) : "", l.salariale ? M.affiche(l.salariale) : ""];
-    });
-    var totalSas = ["Total pour un brut de " + M.affiche(b.brut) + " €", "", M.affiche(b.patronales), M.affiche(b.salariales)];
-    totalSas.gras = true;
-    f.tableau([{ nom: "Cotisation", largeur: 229 }, { nom: "Base", largeur: 90, droite: true }, { nom: "Part patronale", largeur: 90, droite: true },
-               { nom: "Part salariale", largeur: 90, droite: true }], sas.concat([totalSas]));
+    if (p.cible && r.atteint) f.total("Scénario retenu : " + NOM[r.forme] + ", " + decrit(r) + " · reste dans la société", euro(r.reserve));
+    else f.total("Scénario retenu : " + NOM[r.forme] + ", " + decrit(r) + " · revenu disponible", euro(r.net));
+    var g = e.modes[2].s, b = e.modes[0].s.detail;
+    if (d.formes.indexOf("sarl") >= 0) {
+      f.section("Cotisations du gérant majoritaire, tout en rémunération");
+      var tns = g.detail.lignes.map(function (l) { return [l.nom, moins(produits(l.parts)), M.affiche(l.montant)]; });
+      var totalTns = ["Total sur une assiette de " + M.affiche(g.assiette) + " €", "", M.affiche(g.detail.total)];
+      totalTns.gras = true;
+      f.tableau([{ nom: "Cotisation", largeur: 170 }, { nom: "Calcul", largeur: 239, taille: 8 }, { nom: "Montant", largeur: 90, droite: true }], tns.concat([totalTns]));
+    }
+    if (d.formes.indexOf("sas") >= 0) {
+      f.section("Bulletin du président de SAS, tout en salaire");
+      var sas = b.lignes.filter(function (l) { return l.patronale || l.salariale; }).map(function (l) {
+        return [l.nom, M.affiche(l.base), l.patronale ? M.affiche(l.patronale) : "", l.salariale ? M.affiche(l.salariale) : ""];
+      });
+      var totalSas = ["Total pour un brut de " + M.affiche(b.brut) + " €", "", M.affiche(b.patronales), M.affiche(b.salariales)];
+      totalSas.gras = true;
+      f.tableau([{ nom: "Cotisation", largeur: 229 }, { nom: "Base", largeur: 90, droite: true }, { nom: "Part patronale", largeur: 90, droite: true },
+                 { nom: "Part salariale", largeur: 90, droite: true }], sas.concat([totalSas]));
+    }
     f.texte("Estimation établie au barème " + BA.annee + " : artisan ou commerçant pour le gérant majoritaire, cadre sans assurance chômage pour le président. " +
-            "Ne sont pas calculés : la décote, le plafonnement du quotient familial, la réserve légale, la prévoyance et la retraite facultatives, la taxe sur les salaires. " +
-            "Les droits acquis (retraite, prévoyance, indemnités journalières) ne sont pas valorisés et diffèrent selon la forme.");
+            "Les droits sont estimés aux valeurs de l'année : pension pour une carrière complète au taux plein, indemnité journalière si le revenu se maintient. " +
+            "Ne sont pas calculés : les plafonds particuliers du quotient familial, la réserve légale, la prévoyance et la retraite facultatives, la taxe sur les salaires.");
     return f;
   }
   $("copierNote").addEventListener("click", function () {

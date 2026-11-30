@@ -53,6 +53,43 @@ verifie("SAS : aucune cotisation liée aux dividendes", M.scenario("sas", 0, hyp
 var pf = M.scenario("sarl", 40, hypotheses(80000, "pfu")), ba = M.scenario("sarl", 40, hypotheses(80000, "bareme"));
 verifie("« mieux » retient le moins élevé du forfait et du barème", M.scenario("sarl", 40, hypotheses(80000, "mieux")).ir, Math.min(pf.ir, ba.ir));
 
+// --- 2 bis. Décote, quotient familial, droits acquis, réserve et revenu visé ---
+verifie("Décote, personne seule : impôt de 1 000 € ramené à 1 000 − (897 − 452,50)", M.impotRevenu(1160000 + 909091, 100), 100000 - (89700 - 45250));
+verifie("Pas de décote au-delà de 1 982 € d'impôt", M.impotRevenu(5000000, 100), 810399);
+var qf = M.impotDetail(10000000, 300, true);
+verifie("Quotient familial plafonné : 2 demi-parts, avantage limité à 3 614 €", qf.impot, qf.sansDemiParts - 361400);
+var salarie = M.repartition("sas", M.bulletin(4806000).cout, hypotheses(200000), 0);
+verifie("SAS, salaire brut au plafond : 4 trimestres", salarie.droits.trimestres, 4);
+verifie("SAS, salaire brut au plafond : pension de base 48 060 × 50 % × 4 / 172", salarie.droits.pensionBase, Math.round(4806000 * 0.5 * 4 / 172));
+verifie("SAS, salaire brut au plafond : points 48 060 × 6,20 % / 20,1877", Math.round(salarie.droits.points * 100), Math.round(297972 / 20.1877));
+verifie("SAS, salaire brut de 7 211 € : 3 trimestres", M.repartition("sas", M.bulletin(721100).cout, hypotheses(200000), 0).droits.trimestres, 3);
+verifie("SARL sans rémunération ni dividende soumis : la cotisation minimale valide 3 trimestres", M.repartition("sarl", 0, sousSeuil, 0).droits.trimestres, 3);
+verifie("SARL, indemnité journalière au plafond : 48 060 / 730", M.repartition("sarl", 10000000, hypotheses(200000), 0).droits.ij, 6584);
+[["sas", 3000000], ["sarl", 5000000]].forEach(function (x) {
+  var p = hypotheses(80000), s = M.repartition(x[0], x[1], p, 1000000);
+  verifie(x[0] + " avec 10 000 € laissés dans la société : net + cotisations + IS + PS + IR + réserve = enveloppe",
+          s.net + s.cotisations + s.is + s.ps + s.ir + s.reserve, p.enveloppe);
+});
+var vise = hypotheses(80000, "mieux"); vise.cible = 3600000;
+var etudeVisee = M.etude(vise);
+["sas", "sarl"].forEach(function (f) {
+  M.STRATEGIES.forEach(function (st) {
+    var s = etudeVisee[f].scenarios[st.cle];
+    verifie(f + ", 36 000 € visés, « " + st.nom + " » : cible atteinte, au centime si un dividende est versé",
+            s.atteint && (s.net === 3600000 || (s.dividende === 0 && s.net > 3600000) || s.net - 3600000 < 100), true);
+  });
+  verifie(f + ", 36 000 € visés : le moindre coût laisse au moins autant que les deux autres scénarios",
+          etudeVisee[f].scenarios.net.reserve >= Math.max(etudeVisee[f].scenarios.trimestres.reserve, etudeVisee[f].scenarios.plafond.reserve), true);
+  verifie(f + " : « quatre trimestres » valide 4 trimestres", etudeVisee[f].scenarios.trimestres.droits.trimestres, 4);
+  verifie(f + " : « jusqu'au plafond » atteint le plafond", etudeVisee[f].scenarios.plafond.droits.auPlafond, true);
+});
+var libre = M.etude(hypotheses(80000, "mieux"));
+["sas", "sarl"].forEach(function (f) {
+  var max = 0;
+  libre[f].points.forEach(function (s) { max = Math.max(max, s.net); });
+  verifie(f + " : « maximum de net » fait au moins aussi bien que tous les points de la courbe", libre[f].scenarios.net.net >= max, true);
+});
+
 // --- 3. Hypothèses de la présentation (1 part, pas d'autre revenu, impôt sur les sociétés à 25 %,
 // dividendes imposés au plus favorable du forfait et du barème) ---
 var REFERENCE = {   // revenu disponible puis cotisation retraite, valeurs 2023 de la présentation
@@ -68,8 +105,12 @@ Object.keys(REFERENCE).forEach(function (e) {
     console.log([euros(e * 100), m.nom, euros(m.s.net) + " (" + REFERENCE[e][i][0].toLocaleString("fr-FR") + ")",
                  euros(m.s.retraite) + " (" + REFERENCE[e][i][1].toLocaleString("fr-FR") + ")"].join(" | "));
   });
-  console.log("  optimum SAS : " + etude.sas.part + " % en salaire, " + euros(etude.sas.net) +
-              " ; optimum SARL : " + etude.sarl.part + " % en rémunération, " + euros(etude.sarl.net));
+  ["sas", "sarl"].forEach(function (f) {
+    console.log("  " + f.toUpperCase() + " : " + M.STRATEGIES.map(function (st) {
+      var s = etude[f].scenarios[st.cle];
+      return st.nom + " " + s.part.toFixed(1) + " % -> " + euros(s.net) + " (" + s.droits.trimestres + " trim., pension " + euros(s.droits.pension) + ")";
+    }).join(" ; "));
+  });
 });
 
 console.log(echecs ? "\n" + echecs + " contrôle(s) en échec" : "\nTous les contrôles passent");

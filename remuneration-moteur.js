@@ -20,9 +20,12 @@
     annee: 2026,
     pass: 4806000,                         // plafond annuel de la sécurité sociale 2026 : 48 060 €
 
-    // Impôt sur le revenu 2026 sur les revenus 2025, par part (loi de finances pour 2026). Ni décote,
-    // ni plafonnement du quotient familial.
+    // Impôt sur le revenu 2026 sur les revenus 2025, par part (loi de finances pour 2026).
     ir: [[1160000, 0], [2957900, 1100], [8457700, 3000], [18191700, 4100], [Infinity, 4500]],
+    // Décote : forfait moins 45,25 % de l'impôt, pour une personne seule ou un couple.
+    decote: { seul: 89700, couple: 148300, taux: 4525 },
+    // Plafonnement du quotient familial : avantage maximal par demi-part supplémentaire (cas général).
+    quotient: { plafond: 180700 },
     // Déduction forfaitaire de 10 % sur les salaires et sur la rémunération de l'article 62.
     frais: { taux: 1000, min: 50900, max: 1455500 },
     // Contribution exceptionnelle sur les hauts revenus (CGI, art. 223 sexies) : 3 % puis 4 %.
@@ -79,6 +82,24 @@
       accidents: 100,                      // accidents du travail : taux propre à l'entreprise, 1 % par défaut
       csg: 970, csgNonDeductible: 290,     // sur 98,25 % du brut jusqu'à 4 PASS, 100 % au-delà
       csgAssiette: 9825, csgPlafondPass: 4
+    },
+
+    // Droits acquis en contrepartie des cotisations (estimation, aux valeurs de l'année).
+    smic: 1202,                            // Smic horaire brut au 1er janvier 2026 : 12,02 € (seuils des trimestres)
+    smicActuel: 1231,                      // Smic horaire brut depuis le 1er juin 2026 : 12,31 € (plafond des indemnités journalières)
+    droits: {
+      heuresTrimestre: 150,                // un trimestre de retraite de base par tranche de 150 heures de Smic cotisées, 4 au plus
+      dureeRequise: 172,                   // trimestres pour le taux plein (générations 1966 et suivantes)
+      tauxPlein: 5000,                     // pension de base : 50 % du revenu annuel moyen, plafonné au PASS
+      // Retraite complémentaire : points = cotisation au taux de calcul / prix d'achat ; pension = points × valeur de service.
+      agirc: { achat: 20.1877, service: 1.4587, taux1: 620, taux2: 1700 },   // salarié (Agirc-Arrco, point au 1er novembre 2026)
+      rci: { achat: 21.726, service: 1.347 },                                // indépendant (régime complémentaire, valeurs 2026)
+      // Indemnité journalière de maladie. Salarié : 50 % du salaire journalier (3 mois / 91,25), salaire
+      // retenu dans la limite de 1,4 Smic ; ouverte si le salaire de l'année atteint 2 030 heures de Smic
+      // (1 015 heures sur six mois). Indépendant : 1/730 du revenu cotisé, plafonné au PASS ; nulle
+      // sous 4 582,03 € de revenu (10 % de la moyenne des trois derniers plafonds).
+      ijSalarie: { taux: 5000, plafondSmic: 140, heuresMois: 151.67, heuresOuverture: 2030 },
+      ijTns: { diviseur: 730, seuil: 458203 }
     }
   };
 
@@ -99,13 +120,38 @@
 
   // ---------- Impôts ----------
   // Impôt sur le revenu du foyer : revenu net imposable en centimes, parts en centièmes.
-  function impotRevenu(revenu, parts) {
-    var q = Math.max(0, revenu) * 100 / parts, total = 0, bas = 0;
+  // Barème par part, plafonnement de l'avantage des demi-parts au-delà de 1 part (2 pour un couple),
+  // puis décote. Le détail sert à la page pour écrire le calcul.
+  function baremeParPart(q) {
+    var total = 0, bas = 0;
     B.ir.forEach(function (t) {
       if (q > bas) total += (Math.min(q, t[0]) - bas) * t[1] / 10000;
       bas = t[0];
     });
-    return Math.round(total * parts / 100);
+    return total;
+  }
+  function impotDetail(revenu, parts, couple) {
+    var r = Math.max(0, revenu), d = { parts: parts };
+    d.bareme = Math.round(baremeParPart(r * 100 / parts) * parts / 100);
+    d.brut = d.bareme;
+    var reference = couple ? 200 : 100;
+    if (parts > reference) {
+      // L'avantage tiré des demi-parts supplémentaires est limité à un montant par demi-part.
+      d.sansDemiParts = Math.round(baremeParPart(r * 100 / reference) * reference / 100);
+      d.avantageMax = Math.round(B.quotient.plafond * (parts - reference) / 50);
+      if (d.sansDemiParts - d.avantageMax > d.brut) { d.brut = d.sansDemiParts - d.avantageMax; d.plafonne = true; }
+    }
+    var dc = couple ? B.decote.couple : B.decote.seul;
+    d.decote = d.brut > 0 ? borne(dc - taux(d.brut, B.decote.taux), 0, d.brut) : 0;
+    d.impot = d.brut - d.decote;
+    return d;
+  }
+  function impotRevenu(revenu, parts, couple) { return impotDetail(revenu, parts, couple).impot; }
+  // Taux de la tranche où tombe le revenu par part.
+  function tauxMarginal(revenu, parts) {
+    var q = Math.max(0, revenu) * 100 / parts;
+    for (var i = 0; i < B.ir.length; i++) if (q <= B.ir[i][0]) return B.ir[i][1];
+    return B.ir[B.ir.length - 1][1];
   }
   function hautsRevenus(revenuReference, couple) {
     var s = couple ? B.cehr.couple : B.cehr.seul, r = Math.max(0, revenuReference);
@@ -211,13 +257,21 @@
   //   autres    : autres revenus nets imposables du foyer ;
   //   imposition : des dividendes, "pfu", "bareme" ou "mieux" (le moins élevé des deux).
   // forme : "sarl" (gérant majoritaire, travailleur non salarié) ou "sas" (président, assimilé salarié).
-  // part  : part de l'enveloppe consacrée à la rémunération, cotisations comprises, en %.
-  //         Le reste supporte l'impôt sur les sociétés puis est distribué en totalité.
-  function scenario(forme, part, p) {
-    var d = B.dividendes, s = { forme: forme, part: part };
-    s.cout = Math.round(p.enveloppe * part / 100);
+  // cout  : somme consacrée à la rémunération, cotisations comprises, en centimes.
+  // reserve : part du bénéfice après impôt sur les sociétés laissée dans la société ; le reste est distribué.
+  var memoBulletins = {};
+  function bulletinMemo(cout, tauxAccidents) {
+    var cle = cout + "|" + tauxAccidents;
+    return memoBulletins[cle] || (memoBulletins[cle] = bulletinPourCout(cout, tauxAccidents));
+  }
+  function repartition(forme, cout, p, reserve) {
+    var d = B.dividendes, s = { forme: forme };
+    s.cout = borne(Math.round(cout), 0, p.enveloppe);
+    s.part = p.enveloppe ? s.cout * 100 / p.enveloppe : 0;
     s.is = impotSocietes(p.enveloppe - s.cout, p.isReduit);
-    s.dividende = p.enveloppe - s.cout - s.is;
+    s.distribuable = p.enveloppe - s.cout - s.is;
+    s.reserve = borne(Math.round(reserve || 0), 0, s.distribuable);
+    s.dividende = s.distribuable - s.reserve;
     var imposableRemuneration;
     if (forme === "sarl") {
       // Dividendes au-delà du seuil : cotisations sociales au lieu des prélèvements sociaux
@@ -237,7 +291,7 @@
       imposableRemuneration = s.cout - s.cotisations + s.detail.csgNonDeductible;
     } else {
       s.soumis = 0;
-      s.detail = bulletinPourCout(s.cout, p.tauxAccidents);
+      s.detail = bulletinMemo(s.cout, p.tauxAccidents);
       // Le brut est trouvé au centime : le centime de coût qui peut manquer est un arrondi de charges patronales.
       s.detail.patronales += s.cout - s.detail.cout;
       s.detail.cout = s.cout;
@@ -256,10 +310,10 @@
     var autres = p.autres || 0;
     var imposable = autres + imposableRemuneration - deductionFrais(imposableRemuneration);
     s.cehr = hautsRevenus(imposable + s.dividende, p.couple) - hautsRevenus(autres, p.couple);
-    var socle = s.cehr - impotRevenu(autres, p.parts);
-    var auForfait = impotRevenu(imposable, p.parts) + taux(s.dividende, d.pfu) + socle;
+    var socle = s.cehr - impotRevenu(autres, p.parts, p.couple);
+    var auForfait = impotRevenu(imposable, p.parts, p.couple) + taux(s.dividende, d.pfu) + socle;
     var dividendeImposable = Math.max(0, s.dividende - taux(s.dividende, d.abattement) - taux(basePS, d.csgDeductible));
-    var auBareme = impotRevenu(imposable + dividendeImposable, p.parts) + socle;
+    var auBareme = impotRevenu(imposable + dividendeImposable, p.parts, p.couple) + socle;
     s.bareme = p.imposition === "bareme" || (p.imposition === "mieux" && auBareme < auForfait);
     s.ir = s.bareme ? auBareme : auForfait;
     // Éléments du calcul, pour l'affichage : base des prélèvements sociaux, revenu soumis au barème
@@ -268,38 +322,151 @@
     s.imposableRemuneration = imposableRemuneration;
     s.deduction = deductionFrais(imposableRemuneration);
     s.dividendeImposable = s.bareme ? dividendeImposable : 0;
-    s.irAutres = impotRevenu(autres, p.parts);
+    s.irAutres = impotRevenu(autres, p.parts, p.couple);
     s.imposable = Math.max(0, imposable + (s.bareme ? dividendeImposable : 0));
+    s.tmi = tauxMarginal(s.imposable, p.parts);
     s.irForfait = auForfait;
     s.irBareme = auBareme;
     s.net = s.remuneration + s.dividende - s.cotisationsPersonnelles - s.ps - s.ir;
-    s.preleve = p.enveloppe ? (p.enveloppe - s.net) * 10000 / p.enveloppe : 0;
+    s.preleve = p.enveloppe ? (p.enveloppe - s.net - s.reserve) * 10000 / p.enveloppe : 0;
+    s.droits = droits(s);
+    return s;
+  }
+  // part : part de l'enveloppe consacrée à la rémunération, en % ; le reste est distribué en totalité.
+  function scenario(forme, part, p) {
+    var s = repartition(forme, Math.round(p.enveloppe * part / 100), p, 0);
+    s.part = part;
     return s;
   }
 
-  // Les quatre modes de la présentation, puis la meilleure répartition de chaque forme (au pas de 1 %).
-  function etude(p) {
-    var r = { modes: [
-      { nom: "Président de SAS", court: "Salaire SAS", s: scenario("sas", 100, p) },
-      { nom: "Dividendes de SAS", court: "Dividendes SAS", s: scenario("sas", 0, p) },
-      { nom: "Gérant majoritaire de SARL", court: "Rémunération SARL", s: scenario("sarl", 100, p) },
-      { nom: "Dividendes de SARL", court: "Dividendes SARL", s: scenario("sarl", 0, p) }
-    ] };
-    ["sas", "sarl"].forEach(function (forme) {
-      var meilleur = null;
-      for (var part = 0; part <= 100; part++) {
-        var s = scenario(forme, part, p);
-        if (!meilleur || s.net > meilleur.net) meilleur = s;
-      }
-      r[forme] = meilleur;
-    });
-    r.meilleur = r.sas.net > r.sarl.net ? r.sas : r.sarl;
+  // ---------- Droits acquis sur l'année ----------
+  // Ce que les cotisations rapportent : trimestres de retraite de base, points de retraite
+  // complémentaire, pension annuelle estimée et indemnité journalière de maladie.
+  // Pension de base : on suppose une carrière complète au taux plein et une année comptée dans le
+  // revenu annuel moyen ; l'année apporte alors 50 % × revenu plafonné × trimestres / 172.
+  function droits(s) {
+    var D = B.droits, P = B.pass, r = {};
+    var seuil = D.heuresTrimestre * B.smic;
+    if (s.forme === "sarl") {
+      r.revenu = Math.max(s.assiette, B.tns.retraiteBase.assietteMin);     // la cotisation minimale valide des trimestres
+      r.cotisationPoints = s.detail.retraiteCompl;
+      r.points = r.cotisationPoints / (D.rci.achat * 100);
+      r.valeurPoint = D.rci.service;
+      r.ij = s.assiette >= D.ijTns.seuil ? Math.round(Math.min(s.assiette, P) / D.ijTns.diviseur) : 0;
+    } else {
+      r.revenu = s.brut;
+      r.cotisationPoints = taux(tranche(s.brut, "t1"), D.agirc.taux1) + taux(tranche(s.brut, "t2"), D.agirc.taux2);
+      r.points = r.cotisationPoints / (D.agirc.achat * 100);
+      r.valeurPoint = D.agirc.service;
+      var plafondMois = D.ijSalarie.plafondSmic / 100 * B.smicActuel * D.ijSalarie.heuresMois;
+      r.ij = s.brut >= D.ijSalarie.heuresOuverture * B.smic ? Math.round(Math.min(s.brut / 12, plafondMois) * 3 / 91.25 * D.ijSalarie.taux / 10000) : 0;
+    }
+    r.trimestres = Math.min(4, Math.floor(r.revenu / seuil));
+    r.plafonne = Math.min(r.revenu, P);
+    r.pensionBase = Math.round(r.plafonne * D.tauxPlein / 10000 * r.trimestres / D.dureeRequise);
+    r.pensionCompl = Math.round(r.points * r.valeurPoint * 100);
+    r.pension = r.pensionBase + r.pensionCompl;
+    // « Au plafond » se juge sur la rémunération seule, sans les dividendes soumis à cotisations.
+    r.auPlafond = (s.forme === "sarl" ? assietteTNS(s.cout) : s.brut) >= P;
     return r;
   }
 
-  var api = { BAREMES: B, taux: taux, tauxProgressif: tauxProgressif, impotRevenu: impotRevenu, hautsRevenus: hautsRevenus, impotSocietes: impotSocietes,
+  // ---------- Étude : trois scénarios nommés par forme, et la courbe ----------
+  // Deux questions possibles.
+  //   Sans cible : toute la somme est distribuée, on cherche ce qu'il reste au dirigeant.
+  //   Avec p.cible (revenu disponible visé sur l'année) : on ne distribue que le dividende
+  //   nécessaire pour l'atteindre, on cherche ce qu'il reste dans la société.
+  // Un point : la répartition pour un coût de rémunération donné.
+  function point(forme, cout, p) {
+    var s = repartition(forme, cout, p, 0);
+    if (!p.cible) { s.atteint = true; return s; }
+    if (s.net < p.cible) { s.atteint = false; return s; }   // même en distribuant tout, la cible n'est pas atteinte
+    var bas = 0, haut = s.distribuable;                       // plus grande réserve qui laisse la cible atteinte
+    if (repartition(forme, cout, p, haut).net >= p.cible) bas = haut;
+    while (haut - bas > 1) {
+      var milieu = Math.floor((bas + haut) / 2);
+      if (repartition(forme, cout, p, milieu).net >= p.cible) bas = milieu; else haut = milieu;
+    }
+    s = repartition(forme, cout, p, bas);
+    s.atteint = true;
+    return s;
+  }
+  // Classement de deux points : avec une cible, d'abord l'atteindre, puis laisser le plus dans la
+  // société ; sinon le revenu disponible le plus élevé.
+  function vaut(s, p) { return p.cible && s.atteint ? 1e15 + s.reserve : s.net; }
+  var STRATEGIES = [
+    { cle: "net", nom: "Maximum de net", nomCible: "Moindre coût", filtre: function () { return true; } },
+    { cle: "trimestres", nom: "Quatre trimestres", nomCible: "Quatre trimestres", filtre: function (s, max) { return s.droits.trimestres >= max; } },
+    { cle: "plafond", nom: "Jusqu'au plafond", nomCible: "Jusqu'au plafond", filtre: function (s) { return s.droits.auPlafond; }, moindreCout: true }
+  ];
+  function analyse(forme, p) {
+    var PAS = 200, pas = p.enveloppe / PAS, points = [], i;
+    for (i = 0; i <= PAS; i++) points.push(point(forme, Math.round(i * pas), p));
+    var maxTrimestres = 0;
+    points.forEach(function (s) { maxTrimestres = Math.max(maxTrimestres, s.droits.trimestres); });
+    var r = { forme: forme, points: points, scenarios: {} };
+    STRATEGIES.forEach(function (st) {
+      // Meilleur point de la grille, puis deux affinages autour de lui (au dixième, puis au centième du pas).
+      var choisi = null, largeur = pas;
+      var essaie = function (s) {
+        if (!st.filtre(s, maxTrimestres)) return;
+        if (!choisi) { choisi = s; return; }
+        if (st.moindreCout) {
+          // Le plus petit coût qui respecte la contrainte ; avec une cible, à condition de l'atteindre si c'est possible.
+          if (p.cible && s.atteint !== choisi.atteint) { if (s.atteint) choisi = s; return; }
+          if (s.cout < choisi.cout) choisi = s;
+        } else if (vaut(s, p) > vaut(choisi, p)) choisi = s;
+      };
+      points.forEach(essaie);
+      for (var tour = 0; choisi && tour < 2; tour++) {
+        var centre = choisi.cout;
+        largeur /= 10;
+        for (i = -10; i <= 10; i++) if (i) essaie(point(forme, centre + i * largeur, p));
+      }
+      if (!choisi) {                                       // contrainte hors de portée : tout en rémunération
+        choisi = points[PAS];
+        choisi = point(forme, choisi.cout, p);
+        choisi.horsPortee = true;
+      }
+      choisi.strategie = st.cle;
+      choisi.nom = p.cible ? st.nomCible : st.nom;
+      r.scenarios[st.cle] = choisi;
+    });
+    r.maxTrimestres = maxTrimestres;
+    // Seuils qui cassent la courbe, repérés d'un point de la grille au suivant.
+    r.seuils = [];
+    var seuilIS = p.isReduit && p.enveloppe > B.is.plafondReduit ? (p.enveloppe - B.is.plafondReduit) * 100 / p.enveloppe : null;
+    if (seuilIS !== null) r.seuils.push({ cle: "is", part: seuilIS, court: "IS", nom: "Le bénéfice passe sous 42 500 € : il n'est plus imposé qu'à 15 %" });
+    for (i = 1; i <= PAS; i++) {
+      var a = points[i - 1], b = points[i], part = b.part;
+      if (a.droits.trimestres < 4 && b.droits.trimestres >= 4) r.seuils.push({ cle: "trimestres", part: part, court: "4 trim.", nom: "Quatre trimestres de retraite validés" });
+      if (!a.droits.auPlafond && b.droits.auPlafond) r.seuils.push({ cle: "plafond", part: part, court: "Plafond", nom: "La rémunération atteint le plafond de la sécurité sociale" });
+      if (a.soumis > 0 && b.soumis === 0) r.seuils.push({ cle: "seuil10", part: part, court: "10 %", nom: "Les dividendes passent sous le seuil de 10 % : plus de cotisations sur les dividendes" });
+      if (a.tmi !== b.tmi) r.seuils.push({ cle: "tmi", part: part, court: (b.tmi / 100) + " %", nom: "Impôt sur le revenu : passage de la tranche à " + (a.tmi / 100) + " % à la tranche à " + (b.tmi / 100) + " %" });
+    }
+    return r;
+  }
+
+  // Les quatre modes de la présentation (toute la somme distribuée), puis l'analyse de chaque forme.
+  function etude(p) {
+    memoBulletins = {};
+    var tout = {};
+    for (var k in p) tout[k] = p[k];
+    tout.cible = 0;
+    var r = { modes: [
+      { nom: "Président de SAS", court: "Salaire SAS", s: scenario("sas", 100, tout) },
+      { nom: "Dividendes de SAS", court: "Dividendes SAS", s: scenario("sas", 0, tout) },
+      { nom: "Gérant majoritaire de SARL", court: "Rémunération SARL", s: scenario("sarl", 100, tout) },
+      { nom: "Dividendes de SARL", court: "Dividendes SARL", s: scenario("sarl", 0, tout) }
+    ] };
+    r.sas = analyse("sas", p);
+    r.sarl = analyse("sarl", p);
+    return r;
+  }
+
+  var api = { BAREMES: B, taux: taux, tauxProgressif: tauxProgressif, impotRevenu: impotRevenu, impotDetail: impotDetail, tauxMarginal: tauxMarginal, hautsRevenus: hautsRevenus, impotSocietes: impotSocietes,
               assietteTNS: assietteTNS, cotisationsTNS: cotisationsTNS, bulletin: bulletin, bulletinPourCout: bulletinPourCout,
-              scenario: scenario, etude: etude };
+              repartition: repartition, scenario: scenario, droits: droits, point: point, analyse: analyse, etude: etude, STRATEGIES: STRATEGIES };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.MoteurRemuneration = api;
 })(typeof window !== "undefined" ? window : this);

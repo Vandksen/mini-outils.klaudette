@@ -78,8 +78,13 @@ var etudeVisee = M.etude(vise);
     verifie(f + ", 36 000 € visés, « " + st.nom + " » : cible atteinte, au centime si un dividende est versé",
             s.atteint && (s.net === 3600000 || (s.dividende === 0 && s.net > 3600000) || s.net - 3600000 < 100), true);
   });
-  verifie(f + ", 36 000 € visés : le moindre coût laisse au moins autant que les deux autres scénarios",
-          etudeVisee[f].scenarios.net.reserve >= Math.max(etudeVisee[f].scenarios.trimestres.reserve, etudeVisee[f].scenarios.plafond.reserve), true);
+  verifie(f + ", 36 000 € visés : le moindre coût laisse au moins autant que les deux autres scénarios, en valeur nette, à 100 € près",
+          etudeVisee[f].scenarios.net.reserveNette + 10000 >= Math.max(etudeVisee[f].scenarios.trimestres.reserveNette, etudeVisee[f].scenarios.plafond.reserveNette), true);
+  M.STRATEGIES.forEach(function (st) {
+    var s = etudeVisee[f].scenarios[st.cle];
+    verifie(f + ", « " + st.nom + " » : valeur nette de la réserve = revenu si tout est distribué − revenu retenu, et inférieure à la réserve",
+            s.reserveNette === s.netToutDistribue - s.net && s.reserveNette <= s.reserve, true);
+  });
   verifie(f + " : « quatre trimestres » valide 4 trimestres", etudeVisee[f].scenarios.trimestres.droits.trimestres, 4);
   verifie(f + " : « jusqu'au plafond » atteint le plafond", etudeVisee[f].scenarios.plafond.droits.auPlafond, true);
 });
@@ -87,8 +92,40 @@ var libre = M.etude(hypotheses(80000, "mieux"));
 ["sas", "sarl"].forEach(function (f) {
   var max = 0;
   libre[f].points.forEach(function (s) { max = Math.max(max, s.net); });
-  verifie(f + " : « maximum de net » fait au moins aussi bien que tous les points de la courbe", libre[f].scenarios.net.net >= max, true);
+  verifie(f + " : « maximum de net » fait au moins aussi bien que tous les points de la courbe, à 100 € près", libre[f].scenarios.net.net >= max - 10000, true);
 });
+
+// --- 2 ter. Corrections du second audit ---
+// Deux stratégies qui retiennent le même point gardent chacune leur nom.
+var petit = M.etude({ enveloppe: 2000000, base: 100000, parts: 100, couple: false, autres: 0, imposition: "mieux", isReduit: true, tauxAccidents: 100 });
+verifie("SARL 20 000 € : « maximum de net » et « quatre trimestres » sont deux objets distincts", petit.sarl.scenarios.net !== petit.sarl.scenarios.trimestres, true);
+verifie("SARL 20 000 € : chaque scénario garde son nom", petit.sarl.scenarios.net.nom + " / " + petit.sarl.scenarios.trimestres.nom, "Maximum de net / Quatre trimestres");
+// Réserve classée en valeur nette : SASU 120 000 €, couple, 3 parts, 4 000 € par mois visés.
+var sasu = { enveloppe: 12000000, base: 0, parts: 300, couple: true, autres: 0, imposition: "mieux", isReduit: true, tauxAccidents: 100, cible: 4800000 };
+var es = M.etude(sasu);
+verifie("SASU 120 000 €, 4 000 € visés : la SARL garde plus en brut, la SAS plus en valeur nette",
+        es.sarl.scenarios.net.reserve > es.sas.scenarios.net.reserve && es.sas.scenarios.net.reserveNette > es.sarl.scenarios.net.reserveNette, true);
+// Cotisations sur dividendes prises en charge par la société : rien ne se perd, et l'optimum bouge à peine.
+[[6000000, 100000], [25000000, 6000000]].forEach(function (x) {
+  var p = { enveloppe: x[0], base: x[1], parts: 100, couple: false, autres: 0, imposition: "mieux", isReduit: true };
+  var q = {}; for (var k in p) q[k] = p[k]; q.cotisDivSociete = true;
+  var s = M.repartition("sarl", Math.round(x[0] * 0.6), q, 0);
+  verifie("SARL " + euros(x[0]) + " €, prise en charge par la société : net + cotisations + IS + PS + IR = enveloppe", s.net + s.cotisations + s.is + s.ps + s.ir, x[0]);
+  verifie("SARL " + euros(x[0]) + " €, prise en charge : elle couvre les cotisations au-delà de celles de la rémunération décidée, à 1 € près",
+          Math.abs(s.priseEnCharge - (s.cotisations - M.cotisationsTNS(M.assietteTNS(s.cout - s.priseEnCharge)).total)) <= 100, true);
+  var ecart = M.etude(p).sarl.scenarios.net.net - M.etude(q).sarl.scenarios.net.net;
+  verifie("SARL " + euros(x[0]) + " € : prise en charge ou non, l'optimum diffère de moins de 100 € (c'est un complément de rémunération)", Math.abs(ecart) < 10000, true);
+});
+// Prévoyance des cadres facultative ; CSG sur la contribution patronale de prévoyance.
+var avec = M.bulletin(4806000), sans = M.bulletin(4806000, undefined, true);
+verifie("SAS au plafond : la prévoyance coûte 1,50 % du PASS à la société", avec.patronales - sans.patronales, 72090);
+verifie("SAS au plafond : CSG et CRDS sur la contribution de prévoyance, 9,70 %", avec.csg - sans.csg, 6993);
+// Scénario dominé et seuil de 100 €.
+var grand = M.etude({ enveloppe: 25000000, base: 6000000, parts: 100, couple: false, autres: 0, imposition: "mieux", isReduit: true, tauxAccidents: 100 });
+verifie("SARL 250 000 € : « jusqu'au plafond » est dominé", grand.sarl.scenarios.plafond.domineePar, "net");
+var eurl = M.etude({ enveloppe: 6000000, base: 100000, parts: 100, couple: false, autres: 0, imposition: "mieux", isReduit: true, tauxAccidents: 100 });
+verifie("SAS 60 000 € : le maximum de net retient tout en dividendes, l'optimum exact rapportant moins de 100 €",
+        eurl.sas.scenarios.net.cout === 0 && eurl.sas.scenarios.net.ecartOptimum < 10000, true);
 
 // --- 3. Hypothèses de la présentation (1 part, pas d'autre revenu, impôt sur les sociétés à 25 %,
 // dividendes imposés au plus favorable du forfait et du barème) ---

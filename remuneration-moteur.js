@@ -75,9 +75,12 @@
         ["Contribution d'équilibre général tranche 2", "t2", 162, 108, true],
         ["Contribution d'équilibre technique", "cet", 21, 14, true],
         ["APEC", "apec", 3.6, 2.4, false],
-        ["Prévoyance décès des cadres", "t1", 150, 0, false],
+        // Prévoyance des cadres (accord du 17 novembre 2017) : obligatoire pour les cadres salariés,
+        // discutée pour un président sans contrat de travail. Facultative dans l'outil (p.prevoyance).
+        ["Prévoyance décès des cadres", "t1", 150, 0, false, "prevoyance"],
         ["Formation professionnelle", "tout", 55, 0, false],
-        ["Taxe d'apprentissage", "tout", 68, 0, false]
+        ["Taxe d'apprentissage", "tout", 68, 0, false],
+        ["Contribution au dialogue social", "tout", 1.6, 0, false]
       ],
       accidents: 100,                      // accidents du travail : taux propre à l'entreprise, 1 % par défaut
       csg: 970, csgNonDeductible: 290,     // sur 98,25 % du brut jusqu'à 4 PASS, 100 % au-delà
@@ -104,6 +107,7 @@
   };
 
   function taux(montant, t) { return Math.round(montant * t / 10000); }
+  function copie(o) { var c = {}; for (var k in o) c[k] = o[k]; return c; }
   function borne(x, min, max) { return Math.max(min, Math.min(max, x)); }
 
   // Taux progressif : nul sous la première borne, puis en ligne droite d'une borne à la suivante.
@@ -214,11 +218,14 @@
     if (nom === "apec") return Math.min(brut, 4 * P);
     return brut;
   }
-  // Bulletin annuel pour un salaire brut. tauxAccidents facultatif (centièmes de %).
-  function bulletin(brut, tauxAccidents) {
-    var s = B.salarie, r = { brut: brut, patronales: 0, salariales: 0, retraite: 0, lignes: [] };
+  // Bulletin annuel pour un salaire brut. tauxAccidents facultatif (centièmes de %) ;
+  // sansPrevoyance : pas de prévoyance des cadres.
+  function bulletin(brut, tauxAccidents, sansPrevoyance) {
+    var s = B.salarie, r = { brut: brut, patronales: 0, salariales: 0, retraite: 0, lignes: [] }, prevoyance = 0;
     s.lignes.forEach(function (l) {
+      if (l[5] === "prevoyance" && sansPrevoyance) return;
       var base = tranche(brut, l[1]), pat = taux(base, l[2]), sal = taux(base, l[3]);
+      if (l[5] === "prevoyance") prevoyance = pat;
       r.patronales += pat;
       r.salariales += sal;
       if (l[4]) r.retraite += pat + sal;
@@ -227,8 +234,10 @@
     var at = taux(brut, tauxAccidents === undefined ? s.accidents : tauxAccidents);
     r.patronales += at;
     r.lignes.push({ nom: "Accidents du travail", base: brut, tauxPatronal: tauxAccidents === undefined ? s.accidents : tauxAccidents, tauxSalarial: 0, patronale: at, salariale: 0 });
+    // CSG et CRDS : 98,25 % du brut jusqu'à 4 PASS, la totalité au-delà, plus la contribution
+    // patronale de prévoyance, sans abattement.
     var plafond = s.csgPlafondPass * B.pass;
-    var assietteCsg = taux(Math.min(brut, plafond), s.csgAssiette) + Math.max(0, brut - plafond);
+    var assietteCsg = taux(Math.min(brut, plafond), s.csgAssiette) + Math.max(0, brut - plafond) + prevoyance;
     r.csg = taux(assietteCsg, s.csg);
     r.csgNonDeductible = taux(assietteCsg, s.csgNonDeductible);
     r.lignes.push({ nom: "CSG et CRDS", base: assietteCsg, tauxPatronal: 0, tauxSalarial: s.csg, patronale: 0, salariale: r.csg });
@@ -239,14 +248,14 @@
     return r;
   }
   // Salaire brut qui coûte exactement « cout » à la société, charges patronales comprises.
-  function bulletinPourCout(cout, tauxAccidents) {
-    if (cout <= 0) return bulletin(0, tauxAccidents);
+  function bulletinPourCout(cout, tauxAccidents, sansPrevoyance) {
+    if (cout <= 0) return bulletin(0, tauxAccidents, sansPrevoyance);
     var bas = 0, haut = cout;
     while (haut - bas > 1) {
       var milieu = Math.floor((bas + haut) / 2);
-      if (bulletin(milieu, tauxAccidents).cout <= cout) bas = milieu; else haut = milieu;
+      if (bulletin(milieu, tauxAccidents, sansPrevoyance).cout <= cout) bas = milieu; else haut = milieu;
     }
-    return bulletin(bas, tauxAccidents);
+    return bulletin(bas, tauxAccidents, sansPrevoyance);
   }
 
   // ---------- Une répartition ----------
@@ -260,38 +269,66 @@
   // cout  : somme consacrée à la rémunération, cotisations comprises, en centimes.
   // reserve : part du bénéfice après impôt sur les sociétés laissée dans la société ; le reste est distribué.
   var memoBulletins = {};
-  function bulletinMemo(cout, tauxAccidents) {
-    var cle = cout + "|" + tauxAccidents;
-    return memoBulletins[cle] || (memoBulletins[cle] = bulletinPourCout(cout, tauxAccidents));
+  function bulletinMemo(cout, tauxAccidents, sansPrevoyance) {
+    var cle = cout + "|" + tauxAccidents + "|" + !!sansPrevoyance;
+    return memoBulletins[cle] || (memoBulletins[cle] = bulletinPourCout(cout, tauxAccidents, sansPrevoyance));
   }
+  // p.cotisDivSociete (SARL) : les cotisations dues sur les dividendes au-delà du seuil de 10 % sont
+  // prises en charge par la société. C'est alors un complément de rémunération : une charge pour
+  // l'impôt sur les sociétés, une rémunération pour le gérant (dans l'assiette des cotisations et
+  // dans son revenu imposable, d'où elles se déduisent). Sinon, le gérant les paie sur ses deniers.
   function repartition(forme, cout, p, reserve) {
     var d = B.dividendes, s = { forme: forme };
-    s.cout = borne(Math.round(cout), 0, p.enveloppe);
-    s.part = p.enveloppe ? s.cout * 100 / p.enveloppe : 0;
-    s.is = impotSocietes(p.enveloppe - s.cout, p.isReduit);
-    s.distribuable = p.enveloppe - s.cout - s.is;
-    s.reserve = borne(Math.round(reserve || 0), 0, s.distribuable);
-    s.dividende = s.distribuable - s.reserve;
+    var decide = borne(Math.round(cout), 0, p.enveloppe);   // rémunération décidée, cotisations de la rémunération comprises
+    var seuil = taux(p.base || 0, B.tns.seuilDividendes);
+    var charge = function (priseEnCharge) {                    // ce qui découle du coût total pour la société
+      s.cout = borne(decide + priseEnCharge, 0, p.enveloppe);
+      s.part = p.enveloppe ? s.cout * 100 / p.enveloppe : 0;
+      s.is = impotSocietes(p.enveloppe - s.cout, p.isReduit);
+      s.distribuable = p.enveloppe - s.cout - s.is;
+      s.reserve = borne(Math.round(reserve || 0), 0, s.distribuable);
+      s.dividende = s.distribuable - s.reserve;
+    };
+    charge(0);
+    s.priseEnCharge = 0;
     var imposableRemuneration;
     if (forme === "sarl") {
       // Dividendes au-delà du seuil : cotisations sociales au lieu des prélèvements sociaux
-      // (code de la sécurité sociale, art. L. 131-6). Ces cotisations sont déductibles de la
-      // rémunération imposable, comme celles de la rémunération.
-      s.soumis = Math.max(0, s.dividende - taux(p.base || 0, B.tns.seuilDividendes));
-      s.revenuBrut = s.cout + s.soumis;                       // avant l'abattement de 26 %
-      s.assiette = assietteTNS(s.revenuBrut);
-      s.detail = cotisationsTNS(s.assiette);
+      // (code de la sécurité sociale, art. L. 131-6).
+      var calculeTNS = function () {
+        s.soumis = Math.max(0, s.dividende - seuil);
+        s.revenuBrut = s.cout + s.soumis;                     // avant l'abattement de 26 %
+        s.assiette = assietteTNS(s.revenuBrut);
+        s.detail = cotisationsTNS(s.assiette);
+      };
+      calculeTNS();
+      if (p.cotisDivSociete && s.soumis) {
+        // La prise en charge réduit le dividende et entre dans l'assiette : on cherche le point fixe
+        // où elle couvre exactement les cotisations dues en plus de celles de la rémunération décidée.
+        var surDecide = cotisationsTNS(assietteTNS(decide)).total;
+        for (var tour = 0; tour < 40; tour++) {
+          var voulu = Math.max(0, s.detail.total - surDecide);
+          if (Math.abs(voulu - s.priseEnCharge) <= 1) break;
+          s.priseEnCharge = voulu;
+          charge(s.priseEnCharge);
+          calculeTNS();
+        }
+        s.priseEnCharge = s.cout - decide;
+      }
       s.cotisations = s.detail.total;
       s.retraite = s.detail.retraite;
-      // Ce que la rémunération ne couvre pas est payé par le gérant sur ses deniers.
       var surRemuneration = cotisationsTNS(assietteTNS(s.cout)).total;      // ce que la rémunération seule aurait coûté
       s.cotisationsDividendes = s.cotisations - surRemuneration;            // supplément dû aux dividendes au-delà du seuil
-      s.cotisationsPersonnelles = Math.max(0, s.cotisations - Math.min(s.cout, surRemuneration));
+      // Ce que la rémunération ne couvre pas est payé par le gérant sur ses deniers.
+      s.cotisationsPersonnelles = p.cotisDivSociete ? Math.max(0, s.cotisations - s.cout)
+                                                    : Math.max(0, s.cotisations - Math.min(s.cout, surRemuneration));
       s.remuneration = s.cout - (s.cotisations - s.cotisationsPersonnelles);
+      // Les cotisations, celles des dividendes comprises, se déduisent de la rémunération imposable
+      // (CGI, art. 62 et 154 bis) ; le solde peut être négatif.
       imposableRemuneration = s.cout - s.cotisations + s.detail.csgNonDeductible;
     } else {
       s.soumis = 0;
-      s.detail = bulletinMemo(s.cout, p.tauxAccidents);
+      s.detail = bulletinMemo(s.cout, p.tauxAccidents, p.prevoyance === false);
       // Le brut est trouvé au centime : le centime de coût qui peut manquer est un arrondi de charges patronales.
       s.detail.patronales += s.cout - s.detail.cout;
       s.detail.cout = s.cout;
@@ -377,8 +414,13 @@
   //   Avec p.cible (revenu disponible visé sur l'année) : on ne distribue que le dividende
   //   nécessaire pour l'atteindre, on cherche ce qu'il reste dans la société.
   // Un point : la répartition pour un coût de rémunération donné.
+  // Valeur nette de la réserve : ce que le dirigeant toucherait en plus si elle était distribuée
+  // aussi cette année, avec la même rémunération. Elle supporte alors l'impôt sur le revenu et les
+  // prélèvements sociaux, et en SARL les cotisations au-delà du seuil de 10 %.
   function point(forme, cout, p) {
-    var s = repartition(forme, cout, p, 0);
+    var tout = repartition(forme, cout, p, 0), s = tout;
+    s.reserveNette = 0;
+    s.netToutDistribue = tout.net;
     if (!p.cible) { s.atteint = true; return s; }
     if (s.net < p.cible) { s.atteint = false; return s; }   // même en distribuant tout, la cible n'est pas atteinte
     var bas = 0, haut = s.distribuable;                       // plus grande réserve qui laisse la cible atteinte
@@ -389,11 +431,15 @@
     }
     s = repartition(forme, cout, p, bas);
     s.atteint = true;
+    s.netToutDistribue = tout.net;
+    s.reserveNette = tout.net - s.net;
     return s;
   }
   // Classement de deux points : avec une cible, d'abord l'atteindre, puis laisser le plus dans la
-  // société ; sinon le revenu disponible le plus élevé.
-  function vaut(s, p) { return p.cible && s.atteint ? 1e15 + s.reserve : s.net; }
+  // société, en valeur nette pour le dirigeant ; sinon le revenu disponible le plus élevé.
+  function vaut(s, p) { return p.cible && s.atteint ? 1e15 + s.reserveNette : s.net; }
+  // En dessous de cet écart (100 €), un optimum ne justifie pas une répartition plus compliquée.
+  var MATERIALITE = 10000;
   var STRATEGIES = [
     { cle: "net", nom: "Maximum de net", nomCible: "Moindre coût", filtre: function () { return true; } },
     { cle: "trimestres", nom: "Quatre trimestres", nomCible: "Quatre trimestres", filtre: function (s, max) { return s.droits.trimestres >= max; } },
@@ -428,9 +474,36 @@
         choisi = point(forme, choisi.cout, p);
         choisi.horsPortee = true;
       }
+      // Maximum de net : si tout en dividendes ou tout en rémunération fait presque aussi bien
+      // (moins de 100 € d'écart), on retient cette répartition plus simple.
+      if (st.cle === "net" && !choisi.horsPortee) {
+        [points[0], points[PAS]].forEach(function (x) {
+          var ecart = vaut(choisi, p) - vaut(x, p);
+          if (x !== choisi && ecart >= 0 && ecart < MATERIALITE && (!choisi.ecartOptimum || ecart < choisi.ecartOptimum)) {
+            var optimum = choisi;
+            choisi = point(forme, x.cout, p);
+            choisi.ecartOptimum = ecart;
+            choisi.optimum = optimum;
+          }
+        });
+      }
+      // Copie : deux stratégies peuvent retenir le même point, chacune garde son nom.
+      choisi = copie(choisi);
       choisi.strategie = st.cle;
       choisi.nom = p.cible ? st.nomCible : st.nom;
       r.scenarios[st.cle] = choisi;
+    });
+    // Scénario dominé : un autre fait au moins aussi bien sur tout (revenu ou réserve, trimestres,
+    // pension, indemnité journalière) et mieux sur un point.
+    STRATEGIES.forEach(function (a) {
+      var sa = r.scenarios[a.cle];
+      STRATEGIES.forEach(function (b) {
+        var sb = r.scenarios[b.cle];
+        if (a === b || sa.domineePar) return;
+        var ga = [vaut(sa, p), sa.droits.trimestres, sa.droits.pension, sa.droits.ij], gb = [vaut(sb, p), sb.droits.trimestres, sb.droits.pension, sb.droits.ij];
+        var auMoins = gb.every(function (x, k) { return x >= ga[k]; }), mieux = gb.some(function (x, k) { return x > ga[k]; });
+        if (auMoins && mieux) sa.domineePar = b.cle;
+      });
     });
     r.maxTrimestres = maxTrimestres;
     // Seuils qui cassent la courbe, repérés d'un point de la grille au suivant.

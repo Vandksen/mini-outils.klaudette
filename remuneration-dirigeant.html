@@ -164,6 +164,14 @@ body.sans-defilement { overflow: hidden; }
             <input id="isReduit" type="checkbox" class="bascule" role="switch" checked>
           </div>
           <div class="champ">
+            <label for="cotisDivSociete">SARL : cotisations sur dividendes payées par la société<span class="aide">Au-delà du seuil de 10 %. Sinon, le gérant les paie lui-même</span></label>
+            <input id="cotisDivSociete" type="checkbox" class="bascule" role="switch">
+          </div>
+          <div class="champ">
+            <label for="prevoyance">SAS : prévoyance des cadres<span class="aide">1,50 % patronal jusqu'au plafond : obligatoire pour un cadre salarié, discutée pour un président sans contrat de travail</span></label>
+            <input id="prevoyance" type="checkbox" class="bascule" role="switch" checked>
+          </div>
+          <div class="champ">
             <label for="tauxAT">SAS : accidents du travail<span class="aide">Taux de l'entreprise, en % du brut</span></label>
             <input id="tauxAT" class="droite" type="text" inputmode="decimal" value="1">
           </div>
@@ -270,7 +278,7 @@ body.sans-defilement { overflow: hidden; }
   "use strict";
   var M = window.MiniOutils, $ = M.$, R = window.MoteurRemuneration;
   var TAB = String.fromCharCode(9);
-  var ids = ["dossier", "perimetre", "question", "cible", "enveloppe", "base", "parts", "couple", "autres", "imposition", "isReduit", "tauxAT"];
+  var ids = ["dossier", "perimetre", "question", "cible", "enveloppe", "base", "parts", "couple", "autres", "imposition", "isReduit", "cotisDivSociete", "prevoyance", "tauxAT"];
   var copie = "", note = "", dernier = null;   // dernier : dernière étude valide, reprise par le justificatif PDF
 
   var BA = R.BAREMES;
@@ -425,8 +433,9 @@ body.sans-defilement { overflow: hidden; }
     return s.part >= 99.95 ? "tout en " + nomRem(s) : partTexte(s.part) + " en " + nomRem(s);
   }
   function pluriel(n, mot) { return n + " " + mot + (n > 1 ? "s" : ""); }
-  // Classement de deux répartitions : avec un revenu visé atteint, ce qui reste dans la société ; sinon le revenu disponible.
-  function vaut(s, p) { return p.cible && s.atteint ? 1e15 + s.reserve : s.net; }
+  // Classement de deux répartitions : avec un revenu visé atteint, ce qui reste dans la société, en valeur
+  // nette pour le dirigeant une fois distribué ; sinon le revenu disponible.
+  function vaut(s, p) { return p.cible && s.atteint ? 1e15 + s.reserveNette : s.net; }
   // Scénario retenu pour une forme : quatre trimestres validés au moindre coût ; à défaut, le premier scénario.
   function choix(analyse, p) {
     var n = analyse.scenarios.net, t = analyse.scenarios.trimestres;
@@ -469,7 +478,10 @@ body.sans-defilement { overflow: hidden; }
   // Cotisations dues sur la rémunération seule : en SARL, le total moins le supplément lié aux dividendes.
   function cotisRem(s) { return s.cotisations - s.cotisationsDividendes; }
   var CALCULS = {
-    remuneration: function (s, p) { return a(s.cout) + " / " + a(p.enveloppe) + " = " + partTexte(s.part); },
+    remuneration: function (s, p) {
+      return (s.priseEnCharge ? "Rémunération décidée " + a(s.cout - s.priseEnCharge) + " + cotisations sur dividendes prises en charge par la société " + a(s.priseEnCharge) + " = " + a(s.cout) + "\n" : "") +
+             a(s.cout) + " / " + a(p.enveloppe) + " = " + partTexte(s.part);
+    },
     benefice: function (s, p) { return a(p.enveloppe) + " − " + a(s.cout) + " = " + a(p.enveloppe - s.cout) + ", soit " + partTexte(100 - s.part); },
     nette: function (s) {
       if (!s.cout) return "";
@@ -542,9 +554,13 @@ body.sans-defilement { overflow: hidden; }
     },
     mois: function (s) { return a(s.net) + " / 12 = " + a(Math.round(s.net / 12)); },
     reserve: function (s) {
-      var d = BA.dividendes, plusTard = s.reserve - R.taux(s.reserve, d.pfu + d.ps);
-      return "Bénéfice après impôt sur les sociétés " + a(s.distribuable) + " − dividende " + a(s.dividende) + " = " + a(s.reserve) +
-             (s.reserve ? "\nDistribué plus tard au forfait : " + a(s.reserve) + " − " + tx(d.pfu + d.ps) + " = " + a(plusTard) + " pour le dirigeant" : "");
+      return "Bénéfice après impôt sur les sociétés " + a(s.distribuable) + " − dividende " + a(s.dividende) + " = " + a(s.reserve);
+    },
+    reserveNette: function (s) {
+      if (!s.reserve) return "";
+      return "Revenu disponible si tout était distribué cette année " + a(s.netToutDistribue) + " − revenu disponible retenu " + a(s.net) + " = " + a(s.reserveNette) + "\n" +
+             "Soit " + pct(s.reserveNette * 10000 / s.reserve) + " de " + a(s.reserve) + " : impôt sur le revenu, prélèvements sociaux" +
+             (s.forme === "sarl" ? " et cotisations au-delà du seuil de 10 %" : "") + " retirés";
     },
     preleve: function (s, p) {
       return "(cotisations " + a(s.cotisations) + " + impôt sur les sociétés " + a(s.is) + " + prélèvements sociaux " + a(s.ps) + " + impôt sur le revenu " + a(s.ir) + ") / " +
@@ -624,6 +640,11 @@ body.sans-defilement { overflow: hidden; }
      "Bénéfice après impôt sur les sociétés qui n'a pas besoin d'être distribué pour atteindre le revenu visé. Il reste disponible pour la société ; " +
      "s'il est distribué plus tard, il supportera l'impôt et les prélèvements sociaux des dividendes à ce moment-là.", CALCULS.reserve,
      function (p) { return !!p.cible; }],
+    ["valeur nette pour le dirigeant", function (s) { return M.affiche(s.reserveNette); }, "sous",
+     "Ce que le dirigeant toucherait de cette réserve, une fois distribuée : impôt sur le revenu et prélèvements sociaux retirés, " +
+     "et en SARL les cotisations sociales sur la part des dividendes au-delà du seuil de 10 %. Calcul fait comme si elle était distribuée cette année, " +
+     "avec la même rémunération. C'est sur cette valeur que les scénarios et les deux formes sont classés.", CALCULS.reserveNette,
+     function (p) { return !!p.cible; }],
     ["Prélevé", function (s) { return Math.round(s.preleve / 100) + " %"; }, "",
      "Cotisations, impôt sur les sociétés, prélèvements sociaux et impôt sur le revenu, rapportés à la somme consacrée au dirigeant.", CALCULS.preleve],
     "Droits acquis sur l'année, estimation",
@@ -641,6 +662,12 @@ body.sans-defilement { overflow: hidden; }
 
   // Explication de chaque scénario, dans une bulle d'info sur le titre de sa colonne.
   function infoScenario(s, p) {
+    var suite = "";
+    if (s.ecartOptimum !== undefined && s.optimum) suite += "\n\nRépartition simplifiée : l'optimum exact (" + decrit(s.optimum) + ") ne rapporte que " + euro(s.ecartOptimum) + " de plus, moins de 100 €.";
+    if (s.domineePar) suite += "\n\nScénario dominé : un autre fait au moins aussi bien sur le revenu, les trimestres, la pension et l'indemnité journalière, et mieux sur l'un d'eux. À écarter.";
+    return infoBase(s, p) + suite;
+  }
+  function infoBase(s, p) {
     if (s.strategie === "net") {
       return p.cible ? "Borne basse : la répartition qui fournit le revenu visé en laissant le plus dans la société, sans tenir compte des droits acquis. " +
                        "Elle peut ne valider aucun trimestre de retraite."
@@ -683,13 +710,14 @@ body.sans-defilement { overflow: hidden; }
            (retenu.cout ? "verser " + E(retenu.cout) + " de " + nomRem(retenu) + ", cotisations comprises" + (retenu.forme === "sas" ? " (salaire brut de " + E(retenu.brut) + ")" : "")
                         : "ne pas verser de " + nomRem(retenu)) +
            (retenu.dividende ? (retenu.cout ? ", et " : ", distribuer ") + E(retenu.dividende) + " de dividendes" : (retenu.cout ? ", sans dividende" : "")) + ".");
-    l.push("Le dirigeant dispose de " + E(retenu.net) + (visee ? " et il reste " + E(retenu.reserve) + " dans la société après impôt sur les sociétés" : "") + ".");
+    l.push("Le dirigeant dispose de " + E(retenu.net) + (visee ? " et il reste " + E(retenu.reserve) + " dans la société après impôt sur les sociétés, soit environ " +
+           E(retenu.reserveNette) + " pour lui une fois distribués" : "") + ".");
     var d = retenu.droits;
     l.push("L'année valide " + pluriel(d.trimestres, "trimestre") + " de retraite et rapporte environ " + E(d.pension) + " de pension par an ; " +
            (d.ij ? "l'indemnité journalière de maladie serait de " + E(d.ij) + "." : "elle n'ouvre pas droit aux indemnités journalières de maladie."));
-    var mesure = function (s) { return visee ? s.reserve : s.net; };
-    if (maxNet !== retenu && mesure(maxNet) !== mesure(retenu)) {
-      l.push("Valider quatre trimestres coûte " + E(mesure(maxNet) - mesure(retenu)) + " par rapport au " + (visee ? "moindre coût" : "maximum de net") +
+    var mesure = function (s) { return visee ? s.reserveNette : s.net; };
+    if (maxNet !== retenu && mesure(maxNet) > mesure(retenu)) {
+      l.push("Valider quatre trimestres coûte " + E(mesure(maxNet) - mesure(retenu)) + (visee ? " de valeur nette laissée dans la société" : "") + " par rapport au " + (visee ? "moindre coût" : "maximum de net") +
              (maxNet.droits.trimestres ? ", qui ne valide que " + pluriel(maxNet.droits.trimestres, "trimestre") : ", qui ne valide aucun trimestre") + ".");
     } else if (d.trimestres >= 4) {
       l.push("C'est aussi la répartition " + (visee ? "la moins coûteuse pour la société." : "qui laisse le plus au dirigeant."));
@@ -704,6 +732,13 @@ body.sans-defilement { overflow: hidden; }
                ", soit " + Math.ceil(cout / gain) + " années de retraite pour retrouver la mise.");
       }
     } else if (d.auPlafond) l.push((retenu.forme === "sarl" ? "La rémunération retenue" : "Le salaire retenu") + " atteint déjà le plafond de la sécurité sociale.");
+    if (maxNet.ecartOptimum !== undefined && maxNet.optimum) {
+      l.push("Le " + (visee ? "moindre coût" : "maximum de net") + " retient " + decrit(maxNet) + " : la répartition optimale (" + decrit(maxNet.optimum) +
+             ") ne rapporte que " + E(maxNet.ecartOptimum) + " de plus, moins de 100 Euros.");
+    }
+    if (plafond.domineePar) {
+      l.push("« Jusqu'au plafond » fait moins bien que « " + an.scenarios[plafond.domineePar].nom + " » sur tous les plans (revenu, trimestres, pension, indemnité journalière) : il est à écarter.");
+    }
     // Pente : ce que changent dix points de rémunération en plus ou en moins.
     var dix = Math.round(p.enveloppe / 10), pente = [];
     [[1, "en plus"], [-1, "en moins"]].forEach(function (x) {
@@ -721,7 +756,7 @@ body.sans-defilement { overflow: hidden; }
       else {
         var ecart2 = mesure(retenu) - mesure(s2);
         l.push(ecart2 ? "En " + NOM[autre] + ", le même choix (" + decrit(s2) + ") laisse " + E(Math.abs(ecart2)) + (ecart2 > 0 ? " de moins" : " de plus") +
-                        (visee ? " dans la société" : " au dirigeant") + ", avec " + pluriel(s2.droits.trimestres, "trimestre") + " et environ " + E(s2.droits.pension) + " de pension par an."
+                        (visee ? " dans la société, en valeur nette pour le dirigeant" : " au dirigeant") + ", avec " + pluriel(s2.droits.trimestres, "trimestre") + " et environ " + E(s2.droits.pension) + " de pension par an."
                       : "En " + NOM[autre] + ", le même choix donne le même résultat.");
       }
     }
@@ -734,7 +769,7 @@ body.sans-defilement { overflow: hidden; }
     var vise = v.question === "vise", mensuel = M.centimes(v.cible);
     var p = { enveloppe: M.centimes(v.enveloppe), base: montantOuZero("base"), autres: montantOuZero("autres"),
               parts: v.parts === "" ? 100 : M.centimes(v.parts), couple: $("couple").checked, imposition: v.imposition,
-              isReduit: $("isReduit").checked, tauxAccidents: M.centimes(v.tauxAT), cible: vise ? mensuel * 12 : 0 };
+              isReduit: $("isReduit").checked, cotisDivSociete: $("cotisDivSociete").checked, prevoyance: $("prevoyance").checked, tauxAccidents: M.centimes(v.tauxAT), cible: vise ? mensuel * 12 : 0 };
     var formes = v.perimetre === "deux" ? ["sas", "sarl"] : [v.perimetre];
     var bon = {
       enveloppe: !isNaN(p.enveloppe) && p.enveloppe > 0, base: !isNaN(p.base) && p.base >= 0, autres: !isNaN(p.autres) && p.autres >= 0,
@@ -748,6 +783,8 @@ body.sans-defilement { overflow: hidden; }
     $("panneauSas").hidden = formes.indexOf("sas") < 0;
     $("base").closest(".champ").hidden = formes.indexOf("sarl") < 0;
     $("tauxAT").closest(".champ").hidden = formes.indexOf("sas") < 0;
+    $("prevoyance").closest(".champ").hidden = formes.indexOf("sas") < 0;
+    $("cotisDivSociete").closest(".champ").hidden = formes.indexOf("sarl") < 0;
 
     var alertes = [], blocage = "";
     if (v.enveloppe === "") blocage = "Renseignez la somme consacrée au dirigeant.";
@@ -776,7 +813,7 @@ body.sans-defilement { overflow: hidden; }
       $("resultat").textContent = euro(visee ? retenu.reserve : retenu.net);
       $("vRetenu").textContent = NOM[retenu.forme] + " — " + retenu.nom.toLowerCase() + " — " + decrit(retenu);
       $("vNet").textContent = euro(retenu.net) + " — " + euro(Math.round(retenu.net / 12)) + " par mois";
-      $("vReserve").textContent = euro(retenu.reserve);
+      $("vReserve").textContent = euro(retenu.reserve) + " — " + euro(retenu.reserveNette) + " nets une fois distribués";
       $("vDroits").textContent = pluriel(retenu.droits.trimestres, "trimestre") + " — pension " + euro(retenu.droits.pension) + " par an";
       phrases = conclusion(e, p, formes, retenu);
 
@@ -816,7 +853,7 @@ body.sans-defilement { overflow: hidden; }
                (s.cotisationsDividendes ? " et " + M.affiche(s.cotisationsDividendes) + " Euros liés aux dividendes au-delà du seuil de 10 %" : "") +
                " ; impôt sur les sociétés " + M.affiche(s.is) + " Euros ; prélèvements sociaux " + M.affiche(s.ps) + " Euros ; impôt sur le revenu " + M.affiche(s.ir) +
                " Euros" + (s.dividende ? ", dividendes imposés " + (s.bareme ? "au barème" : "au forfait de " + pct(BA.dividendes.pfu)) : "") +
-               " ; revenu disponible " + M.affiche(s.net) + " Euros" + (p.cible ? " ; laissé dans la société " + M.affiche(s.reserve) + " Euros" : "") +
+               " ; revenu disponible " + M.affiche(s.net) + " Euros" + (p.cible ? " ; laissé dans la société " + M.affiche(s.reserve) + " Euros, soit " + M.affiche(s.reserveNette) + " Euros nets une fois distribués" : "") +
                " ; " + pluriel(s.droits.trimestres, "trimestre") + ", pension estimée " + M.affiche(s.droits.pension) + " Euros par an.";
       };
       var nbParts = pct(p.parts).replace(" %", "");
@@ -827,6 +864,9 @@ body.sans-defilement { overflow: hidden; }
              (p.autres ? ", " + M.affiche(p.autres) + " Euros d'autres revenus imposables" : "") +
              (formes.indexOf("sarl") >= 0 ? ", " + M.affiche(p.base) + " Euros de capital, primes et compte courant détenus par le gérant" : "") +
              ", impôt sur les sociétés à " + (p.isReduit ? "15 % jusqu'à 42.500 Euros puis 25 %" : "25 %") + ", prélèvements sociaux de " + pct(BA.dividendes.ps) +
+             (formes.indexOf("sarl") >= 0 ? ", cotisations sur les dividendes au-delà du seuil de 10 % " + (p.cotisDivSociete ? "prises en charge par la société" : "payées par le gérant") : "") +
+             (formes.indexOf("sas") >= 0 ? ", " + (p.prevoyance ? "avec" : "sans") + " prévoyance des cadres pour le président" : "") +
+             (p.cible ? ", réserve évaluée nette d'impôt et de prélèvements comme si elle était distribuée cette année" : "") +
              ", cotisations au barème " + BA.annee + " (" + formes.map(function (f) {
                return f === "sarl" ? "artisan ou commerçant pour le gérant de SARL" : "cadre sans assurance chômage pour le président de SAS, accidents du travail à " + pct(p.tauxAccidents);
              }).join(", ") + "). " +
@@ -855,7 +895,15 @@ body.sans-defilement { overflow: hidden; }
       ligne($("tSas"), ["Salaire net", M.affiche(b.net), "", ""], "total");
 
       if (retenu.forme === "sas" && !retenu.droits.ij) alertes.push("SAS : avec ce salaire, le président n'a pas droit aux indemnités journalières de maladie. Une prévoyance facultative peut couvrir ce risque.");
-      if (retenu.forme === "sarl" && retenu.soumis) alertes.push("SARL : " + euro(retenu.soumis) + " de dividendes dépassent le seuil de 10 % et supportent les cotisations sociales, déductibles de la rémunération imposable.");
+      if (retenu.forme === "sarl" && retenu.soumis) alertes.push("SARL : " + euro(retenu.soumis) + " de dividendes dépassent le seuil de 10 % et supportent les cotisations sociales" +
+        (p.cotisDivSociete ? ", prises en charge par la société (" + euro(retenu.priseEnCharge) + ") : un complément de rémunération, déductible de l'impôt sur les sociétés et soumis lui aussi aux cotisations."
+                           : ", payées par le gérant et déduites de sa rémunération imposable."));
+      formes.forEach(function (f) {
+        R.STRATEGIES.forEach(function (st) {
+          var s = e[f].scenarios[st.cle];
+          if (s.domineePar) alertes.push(NOM[f] + " : « " + s.nom + " » fait moins bien que « " + e[f].scenarios[s.domineePar].nom + " » sur tous les plans. Ce scénario est à écarter.");
+        });
+      });
       if (retenu.forme === "sarl") alertes.push("SARL : les cotisations du gérant sont appelées sur le revenu de l'année précédente puis régularisées. La première année, la trésorerie ne suit pas ce calcul.");
       alertes.push("Droits estimés : pension pour une carrière complète au taux plein, aux valeurs du point de l'année ; indemnité journalière si le revenu se maintient.");
       alertes.push("Non calculés : plafonds particuliers du quotient familial (parent isolé, invalidité), réserve légale, prévoyance et retraite facultatives, taxe sur les salaires.");
@@ -898,7 +946,8 @@ body.sans-defilement { overflow: hidden; }
      .ligne("Autres revenus imposables du foyer", euro(p.autres))
      .ligne("Imposition des dividendes", p.imposition === "mieux" ? "La plus favorable du forfait et du barème" : (p.imposition === "bareme" ? "Barème progressif" : "Forfait de " + pct(BA.dividendes.pfu)))
      .ligne("Impôt sur les sociétés", p.isReduit ? "15 % jusqu'à 42 500 €, puis 25 %" : "25 %")
-     .ligne("Cotisations", "Barème " + BA.annee + (d.formes.indexOf("sas") >= 0 ? ", accidents du travail " + pct(p.tauxAccidents) : ""));
+     .ligne("Cotisations", "Barème " + BA.annee + (d.formes.indexOf("sas") >= 0 ? ", accidents du travail " + pct(p.tauxAccidents) + ", " + (p.prevoyance ? "avec" : "sans") + " prévoyance des cadres" : ""));
+    if (d.formes.indexOf("sarl") >= 0) f.ligne("Cotisations sur dividendes au-delà de 10 %", p.cotisDivSociete ? "Prises en charge par la société" : "Payées par le gérant");
     f.section("Trois scénarios" + (d.formes.length > 1 ? " par forme" : ""));
     // Libellés raccourcis : la colonne du PDF est plus étroite que celle de l'écran.
     var COURTS = { "Ce que reçoit le dirigeant avant impôt": "Reçu avant impôt", "Droits acquis sur l'année, estimation": "Droits acquis (estimation)",

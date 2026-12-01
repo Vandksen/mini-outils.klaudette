@@ -37,10 +37,17 @@
 </div>
 
 <main>
+  <!-- En-tête illustré : la tempête défile plus lentement que la page (effet de parallaxe, script en bas). -->
+  <section class="tete-tempete">
+    <div class="tete-tempete-image" data-parallaxe="0.35" aria-hidden="true"></div>
+    <div class="conteneur prose tete-tempete-texte">
+      <p class="eyebrow">Pourquoi ce site</p>
+      <h1>Le <em>manifeste.</em></h1>
+      <p class="lead">Mini-outils.fr est né d'un constat fait au quotidien, en cabinet, dossier après dossier.</p>
+    </div>
+  </section>
+
   <div class="conteneur prose manifeste">
-    <p class="eyebrow">Pourquoi ce site</p>
-    <h1>Le <em>manifeste.</em></h1>
-    <p class="lead">Mini-outils.fr est né d'un constat fait au quotidien, en cabinet, dossier après dossier.</p>
 
     <h2>Quinze ans de cabinet</h2>
     <p>Je suis collaborateur comptable depuis quinze ans. Quinze ans de dossiers, de clôtures et de périodes fiscales, et un constat qui revient chaque année : on refait toujours les mêmes gestes.</p>
@@ -61,14 +68,15 @@
     <h2>Ce à quoi le site s'engage</h2>
     <ul>
       <li>Des outils simples, qui font chacun une seule chose.</li>
-      <li>Aucun compte à créer.</li>
+      <li>Aucun compte pour les outils gratuits.</li>
       <li>Vos saisies restent sur votre poste : rien n'est envoyé.</li>
       <li>Vous gardez la main : les écritures se vérifient avant d'être collées.</li>
     </ul>
 
     <p class="signature">Un collaborateur comptable</p>
 
-    <section class="final">
+    <section class="final final-parallaxe">
+      <div class="final-image" data-parallaxe="0.12" aria-hidden="true"></div>
       <div class="final-texte">
         <h2>Quand la période fiscale se déchaîne, <em>gardez le cap.</em></h2>
         <p>Laissez les écritures répétitives à mini-outils.fr</p>
@@ -89,5 +97,33 @@
 </div>
 
 <script src="commun.js"></script>
+<script>
+// Parallaxe : chaque image « data-parallaxe » se décale d'une fraction (la valeur de l'attribut)
+// du défilement, mesuré depuis le moment où son cadre est centré à l'écran. Elle défile donc plus
+// lentement que le texte. Rien ne bouge si le poste demande de réduire les animations ; l'effet
+// est divisé par deux sur petit écran.
+(function () {
+  "use strict";
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var images = Array.prototype.slice.call(document.querySelectorAll("[data-parallaxe]"));
+  if (!images.length) return;
+  var petit = window.matchMedia("(max-width: 820px)"), attente = false;
+  var place = function () {
+    attente = false;
+    var hauteur = window.innerHeight, facteurEcran = petit.matches ? 0.5 : 1;
+    images.forEach(function (img) {
+      var cadre = img.parentNode.getBoundingClientRect();
+      if (cadre.bottom < -100 || cadre.top > hauteur + 100) return;   // hors de l'écran : inutile de bouger
+      // En-tête : décalage nul en haut de page. Encart du bas : nul quand il est centré à l'écran.
+      var repere = img.classList.contains("tete-tempete-image") ? cadre.top : cadre.top + cadre.height / 2 - hauteur / 2;
+      img.style.transform = "translate3d(0, " + (-repere * parseFloat(img.getAttribute("data-parallaxe")) * facteurEcran).toFixed(1) + "px, 0)";
+    });
+  };
+  var demande = function () { if (!attente) { attente = true; requestAnimationFrame(place); } };
+  window.addEventListener("scroll", demande, { passive: true });
+  window.addEventListener("resize", demande);
+  place();
+})();
+</script>
 </body>
 </html>

@@ -193,9 +193,11 @@ window.MiniCompte = (function () {
     return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/supprime_compte", { cible: compte }, j); });
   }
   // Journal des actions, les plus récentes d'abord (table « journal », tenue par la base).
-  function journal(nombre) {
+  // filtre : "connexions" (les connexions seules), "actions" (tout sauf les connexions), ou vide.
+  function journal(nombre, filtre) {
+    var condition = filtre === "connexions" ? "&action=eq.connexion" : filtre === "actions" ? "&action=neq.connexion" : "";
     return jeton().then(function (j) {
-      return appel("GET", "/rest/v1/journal?select=id,fait_le,action,cible,outil,par&order=fait_le.desc,id.desc&limit=" + (nombre || 200), null, j);
+      return appel("GET", "/rest/v1/journal?select=id,fait_le,action,cible,outil,par" + condition + "&order=fait_le.desc,id.desc&limit=" + (nombre || 200), null, j);
     }).then(function (l) {
       return (l || []).map(function (x) { return { id: x.id, faitLe: x.fait_le, action: x.action, cible: x.cible || "", outil: x.outil || "", par: x.par || "" }; });
     });

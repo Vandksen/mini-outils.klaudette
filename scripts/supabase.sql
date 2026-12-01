@@ -10,7 +10,7 @@
 --     ou supprimer un compte (page admin.html du site) ; les autres ne voient que leur propre
 --     compte et leurs accès ;
 --   * « journal » garde la trace de chaque action (compte créé, accès ouvert ou fermé, blocage,
---     suppression, invitation) ; seul un administrateur peut le lire.
+--     suppression, invitation) et de chaque connexion ; seul un administrateur peut le lire.
 -- Les règles ci-dessous (RLS) sont appliquées par la base elle-même : la clé publique du site
 -- ne permet rien de plus.
 
@@ -254,6 +254,34 @@ revoke execute on function public.note_journal(text, text, text), public.journal
   from public, anon, authenticated;
 revoke execute on function public.note_invitation(text) from public, anon;
 grant execute on function public.note_invitation(text) to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
+-- Connexions (version 1.45.0) : une ligne « connexion » chaque fois qu'un utilisateur ouvre une
+-- session par le lien reçu par mail. Supabase Auth note alors l'heure dans auth.users
+-- (last_sign_in_at) ; le renouvellement automatique de la session ne la change pas et n'est donc
+-- pas compté. Les connexions de plus d'un an sont effacées au passage, comme annoncé dans les
+-- mentions légales ; les autres lignes du journal sont gardées.
+-- ---------------------------------------------------------------------------------------------
+create or replace function public.journal_connexion()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.last_sign_in_at is not null and new.last_sign_in_at is distinct from old.last_sign_in_at then
+    perform public.note_journal('connexion', new.email);
+    delete from public.journal where action = 'connexion' and fait_le < now() - interval '1 year';
+  end if;
+  return null;
+end;
+$$;
+
+drop trigger if exists journal_connexion on auth.users;
+create trigger journal_connexion after update of last_sign_in_at on auth.users
+  for each row execute function public.journal_connexion();
+
+revoke execute on function public.journal_connexion() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------------------------
 -- Nommer l'administrateur : à lancer à part, APRÈS s'être connecté une première fois sur le site

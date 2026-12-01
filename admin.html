@@ -54,6 +54,7 @@
 #journal .action { white-space: nowrap; font-weight: 500; }
 #journal .action.alerte { color: var(--rouge); }
 #journal .par { color: var(--muted); }
+.filtre-journal { max-width: 420px; margin: 12px 0 0; }
 .journal-vide { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
 .message-admin { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 .message-admin.erreur { color: var(--rouge); }
@@ -104,6 +105,14 @@
         <h2>Journal des actions</h2>
         <span class="compteur" id="compteurJournal" role="status"></span>
       </div>
+      <div class="champ pleine filtre-journal">
+        <label for="filtreJournal">Afficher</label>
+        <select id="filtreJournal" class="segments">
+          <option value="">Tout</option>
+          <option value="actions">Administration</option>
+          <option value="connexions">Connexions</option>
+        </select>
+      </div>
       <p class="journal-vide" id="journalVide" hidden></p>
       <div class="cadre-table" id="cadreJournal">
         <table>
@@ -118,7 +127,7 @@
 <footer class="site-footer">
   <div class="conteneur">
     <span>Administration réservée</span>
-    <span>Seule votre adresse mail est enregistrée, pour vous reconnaître.</span>
+    <span>Votre adresse mail et vos dates de connexion sont enregistrées, pour vous reconnaître.</span>
   </div>
 </footer>
 </div>
@@ -142,7 +151,7 @@
   // Tenu par la base (scripts/supabase.sql) ; relu après chaque action de la page.
   var ACTIONS = {
     compte_cree: "Compte créé", compte_supprime: "Compte supprimé", compte_bloque: "Compte bloqué", compte_debloque: "Compte débloqué",
-    acces_ouvert: "Accès ouvert", acces_ferme: "Accès fermé", invitation: "Invitation envoyée"
+    acces_ouvert: "Accès ouvert", acces_ferme: "Accès fermé", invitation: "Invitation envoyée", connexion: "Connexion"
   };
   var LIMITE_JOURNAL = 200;
   function heureFr(iso) {
@@ -174,12 +183,14 @@
     });
     $("cadreJournal").hidden = !lignes.length;
     $("journalVide").hidden = !!lignes.length;
-    if (!lignes.length) $("journalVide").textContent = "Aucune action enregistrée pour l'instant.";
+    var connexions = $("filtreJournal").value === "connexions";
+    if (!lignes.length) $("journalVide").textContent = connexions ? "Aucune connexion enregistrée pour l'instant." : "Aucune action enregistrée pour l'instant.";
+    var mot = connexions ? ["connexion", "connexions"] : ["action", "actions"];
     $("compteurJournal").textContent = !lignes.length ? "" :
-      lignes.length >= LIMITE_JOURNAL ? "les " + LIMITE_JOURNAL + " dernières" : lignes.length + (lignes.length > 1 ? " actions" : " action");
+      lignes.length >= LIMITE_JOURNAL ? "les " + LIMITE_JOURNAL + " dernières" : lignes.length + " " + mot[lignes.length > 1 ? 1 : 0];
   }
   function chargeJournal() {
-    return C.journal(LIMITE_JOURNAL).then(afficheJournal, function (err) {
+    return C.journal(LIMITE_JOURNAL, $("filtreJournal").value).then(afficheJournal, function (err) {
       // Table absente : le script de la base n'a pas été relancé depuis l'ajout du journal.
       $("journal").textContent = "";
       $("cadreJournal").hidden = true;
@@ -338,6 +349,7 @@
   });
 
   $("filtre").addEventListener("input", affiche);
+  $("filtreJournal").addEventListener("change", chargeJournal);
   $("actualiser").addEventListener("click", charge);
   charge();
 })();

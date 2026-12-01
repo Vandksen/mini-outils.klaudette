@@ -30,12 +30,28 @@
    il prend toute la largeur, sous la grille. */
 .pleine-largeur { margin-top: 32px; }
 #recap { min-width: 1180px; }
-/* Correspondance colonnes / lignes, dans la colonne étroite : les listes de lignes vont à la
-   ligne au lieu d'être coupées. */
-#tCorrespondance { table-layout: fixed; }
-#tCorrespondance th:nth-child(1) { width: 44%; }
-#tCorrespondance td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; line-height: 1.45; }
-#tCorrespondance td.compte { font-family: var(--sans); font-size: 14px; }
+/* Lignes retenues (04) : mêmes colonnes que le récapitulatif, une ligne par formulaire ; les
+   listes longues vont à la ligne. */
+#tCorrespondance { min-width: 1180px; table-layout: fixed; }
+#tCorrespondance thead th { padding-right: 8px; white-space: normal; vertical-align: bottom; line-height: 1.35;
+                            font-family: var(--sans); font-size: 12px; text-transform: none; letter-spacing: 0; hyphens: auto; }
+#tCorrespondance thead th .lettre { display: block; color: var(--blue); font-weight: 700; font-size: 12px; }
+/* Largeurs posées sur les <col> : en mise en page fixe, la première ligne de titres (groupes
+   fusionnés) ne peut pas les porter. « Autres taux » a la liste la plus longue. */
+#tCorrespondance col.premiere { width: 64px; }
+#tCorrespondance col.large { width: 150px; }
+#tCorrespondance col.moyen { width: 116px; }
+#tCorrespondance td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; line-height: 1.45; padding-right: 8px; font-size: 12px; }
+#tCorrespondance td:first-child { font-weight: 700; color: var(--blue); font-size: 13px; }
+#tCorrespondance td.sep, #tCorrespondance th.sep { border-left: 1px solid var(--line); padding-left: 8px; }
+/* Grand écran du récapitulatif (05) : le cadre occupe tout l'écran, le tableau s'y étale. */
+#cadreRecap.grand-ecran { position: fixed; inset: 0; z-index: 300; margin: 0; border-radius: 0; overflow: auto;
+                           padding: 24px 32px; background: var(--paper); }
+#cadreRecap.grand-ecran #recap { font-size: 15px; }
+#cadreRecap.grand-ecran #recap tbody td { font-size: 15px; padding-top: 9px; padding-bottom: 9px; }
+#cadreRecap.grand-ecran #recap thead th { font-size: 12px; }
+#cadreRecap:fullscreen { background: var(--paper); }
+body.grand-ecran-ouvert { overflow: hidden; }
 #recap thead th { padding-right: 8px; white-space: nowrap; }
 #recap thead tr.groupes th { border-bottom: 0; padding-bottom: 0; color: var(--ink); }
 #recap thead th .lignes { display: block; margin-top: 2px; font-size: 10px; color: var(--blue); text-transform: none; letter-spacing: 0; }
@@ -96,22 +112,12 @@
           <ul class="alertes" id="alertesLecture"></ul>
         </section>
 
-        <section class="panel">
-          <p class="eyebrow">02 — Lignes retenues dans le tableau</p>
-          <p class="aide-bloc">Chaque colonne du tableau additionne des lignes de la déclaration, rappelées sous son titre. Les totaux absents de la déclaration (CA3 : lignes 16, 23, TD ou 25, 27, 28, 32 ; CA12 : lignes 16, 19, 22, 26, 28 ou 29, 33, 54, 56) sont recalculés et affichés en bleu dans le détail. Colonnes B à G : base hors taxe des lignes.</p>
-          <div class="cadre-table">
-            <table id="tCorrespondance">
-              <thead><tr><th>Colonne</th><th>CA3</th><th>CA12</th></tr></thead>
-              <tbody id="correspondance"></tbody>
-            </table>
-          </div>
-        </section>
       </div>
 
       <div class="colonne">
         <section class="panel">
           <div class="barre">
-            <p class="eyebrow" id="titreDecl">03 — Déclarations lues</p>
+            <p class="eyebrow" id="titreDecl">02 — Déclarations lues</p>
             <div class="actions">
               <button class="btn ghost" id="toutRetirer" type="button" hidden>Tout retirer</button>
             </div>
@@ -126,7 +132,7 @@
         </section>
 
         <section class="panel">
-          <p class="eyebrow">04 — Contrôles</p>
+          <p class="eyebrow">03 — Contrôles</p>
           <ul class="controles" id="controles"></ul>
           <p class="vide" id="videControles">Les contrôles de chaque déclaration s'affichent ici : totaux des lignes 16 et 23, TVA due ou crédit, crédit à reporter, total à payer, et taxe égale à la base multipliée par le taux.</p>
         </section>
@@ -135,10 +141,22 @@
     </div>
 
     <section class="panel pleine-largeur">
+      <p class="eyebrow">04 — Lignes retenues dans le tableau</p>
+      <p class="aide-bloc">Chaque colonne du récapitulatif additionne les lignes de la déclaration indiquées ici, pour la CA3 et pour la CA12. Colonnes B à G : base hors taxe des lignes. Les totaux absents de la déclaration (CA3 : lignes 16, 23, TD ou 25, 27, 28, 32 ; CA12 : lignes 16, 19, 22, 26, 28 ou 29, 33, 54, 56) sont recalculés et affichés en bleu dans le détail.</p>
+      <div class="cadre-table">
+        <table id="tCorrespondance">
+          <thead id="teteCorrespondance"></thead>
+          <tbody id="correspondance"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel pleine-largeur" id="cadreRecap">
       <div class="barre">
         <p class="eyebrow" id="titreRecap">05 — Récapitulatif déclarations CA3 / CA12</p>
         <div class="actions">
           <span class="etat" id="etat" role="status"></span>
+          <button class="btn ghost" id="grandEcran" type="button" aria-pressed="false">Grand écran</button>
           <button class="btn" id="copier" type="button" disabled>Copier pour le tableau de contrôle</button>
         </div>
       </div>
@@ -211,16 +229,48 @@
   function depuis(txt) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(txt); return m ? { a: +m[1], m: +m[2], j: +m[3] } : null; }
 
   // ---------- Correspondance colonnes / lignes ----------
+  // Intitulés courts des colonnes du modèle, pour le tableau 04.
+  var COURTS = { B: "HT 20 %", C: "HT 10 %", D: "HT 5,5 %", E: "HT 2,1 %", F: "HT 8,5 %", G: "HT autres taux", H: "Non imposable",
+                 I: "Intracom.", J: "Total HT", K: "TVA brute", L: "Déductible ABS", M: "Déductible immo", N: "À régulariser",
+                 O: "TVA nette", P: "Crédit de TVA", Q: "Report crédit", R: "Rembt demandé" };
   function correspondance() {
-    var tb = $("correspondance");
+    // Une ligne de titres (colonne du modèle et son intitulé complet), une ligne par formulaire.
+    var th = $("teteCorrespondance"), tb = $("correspondance"), t = el("tr"), cg = el("colgroup"), prec = null;
+    cg.appendChild(el("col", "premiere"));
+    t.appendChild(el("th", "", "Colonne"));
     C.COLONNES.forEach(function (c) {
-      var tr = el("tr");
-      tr.appendChild(el("td", "compte", c.col + " — " + c.groupe.replace(/ à$| de$/, "") + " " + c.titre));
-      tr.appendChild(el("td", "", c.total ? "B à I" : c.ca3.join(" + ")));
-      tr.appendChild(el("td", "", c.total ? "B à I" : c.ca12.join(" + ")));
+      cg.appendChild(el("col", c.col === "G" ? "large" : (c.col === "H" || c.col === "E" || c.col === "N") ? "moyen" : ""));
+      var h = el("th", c.groupe !== prec ? "sep" : "");
+      h.appendChild(el("strong", "lettre", c.col));
+      h.appendChild(document.createTextNode(COURTS[c.col]));
+      t.appendChild(h);
+      prec = c.groupe;
+    });
+    th.appendChild(t);
+    $("tCorrespondance").insertBefore(cg, th);
+    [["ca3", "CA3"], ["ca12", "CA12"]].forEach(function (f) {
+      var tr = el("tr"), p = null;
+      tr.appendChild(el("td", "", f[1]));
+      C.COLONNES.forEach(function (c) { tr.appendChild(el("td", c.groupe !== p ? "sep" : "", c.total ? "B à I" : c[f[0]].join(" + "))); p = c.groupe; });
       tb.appendChild(tr);
     });
   }
+
+  // ---------- Grand écran du récapitulatif ----------
+  // Plein écran du navigateur quand il est permis, sinon le cadre couvre la fenêtre. Échap ou
+  // le bouton referment la vue.
+  function grandEcran(ouvrir) {
+    var cadre = $("cadreRecap"), b = $("grandEcran");
+    cadre.classList.toggle("grand-ecran", ouvrir);
+    document.body.classList.toggle("grand-ecran-ouvert", ouvrir);
+    b.textContent = ouvrir ? "Quitter le grand écran" : "Grand écran";
+    b.setAttribute("aria-pressed", ouvrir ? "true" : "false");
+    if (ouvrir && cadre.requestFullscreen && !document.fullscreenElement) cadre.requestFullscreen().catch(function () {});
+    if (!ouvrir && document.fullscreenElement) document.exitFullscreen().catch(function () {});
+  }
+  $("grandEcran").addEventListener("click", function () { grandEcran(!$("cadreRecap").classList.contains("grand-ecran")); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("cadreRecap").classList.contains("grand-ecran")) grandEcran(false); });
+  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && $("cadreRecap").classList.contains("grand-ecran")) grandEcran(false); });
 
   // ---------- Lecture ----------
   function ajoute(lues, nom) {
@@ -229,7 +279,7 @@
       return 0;
     }
     lues.forEach(function (d) {
-      if (!d.periode) alerte("« " + nom + " » : période non lue. Saisissez-la dans la liste des déclarations (03).");
+      if (!d.periode) alerte("« " + nom + " » : période non lue. Saisissez-la dans la liste des déclarations (02).");
       d.alertesLecture.forEach(function (a) { alerte("« " + nom + " » — " + C.libellePeriode(d.periode) + " : " + a); });
       if (d.ignorees.length) alerte("« " + nom + " » — " + C.libellePeriode(d.periode) + " : " + d.ignorees.length + " ligne(s) avec des montants non rattachées à une ligne de déclaration : " + d.ignorees.slice(0, 3).map(function (t) { return "« " + L.extrait(t) + " »"; }).join(", ") + (d.ignorees.length > 3 ? "…" : "") + ".");
       decls.push(d);
@@ -277,7 +327,7 @@
     $("cadreDecl").hidden = !decls.length;
     $("videDecl").hidden = !!decls.length;
     $("toutRetirer").hidden = !decls.length;
-    $("titreDecl").textContent = "03 — Déclarations lues" + (decls.length ? " (" + decls.length + ")" : "");
+    $("titreDecl").textContent = "02 — Déclarations lues" + (decls.length ? " (" + decls.length + ")" : "");
     decls.forEach(function (d, i) {
       var tr = el("tr"), td = el("td", "lib");
       if (d.periode) {

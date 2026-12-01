@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.48.1";
+  var VERSION = "1.49.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -167,6 +167,29 @@ window.MiniOutils = (function () {
       '<path fill="' + couleur + '" d="' + trace + '"/></svg>';
   }
   var MOT_LOGO = motPixel("MINI-", "OUTILS", "#ffffff", "#0A1F8C");
+  // Le « M » seul, pour le menu réduit (voir replieMenu). Affiché plus grand que dans le nom,
+  // il est dessiné sur une trame deux fois plus fine (demi-cases) : son centre est un vrai « V »,
+  // deux diagonales qui descendent des montants et se rejoignent à mi-hauteur.
+  var LETTRE_LOGO = (function (couleur, ombre) {
+    var trace = "", L = 18, H = 14;
+    for (var y = 0; y < H; y++) {
+      var ligne = [];
+      for (var x = 0; x < L; x++) {
+        var montant = x < 4 || x >= L - 4;
+        var diagonale = y < 7 && ((x >= y + 1 && x <= y + 4) || (x >= 13 - y && x <= 16 - y));
+        ligne.push(montant || diagonale || (y === 7 && x >= 8 && x <= 9));
+      }
+      for (var d = 0; d < L; d++) {
+        if (!ligne[d]) continue;
+        var f = d; while (f < L && ligne[f]) f++;
+        trace += "M" + d + " " + y + "h" + (f - d) + "v1h-" + (f - d) + "z";
+        d = f;
+      }
+    }
+    return '<svg class="mot lettre-m" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (L + 2) + ' ' + (H + 2) + '" width="40" height="32" ' +
+      'shape-rendering="crispEdges" aria-hidden="true"><path fill="' + ombre + '" transform="translate(2 2)" d="' + trace + '"/>' +
+      '<path fill="' + couleur + '" d="' + trace + '"/></svg>';
+  })("#ffffff", "#0A1F8C");
   // Le même nom en bleu, pour la barre du haut sur petit écran (fond crème).
   var MOT_LOGO_BLEU = motPixel("MINI-", "OUTILS", "#1136DB", "#9BB0FF");
   // Barre du haut et volet du menu sur petit écran : trois traits pour ouvrir, une croix pour fermer.
@@ -220,6 +243,9 @@ window.MiniOutils = (function () {
   var BETA = '<span class="beta">Bêta</span>';
   // Raccourci de la recherche du menu, écrit comme sur le clavier du poste : ⌘K sur Mac, Ctrl+K ailleurs.
   var RACCOURCI = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘F" : "Ctrl+F";
+  // Bouton qui réduit ou rouvre le menu de gauche sur ordinateur : Square Half (Phosphor, graisse Fill).
+  var ICONE_REPLIER = '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,40H56A16,16,0,0,0,40,56V200a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40ZM56,56h72V200H56Z"/></svg>';
+  var replieMenu = function () {};
   function menu() {
     var nav = $("menu");
     if (!nav) return;
@@ -244,7 +270,9 @@ window.MiniOutils = (function () {
     nav.innerHTML =
       // Petit écran : croix qui referme le volet (le bouton de la barre du haut est dessous).
       '<button type="button" id="fermer-menu" aria-label="Fermer le menu" title="Fermer le menu">' + ICONE_FERMER + '</button>' +
-      '<a class="logo" href="index.html" title="Accueil" aria-label="Mini-outils, version bêta, accueil"><span class="logo-mot">' + MOT_LOGO + BETA + '</span></a>' +
+      // Ordinateur : bouton qui réduit le menu à un petit rectangle (le « M » du logo et ce bouton, pour le rouvrir).
+      '<button type="button" id="replier-menu" aria-controls="menu">' + ICONE_REPLIER + '</button>' +
+      '<a class="logo" href="index.html" title="Accueil" aria-label="Mini-outils, version bêta, accueil"><span class="logo-mot">' + MOT_LOGO + LETTRE_LOGO + BETA + '</span></a>' +
       '<div class="recherche-menu"><input id="recherche-menu" type="search" autocomplete="off" spellcheck="false" ' +
       'placeholder="Chercher un outil en cliquant ' + RACCOURCI + '" aria-label="Rechercher un outil dans le menu" aria-keyshortcuts="Control+F Meta+F" title="Ctrl+F ou ⌘F">' +
       '<button type="button" id="effacer-recherche" class="effacer-recherche" aria-label="Annuler la recherche" title="Annuler la recherche" hidden>' +
@@ -331,8 +359,20 @@ window.MiniOutils = (function () {
     window.addEventListener("storage", function (e) { if (e.key === "mini-outils-compte") majCompte(); });
     window.addEventListener("mini-outils-compte", majCompte);
     majPile(false);
-    // Une version précédente permettait de replier le menu sur ordinateur et gardait ce choix.
-    try { localStorage.removeItem("mini-outils-menu-replie"); } catch (e) {}
+    // Menu réduit sur ordinateur (classe « menu-replie » : le CSS n'en garde qu'un petit rectangle
+    // avec le « M » du logo et ce bouton). Le choix est gardé sur ce poste et repris sur toutes les pages.
+    var CLE_REPLIE = "mini-outils-menu-replie", boutonReplier = $("replier-menu");
+    replieMenu = function (etat, memorise) {
+      document.body.classList.toggle("menu-replie", etat);
+      boutonReplier.setAttribute("aria-expanded", String(!etat));
+      boutonReplier.title = etat ? "Afficher le menu" : "Réduire le menu";
+      boutonReplier.setAttribute("aria-label", boutonReplier.title);
+      if (memorise) try { if (etat) localStorage.setItem(CLE_REPLIE, "1"); else localStorage.removeItem(CLE_REPLIE); } catch (e) {}
+    };
+    var replieAuDepart = false;
+    try { replieAuDepart = localStorage.getItem(CLE_REPLIE) === "1"; } catch (e) {}
+    replieMenu(replieAuDepart, false);
+    boutonReplier.addEventListener("click", function () { replieMenu(!document.body.classList.contains("menu-replie"), true); });
     // Les accordéons ne mémorisent plus rien non plus.
     try { localStorage.removeItem("mini-outils-rubriques-repliees"); } catch (e) {}
 
@@ -456,6 +496,7 @@ window.MiniOutils = (function () {
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (touche === "f" || e.code === "KeyF")) {
         e.preventDefault();
         bascule(true);
+        replieMenu(false, true);   // menu réduit sur ordinateur : la recherche le rouvre
         champ.focus();
         champ.select();
       }

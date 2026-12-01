@@ -72,6 +72,31 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   background: var(--blue); color: var(--on-blue);
 }
 #menu :focus-visible { outline: 2px solid var(--on-blue); outline-offset: 2px; }
+/* Ordinateur : bouton à droite de la recherche du menu, qui le réduit à un petit rectangle en haut
+   à gauche (replieMenu, commun.js) : le « M » du logo (lien vers l'accueil) et, dessous, le même
+   bouton pour le rouvrir. Sur téléphone, le menu est un volet : pas de bouton. */
+#replier-menu, .logo svg.lettre-m { display: none; }
+@media (min-width: 821px) {
+  #replier-menu {
+    display: grid; place-items: center; position: absolute; z-index: 2; top: 75px; right: 14px; width: 32px; height: 32px; padding: 0;
+    border: 0; border-radius: 8px; background: transparent; color: var(--on-blue); cursor: pointer; opacity: .85; transition: background .15s, opacity .15s;
+  }
+  #replier-menu:hover { background: rgba(248, 243, 230, .14); opacity: 1; }
+  #menu .recherche-menu { padding-right: 52px; }
+  #menu #recherche-menu:placeholder-shown { padding-left: 8px; padding-right: 8px; }
+  #menu .effacer-recherche { margin-right: 32px; }
+  /* Menu réduit : une colonne étroite où le menu n'est plus qu'un rectangle bleu, collé en haut. */
+  body.menu-replie { --menu: 64px; }
+  body.menu-replie #menu {
+    align-self: start; height: auto; flex-direction: column; align-items: center; gap: 6px; padding: 16px 0 12px;
+    border-radius: 0 0 14px 0;
+  }
+  body.menu-replie #menu > :not(#replier-menu):not(.logo) { display: none !important; }
+  body.menu-replie #replier-menu { position: static; order: 2; }
+  body.menu-replie .logo { padding: 0; }
+  body.menu-replie .logo svg.mot:not(.lettre-m), body.menu-replie .logo .beta { display: none; }
+  body.menu-replie .logo svg.lettre-m { display: block; height: 32px; }
+}
 .logo {
   display: flex; align-items: center; justify-content: center; gap: 10px; padding: 26px 26px 23px;
   color: var(--on-blue); font-size: 20px; font-weight: 500; letter-spacing: 0.06em; text-decoration: none;

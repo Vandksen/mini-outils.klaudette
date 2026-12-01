@@ -189,7 +189,8 @@
               <option value="3">Euro 3 ou avant</option>
             </select></div>
           <div class="champ"><label for="reception" data-terme="K"><span class="code-cg">K</span>Réception européenne</label><input id="reception" type="checkbox" class="bascule" role="switch" checked></div>
-          <div class="champ"><label for="e85" data-terme="e85">Superéthanol E85<span class="aide">Abattement de 40 % du CO₂</span></label><input id="e85" type="checkbox" class="bascule" role="switch"></div>
+          <div class="champ"><label for="avant2006" data-terme="bareme">Affecté avant 2006<span class="aide">Véhicule déjà utilisé par l'entreprise avant le 1er janvier 2006</span></label><input id="avant2006" type="checkbox" class="bascule" role="switch"></div>
+          <div class="champ"><label for="e85" data-terme="e85">Superéthanol E85<span class="aide">Abattement de 40 % du CO₂ ou de 2 CV</span></label><input id="e85" type="checkbox" class="bascule" role="switch"></div>
           <div class="champ"><label for="methode" data-terme="bareme">Barème CO₂</label>
             <select id="methode">
               <option value="" selected>Automatique</option>
@@ -335,6 +336,7 @@
 <script src="lecteur.js"></script>
 <script src="tvs-moteur.js"></script>
 <script src="pdf.js"></script>
+<script src="pdf-bofip-tvs.js"></script>
 <script>
 (function () {
   "use strict";
@@ -393,7 +395,7 @@
     ["periode", "Période d'imposition", "L'année civile (1er janvier au 31 décembre), quelle que soit la date de clôture de l'exercice. Les taxes de l'année N sont déclarées et payées en N+1."],
     ["proportion", "Proportion annuelle d'affectation", "Nombre de jours pendant lesquels le véhicule est affecté à l'entreprise dans l'année, divisé par le nombre de jours de l'année (365 ou 366). Un véhicule affecté toute l'année a une proportion de 100 %.", "Taxe due = tarif annuel × jours d'affectation / jours de l'année. Les périodes qui se chevauchent ne sont comptées qu'une fois."],
     ["tarif", "Tarif annuel", "Montant de la taxe pour une année complète d'affectation, lu sur le barème. Il est ensuite multiplié par la proportion d'affectation."],
-    ["bareme", "Barème de la taxe CO₂", "Trois barèmes existent : WLTP et NEDC, selon les grammes de CO₂ par kilomètre, et la puissance administrative, selon les chevaux fiscaux. Le barème dépend du véhicule, pas du choix de l'entreprise.", "Automatique : WLTP pour une M1 de réception européenne immatriculée depuis le 1er mars 2020, NEDC depuis le 1er juin 2004, puissance administrative sinon."],
+    ["bareme", "Barème de la taxe CO₂", "Trois barèmes existent : WLTP et NEDC, selon les grammes de CO₂ par kilomètre, et la puissance administrative, selon les chevaux fiscaux. Le barème dépend du véhicule, pas du choix de l'entreprise.", "Automatique : WLTP pour un véhicule de réception européenne immatriculé pour la première fois en France depuis le 1er mars 2020 ; NEDC pour un véhicule de réception européenne immatriculé depuis le 1er juin 2004 que l'entreprise n'utilisait pas déjà avant le 1er janvier 2006 ; puissance administrative sinon (CIBS, art. L. 421-119-1)."],
     ["wltp", "WLTP", "Worldwide harmonised Light vehicles Test Procedure : méthode de mesure des émissions en vigueur depuis 2018-2020, plus proche de la conduite réelle. Elle donne des valeurs plus élevées que NEDC, d'où un barème aux tranches plus hautes."],
     ["nedc", "NEDC", "New European Driving Cycle : ancienne méthode de mesure des émissions, utilisée pour les véhicules immatriculés jusqu'au 29 février 2020."],
     ["pa", "Puissance administrative", "Barème en chevaux fiscaux (rubrique P.6), pour les véhicules sans mesure de CO₂ utilisable : première immatriculation avant le 1er juin 2004, pas de réception européenne, ou camionnette N1 taxable. Ses tarifs sont très élevés."],
@@ -401,13 +403,13 @@
     ["polluants", "Taxe sur les polluants atmosphériques", "Taxe annuelle fixe selon la catégorie du véhicule. Catégorie E : véhicule électrique, à hydrogène ou combinant les deux. Catégorie 1 : moteur à allumage commandé (essence, GPL, gaz naturel, superéthanol, et leurs hybrides) aux normes Euro 5 ou 6. Véhicules les plus polluants : tous les autres, dont tous les moteurs gazole.", "Tarifs : 0 €, 100 € et 500 € en 2025 ; 130 € et 650 € à compter du 1er mars 2026 (loi de finances pour 2026, art. 58), les jours de 2026 étant répartis entre les deux tarifs ; 160 € et 800 € en 2027."],
     ["euro", "Norme Euro", "Norme européenne de dépollution, de Euro 1 (1993) à Euro 6. Un véhicule essence immatriculé depuis le 1er janvier 2011 est en principe Euro 5 ou 6.", "Sans norme lue en V.9, un véhicule essence ou gaz immatriculé depuis 2011 est classé en catégorie 1."],
     ["critair", "Crit'Air", "Vignette de qualité de l'air. Elle suit les mêmes critères : la catégorie E correspond à la vignette verte, la catégorie 1 à la vignette Crit'Air 1."],
-    ["exonerations", "Exonérations", "Sont exonérés des deux taxes : les véhicules des entreprises individuelles ; ceux pris en location pour un mois civil ou 30 jours consécutifs au plus ; ceux accessibles en fauteuil roulant ; ceux affectés exclusivement à la location, au transport public de personnes (taxi, VTC), à l'enseignement de la conduite, aux compétitions sportives ou à une activité agricole ou forestière. Les véhicules électriques ou à hydrogène ne paient aucune des deux taxes.", "Une exonération met les deux taxes du véhicule à zéro ; le montant exonéré reste affiché pour mémoire."],
+    ["exonerations", "Exonérations", "Sont exonérés des deux taxes : les véhicules des entreprises individuelles ; ceux pris en location pour un mois civil ou 30 jours consécutifs au plus ; ceux accessibles en fauteuil roulant ; ceux des organismes d'intérêt général affectés à leurs opérations exonérées de TVA ; ceux affectés exclusivement à la location, au transport public de personnes (taxi, VTC), à l'enseignement de la conduite, aux compétitions sportives ou à une activité agricole ou forestière. Les véhicules électriques ou à hydrogène ne paient aucune des deux taxes.", "Une exonération met les deux taxes du véhicule à zéro ; le montant exonéré reste affiché pour mémoire."],
     ["ei", "Entreprise individuelle", "Les véhicules affectés par une entreprise individuelle (entrepreneur, micro-entrepreneur, EIRL) sont exonérés des deux taxes. Une société, même unipersonnelle (EURL, SASU), est taxable."],
     ["hybrides", "Véhicules hybrides", "L'exonération temporaire des hybrides (essence-électricité peu émetteurs) a pris fin le 31 décembre 2024 : depuis 2025, ils sont taxés comme les autres, selon leur CO₂ et leur catégorie."],
-    ["e85", "Superéthanol E85", "Pour un véhicule qui fonctionne au superéthanol E85, les émissions de CO₂ retenues sont réduites de 40 %, sauf si elles dépassent 250 g/km. L'abattement ne joue pas sur le barème de la puissance administrative.", "Les grammes retenus après abattement sont arrondis au gramme le plus proche."],
-    ["salarie", "Véhicule du salarié ou du dirigeant", "Quand l'entreprise rembourse les frais du véhicule personnel d'un salarié ou d'un dirigeant (indemnités kilométriques), elle est redevable des taxes. La proportion d'affectation est remplacée par un coefficient selon les kilomètres remboursés dans l'année : 0 % jusqu'à 15 000 km, 25 % de 15 001 à 25 000 km, 50 % de 25 001 à 35 000 km, 75 % de 35 001 à 45 000 km, 100 % au-delà. Un abattement de 15 000 € s'applique ensuite au montant total dû pour ces véhicules.", "En pratique, l'abattement de 15 000 € annule la taxe dans la plupart des entreprises."],
+    ["e85", "Superéthanol E85", "Pour un véhicule qui fonctionne au superéthanol E85, les émissions de CO₂ retenues sont réduites de 40 %, sauf si elles dépassent 250 g/km ; au barème de la puissance administrative, la puissance retenue est réduite de 2 CV, sauf si elle dépasse 12 CV (CIBS, art. L. 421-125). Codes énergie concernés (P.3) : FE, FG, FN, FL, FH, FR, FQ, FM et FP.", "Les grammes retenus après abattement sont arrondis au gramme le plus proche."],
+    ["salarie", "Véhicule du salarié ou du dirigeant", "Quand l'entreprise rembourse les frais du véhicule personnel d'un salarié ou d'un dirigeant (indemnités kilométriques), elle est redevable des taxes. La proportion d'affectation (jours de prise en charge dans l'année) est multipliée par un coefficient selon les kilomètres remboursés dans l'année : 0 % jusqu'à 15 000 km, 25 % de 15 001 à 25 000 km, 50 % de 25 001 à 35 000 km, 75 % de 35 001 à 45 000 km, 100 % au-delà. Un abattement de 15 000 € s'applique ensuite au montant total des deux taxes dû pour ces seuls véhicules ; il ne réduit pas la taxe des véhicules de l'entreprise.", "En pratique, l'abattement de 15 000 € annule la taxe dans la plupart des entreprises."],
     ["dirigeant", "Véhicule affecté à un dirigeant ou un cadre", "Information demandée par la fiche d'aide au calcul : elle n'a pas d'effet sur le montant des taxes, mais signale un probable avantage en nature à évaluer (outil « Avantage en nature »)."],
-    ["declaration", "Déclaration et paiement", "Régime réel normal de TVA : annexe 3310-A de la déclaration CA3 déposée en janvier N+1 (au titre de décembre ou du 4e trimestre). Régime simplifié : déclaration annuelle CA12 (formulaire 3517-S) déposée au plus tard le 2e jour ouvré suivant le 1er mai N+1 pour un exercice civil. Entreprise non redevable de la TVA : annexe 3310-A seule, déposée en janvier N+1. La taxe est payée avec la déclaration.", "Les deux taxes sont déclarées sur deux lignes distinctes, chacune arrondie à l'euro le plus proche."],
+    ["declaration", "Déclaration et paiement", "Régime réel normal de TVA : annexe 3310-A de la déclaration CA3 déposée en janvier N+1 (au titre de décembre ou du 4e trimestre). Régime simplifié : déclaration annuelle CA12 (formulaire 3517-S) déposée au plus tard le 2e jour ouvré suivant le 1er mai N+1 pour un exercice civil. Entreprise non redevable de la TVA : annexe 3310-A seule, déposée en janvier N+1. La taxe est payée avec la déclaration.", "Les deux taxes sont déclarées sur deux lignes distinctes, chacune arrondie à l'euro le plus proche : lignes 117 (CO₂, case 4323) et 118 (polluants, case 4313) de l'annexe 3310-A ; lignes 70B et 70C (mêmes cases) de la CA12 (3517-S). Sous la ligne CO₂ se portent aussi les nombres de véhicules par barème et de véhicules exonérés."],
     ["fiche", "Fiche d'aide au calcul (2857-FC-SD)", "Tableau, véhicule par véhicule, des éléments du calcul : immatriculation, dates, barème, émissions, jours d'affectation, tarifs. Il n'est pas déposé : il se conserve pour le présenter en cas de contrôle. Le justificatif PDF de cette page en reprend le contenu."],
     ["arrondi", "Arrondi", "Les montants sont calculés au centime véhicule par véhicule, puis chaque taxe est arrondie à l'euro le plus proche sur la déclaration."],
     ["ecriture", "Écriture comptable", "La taxe de l'année N est payée en N+1 : à la clôture, elle est une charge à payer. Débit 635140 (taxes sur les véhicules), crédit 448600 (État, charges fiscales à payer).", "Dans une société à l'impôt sur les sociétés, ces taxes ne sont pas déductibles : elles sont réintégrées sur le tableau 2058-A."]
@@ -511,10 +513,10 @@
   // ---------- Fiche du véhicule ----------
   var CONFIG = ["dossier", "annee", "regime", "ei", "cptCharge", "cptEtat", "piece"];
   var FICHE = ["immat", "marque", "modele", "b", "categorie", "genre", "carrosserie", "places", "soumis", "energie", "co2", "cv", "euro",
-               "reception", "e85", "methode", "classe", "detention", "loueur", "km", "d1", "f1", "d2", "f2", "d3", "f3", "exoneration",
+               "reception", "avant2006", "e85", "methode", "classe", "detention", "loueur", "km", "d1", "f1", "d2", "f2", "d3", "f3", "exoneration",
                "affectataire", "dirigeant"];
   var VIDE = { immat: "", marque: "", modele: "", b: "", categorie: "M1", genre: "VP", carrosserie: "", places: "", soumis: "", energie: "",
-               co2: "", cv: "", euro: "", reception: true, e85: false, methode: "", classe: "", detention: "propriete", loueur: "", km: "0",
+               co2: "", cv: "", euro: "", reception: true, avant2006: false, e85: false, methode: "", classe: "", detention: "propriete", loueur: "", km: "0",
                d1: "", f1: "", d2: "", f2: "", d3: "", f3: "", exoneration: "", affectataire: "", dirigeant: false };
   var parc = [];        // véhicules du parc : { champs: { id: valeur } }
   var edition = -1;     // rang du véhicule du parc affiché dans la fiche, -1 pour un nouveau
@@ -554,7 +556,7 @@
     var entier = function (id) { var t = String(c[id] || "").replace(/\s/g, ""); if (t === "") return ""; if (!/^\d+$/.test(t)) erreurs.push(id); return t; };
     return { v: { annee: annee, b: date("b"), categorie: c.categorie === "autre" ? "AUTRE" : c.categorie, genre: c.genre, carrosserie: c.carrosserie,
                   places: c.places, soumis: c.soumis, energie: c.energie, co2: entier("co2"), cv: entier("cv"), euro: c.euro, reception: c.reception,
-                  e85: c.e85, methode: c.methode, classe: c.classe, detention: c.detention, km: entier("km"), periodes: periodes,
+                  avant2006: c.avant2006, e85: c.e85, methode: c.methode, classe: c.classe, detention: c.detention, km: entier("km"), periodes: periodes,
                   exoneration: c.exoneration, ei: $("ei").checked }, erreurs: erreurs };
   }
   function nom(c) { return [c.immat, [c.marque, c.modele].filter(Boolean).join(" ")].filter(Boolean).join(" — ") || "Véhicule sans immatriculation"; }
@@ -608,7 +610,7 @@
     if (d.cv) pose("cv", d.cv.valeur);
     if (d.euro && d.euro.valeur) pose("euro", +d.euro.valeur <= 3 ? "3" : d.euro.valeur);
     if (d.reception) pose("reception", d.reception.europeenne);
-    if (d.energie && d.energie.valeur === "FE") pose("e85", true);
+    if (d.energie && T.E85.codes.indexOf(d.energie.valeur) !== -1) pose("e85", true);
   }
   function afficheLu() {
     var corps = $("lu"), liste = $("alertesLecture");
@@ -707,13 +709,14 @@
     var co2 = r.co2 || {};
     if (co2.assiette !== null && co2.assiette !== undefined) {
       ligneDetail(corps, r.methode.cle === "pa" ? "Puissance administrative (P.6)" : "Émissions de CO₂ (V.7)", co2.assiette + " " + co2.unite);
-      if (co2.abattementE85) ligneDetail(corps, "Émissions retenues après l'abattement E85 de 40 %", co2.retenu + " " + co2.unite, co2.assiette + " × 60 % = " + co2.retenu + " g/km, arrondi au gramme.");
+      if (co2.abattementE85) ligneDetail(corps, co2.unite === "CV" ? "Puissance retenue après l'abattement E85 de 2 CV" : "Émissions retenues après l'abattement E85 de 40 %", co2.retenu + " " + co2.unite,
+        co2.unite === "CV" ? co2.assiette + " − 2 = " + co2.retenu + " CV." : co2.assiette + " × 60 % = " + co2.retenu + " g/km, arrondi au gramme.");
       if (co2.electrique) ligneDetail(corps, "Véhicule électrique ou à hydrogène", "0 €", "Aucune taxe CO₂.");
       else co2.tranches.forEach(function (t) { ligneDetail(corps, quantite(t, co2.unite === "CV" ? "CV" : "g"), eurosEntiers(t.montant)); });
       ligneDetail(corps, "Tarif annuel de la taxe CO₂ " + r.annee, eurosEntiers(co2.tarif), "", "debut");
     }
-    if (r.salarie) ligneDetail(corps, "Coefficient des kilomètres remboursés", r.coefficient + " %", (r.km || 0).toLocaleString("fr-FR") + " km remboursés dans l'année.");
-    else ligneDetail(corps, "Proportion d'affectation", r.jours + " / " + r.joursAnnee + " jours", r.intervalles && r.intervalles.length ? periodesTexte(r) : "");
+    ligneDetail(corps, "Proportion d'affectation", r.jours + " / " + r.joursAnnee + " jours", r.intervalles && r.intervalles.length ? periodesTexte(r) : "");
+    if (r.salarie) ligneDetail(corps, "Coefficient des kilomètres remboursés", r.coefficient + " %", (r.km || 0).toLocaleString("fr-FR") + " km remboursés dans l'année. Il multiplie la proportion d'affectation.");
     if (!r.blocage) ligneDetail(corps, "Taxe CO₂ due", euros(r.taxeCO2), r.exoneration ? "Montant avant exonération : " + euros(r.exonereCO2) + "." : "", "debut");
 
     ligneDetail(corps, "Taxe sur les polluants atmosphériques", "", "", "titre");
@@ -722,10 +725,9 @@
       r.polluants.periodes.forEach(function (p, k) {
         var plusieurs = r.polluants.periodes.length > 1;
         var lib = plusieurs ? "Tarif " + (k === 0 ? "jusqu'au 28/02" : "à compter du " + dateCourte(p.du)) : "Tarif annuel " + r.annee;
-        ligneDetail(corps, lib, eurosEntiers(p.tarif), plusieurs && !r.salarie ? p.jours + " jours d'affectation sur cette période." : "");
+        ligneDetail(corps, lib, eurosEntiers(p.tarif), plusieurs ? p.jours + " jours d'affectation sur cette période." : "");
       });
     }
-    if (r.salarie && r.polluants && r.polluants.periodes.length > 1) ligneDetail(corps, "Tarif moyen de l'année", euros(r.polluants.tarifMoyen), "Tarifs pondérés par la durée de chaque période, puis multipliés par le coefficient des kilomètres.");
     if (!r.blocage) ligneDetail(corps, "Taxe polluants due", euros(r.taxePolluants), r.exoneration ? "Montant avant exonération : " + euros(r.exonerePolluants) + "." : "", "debut");
     if (!r.blocage) ligneDetail(corps, "Total du véhicule", euros(r.total), r.salarie ? "Avant l'abattement de 15 000 € des véhicules des salariés, appliqué au parc." : "", "debut");
   }
@@ -744,7 +746,6 @@
     var detention = $("detention").value;
     Array.prototype.forEach.call(document.querySelectorAll("#fiche .champ.location"), function (x) { x.hidden = detention !== "location"; });
     Array.prototype.forEach.call(document.querySelectorAll("#fiche .champ.salarie"), function (x) { x.hidden = detention !== "salarie"; });
-    document.querySelector("#fiche .periode-bloc").hidden = detention === "salarie";
 
     // Véhicule de la fiche.
     var c = litFiche(), f = vehicule(c, annee), r = T.calcule(f.v);
@@ -817,9 +818,24 @@
       ca12: "Déclaration annuelle CA12 (formulaire 3517-S), déposée au plus tard le 2e jour ouvré suivant le 1er mai " + n1 + " pour un exercice civil.",
       aucune: "Annexe 3310-A seule (entreprise non redevable de la TVA), déposée en janvier " + n1 + "."
     };
+    // Lignes des formulaires 2026 (notices 3310-NOT-CA3-SD et 3517-S-NOT-SD, formulaires 3310-A-SD
+    // et 3517-S-SD) : mêmes codes 4323 (CO₂) et 4313 (polluants) sur les deux déclarations.
+    var LIGNES = regime === "ca12" ? { co2: "ligne 70B (case 4323) de la 3517-S", pol: "ligne 70C (case 4313) de la 3517-S" }
+                                   : { co2: "ligne 117 (case 4323) de l'annexe 3310-A", pol: "ligne 118 (case 4313) de l'annexe 3310-A" };
+    var compte = { wltp: 0, nedc: 0, pa: 0, electrique: 0, exoneres: 0, exoPol: 0 };
+    liste.forEach(function (p) {
+      var x = p.r;
+      if (x.blocage || !x.soumis || !x.soumis.oui) return;
+      if (x.co2 && x.co2.electrique) { compte.electrique++; compte.exoPol++; }
+      else if (x.exoneration) { compte.exoneres++; compte.exoPol++; }
+      else compte[x.methode.cle]++;
+    });
     [["Où déclarer : ", DECL[regime]],
-     ["Taxe annuelle sur les émissions de CO₂ : ", eurosEntiers(t.co2Declare / 100)],
-     ["Taxe annuelle sur les polluants atmosphériques : ", eurosEntiers(t.polluantsDeclare / 100)],
+     ["Taxe annuelle sur les émissions de CO₂ : ", eurosEntiers(t.co2Declare / 100) + ", " + LIGNES.co2 + ". Nombres de véhicules à reporter sous la ligne : " +
+       compte.wltp + " relevant du dispositif d'immatriculation depuis le 1er mars 2020 (WLTP), " + compte.nedc + " ne relevant pas de ce dispositif (NEDC), " +
+       compte.pa + " autre" + (compte.pa > 1 ? "s" : "") + " (puissance administrative), " + compte.electrique + " exonéré" + (compte.electrique > 1 ? "s" : "") +
+       " (électricité, hydrogène), " + compte.exoneres + " autre" + (compte.exoneres > 1 ? "s" : "") + " exonéré" + (compte.exoneres > 1 ? "s" : "") + "."],
+     ["Taxe annuelle sur les polluants atmosphériques : ", eurosEntiers(t.polluantsDeclare / 100) + ", " + LIGNES.pol + ". Nombre de véhicules exonérés : " + compte.exoPol + "."],
      ["Total à payer avec la déclaration : ", eurosEntiers(t.total / 100)],
      ["À conserver : ", "la fiche d'aide au calcul 2857-FC-SD, dont le justificatif PDF reprend le contenu véhicule par véhicule. Elle n'est pas déposée."],
      ["Impôt sur les sociétés : ", "ces taxes ne sont pas déductibles, à réintégrer sur le tableau 2058-A."]].forEach(function (l) {
@@ -836,11 +852,12 @@
       valides.forEach(function (p) {
         var x = p.r, ch = p.champs, s = nom(ch) + " : ";
         if (x.exoneration) { phrases.push(s + x.exoneration.replace(/ :.*$/, "") + ", exonéré des deux taxes."); return; }
-        var prop = x.salarie ? "coefficient de " + x.coefficient + " % pour " + (x.km || 0) + " km remboursés" : x.jours + " jours / " + x.joursAnnee + " jours";
+        var prop = x.jours + " jours / " + x.joursAnnee + " jours" + (x.salarie ? " x coefficient de " + x.coefficient + " % pour " + (x.km || 0) + " km remboursés" : "");
         s += "barème " + NOMS_METHODE[x.methode.cle] + " (" + x.co2.retenu + " " + x.co2.unite + "), tarif annuel " + M.affiche(x.co2.tarif * 100) + " Euros x " + prop +
              " = " + M.affiche(x.taxeCO2) + " Euros de taxe CO2 ; " + NOMS_CATEGORIE[x.categorie.cle] + " pour la taxe polluants" +
-             (x.polluants.periodes.length > 1 && !x.salarie ? " (" + x.polluants.periodes.map(function (pp) { return M.affiche(pp.tarif * 100) + " Euros x " + pp.jours + " jours"; }).join(" + ") + ") / " + x.joursAnnee + " jours"
-                                                          : ", tarif " + (x.salarie && x.polluants.periodes.length > 1 ? "moyen de l'année " + M.affiche(x.polluants.tarifMoyen) : M.affiche(x.polluants.periodes[0].tarif * 100)) + " Euros x " + prop) +
+             (x.polluants.periodes.length > 1 ? " (" + x.polluants.periodes.filter(function (pp) { return pp.jours > 0; }).map(function (pp) { return M.affiche(pp.tarif * 100) + " Euros x " + pp.jours + " jours"; }).join(" + ") + ") / " + x.joursAnnee + " jours" +
+                                                (x.salarie ? " x coefficient de " + x.coefficient + " %" : "")
+                                              : ", tarif " + M.affiche(x.polluants.periodes[0].tarif * 100) + " Euros x " + prop) +
              " = " + M.affiche(x.taxePolluants) + " Euros.";
         phrases.push(s);
       });
@@ -928,9 +945,17 @@
     f.texte("Taxe CO2 : tarif annuel lu sur le barème WLTP ou NEDC (tarif marginal par gramme de CO2) ou sur le barème de la puissance administrative " +
             "(tarif marginal par cheval fiscal), multiplié par la proportion d'affectation (jours d'affectation / jours de l'année). Taxe polluants : " +
             "tarif fixe selon la catégorie (E, 1 ou véhicules les plus polluants), au prorata des jours d'affectation ; en 2026, tarifs relevés au 1er mars. " +
-            "Véhicules personnels des salariés : coefficient selon les kilomètres remboursés, puis abattement de 15 000 €. Chaque taxe est arrondie à l'euro. " +
-            "Code des impositions sur les biens et services, art. L. 421-93 et suivants.");
-    return f.ecritures(d.ecritures, M.affiche);
+            "Véhicules personnels des salariés : proportion d'affectation multipliée par un coefficient selon les kilomètres remboursés, puis abattement de 15 000 € " +
+            "sur le total des deux taxes de ces seuls véhicules. Chaque taxe est arrondie à l'euro pour la déclaration. " +
+            "Code des impositions sur les biens et services, art. L. 421-93 et suivants ; BOFiP BOI-AIS-MOB-10-30-20, dont les pages qui portent les barèmes sont jointes en annexe." +
+            (d.annee >= 2026 ? " Les tarifs de la taxe polluants qui y figurent (100 € et 500 €) sont ceux en vigueur jusqu'au 28 février 2026 : ils sont portés à 130 € et 650 € " +
+                               "à compter du 1er mars 2026, puis à 160 € et 800 € en 2027 (CIBS, art. L. 421-135)." : ""));
+    f.ecritures(d.ecritures, M.affiche);
+    // Pages du BOFiP qui portent les barèmes CO2 (dont ceux de l'année choisie), l'abattement E85 et les
+    // tarifs de la taxe polluants, jointes en dernières pages.
+    var pages = window.MiniPdfAnnexes && window.MiniPdfAnnexes.bofipTVS;
+    if (pages) pages.forEach(function (page) { f.annexe(page.titre.replace(/^BOFiP /, "extrait du BOFiP "), page); });
+    return f;
   }
   $("pdf").addEventListener("click", function () {
     if (!dernier) return;

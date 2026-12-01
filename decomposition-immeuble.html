@@ -253,6 +253,7 @@
 
 <script src="commun.js"></script>
 <script src="pdf.js"></script>
+<script src="pdf-bofip.js"></script>
 <script>
 (function () {
   "use strict";
@@ -539,9 +540,14 @@
       f.texte("Source : " + BOFIP.source + ". Fourchettes de durée selon la localisation ; quotes-parts déterminées sur la base du prix de revient actuel " +
               "d'une opération de construction neuve. Valeurs retenues : milieu de chaque fourchette (la borne quand une seule est donnée), durées arrondies à l'année, " +
               "quotes-parts ramenées à 100 % à proportion. Le BOFiP ne donne pas de part pour le terrain, retenue ici pour " + pourcent(d.taux) + " de la valeur d'origine. " +
-              (r.conforme ? "La décomposition ci-dessus reprend ces valeurs." : "La décomposition ci-dessus a été adaptée au bien à partir de ces valeurs."));
+              (r.conforme ? "La décomposition ci-dessus reprend ces valeurs." : "La décomposition ci-dessus a été adaptée au bien à partir de ces valeurs.") +
+              " L'extrait du BOFiP est joint en dernière page.");
     }
-    return f.ecritures(d.ecritures, M.affiche);
+    f.ecritures(d.ecritures, M.affiche);
+    // Type de bien choisi : la page du BOFiP qui donne les fourchettes est jointe en dernière page.
+    var page = window.MiniPdfAnnexes && window.MiniPdfAnnexes.bofipComposants;
+    if (d.reperes && page) f.annexe("extrait du BOFiP BOI-ANNX-000115-20141013", page);
+    return f;
   }
 
   $("pdf").addEventListener("click", function () {

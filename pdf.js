@@ -2,8 +2,8 @@
    navigateur, rien n'est envoyé.
 
    Il sait faire ce qu'il faut pour un justificatif d'une page A4 : du texte en Helvetica
-   (normal ou gras), des traits, des rectangles pleins, l'icône « M » du site et des zones
-   cliquables qui ouvrent une adresse. Les positions sont données en
+   (normal ou gras), des traits, des rectangles pleins, l'icône « M » du site, des zones
+   cliquables qui ouvrent une adresse et des images PNG indexées (une page jointe en annexe). Les positions sont données en
    points (1/72 de pouce) depuis le coin haut gauche de la page, qui mesure 595 × 842.
 
    Usage :
@@ -127,7 +127,8 @@
   function creer() {
     // Une liste d'instructions par page ; les dessins vont toujours sur la dernière page.
     // Les zones cliquables de chaque page vont dans « liens », en parallèle de « pages ».
-    var pages = [[]], contenu = pages[0], liens = [[]];
+    // Les images posées sont gardées dans « images », dans l'ordre de pose.
+    var pages = [[]], contenu = pages[0], liens = [[]], images = [];
     var doc = {
       largeur: LARGEUR, hauteur: HAUTEUR,
       mesure: largeur,
@@ -185,6 +186,14 @@
         });
         return doc;
       },
+      // Image PNG indexée, coin haut gauche en (x, y), étirée sur l × h points. img : { largeur,
+      // hauteur (en pixels), bits, couleurs, palette (hexadécimal RVB), donnees (base64 des
+      // données PNG compressées, morceaux IDAT mis bout à bout) }, voir scripts/pdf-annexe-bofip.py.
+      image: function (x, y, l, h, img) {
+        images.push(img);
+        contenu.push("q " + nombre(l) + " 0 0 " + nombre(h) + " " + nombre(x) + " " + nombre(HAUTEUR - y - h) + " cm /Im" + images.length + " Do Q");
+        return doc;
+      },
       // Zone cliquable de la page en cours, qui ouvre l'adresse donnée.
       lien: function (x, y, l, h, adresse) {
         liens[liens.length - 1].push({ rect: [x, HAUTEUR - y - h, x + l, HAUTEUR - y], adresse: adresse });
@@ -193,8 +202,11 @@
       // Le fichier, sous forme de tableau d'octets.
       octets: function () {
         // Objets : 1 catalogue, 2 arbre des pages, puis pour chaque page son objet et son
-        // contenu (3 et 4 pour la première page), les deux polices, enfin les liens.
+        // contenu (3 et 4 pour la première page), les deux polices, les liens, enfin les images.
         var n = pages.length, f1 = 3 + 2 * n, f2 = f1 + 1, kids = [], annotations = [];
+        var nbLiens = liens.reduce(function (t, l) { return t + l.length; }, 0), premiereImage = f2 + nbLiens + 1;
+        // Chaque page déclare toutes les images : la lecture n'en charge que celles qu'elle dessine.
+        var ressourcesImages = images.length ? " /XObject << " + images.map(function (im, k) { return "/Im" + (k + 1) + " " + (premiereImage + k) + " 0 R"; }).join(" ") + " >>" : "";
         var objets = ["<< /Type /Catalog /Pages 2 0 R >>", ""];
         pages.forEach(function (p, i) {
           var flux = p.join("\n"), refs = liens[i].map(function (l) {
@@ -204,7 +216,7 @@
           });
           kids.push((3 + 2 * i) + " 0 R");
           objets.push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + LARGEUR + " " + HAUTEUR + "] /Contents " + (4 + 2 * i) + " 0 R " +
-                      "/Resources << /Font << /F1 " + f1 + " 0 R /F2 " + f2 + " 0 R >> >>" +
+                      "/Resources << /Font << /F1 " + f1 + " 0 R /F2 " + f2 + " 0 R >>" + ressourcesImages + " >>" +
                       (refs.length ? " /Annots [" + refs.join(" ") + "]" : "") + " >>",
                       "<< /Length " + flux.length + " >>\nstream\n" + flux + "\nendstream");
         });
@@ -212,6 +224,13 @@
         objets.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
                     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
         objets = objets.concat(annotations);
+        images.forEach(function (im) {
+          var flux = atob(im.donnees);   // octets compressés, un caractère par octet
+          objets.push("<< /Type /XObject /Subtype /Image /Width " + im.largeur + " /Height " + im.hauteur +
+                      " /ColorSpace [/Indexed /DeviceRGB " + (im.couleurs - 1) + " <" + im.palette + ">] /BitsPerComponent " + im.bits +
+                      " /Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 1 /BitsPerComponent " + im.bits + " /Columns " + im.largeur + " >>" +
+                      " /Length " + flux.length + " >>\nstream\n" + flux + "\nendstream");
+        });
         // Chaque caractère de « pdf » vaut un octet : les textes sont déjà en WinAnsi.
         var pdf = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n", positions = [];
         objets.forEach(function (o, i) {
@@ -370,6 +389,20 @@
         });
         return f.tableau([{ nom: "Date", largeur: 58 }, { nom: "Pièce", largeur: 46 }, { nom: "Compte", largeur: 50 },
                           { nom: "Libellé", largeur: 221 }, { nom: "Débit", largeur: 62, droite: true }, { nom: "Crédit", largeur: 62, droite: true }], l);
+      },
+      // Annexe sur une page à part, à la fin : une image de page (img, voir doc.image), réduite
+      // pour tenir entre l'en-tête de suite et le pied de page, avec son titre en haut.
+      annexe: function (titreAnnexe, img) {
+        saut();
+        doc.texte(G + 24, 36, "Annexe — " + titreAnnexe, { taille: 8, gras: true, couleur: "bleu" });
+        var hMax = BAS - y, l = D - G, h = l * img.hauteur / img.largeur;
+        if (h > hMax) { h = hMax; l = h * img.largeur / img.hauteur; }
+        var x = G + (D - G - l) / 2;
+        doc.image(x, y, l, h, img);
+        // Filet autour de la page jointe.
+        doc.trait(x, y, x + l, y).trait(x + l, y, x + l, y + h).trait(x + l, y + h, x, y + h).trait(x, y + h, x, y);
+        y += h;
+        return f;
       },
       // Pied de page, écrit une seule fois avant la sortie.
       fin: function () {

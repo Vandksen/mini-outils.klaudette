@@ -58,6 +58,14 @@
   #fiche { order: 1; }
   .grille > .colonne:last-child > section:not(#encartCarte) { order: 2; }
 }
+/* Énergie (P.3) : champ de recherche et liste filtrée en dessous ; le menu caché garde la valeur. */
+.recherche-liste { position: relative; }
+.choix-liste { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; max-height: 290px; overflow-y: auto;
+               background: var(--paper); border: 1px solid var(--blue); border-radius: 8px; box-shadow: 0 12px 30px -12px rgba(17, 54, 219, .35); }
+.choix-liste li { padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.choix-liste li[aria-selected="true"], .choix-liste li:hover { background: var(--chip); }
+.choix-liste li b { font-family: var(--mono); font-size: 12px; margin-right: 8px; }
+.choix-liste li.aucun { cursor: default; color: var(--muted); background: none; }
 .lien-titulaire { grid-column: 1 / -1; justify-self: start; margin-top: 6px; padding: 4px 10px; font-size: 12px; white-space: normal; text-align: left; }
 .declaration { margin: 14px 0 0; padding: 14px 18px; border-radius: 8px; background: var(--cream); font-size: 14px; line-height: 1.55; }
 .declaration p { margin: 0 0 8px; }
@@ -171,7 +179,12 @@
             </select></div>
 
           <p class="sous-titre">Émissions et énergie</p>
-          <div class="champ"><label for="energie" data-terme="P.3"><span class="code-cg">P.3</span>Énergie</label><select id="energie"></select></div>
+          <div class="champ"><label for="energieRecherche" data-terme="P.3"><span class="code-cg">P.3</span>Énergie<span class="aide">Tapez le code ou le nom, puis choisissez</span></label>
+            <div class="recherche-liste">
+              <input id="energieRecherche" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="choixEnergies">
+              <ul class="choix-liste" id="choixEnergies" role="listbox" hidden></ul>
+              <select id="energie" hidden tabindex="-1" aria-hidden="true"></select>
+            </div></div>
           <div class="champ"><label for="co2" data-terme="V.7"><span class="code-cg">V.7</span>CO₂ (g/km)</label><input id="co2" type="text" inputmode="numeric" value="134"></div>
           <div class="champ"><label for="cv" data-terme="P.6"><span class="code-cg">P.6</span>Puissance fiscale (CV)</label><input id="cv" type="text" inputmode="numeric" value="7"></div>
           <div class="champ"><label for="euro" data-terme="V.9"><span class="code-cg">V.9</span>Norme Euro</label>
@@ -509,12 +522,72 @@
   $("chercheLexique").addEventListener("input", lexique);
   lexique();
 
+  // Recherche de l'énergie (P.3) : le champ filtre la liste par code ou par nom (« gaz », « hybride
+  // gazole », « GL ») ; le choix est porté par le menu caché #energie, que lisent la fiche et le calcul.
+  function rechercheEnergie() {
+    var sel = $("energie"), champ = $("energieRecherche"), ul = $("choixEnergies"), proposees = [], active = -1;
+    var tous = Array.prototype.map.call(sel.options, function (o) { return { code: o.value, nom: o.value ? T.ENERGIES[o.value] : "Non lue" }; });
+    var libelle = function () { return sel.value ? sel.value + " — " + T.ENERGIES[sel.value] : ""; };
+    var montre = function () {
+      ul.textContent = "";
+      proposees.forEach(function (c, k) {
+        var li = el("li");
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", String(k === active));
+        if (c.code) li.appendChild(el("b", "", c.code));
+        li.appendChild(document.createTextNode(c.nom));
+        li.addEventListener("mousedown", function (e) { e.preventDefault(); choisit(c); });
+        ul.appendChild(li);
+      });
+      if (!proposees.length && !ul.hidden) ul.appendChild(el("li", "aucun", "Aucune énergie ne correspond."));
+      champ.setAttribute("aria-expanded", String(!ul.hidden));
+      var a = ul.querySelector('[aria-selected="true"]');
+      if (a) a.scrollIntoView({ block: "nearest" });
+    };
+    var filtre = function () {
+      var q = L.simple(champ.value.trim()), mots = q.split(/\s+/).filter(Boolean);
+      // Tous les mots tapés doivent se retrouver, dans n'importe quel ordre (« hybride gaz »).
+      proposees = tous.filter(function (c) { var t = L.simple(c.code + " " + c.nom); return mots.every(function (m) { return t.indexOf(m) !== -1; }); });
+      // Un code exact (« GO ») passe en tête.
+      proposees.sort(function (a, b) { return (L.simple(b.code) === q) - (L.simple(a.code) === q); });
+      active = proposees.length ? 0 : -1;
+      ul.hidden = false;
+      montre();
+    };
+    var ferme = function () { ul.hidden = true; proposees = []; montre(); };
+    var choisit = function (c) {
+      sel.value = c.code;
+      sel.dispatchEvent(new Event("input", { bubbles: true }));
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      champ.value = libelle();
+      ferme();
+    };
+    champ.addEventListener("focus", function () { champ.select(); proposees = tous.slice(); active = Math.max(0, tous.map(function (c) { return c.code; }).indexOf(sel.value)); ul.hidden = false; montre(); });
+    champ.addEventListener("input", filtre);
+    champ.addEventListener("keydown", function (e) {
+      if (ul.hidden || !proposees.length) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        active = (active + (e.key === "ArrowDown" ? 1 : -1) + proposees.length) % proposees.length;
+        montre();
+      } else if (e.key === "Enter" && active >= 0) { e.preventDefault(); choisit(proposees[active]); }
+      else if (e.key === "Escape") { e.stopPropagation(); champ.value = libelle(); ferme(); }
+    });
+    champ.addEventListener("blur", function () { champ.value = libelle(); ferme(); });
+    // Valeur posée par la lecture de la carte grise ou par la reprise d'un véhicule du parc.
+    sel.addEventListener("change", function () { if (document.activeElement !== champ) champ.value = libelle(); });
+    champ.value = libelle();
+    majEnergie = function () { if (document.activeElement !== champ) champ.value = libelle(); };
+  }
+  var majEnergie = function () {};
+
   // ---------- Listes de la fiche ----------
   (function () {
     var e = $("energie");
     e.appendChild(new Option("Non lue", ""));
     Object.keys(T.ENERGIES).forEach(function (c) { e.appendChild(new Option(c + " — " + T.ENERGIES[c], c)); });
     e.value = "GO";
+    rechercheEnergie();
     var x = $("exoneration");
     Object.keys(T.EXONERATIONS).forEach(function (c) { x.appendChild(new Option(c ? T.EXONERATIONS[c] : "Aucune", c)); });
   })();
@@ -776,6 +849,7 @@
     var annee = +$("annee").value, cptCharge = $("cptCharge").value.trim() || "635140", cptEtat = $("cptEtat").value.trim() || "448600";
     var regime = $("regime").value, alertes = [], blocage = "", ecritures = [];
     var detention = $("detention").value;
+    majEnergie();   // valeur posée sans événement (dossier rouvert, par exemple)
     Array.prototype.forEach.call(document.querySelectorAll("#fiche .champ.location"), function (x) { x.hidden = detention !== "location"; });
     Array.prototype.forEach.call(document.querySelectorAll("#fiche .champ.salarie"), function (x) { x.hidden = detention !== "salarie"; });
 

@@ -824,7 +824,10 @@
         co2.unite === "CV" ? co2.assiette + " − 2 = " + co2.retenu + " CV." : co2.assiette + " × 60 % = " + co2.retenu + " g/km, arrondi au gramme.");
       if (co2.electrique) ligneDetail(corps, "Véhicule électrique ou à hydrogène", "0 €", "Aucune taxe CO₂.");
       else co2.tranches.forEach(function (t) { ligneDetail(corps, quantite(t, co2.unite === "CV" ? "CV" : "g"), eurosEntiers(t.montant)); });
-      ligneDetail(corps, "Tarif annuel de la taxe CO₂ " + r.annee, eurosEntiers(co2.tarif), "", "debut");
+      // Calcul du tarif sous le montant : somme des tranches (quantité × tarif marginal).
+      var calculTarif = co2.electrique ? "Véhicule électrique ou à hydrogène : exonéré." :
+        co2.tranches.length ? co2.tranches.map(function (t) { return t.quantite + " × " + eurosEntiers(t.taux); }).join(" + ") + " = " + eurosEntiers(co2.tarif) + "." : "";
+      ligneDetail(corps, "Tarif annuel de la taxe CO₂ " + r.annee, eurosEntiers(co2.tarif), calculTarif, "debut");
     }
     ligneDetail(corps, "Proportion d'affectation", r.jours + " / " + r.joursAnnee + " jours", r.intervalles && r.intervalles.length ? periodesTexte(r) : "");
     if (r.salarie) ligneDetail(corps, "Coefficient des kilomètres remboursés", r.coefficient + " %", (r.km || 0).toLocaleString("fr-FR") + " km remboursés dans l'année. Il multiplie la proportion d'affectation.");

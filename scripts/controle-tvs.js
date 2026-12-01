@@ -111,6 +111,16 @@ verifie("… tarif 2026 : 12 000 €", r.co2.tarif, 12000);
 r = T.calcule(vp({ energie: "FE", b: { a: 2003, m: 1, j: 1 }, cv: 13 }));
 verifie("E85, 13 CV (plus de 12 CV) : pas d'abattement", r.co2.retenu, 13);
 
+// --- Champs nécessaires au calcul non renseignés ---
+r = T.calcule(vp({ co2: "" }));
+verifie("CO2 vide (barème WLTP) : champ manquant co2", r.manquants.join(","), "co2");
+r = T.calcule(vp({ b: { a: 2003, m: 1, j: 1 }, cv: "" }));
+verifie("Puissance vide (barème puissance administrative) : champ manquant cv", r.manquants.join(","), "cv");
+r = T.calcule(vp({ b: null, energie: "" }));
+verifie("Date B et énergie vides : champs manquants b et energie", r.manquants.join(","), "b,energie");
+r = T.calcule(vp({ energie: "EL", co2: "" }));
+verifie("Électrique sans CO2 renseigné : rien ne manque, taxe nulle", r.manquants.length + "/" + r.total, "0/0");
+
 // --- Véhicules de salariés ---
 r = T.calcule(vp({ detention: "salarie", km: 20000 }));
 verifie("Salarié, 20 000 km remboursés : coefficient 25 %", r.coefficient, 25);

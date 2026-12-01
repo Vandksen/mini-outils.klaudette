@@ -257,10 +257,15 @@
     // ----- Taxe CO2 -----
     var co2 = { tranches: [], tarif: 0, assiette: null, retenu: null, unite: "" };
     r.co2 = co2;
+    // Champs de la fiche nécessaires au calcul et non renseignés : b (B), co2 (V.7), cv (P.6), energie (P.3).
+    r.manquants = [];
+    if (r.methode.cle === "" && !v.b) r.manquants.push("b");
     if (r.methode.cle === "wltp" || r.methode.cle === "nedc") {
       co2.unite = "g/km";
       co2.assiette = v.co2 === "" || v.co2 === null || v.co2 === undefined || isNaN(+v.co2) ? null : +v.co2;
-      if (co2.assiette === null) r.blocage = "Renseignez le taux d'émission de CO₂ (rubrique V.7).";
+      // Un véhicule électrique ou à hydrogène n'a pas besoin de ses émissions : il est exonéré.
+      if (co2.assiette === null && fam === "electrique") co2.assiette = 0;
+      if (co2.assiette === null) { r.blocage = "Renseignez le taux d'émission de CO₂ (rubrique V.7)."; r.manquants.push("co2"); }
       else {
         co2.retenu = co2.assiette;
         if (fam === "electrique") co2.retenu = 0;
@@ -274,7 +279,7 @@
     } else if (r.methode.cle === "pa") {
       co2.unite = "CV";
       co2.assiette = v.cv === "" || v.cv === null || v.cv === undefined || isNaN(+v.cv) ? null : +v.cv;
-      if (co2.assiette === null || co2.assiette <= 0) r.blocage = "Renseignez la puissance administrative en chevaux fiscaux (rubrique P.6).";
+      if (co2.assiette === null || co2.assiette <= 0) { r.blocage = "Renseignez la puissance administrative en chevaux fiscaux (rubrique P.6)."; r.manquants.push("cv"); }
       else {
         co2.retenu = co2.assiette;
         if (e85 && fam !== "electrique" && co2.assiette <= E85.plafondCV) {
@@ -291,7 +296,10 @@
     var pol = { periodes: [], tarifMoyen: 0 };
     r.polluants = pol;
     var cle = r.categorie.cle === "1" ? "un" : r.categorie.cle;
-    if (!cle) { if (!r.blocage) r.blocage = r.categorie.pourquoi; }
+    if (!cle) {
+      if (!r.blocage) r.blocage = r.categorie.pourquoi;
+      if (!fam) r.manquants.push("energie");
+    }
     else {
       B.polluants.forEach(function (t, k) {
         var md = t.du.split("-"), de = jour({ a: annee, m: +md[0], j: +md[1] });

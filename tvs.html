@@ -66,6 +66,11 @@
 .choix-liste li[aria-selected="true"], .choix-liste li:hover { background: var(--chip); }
 .choix-liste li b { font-family: var(--mono); font-size: 12px; margin-right: 8px; }
 .choix-liste li.aucun { cursor: default; color: var(--muted); background: none; }
+/* Champ de la fiche nécessaire au calcul et resté vide : fond rouge, et note en tête du calcul (05). */
+.champ input.manquant, .champ select.manquant { border-color: var(--rouge); background: rgba(198, 40, 40, .12); box-shadow: inset 3px 0 0 var(--rouge); }
+.manque { margin: 0 0 14px; padding: 12px 16px; border-radius: 8px; background: rgba(198, 40, 40, .1); box-shadow: inset 3px 0 0 var(--rouge);
+          color: var(--rouge); font-size: 14px; line-height: 1.5; }
+.manque strong { font-weight: 700; }
 .lien-titulaire { grid-column: 1 / -1; justify-self: start; margin-top: 6px; padding: 4px 10px; font-size: 12px; white-space: normal; text-align: left; }
 .declaration { margin: 14px 0 0; padding: 14px 18px; border-radius: 8px; background: var(--cream); font-size: 14px; line-height: 1.55; }
 .declaration p { margin: 0 0 8px; }
@@ -277,6 +282,7 @@
 
         <section class="panel">
           <p class="eyebrow" id="titreDetail">05 — Calcul du véhicule</p>
+          <p class="manque" id="manqueVehicule" role="alert" hidden></p>
           <div class="cadre-table">
             <table>
               <thead><tr><th>Élément</th><th class="droite">Montant</th></tr></thead>
@@ -857,11 +863,23 @@
     var c = litFiche(), f = vehicule(c, annee), r = T.calcule(f.v);
     FICHE.forEach(function (id) { var x = $(id); if (x.tagName === "INPUT" && x.type !== "checkbox") x.classList.toggle("erreur", f.erreurs.indexOf(id) !== -1); });
     if (f.erreurs.length) r.blocage = r.blocage || "Une date ou un nombre de la fiche n'est pas reconnu.";
+    // Champs nécessaires au calcul et non renseignés : fond rouge dans la fiche (03), note en tête du calcul (05).
+    var manquants = r.manquants || [], CHAMPS_MANQUANTS = { b: ["b", "Première immatriculation (B)"], co2: ["co2", "CO₂ en g/km (V.7)"],
+      cv: ["cv", "Puissance fiscale (P.6)"], energie: ["energieRecherche", "Énergie (P.3)"] };
+    Object.keys(CHAMPS_MANQUANTS).forEach(function (k) { $(CHAMPS_MANQUANTS[k][0]).classList.toggle("manquant", manquants.indexOf(k) !== -1); });
+    var manque = $("manqueVehicule");
+    manque.textContent = "";
+    manque.hidden = !manquants.length;
+    if (manquants.length) {
+      manque.appendChild(el("strong", "", "Calcul incomplet. "));
+      manque.appendChild(document.createTextNode("Renseignez dans la fiche du véhicule (03) " + (manquants.length > 1 ? "les champs surlignés en rouge" : "le champ surligné en rouge") + " : " +
+        manquants.map(function (k) { return CHAMPS_MANQUANTS[k][1]; }).join(", ") + "."));
+    }
     afficheDetail(r, c);
     $("titreDetail").textContent = "05 — Calcul du véhicule" + (edition >= 0 ? " (n° " + (edition + 1) + " du parc)" : "") + (c.immat ? " — " + c.immat : "");
     var av = $("alertesVehicule");
     av.textContent = "";
-    (r.blocage ? [r.blocage] : []).concat(r.alertes || []).concat(r.soumis && r.soumis.aVerifier ? [r.soumis.pourquoi] : [])
+    (r.blocage && !manquants.length ? [r.blocage] : []).concat(r.alertes || []).concat(r.soumis && r.soumis.aVerifier ? [r.soumis.pourquoi] : [])
       .concat(c.dirigeant ? ["Véhicule affecté à un dirigeant ou un cadre : pensez à l'avantage en nature (outil « Avantage en nature »)."] : [])
       .forEach(function (m) { av.appendChild(el("li", "", m)); });
     $("ajouter").textContent = edition >= 0 ? "Enregistrer les modifications" : "Ajouter au parc";

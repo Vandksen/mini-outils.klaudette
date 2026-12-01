@@ -262,6 +262,9 @@ window.MiniLecteur = (function () {
     }
     var i = rubrique(L, "I", "(\\d{2}\\s?[\\/.\\-]\\s?\\d{2}\\s?[\\/.\\-]\\s?\\d{4})");
     if (i) r.i = { valeur: premiereDate(i.valeur), ligne: i.ligne };
+    // Titulaire du certificat (C.1) : nom ou raison sociale, en majuscules.
+    var c1 = rubrique(L, "C.1", "([A-ZÀ-Ü0-9][A-ZÀ-Ü0-9'&.,\\- ]{1,59}?)" + FIN_RUBRIQUE);
+    if (c1) r.titulaire = { valeur: c1.valeur.replace(/[\s,.-]+$/, ""), ligne: c1.ligne };
     var d1 = rubrique(L, "D.1", "([A-Z][A-Z0-9' \\-]{1,24}?)" + FIN_RUBRIQUE);
     if (d1) r.marque = d1;
     var d3 = rubrique(L, "D.3", "([A-Za-z0-9][A-Za-z0-9' .+\\-]{0,29}?)" + FIN_RUBRIQUE);

@@ -43,28 +43,39 @@
   var TRANCHES_PA = [3, 6, 10, 15];
   var ANNEES = Object.keys(BAREMES).map(Number);
 
-  // Abattement des véhicules au superéthanol E85 : 40 % des émissions, sauf au-delà de 250 g/km.
-  var E85 = { taux: 40, plafond: 250 };
-  // Véhicules personnels des salariés et dirigeants remboursés en indemnités kilométriques :
-  // coefficient selon les kilomètres remboursés dans l'année, puis abattement de 15 000 € sur
-  // le montant total dû pour ces véhicules (CIBS art. L. 421-110 et L. 421-111).
+  // Abattement des véhicules au superéthanol E85 (CIBS art. L. 421-125 ; BOFiP BOI-AIS-MOB-10-30-20
+  // § 240) : 40 % des émissions, sauf au-delà de 250 g/km ; 2 chevaux administratifs pour le barème
+  // de la puissance administrative, sauf au-delà de 12 CV. Codes énergie concernés (rubrique P.3) :
+  // BOI-AIS-MOB-10-20-40 § 160.
+  var E85 = { taux: 40, plafond: 250, cv: 2, plafondCV: 12, codes: ["FE", "FG", "FN", "FL", "FH", "FR", "FQ", "FM", "FP"] };
+  // Véhicules personnels des salariés et dirigeants remboursés en indemnités kilométriques : la
+  // proportion d'affectation (jours) est multipliée par un coefficient selon les kilomètres
+  // remboursés dans l'année, puis le montant total dû pour ces véhicules est minoré de 15 000 €
+  // (CIBS art. L. 421-110 et L. 421-111 ; BOI-AIS-MOB-10-30-10 § 260 ; BOI-AIS-MOB-10-30-20 § 30-40).
   var SALARIE = { tranches: [[15000, 0], [25000, 25], [35000, 50], [45000, 75], [Infinity, 100]], abattement: 1500000 };
 
   // Codes énergie (rubrique P.3 de la carte grise) : famille retenue pour la taxe polluants.
+  // Électricité ou hydrogène exclusivement : EL, H2, HE, HH ; codes comprenant l'électricité :
+  // BOI-AIS-MOB-10-10 § 410.
   var ENERGIES = {
     ES: "Essence", GO: "Gazole", EL: "Électricité", H2: "Hydrogène", HE: "Hydrogène-électricité (hybride rechargeable)",
     HH: "Hydrogène-électricité (hybride non rechargeable)", EE: "Essence-électricité (hybride rechargeable)",
-    EH: "Essence-électricité (hybride non rechargeable)", GE: "Gazole-électricité (hybride rechargeable)",
-    GH: "Gazole-électricité (hybride non rechargeable)", GP: "GPL", GL: "GPL", EG: "Bicarburation essence-GPL",
+    EH: "Essence-électricité (hybride non rechargeable)", ER: "Essence-électricité (hybride)", EM: "Essence-électricité (hybride)",
+    EQ: "Essence-électricité (hybride)", EP: "Essence-électricité (hybride)", GE: "Gazole-électricité (hybride rechargeable)",
+    GH: "Gazole-électricité (hybride non rechargeable)", GL: "Gazole-électricité (hybride)", GM: "Gazole-électricité (hybride)",
+    GQ: "Gazole-électricité (hybride)", GP: "GPL", EG: "Bicarburation essence-GPL",
     GN: "Gaz naturel (GNV)", EN: "Bicarburation essence-GNV", NE: "GNV-électricité (hybride rechargeable)",
     NH: "GNV-électricité (hybride non rechargeable)", FE: "Superéthanol E85", FG: "Bicarburation superéthanol-GPL",
     FN: "Bicarburation superéthanol-GNV", FL: "Superéthanol-électricité (hybride rechargeable)",
-    FH: "Superéthanol-électricité (hybride non rechargeable)", PE: "GPL-électricité (hybride rechargeable)",
-    PH: "GPL-électricité (hybride non rechargeable)", GA: "Gazogène", GQ: "Gazole-GNV", GF: "Gazole-GNV (bicarburation)"
+    FH: "Superéthanol-électricité (hybride non rechargeable)", FR: "Superéthanol-électricité (hybride)",
+    FQ: "Superéthanol-électricité (hybride)", FM: "Superéthanol-électricité (hybride)", FP: "Superéthanol-électricité (hybride)",
+    BL: "Bioéthanol-électricité (hybride)", BH: "Bioéthanol-électricité (hybride)", PE: "GPL-électricité (hybride rechargeable)",
+    PH: "GPL-électricité (hybride non rechargeable)", GA: "Gazogène", GF: "Gazole-GNV (bicarburation)"
   };
-  var GAZOLE = ["GO", "GE", "GH", "GA", "GQ", "GF"];
+  var GAZOLE = ["GO", "GE", "GH", "GL", "GM", "GQ", "GA", "GF"];
   var ELECTRIQUE = ["EL", "H2", "HE", "HH"];
-  var HYBRIDES = ["EE", "EH", "GE", "GH", "NE", "NH", "FL", "FH", "PE", "PH", "HE", "HH"];
+  var HYBRIDES = ["EE", "EH", "ER", "EM", "EQ", "EP", "GE", "GH", "GL", "GM", "GQ", "NE", "NH", "FL", "FH", "FR", "FQ", "FM", "FP",
+                  "BL", "BH", "PE", "PH", "HE", "HH"];
   // Famille de l'énergie : "electrique" (catégorie E), "gazole" ou "essence" (allumage commandé :
   // essence, GPL, gaz naturel, superéthanol et leurs hybrides).
   function famille(code) {
@@ -128,40 +139,48 @@
   function somme(l) { return l.reduce(function (t, x) { return t + x.montant; }, 0); }
 
   // ---------- Qualification du véhicule ----------
-  // Véhicule de tourisme au sens des taxes (CIBS art. L. 421-2) : voiture particulière de
-  // catégorie M1 (hors véhicules accessibles en fauteuil roulant, traités en exonération), ou
-  // véhicule N1 qui transporte des personnes : pick-up d'au moins 5 places, camionnette à deux
-  // rangs de places (ou plus) affectée au transport de personnes.
+  // Véhicule de tourisme au sens des taxes (CIBS art. L. 421-2, D. 421-0 et D. 421-1 ;
+  // BOI-AIS-MOB-10-10 § 90 à 130 ; notice 2857-FC-NOT-SD, I-2-a) : véhicule de catégorie M1 (sauf
+  // usage spécial non accessible en fauteuil roulant et « DERIV VP »), ou véhicule N1 qui peut
+  // transporter des personnes : camion pick-up d'au moins 5 places, camion hors route (N1G) d'au
+  // moins 5 places immatriculé depuis le 1er janvier 2026, camionnette d'au moins trois rangs de
+  // places (depuis 2025, sans condition d'usage).
   function soumis(v) {
     if (v.soumis === "oui") return { oui: true, pourquoi: "Déclaré soumis aux taxes dans la saisie." };
     if (v.soumis === "non") return { oui: false, pourquoi: "Déclaré non soumis aux taxes dans la saisie." };
     var cat = String(v.categorie || "").toUpperCase(), genre = String(v.genre || "").toUpperCase();
     var carrosserie = String(v.carrosserie || "").toUpperCase(), places = +v.places || 0;
+    if (/DERIV/.test(carrosserie))
+      return { oui: false, pourquoi: "Carrosserie « DERIV VP » (rubrique J.3) : voiture adaptée de façon réversible à un usage utilitaire, ce n'est pas un véhicule de tourisme." };
     if (/^M1/.test(cat) || (!cat && genre === "VP"))
       return { oui: true, pourquoi: "Voiture particulière" + (cat ? " de catégorie " + cat + " (rubrique J)" : " (genre VP, rubrique J.1)") + " : c'est un véhicule de tourisme." };
     if (/^N1/.test(cat) || (!cat && genre === "CTTE")) {
       if (/PICK|BE\b/.test(carrosserie) && places >= 5)
-        return { oui: true, pourquoi: "Camionnette pick-up de " + places + " places : véhicule de tourisme (au moins 5 places assises)." };
-      return { oui: false, pourquoi: "Camionnette (N1) : elle n'est un véhicule de tourisme que si c'est un pick-up d'au moins 5 places, ou si elle a au moins deux rangs de places et sert au transport de personnes. Choisissez « Oui » dans « Soumis aux taxes » dans ce cas.", aVerifier: true };
+        return { oui: true, pourquoi: "Camion pick-up de " + places + " places : véhicule de tourisme (au moins 5 places assises)." };
+      if (/^N1G/.test(cat) && places >= 5 && v.b && jour(v.b) >= jour({ a: 2026, m: 1, j: 1 }))
+        return { oui: true, pourquoi: "Camion hors route (N1G) de " + places + " places, immatriculé depuis le 1er janvier 2026 : véhicule de tourisme." };
+      return { oui: false, pourquoi: "Camionnette (N1) : elle n'est un véhicule de tourisme que si c'est un pick-up d'au moins 5 places, un camion hors route (N1G) d'au moins 5 places immatriculé depuis 2026, ou une camionnette qui comporte (ou peut comporter après une manipulation aisée) au moins trois rangs de places assises. Choisissez « Oui » dans « Soumis aux taxes » dans ce dernier cas.", aVerifier: true };
     }
     if (!cat && !genre) return { oui: true, pourquoi: "Catégorie (J) et genre (J.1) non renseignés : le véhicule est traité comme une voiture particulière.", aVerifier: true };
     return { oui: false, pourquoi: "Catégorie « " + (cat || genre) + " » : ce n'est pas un véhicule de tourisme (voiture particulière M1 ou camionnette N1 transportant des personnes)." };
   }
 
-  // Barème CO2 applicable : WLTP pour une voiture particulière (M1) de réception européenne
-  // immatriculée pour la première fois depuis le 1er mars 2020 ; NEDC pour une M1 de réception
-  // européenne immatriculée depuis le 1er juin 2004 ; puissance administrative pour les autres.
+  // Barème CO2 applicable (CIBS art. L. 421-119-1 ; BOI-AIS-MOB-10-30-20 § 210 et 220 ; notice
+  // 2857-FC-NOT-SD, II-1), pour les véhicules M1 comme pour les N1 taxables :
+  // - WLTP pour un véhicule immatriculé selon la méthode WLTP, c'est-à-dire de première
+  //   immatriculation en France depuis le 1er mars 2020 ;
+  // - NEDC pour un véhicule de réception européenne, immatriculé pour la première fois depuis le
+  //   1er juin 2004, et que l'entreprise n'affectait pas déjà à son activité avant le 1er janvier 2006 ;
+  // - puissance administrative pour tous les autres.
   function methode(v) {
     if (v.methode === "wltp" || v.methode === "nedc" || v.methode === "pa")
       return { cle: v.methode, pourquoi: "Barème choisi dans la saisie." };
-    var cat = String(v.categorie || "").toUpperCase(), genre = String(v.genre || "").toUpperCase();
-    var m1 = /^M1/.test(cat) || (!cat && genre !== "CTTE");
-    if (!m1) return { cle: "pa", pourquoi: "Véhicule autre qu'une voiture particulière M1 : barème de la puissance administrative." };
     if (!v.reception) return { cle: "pa", pourquoi: "Pas de réception européenne : barème de la puissance administrative." };
     if (!v.b) return { cle: "", pourquoi: "Date de première immatriculation (B) manquante : le barème ne peut pas être choisi." };
     var jb = jour(v.b);
-    if (jb >= jour({ a: 2020, m: 3, j: 1 })) return { cle: "wltp", pourquoi: "Réception européenne et première immatriculation (B) depuis le 1er mars 2020 : émissions mesurées selon la norme WLTP." };
-    if (jb >= jour({ a: 2004, m: 6, j: 1 })) return { cle: "nedc", pourquoi: "Réception européenne et première immatriculation (B) entre le 1er juin 2004 et le 29 février 2020 : émissions mesurées selon la norme NEDC." };
+    if (jb >= jour({ a: 2020, m: 3, j: 1 })) return { cle: "wltp", pourquoi: "Réception européenne et première immatriculation (B) depuis le 1er mars 2020 : émissions mesurées selon la méthode WLTP. Si le véhicule a d'abord été immatriculé hors de France, c'est la date de première immatriculation en France qui compte." };
+    if (v.avant2006) return { cle: "pa", pourquoi: "Véhicule que l'entreprise affectait déjà à son activité avant le 1er janvier 2006 : barème de la puissance administrative." };
+    if (jb >= jour({ a: 2004, m: 6, j: 1 })) return { cle: "nedc", pourquoi: "Réception européenne et première immatriculation (B) entre le 1er juin 2004 et le 29 février 2020 : émissions mesurées selon la méthode NEDC." };
     return { cle: "pa", pourquoi: "Première immatriculation (B) avant le 1er juin 2004 : barème de la puissance administrative." };
   }
 
@@ -188,6 +207,7 @@
     "": "",
     courte: "Location de courte durée (un mois civil ou 30 jours consécutifs au plus)",
     handicap: "Véhicule accessible en fauteuil roulant",
+    interet: "Véhicule affecté aux opérations exonérées de TVA d'un organisme d'intérêt général (CGI, art. 261, 4-9° et 7)",
     location: "Véhicule affecté à l'activité de location",
     transport: "Véhicule affecté au transport public de personnes (taxi, VTC…)",
     ecole: "Véhicule affecté à l'enseignement de la conduite",
@@ -199,7 +219,7 @@
   // ---------- Calcul d'un véhicule ----------
   // v : { annee, b {a,m,j}, categorie (J), genre (J.1), carrosserie (J.3), places (S.1), energie (P.3),
   //       famille ("" auto, "essence", "gazole", "electrique"), co2 (V.7, g/km), cv (P.6), euro (V.9),
-  //       reception (bool), methode ("" auto, "wltp", "nedc", "pa"), classe ("" auto, "E", "1", "autre"),
+  //       reception (bool), avant2006 (bool, déjà affecté par l'entreprise avant 2006), methode ("" auto, "wltp", "nedc", "pa"), classe ("" auto, "E", "1", "autre"),
   //       soumis ("" auto, "oui", "non"), e85 (bool), detention ("propriete", "location", "salarie"),
   //       km (kilomètres remboursés, véhicule de salarié), periodes [{debut, fin}], exoneration (clé),
   //       ei (bool, entreprise individuelle) }
@@ -213,7 +233,8 @@
     r.salarie = v.detention === "salarie";
 
     // Proportion annuelle d'affectation : jours d'affectation sur jours de l'année. Pour le véhicule
-    // personnel d'un salarié, elle est remplacée par le coefficient des kilomètres remboursés.
+    // personnel d'un salarié, les jours de prise en charge comptent de la même façon, puis la
+    // proportion est multipliée par le coefficient des kilomètres remboursés.
     var inter = jours(v.periodes && v.periodes.length ? v.periodes : [{}], annee);
     r.jours = compte(inter, -Infinity, Infinity);
     r.intervalles = inter;
@@ -229,6 +250,7 @@
     else if (v.ei) r.exoneration = "Entreprise individuelle : les véhicules qu'elle affecte sont exonérés des deux taxes.";
     else if (v.exoneration && EXONERATIONS[v.exoneration]) r.exoneration = EXONERATIONS[v.exoneration] + " : exonéré des deux taxes.";
     var fam = v.famille || famille(v.energie);
+    var e85 = !!v.e85 || E85.codes.indexOf(String(v.energie || "").toUpperCase()) !== -1;
     if (HYBRIDES.indexOf(String(v.energie || "").toUpperCase()) !== -1 && annee >= 2025)
       r.alertes.push("Véhicule hybride : l'exonération temporaire des hybrides a pris fin le 31 décembre 2024, il est taxé comme les autres.");
 
@@ -242,10 +264,10 @@
       else {
         co2.retenu = co2.assiette;
         if (fam === "electrique") co2.retenu = 0;
-        else if (v.e85 && co2.assiette <= E85.plafond) {
+        else if (e85 && co2.assiette <= E85.plafond) {
           co2.abattementE85 = true;
           co2.retenu = Math.round(co2.assiette * (100 - E85.taux) / 100);
-        } else if (v.e85) r.alertes.push("Superéthanol E85 : émissions supérieures à " + E85.plafond + " g/km, l'abattement de " + E85.taux + " % ne s'applique pas.");
+        } else if (e85) r.alertes.push("Superéthanol E85 : émissions supérieures à " + E85.plafond + " g/km, l'abattement de " + E85.taux + " % ne s'applique pas.");
         co2.tranches = detailCO2(B[r.methode.cle], co2.retenu);
         co2.tarif = somme(co2.tranches);
       }
@@ -255,6 +277,10 @@
       if (co2.assiette === null || co2.assiette <= 0) r.blocage = "Renseignez la puissance administrative en chevaux fiscaux (rubrique P.6).";
       else {
         co2.retenu = co2.assiette;
+        if (e85 && fam !== "electrique" && co2.assiette <= E85.plafondCV) {
+          co2.abattementE85 = true;
+          co2.retenu = Math.max(0, co2.assiette - E85.cv);
+        } else if (e85 && fam !== "electrique") r.alertes.push("Superéthanol E85 : puissance supérieure à " + E85.plafondCV + " CV, l'abattement de " + E85.cv + " CV ne s'applique pas.");
         co2.tranches = detailPA(B.pa, co2.retenu);
         co2.tarif = fam === "electrique" ? 0 : somme(co2.tranches);
       }
@@ -276,21 +302,15 @@
     }
 
     // ----- Montants dus -----
-    // Taxe = tarif annuel × proportion d'affectation (jours / jours de l'année), en centimes ;
-    // pour un véhicule de salarié, tarif annuel × coefficient des kilomètres remboursés.
+    // Taxe = tarif annuel × proportion d'affectation (jours / jours de l'année), en centimes
+    // (CIBS art. L. 421-107). Quand le tarif change en cours d'année, chaque tarif compte pour ses
+    // jours d'affectation (art. L. 421-108). Pour un véhicule de salarié, le résultat est multiplié
+    // par le coefficient des kilomètres remboursés (art. L. 421-110 ; fiche 2858-FC-SD, colonne N).
     r.taxeCO2 = 0; r.taxePolluants = 0;
     if (!r.blocage) {
-      if (r.salarie) {
-        r.taxeCO2 = Math.round(co2.tarif * 100 * r.coefficient / 100);
-        // Tarif polluants de l'année pour un salarié : moyenne des périodes de tarif, pondérée
-        // par leur durée (année entière).
-        var moyen = pol.periodes.reduce(function (t, p) { return t + p.tarif * 100 * p.joursPeriode; }, 0) / r.joursAnnee;
-        pol.tarifMoyen = Math.round(moyen);
-        r.taxePolluants = Math.round(moyen * r.coefficient / 100);
-      } else {
-        r.taxeCO2 = Math.round(co2.tarif * 100 * r.jours / r.joursAnnee);
-        r.taxePolluants = Math.round(pol.periodes.reduce(function (t, p) { return t + p.tarif * 100 * p.jours; }, 0) / r.joursAnnee);
-      }
+      var coef = r.salarie ? r.coefficient / 100 : 1;
+      r.taxeCO2 = Math.round(co2.tarif * 100 * r.jours / r.joursAnnee * coef);
+      r.taxePolluants = Math.round(pol.periodes.reduce(function (t, p) { return t + p.tarif * 100 * p.jours; }, 0) / r.joursAnnee * coef);
       if (r.exoneration) { r.exonereCO2 = r.taxeCO2; r.exonerePolluants = r.taxePolluants; r.taxeCO2 = 0; r.taxePolluants = 0; }
       if (!r.salarie && !r.exoneration && v.detention === "location" && r.jours > 0 && r.jours <= 30)
         r.alertes.push("Location de " + r.jours + " jours dans l'année : si la location ne dépasse pas un mois civil ou 30 jours consécutifs, choisissez l'exonération « Location de courte durée ».");
@@ -302,7 +322,8 @@
 
   // ---------- Parc ----------
   // Additionne les véhicules calculés, applique l'abattement de 15 000 € aux véhicules des
-  // salariés, et arrondit chaque taxe à l'euro le plus proche pour la déclaration.
+  // salariés, et arrondit chaque taxe à l'euro le plus proche pour la déclaration (notice
+  // 2857-FC-NOT-SD, « Arrondis fiscaux » : montant total de la taxe à payer ; 0,50 € compte pour 1).
   function parc(resultats) {
     var t = { co2: 0, polluants: 0, salaries: 0, abattement: 0 };
     resultats.forEach(function (r) {

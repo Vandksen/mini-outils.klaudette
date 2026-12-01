@@ -735,14 +735,23 @@ a.carte:hover { box-shadow: 0 24px 44px -24px rgba(17, 54, 219, .45), 0 2px 6px 
 /* Manifeste : en-tête illustré par la tempête, en parallaxe (script de manifeste.html). L'image
    dépasse du cadre en haut, de quoi descendre sans laisser de vide ; le voile bleu à gauche garde
    le texte lisible. Il remonte de la marge haute de « main » pour toucher le haut de la page. */
-.tete-tempete { position: relative; overflow: hidden; margin: -56px 0 56px; min-height: 420px; height: 70vh; max-height: 720px;
+/* Plein écran à l'ouverture : la hauteur de la fenêtre, corrigée du zoom de #contenu (85,5 %). */
+.tete-tempete { position: relative; overflow: hidden; margin: -56px 0 56px; min-height: 480px; height: calc(100vh / 0.855);
                 display: flex; align-items: flex-end; background: #1136DB; color: var(--on-blue); }
 .tete-tempete-image { position: absolute; left: 0; right: 0; top: -40%; bottom: 0; will-change: transform;
                       background: #1136DB url("images/fond-tempete.webp") center 72% / cover no-repeat; }
 .tete-tempete::before { content: ""; position: absolute; inset: 0; z-index: 1;
                         background: linear-gradient(90deg, rgba(8, 20, 110, .72) 0%, rgba(8, 20, 110, .4) 50%, rgba(8, 20, 110, 0) 80%),
                                     linear-gradient(0deg, rgba(8, 20, 110, .55) 0%, rgba(8, 20, 110, 0) 45%); }
-.tete-tempete-texte { position: relative; z-index: 2; width: 100%; padding-bottom: 48px; }
+.tete-tempete-texte { position: relative; z-index: 2; width: 100%; padding-bottom: 96px; }
+/* Invitation à lire la suite, en bas au centre de l'image. */
+.suite-tempete { position: absolute; z-index: 2; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px;
+                 font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--on-blue-muted); text-decoration: none; }
+.suite-tempete:hover { color: var(--on-blue); }
+.suite-tempete svg { width: 18px; height: 18px; animation: suite-tempete 2.4s ease-in-out infinite; }
+@keyframes suite-tempete { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+@media (prefers-reduced-motion: reduce) { .suite-tempete svg { animation: none; } }
+@media (max-width: 820px) { .tete-tempete { height: calc(85svh / 0.855 - 76px); min-height: 420px; } }   /* sous la barre du haut, le titre reste visible */
 .tete-tempete .eyebrow { color: var(--on-blue-muted); }
 .tete-tempete h1 { color: var(--on-blue); }
 .tete-tempete .lead { color: var(--on-blue); font-size: 20px; max-width: 620px; }

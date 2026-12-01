@@ -1,6 +1,6 @@
 // Contrôles du moteur des taxes sur l'affectation des véhicules de tourisme (ex-TVS).
 // À lancer depuis la racine du dépôt : node scripts/controle-tvs.js
-// Montants recalculés à la main et exemples publiés (BOFiP, simulateurs).
+// Montants recalculés à la main et exemples publiés du BOFiP (sources/BOI-AIS-MOB-10-30-20-20250528.pdf).
 "use strict";
 var T = require("../tvs-moteur.js");
 var echecs = 0;
@@ -39,7 +39,7 @@ verifie("NEDC 2027, 33 g/km : 33 € (pas de tranche à 0 €)", tarif(2027, "ne
 verifie("Puissance administrative 2026, 7 CV : 19 500 €", T.detailPA(T.BAREMES[2026].pa, 7).reduce(function (t, x) { return t + x.montant; }, 0), 19500);
 
 // --- Véhicule complet ---
-var r = T.calcule(vp());
+var r = T.calcule(vp()), r2;
 verifie("Essence 2022, 120 g/km, année 2026 entière : barème WLTP", r.methode.cle, "wltp");
 verifie("… taxe CO2 383,00 €", r.taxeCO2, 38300);
 verifie("… catégorie polluants 1", r.categorie.cle, "1");
@@ -65,14 +65,59 @@ verifie("E85, 140 g/km : 84 g/km retenus", r.co2.retenu, 84);
 r = T.calcule(vp({ categorie: "N1", genre: "CTTE", carrosserie: "BB", places: 3 }));
 verifie("Camionnette 3 places : non soumise", r.soumis.oui, false);
 r = T.calcule(vp({ categorie: "N1", genre: "CTTE", carrosserie: "PICK UP", places: 5, cv: 10 }));
-verifie("Pick-up 5 places : soumis, barème puissance administrative", r.soumis.oui && r.methode.cle, "pa");
+verifie("Pick-up 5 places immatriculé en 2022 : soumis, barème WLTP (CIBS art. L. 421-119-1, sans distinction M1 / N1)", r.soumis.oui && r.methode.cle, "wltp");
+r = T.calcule(vp({ categorie: "N1", genre: "CTTE", carrosserie: "PICK UP", places: 5, b: { a: 2003, m: 5, j: 1 }, cv: 10 }));
+verifie("Pick-up 5 places immatriculé en 2003 : barème puissance administrative", r.methode.cle, "pa");
+r = T.calcule(vp({ categorie: "N1G", genre: "CTTE", carrosserie: "BB", places: 5, b: { a: 2026, m: 2, j: 1 } }));
+verifie("Camion hors route N1G de 5 places immatriculé en 2026 : véhicule de tourisme (BOI-AIS-MOB-10-10 § 120)", r.soumis.oui, true);
+r = T.calcule(vp({ carrosserie: "DERIV VP" }));
+verifie("M1 « DERIV VP » : pas un véhicule de tourisme (BOI-AIS-MOB-10-10 § 90)", r.soumis.oui, false);
 r = T.calcule(vp({ periodes: [{ debut: { a: 2026, m: 1, j: 1 }, fin: { a: 2026, m: 6, j: 30 } }, { debut: { a: 2026, m: 6, j: 1 }, fin: { a: 2026, m: 7, j: 31 } }] }));
 verifie("Périodes qui se chevauchent : 212 jours comptés une fois", r.jours, 212);
+
+// --- Exemples chiffrés du BOFiP (BOI-AIS-MOB-10-30-20-20250528, § 230, exemples 1 et 2) ---
+// Véhicule WLTP de 100 g/km acquis le 1er mars 2024 par l'entreprise A.
+function wltp100(o) { return vp(Object.assign({ b: { a: 2024, m: 3, j: 1 }, co2: 100, energie: "ES" }, o)); }
+r = T.calcule(wltp100({ annee: 2025, periodes: [{ debut: { a: 2025, m: 1, j: 1 }, fin: { a: 2025, m: 12, j: 6 } }] }));
+verifie("BOFiP ex. 2 — 2025, 340 jours sur 365 (25 jours de fourrière)", r.jours, 340);
+verifie("BOFiP ex. 2 — 2025 : 193 x 340 / 365 = 179,78 €", r.taxeCO2, 17978);
+r = T.calcule(wltp100({ periodes: [{ debut: { a: 2026, m: 1, j: 1 }, fin: { a: 2026, m: 3, j: 31 } }] }));
+verifie("BOFiP ex. 2 — 2026, entreprise A, 90 jours : 213 x 90 / 365 = 52,52 €", r.taxeCO2, 5252);
+r = T.calcule(wltp100({ periodes: [{ debut: { a: 2026, m: 4, j: 1 }, fin: { a: 2026, m: 12, j: 31 } }] }));
+verifie("BOFiP ex. 2 — 2026, entreprise B, 275 jours : 213 x 275 / 365 = 160,48 €", r.taxeCO2, 16048);
+r = T.calcule(wltp100({ annee: 2027 }));
+verifie("BOFiP ex. 2 — 2027, année entière : 232 € (avant la moitié exonérée de l'exemple)", r.taxeCO2, 23200);
+// § 290 : catégorie 1, véhicule d'un salarié, 30 000 km remboursés -> coefficient 50 % ; 100 € x 50 %
+// (l'exemple réduit encore de 25 % pour l'usage agricole exonéré : 32,50 €).
+r = T.calcule(vp({ annee: 2025, detention: "salarie", km: 30000 }));
+verifie("BOFiP § 290 — salarié, 30 000 km : coefficient 50 %", r.coefficient, 50);
+verifie("BOFiP § 290 — taxe polluants 2025 : 100 x 50 % = 50 €", r.taxePolluants, 5000);
+
+// --- Barème choisi selon l'affectation avant 2006 (CIBS art. L. 421-119-1, 2° ; BOFiP § 210) ---
+r = T.calcule(vp({ b: { a: 2005, m: 3, j: 1 }, co2: 150, cv: 8 }));
+verifie("Réception européenne, immatriculé en 2005 : barème NEDC", r.methode.cle, "nedc");
+r = T.calcule(vp({ b: { a: 2005, m: 3, j: 1 }, co2: 150, cv: 8, avant2006: true }));
+verifie("… mais déjà affecté par l'entreprise avant 2006 : puissance administrative", r.methode.cle, "pa");
+
+// --- Superéthanol E85 (CIBS art. L. 421-125 ; BOFiP § 240) ---
+r = T.calcule(vp({ energie: "FL", co2: 140 }));
+verifie("Code énergie FL (superéthanol-électricité) : abattement E85 sans cocher la case", r.co2.retenu, 84);
+r = T.calcule(vp({ energie: "FE", co2: 260 }));
+verifie("E85 au-delà de 250 g/km : pas d'abattement", r.co2.retenu, 260);
+r = T.calcule(vp({ energie: "FE", b: { a: 2003, m: 1, j: 1 }, cv: 7 }));
+verifie("E85, puissance administrative 7 CV : 5 CV retenus", r.co2.retenu, 5);
+// 2026, 5 CV : 3 x 2 000 + 2 x 3 000.
+verifie("… tarif 2026 : 12 000 €", r.co2.tarif, 12000);
+r = T.calcule(vp({ energie: "FE", b: { a: 2003, m: 1, j: 1 }, cv: 13 }));
+verifie("E85, 13 CV (plus de 12 CV) : pas d'abattement", r.co2.retenu, 13);
 
 // --- Véhicules de salariés ---
 r = T.calcule(vp({ detention: "salarie", km: 20000 }));
 verifie("Salarié, 20 000 km remboursés : coefficient 25 %", r.coefficient, 25);
 verifie("… taxe CO2 = 383 x 25 %", r.taxeCO2, 9575);
+r2 = T.calcule(vp({ detention: "salarie", km: 30000, periodes: [{ debut: { a: 2026, m: 7, j: 1 }, fin: { a: 2026, m: 12, j: 31 } }] }));
+verifie("Salarié pris en charge 184 jours, 30 000 km : 383 x 184 / 365 x 50 % (BOI-AIS-MOB-10-30-10 § 260)", r2.taxeCO2, Math.round(38300 * 184 / 365 * 0.5));
+verifie("… taxe polluants 2026, catégorie 1 : 130 x 184 / 365 x 50 %", r2.taxePolluants, Math.round(13000 * 184 / 365 * 0.5));
 var t = T.parc([r, T.calcule(vp())]);
 verifie("Parc : abattement de 15 000 € absorbe la part du salarié", t.abattement, r.total);
 verifie("Parc : taxe CO2 déclarée arrondie à l'euro", t.co2Declare, 38300);

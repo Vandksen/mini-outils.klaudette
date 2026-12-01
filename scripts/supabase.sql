@@ -271,6 +271,7 @@ as $$
 begin
   if new.last_sign_in_at is not null and new.last_sign_in_at is distinct from old.last_sign_in_at then
     perform public.note_journal('connexion', new.email);
+    update public.comptes set vu_le = new.last_sign_in_at where id = new.id;
     delete from public.journal where action = 'connexion' and fait_le < now() - interval '1 year';
   end if;
   return null;
@@ -303,6 +304,32 @@ begin
           and j.fait_le between a.created_at - interval '5 seconds' and a.created_at + interval '5 seconds');
 end;
 $$;
+
+-- ---------------------------------------------------------------------------------------------
+-- Dernière activité (version 1.46.0) : jour où le compte a utilisé le site pour la dernière fois,
+-- affiché dans admin.html. Le site la signale au plus une fois par jour (note_activite) ; une
+-- connexion la met aussi à jour (journal_connexion, plus haut). Une seule date par compte, sans
+-- historique.
+-- ---------------------------------------------------------------------------------------------
+alter table public.comptes add column if not exists vu_le timestamptz;
+
+-- Comptes existants : dernière connexion connue.
+update public.comptes c set vu_le = u.last_sign_in_at
+  from auth.users u
+  where u.id = c.id and c.vu_le is null and u.last_sign_in_at is not null;
+
+create or replace function public.note_activite()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  update public.comptes set vu_le = now()
+  where id = (select auth.uid()) and (vu_le is null or vu_le < date_trunc('day', now()));
+$$;
+
+revoke execute on function public.note_activite() from public, anon;
+grant execute on function public.note_activite() to authenticated;
 
 -- ---------------------------------------------------------------------------------------------
 -- Nommer l'administrateur : à lancer à part, APRÈS s'être connecté une première fois sur le site

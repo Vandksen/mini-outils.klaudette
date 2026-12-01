@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.45.0";
+  var VERSION = "1.46.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -1732,6 +1732,24 @@ window.MiniOutils = (function () {
   // ecrit: function (état) }. L'état est enregistré avec les champs et remis à l'ouverture.
   var etatDeLaPage = null;
   function etatDossier(o) { etatDeLaPage = o; }
+  // Dernière activité d'un compte connecté (colonne de admin.html) : signalée à la base au plus
+  // une fois par jour et par poste, une fois la page chargée. compte.js est demandé s'il n'est
+  // pas déjà dans la page.
+  var CLE_ACTIVITE = "mini-outils-activite";
+  function noteActivite() {
+    var s = compteConnecte();
+    if (!s) return;
+    var jour = new Date().toISOString().slice(0, 10), marque = s.id + "|" + jour;
+    try { if (localStorage.getItem(CLE_ACTIVITE) === marque) return; localStorage.setItem(CLE_ACTIVITE, marque); } catch (e) { return; }
+    var signale = function () { if (window.MiniCompte && window.MiniCompte.noteActivite) window.MiniCompte.noteActivite().catch(function () {}); };
+    if (window.MiniCompte) { signale(); return; }
+    var script = document.createElement("script");
+    script.src = "compte.js";
+    script.onload = signale;
+    document.head.appendChild(script);
+  }
+  window.addEventListener("load", function () { setTimeout(noteActivite, 0); });
+
   function chargeDossiers() {
     if (!outilPage()) return;   // dossiers.html demande ce fichier elle-même
     var s = document.createElement("script");
@@ -1761,7 +1779,7 @@ window.MiniOutils = (function () {
   return { VERSION: VERSION, $: $, centimes: centimes, deux: deux, code6: code6, affiche: affiche, lireDate: lireDate,
            decale: decale, dateFr: dateFr, copierTexte: copierTexte, fete: fete, tempsGagne: tempsGagne, verifieVersion: verifieVersion, rendre: rendre, texteACopier: texteACopier, brancher: brancher,
            envoieScanner: envoieScanner, secondMenu: secondMenu, aLaLigne: aLaLigne, afficheNote: afficheNote, calculs: calculs,
-           TRACE_COMPTE: TRACE_COMPTE, confirmer: confirmer, outilPage: outilPage, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
+           TRACE_COMPTE: TRACE_COMPTE, confirmer: confirmer, outilPage: outilPage, compteConnecte: compteConnecte, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
            // Outils PRO : { cle (nom de la page sans « .html », utilisé dans la table « acces »), nom, fichier }.
            outilsPro: OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).filter(function (o) { return o.pro; }).map(function (o) {
              return { cle: o.fichier.replace(/\.html$/, ""), nom: o.nom, fichier: o.fichier };

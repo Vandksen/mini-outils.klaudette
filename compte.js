@@ -153,16 +153,22 @@ window.MiniCompte = (function () {
   }
 
   // ---------- Administration (refusé par la base si le compte n'est pas administrateur) ----------
+  // « vu_le » (dernière activité) n'existe qu'une fois scripts/supabase.sql relancé : sans elle,
+  // la liste est relue sans cette colonne.
   function comptes() {
     return jeton().then(function (j) {
+      var lecture = function (champs) { return appel("GET", "/rest/v1/comptes?select=" + champs + "&order=email", null, j); };
       return Promise.all([
-        appel("GET", "/rest/v1/comptes?select=id,email,admin,bloque,cree_le&order=email", null, j),
+        lecture("id,email,admin,bloque,cree_le,vu_le").catch(function (err) {
+          if (err.statut === 400) return lecture("id,email,admin,bloque,cree_le");
+          throw err;
+        }),
         appel("GET", "/rest/v1/acces?select=compte,outil", null, j)
       ]);
     }).then(function (r) {
       var parCompte = {};
       (r[1] || []).forEach(function (a) { (parCompte[a.compte] = parCompte[a.compte] || []).push(a.outil); });
-      return (r[0] || []).map(function (c) { return { id: c.id, email: c.email, admin: c.admin, bloque: c.bloque, creeLe: c.cree_le, outils: parCompte[c.id] || [] }; });
+      return (r[0] || []).map(function (c) { return { id: c.id, email: c.email, admin: c.admin, bloque: c.bloque, creeLe: c.cree_le, vuLe: c.vu_le || "", outils: parCompte[c.id] || [] }; });
     });
   }
   function donneAcces(compte, outil) {
@@ -207,6 +213,11 @@ window.MiniCompte = (function () {
     return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/note_invitation", { adresse: email }, j); });
   }
 
+  // Dernière activité du compte connecté (appelée par commun.js, une fois par jour au plus).
+  function noteActivite() {
+    return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/note_activite", {}, j); });
+  }
+
   // ---------- Verrou d'un outil PRO ----------
   // zone : élément de classe « zone-pro » qui contient « .contenu-pro » (l'outil) et « .verrou-pro »
   // (le cadre affiché par-dessus). L'outil est débloqué aussitôt d'après la session du poste, puis
@@ -239,6 +250,6 @@ window.MiniCompte = (function () {
 
   return { configure: configure, session: session, aAcces: aAcces, demandeLien: demandeLien, retourLien: retourLien, retourPrevu: retourPrevu,
            profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces,
-           invite: invite, bloqueCompte: bloqueCompte, supprimeCompte: supprimeCompte, journal: journal, noteInvitation: noteInvitation,
+           invite: invite, bloqueCompte: bloqueCompte, supprimeCompte: supprimeCompte, journal: journal, noteInvitation: noteInvitation, noteActivite: noteActivite,
            verrouPro: verrouPro };
 })();

@@ -192,12 +192,33 @@ window.MiniDossiers = (function () {
     return d;
   }
 
+  // ---------- Réservé aux comptes connectés ----------
+  // Les dossiers (enregistrer, ouvrir, importer, exporter, page Mes dossiers) demandent un compte
+  // connecté sur le poste. Leur contenu reste dans le navigateur : la connexion ne l'envoie pas.
+  // Un enregistrement fait avant reste sur le poste et réapparaît une fois connecté.
+  var CLE_SESSION = "mini-outils-compte";
+  function connecte() { return !!(M.compteConnecte && M.compteConnecte()); }
+  function adresseConnexion(page) { return "connexion.html?retour=" + encodeURIComponent(page || location.pathname.split("/").pop() || "index.html"); }
+  // Suit une connexion ou une déconnexion faite dans un autre onglet.
+  function surCompte(faire) { window.addEventListener("storage", function (e) { if (e.key === CLE_SESSION) faire(); }); }
+
   // ---------- Sur un outil : « Ouvrir » et « Enregistrer » ----------
   var outil = null, courante = null, fenetreEnregistrer = null, fenetreOuvrir = null;
 
   function majRappel() {
     var r = $("rappel-dossier");
     if (!r) return;
+    var ok = connecte();
+    ["ouvrir-dossier", "enregistrer-dossier", "importer-dossier", "exporter-dossier"].forEach(function (id) { if ($(id)) $(id).disabled = !ok; });
+    r.textContent = "";
+    if (!ok) {
+      r.classList.add("sans-fiche");
+      var lien = document.createElement("a");
+      lien.href = adresseConnexion();
+      lien.textContent = "Connectez-vous";
+      r.append(lien, " pour enregistrer et rouvrir vos dossiers");
+      return;
+    }
     r.classList.toggle("sans-fiche", !courante);
     r.textContent = courante ? "Dossier : " + titreFiche(courante) + " — enregistré le " + jourFr(courante.modifieLe) : "Dossier : aucun enregistrement ouvert";
   }
@@ -208,6 +229,7 @@ window.MiniDossiers = (function () {
   }
 
   function enregistrer() {
+    if (!connecte()) return;
     if (!fenetreEnregistrer) {
       fenetreEnregistrer = fenetre("fenetre-enregistrer", "Enregistrer dans un dossier",
         '<form class="form-dossier" autocomplete="off">' +
@@ -265,6 +287,7 @@ window.MiniDossiers = (function () {
   }
 
   function ouvrir() {
+    if (!connecte()) return;
     if (!fenetreOuvrir) {
       fenetreOuvrir = fenetre("fenetre-ouvrir", "Ouvrir un enregistrement",
         '<input id="ouvrir-recherche" class="recherche-dossier" type="search" placeholder="Chercher un dossier" aria-label="Chercher un dossier" autocomplete="off" spellcheck="false">' +
@@ -312,6 +335,7 @@ window.MiniDossiers = (function () {
   // poste. Si une fiche est ouverte, le fichier garde son identité (dossier, libellé) : importé,
   // il la met à jour au lieu d'en créer une autre.
   function exporteOutil() {
+    if (!connecte()) return;
     var r = releve(), maintenant = new Date().toISOString(), champ = $("dossier");
     var f = { id: courante ? courante.id : identifiant(), dossier: courante ? courante.dossier : (champ && champ.value.trim()) || "",
               outil: outil.fichier, nomOutil: outil.nom, libelle: courante ? (courante.libelle || "") : "",
@@ -323,6 +347,7 @@ window.MiniDossiers = (function () {
   // Importe un fichier « .mo » (ou un ancien « .json ») : ses enregistrements rejoignent les dossiers
   // du poste, et celui de cet outil est ouvert. S'il y en a plusieurs, la fenêtre « Ouvrir » les propose.
   function importeOutil(fichier) {
+    if (!connecte()) return;
     messageOutil("");
     fichier.text().then(function (t) {
       var contenu;
@@ -390,11 +415,12 @@ window.MiniDossiers = (function () {
     cadre.appendChild(info);
     repere.parentNode.insertBefore(cadre, repere);
     majRappel();
+    surCompte(majRappel);
     // « Réinitialiser » revient aux données de départ : plus de fiche ouverte.
     document.addEventListener("mini-outils-reinitialise", function () { if (!enRestauration) { courante = null; majRappel(); messageOutil(""); } });
 
     var id = new URLSearchParams(location.search).get("fiche");
-    if (!id) return;
+    if (!id || !connecte()) return;
     history.replaceState(null, "", location.pathname);
     lit(id).then(function (f) { if (f && f.outil === outil.fichier) ouvreFiche(f); }, function () {});
   }
@@ -414,5 +440,6 @@ window.MiniDossiers = (function () {
 
   return { toutes: toutes, liste: liste, lit: lit, enregistre: enregistre, supprime: supprime, supprimeDossier: supprimeDossier, renommeDossier: renommeDossier,
            exporte: exporte, importe: importe, telecharge: telecharge, nomExport: nomExport, jourFr: jourFr, titreFiche: titreFiche,
-           releve: releve, restaure: restaure, fenetre: fenetre };
+           releve: releve, restaure: restaure, fenetre: fenetre,
+           connecte: connecte, adresseConnexion: adresseConnexion, surCompte: surCompte };
 })();

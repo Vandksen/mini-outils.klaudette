@@ -127,7 +127,7 @@
 <footer class="site-footer">
   <div class="conteneur">
     <span>Administration réservée</span>
-    <span>Votre adresse mail et vos dates de connexion sont enregistrées, pour vous reconnaître.</span>
+    <span>Votre adresse mail, vos dates de connexion et de dernière activité sont enregistrées.</span>
   </div>
 </footer>
 </div>
@@ -204,7 +204,7 @@
   function entetes() {
     var tr = $("entetes");
     tr.textContent = "";
-    [["Adresse mail", ""], ["Inscrit le", ""]].concat(M.outilsPro.map(function (o) { return [o.nom, "centre"]; }))
+    [["Adresse mail", ""], ["Inscrit le", ""], ["Dernière activité", ""]].concat(M.outilsPro.map(function (o) { return [o.nom, "centre"]; }))
       .concat([["Bloqué", "centre"], ["", "centre"]]).forEach(function (c) {
       var th = document.createElement("th");
       th.textContent = c[0];
@@ -227,6 +227,11 @@
       tr.appendChild(td);
       td = document.createElement("td");
       td.className = "date"; td.textContent = dateFr(c.creeLe);
+      tr.appendChild(td);
+      // Dernier jour où le compte a utilisé le site (connexion, ou page ouverte une fois connecté).
+      td = document.createElement("td");
+      td.className = "date"; td.textContent = c.vuLe ? dateFr(c.vuLe) : "—";
+      td.title = c.vuLe ? "Dernière connexion ou page ouverte une fois connecté" : "Aucune activité enregistrée";
       tr.appendChild(td);
       M.outilsPro.forEach(function (o) {
         var cell = document.createElement("td"), b = document.createElement("input");

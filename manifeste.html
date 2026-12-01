@@ -77,8 +77,7 @@
 
     <p class="signature">Un collaborateur comptable</p>
 
-    <section class="final final-parallaxe">
-      <div class="final-image" data-parallaxe="0.12" aria-hidden="true"></div>
+    <section class="final final-sans-image">
       <div class="final-texte">
         <h2>Quand la période fiscale se déchaîne, <em>gardez le cap.</em></h2>
         <p>Laissez les écritures répétitives à mini-outils.fr</p>
@@ -101,8 +100,7 @@
 <script src="commun.js"></script>
 <script>
 // Parallaxe : chaque image « data-parallaxe » se décale d'une fraction (la valeur de l'attribut)
-// du défilement, mesuré depuis le moment où son cadre est centré à l'écran. Elle défile donc plus
-// lentement que le texte. Rien ne bouge si le poste demande de réduire les animations ; l'effet
+// du défilement depuis le haut de page. Elle défile donc plus lentement que le texte. Rien ne bouge si le poste demande de réduire les animations ; l'effet
 // est divisé par deux sur petit écran.
 (function () {
   "use strict";
@@ -116,8 +114,8 @@
     images.forEach(function (img) {
       var cadre = img.parentNode.getBoundingClientRect();
       if (cadre.bottom < -100 || cadre.top > hauteur + 100) return;   // hors de l'écran : inutile de bouger
-      // En-tête : décalage nul en haut de page. Encart du bas : nul quand il est centré à l'écran.
-      var repere = img.classList.contains("tete-tempete-image") ? cadre.top : cadre.top + cadre.height / 2 - hauteur / 2;
+      // Décalage nul en haut de page.
+      var repere = cadre.top;
       img.style.transform = "translate3d(0, " + (-repere * parseFloat(img.getAttribute("data-parallaxe")) * facteurEcran).toFixed(1) + "px, 0)";
     });
   };

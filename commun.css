@@ -755,12 +755,9 @@ a.carte:hover { box-shadow: 0 24px 44px -24px rgba(17, 54, 219, .45), 0 2px 6px 
 .tete-tempete .eyebrow { color: var(--on-blue-muted); }
 .tete-tempete h1 { color: var(--on-blue); }
 .tete-tempete .lead { color: var(--on-blue); font-size: 20px; max-width: 620px; }
-/* Encart du bas du manifeste : la même image, sur un calque qui glisse doucement dans son cadre. */
-.final.final-parallaxe { background-image: none; }
-.final-image { position: absolute; left: 0; right: 0; top: -15%; bottom: -15%; will-change: transform;
-               background: #1136DB url("images/fond-tempete.webp") center 78% / cover no-repeat; }
-.final.final-parallaxe::before { z-index: 1; }
-.final.final-parallaxe .final-texte { z-index: 2; }
+/* Encart du bas du manifeste : sans image, la tempête étant déjà en tête de page. */
+.final.final-sans-image { background-image: none; min-height: 0; }
+.final.final-sans-image::before { display: none; }
 .final .btn { background: var(--on-blue); color: var(--blue); border-color: var(--on-blue); }
 .final .btn:hover:not(:disabled) { background: var(--cream); border-color: var(--cream); color: var(--ink); }
 .final .btn.ghost { background: transparent; color: var(--on-blue); border-color: rgba(248, 243, 230, .7); }

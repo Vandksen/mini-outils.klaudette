@@ -150,7 +150,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
               <input id="holdingNom" type="text" value="SAS HOLDING EXEMPLE">
             </div>
             <div class="champ">
-              <label for="pctTransmis">Part des titres donnée<span class="aide">En % du capital</span></label>
+              <label for="pctTransmis">Part des titres donnée<span class="aide">En % du capital ; flèches ↑ ↓ : 1 point de plus ou de moins</span></label>
               <input id="pctTransmis" class="droite" type="text" inputmode="decimal" value="60">
             </div>
             <div class="champ">
@@ -525,7 +525,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       var op = el("option", "", o[1]); op.value = o[0]; op.selected = s.type === o[0]; sel.appendChild(op);
     });
     dType.appendChild(sel);
-    var dDet = el("div"); dDet.appendChild(el("label", "", "Détenue à (%)")); dDet.appendChild(saisie("detention", s.detention, "droite", "Pourcentage détenu par la holding"));
+    var dDet = el("div"); dDet.appendChild(el("label", "", "Détenue à (%)")); var det = saisie("detention", s.detention, "droite", "Pourcentage détenu par la holding"); det.title = "Flèches ↑ ↓ : 1 point de plus ou de moins (10 avec Maj)"; dDet.appendChild(det);
     var dBtn = el("div", "boutons");
     dBtn.appendChild(bouton("Importer les comptes", function () { ouvreImport(k); }));
     dBtn.appendChild(bouton("Retirer", function () {
@@ -921,6 +921,22 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
   }
 
   ids.forEach(function (id) { $(id).addEventListener("input", calcule); $(id).addEventListener("change", calcule); });
+
+  // Pourcentages de détention (« Part des titres donnée », « Détenue à (%) ») : la flèche du haut
+  // ajoute 1 point, celle du bas en retire 1 (10 avec Maj), entre 0 et 100. La décimale saisie
+  // est gardée (99,91 → 98,91).
+  function pourcentageAuClavier(c) { return c.id === "pctTransmis" || c.getAttribute("data-cle") === "detention"; }
+  $("contenu").addEventListener("keydown", function (e) {
+    var c = e.target;
+    if ((e.key !== "ArrowUp" && e.key !== "ArrowDown") || e.altKey || e.ctrlKey || e.metaKey || c.tagName !== "INPUT" || !pourcentageAuClavier(c)) return;
+    e.preventDefault();
+    var v = T.lit(c.value);
+    if (v === null) v = 0;
+    var pas = (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1);
+    var n = Math.round(Math.max(0, Math.min(100, v + pas)) * 10000) / 10000;
+    c.value = String(n).replace(".", ",");
+    c.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   $("copier").addEventListener("click", function () { M.copierTexte(synthese, "Synthèse copiée", 20); });
 
   // ---------- Import d'une balance ou d'une liasse fiscale ----------

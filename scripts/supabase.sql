@@ -283,6 +283,27 @@ create trigger journal_connexion after update of last_sign_in_at on auth.users
 
 revoke execute on function public.journal_connexion() from public, anon, authenticated;
 
+-- Reprise des connexions antérieures au déclencheur, depuis le registre d'audit de Supabase Auth
+-- (auth.audit_log_entries, action « login »), sur un an au plus. Sans effet si le registre est
+-- absent ou vide (enregistrement désactivé dans les réglages Auth du projet). Une connexion déjà
+-- au journal, à cinq secondes près, n'est pas reprise : le script peut être relancé.
+do $$
+begin
+  if to_regclass('auth.audit_log_entries') is null then return; end if;
+  insert into public.journal (fait_le, action, cible)
+    select a.created_at, 'connexion', coalesce(u.email, a.payload->>'actor_username')
+    from auth.audit_log_entries a
+    left join auth.users u on u.id::text = a.payload->>'actor_id'
+    where a.payload->>'action' = 'login'
+      and a.created_at > now() - interval '1 year'
+      and coalesce(u.email, a.payload->>'actor_username') is not null
+      and not exists (
+        select 1 from public.journal j
+        where j.action = 'connexion' and j.cible = coalesce(u.email, a.payload->>'actor_username')
+          and j.fait_le between a.created_at - interval '5 seconds' and a.created_at + interval '5 seconds');
+end;
+$$;
+
 -- ---------------------------------------------------------------------------------------------
 -- Nommer l'administrateur : à lancer à part, APRÈS s'être connecté une première fois sur le site
 -- avec cette adresse (le compte doit exister). Remplacer l'adresse, puis retirer les deux tirets.

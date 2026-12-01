@@ -530,7 +530,8 @@
     f.texte("Le terrain est retenu pour " + pourcent(d.taux) + " de la valeur d'origine, soit " + M.affiche(d.terrain) +
             " €, et n'est pas amortissable. Le reste de la valeur totale, soit " + M.affiche(d.reste) +
             " €, est réparti entre les composants selon les pourcentages indiqués ; chaque composant est amorti sur sa propre durée. " +
-            "La dotation par an est donnée pour une année entière, en amortissement linéaire.");
+            "La dotation par an est donnée pour une année entière, en amortissement linéaire." +
+            (d.reperes ? "" : " Pour repère, l'extrait du BOFiP sur la méthode par composants (BOI-ANNX-000115-20141013) est joint en dernière page."));
     if (d.reperes) {
       var r = d.reperes;
       f.section("Décomposition moyenne du BOFiP — " + r.nom);
@@ -544,9 +545,10 @@
               " L'extrait du BOFiP est joint en dernière page.");
     }
     f.ecritures(d.ecritures, M.affiche);
-    // Type de bien choisi : la page du BOFiP qui donne les fourchettes est jointe en dernière page.
+    // La page du BOFiP qui donne les fourchettes par type de bien est jointe en dernière page,
+    // quel que soit le choix (type de bien ou « Personnalisé »).
     var page = window.MiniPdfAnnexes && window.MiniPdfAnnexes.bofipComposants;
-    if (d.reperes && page) f.annexe("extrait du BOFiP BOI-ANNX-000115-20141013", page);
+    if (page) f.annexe("extrait du BOFiP BOI-ANNX-000115-20141013", page);
     return f;
   }
 

@@ -155,7 +155,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
               <input id="holdingNom" type="text" value="SAS HOLDING EXEMPLE">
             </div>
             <div class="champ">
-              <label for="pctTransmis">Part des titres donnée<span class="aide">En % du capital ; flèches ↑ ↓ : 1 point de plus ou de moins</span></label>
+              <label for="pctTransmis">Part des titres donnée<span class="aide">En % du capital</span></label>
               <input id="pctTransmis" class="droite" type="text" inputmode="decimal" value="60">
             </div>
             <div class="champ">
@@ -556,7 +556,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       var op = el("option", "", o[1]); op.value = o[0]; op.selected = s.type === o[0]; sel.appendChild(op);
     });
     dType.appendChild(sel);
-    var dDet = el("div"); dDet.appendChild(el("label", "", "Détenue à (%)")); var det = saisie("detention", s.detention, "droite", "Pourcentage détenu par la holding"); det.title = "Flèches ↑ ↓ : 1 point de plus ou de moins (10 avec Maj)"; dDet.appendChild(det);
+    var dDet = el("div"); dDet.appendChild(el("label", "", "Détenue à (%)")); var det = saisie("detention", s.detention, "droite", "Pourcentage détenu par la holding"); dDet.appendChild(det);
     var dBtn = el("div", "boutons");
     dBtn.appendChild(bouton("Importer les comptes", function () { ouvreImport(k); }));
     dBtn.appendChild(bouton("Retirer", function () {

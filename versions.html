@@ -44,6 +44,15 @@
 
     <!-- À chaque publication : ajouter un bloc en tête, avec le même numéro que VERSION dans commun.js. -->
     <section class="version-bloc">
+      <h2><span class="numero">1.57.0</span> 2 décembre 2026</h2>
+      <ul>
+        <li>Nouvel outil « Récapitulatif des CA3 » (catégorie Taxes) : déposez les déclarations de TVA CA3, mensuelles ou trimestrielles, ou la déclaration annuelle CA12 (3517-S), en PDF. La page lit la déclaration déposée sur impots.gouv.fr (EFI) comme celle imprimée par le logiciel comptable après télétransmission (EDI), ligne par ligne, d'après le numéro de la ligne ou le code de la case.</li>
+        <li>Le récapitulatif reprend les colonnes de l'onglet CTRL du tableau de contrôle de TVA (assiettes par taux, non imposable, intracommunautaire, TVA brute, TVA à récupérer, TVA nette, crédit, report, remboursement) et se copie pour être collé en A7.</li>
+        <li>Contrôles de chaque déclaration : totaux des lignes 16 et 23, TVA due ou crédit, crédit à reporter, TVA nette, total à payer, taxe égale à la base multipliée par le taux ; périodes manquantes ou en double signalées.</li>
+        <li>Détail à part : une ligne par déclaration, la date de fin de période en première colonne, puis une colonne par ligne de la déclaration.</li>
+      </ul>
+    </section>
+    <section class="version-bloc">
       <h2><span class="numero">1.56.4</span> 2 décembre 2026</h2>
       <ul>
         <li>Sur tous les outils, l'encadré des dossiers prend le titre « Menu ». Une fois l'outil enregistré ou rouvert, « Enregistrer » écrit dans le même dossier, sans fenêtre. Le nouveau bouton « Enregistrer sous » enregistre le contenu dans un nouveau dossier, qui devient le dossier ouvert.</li>

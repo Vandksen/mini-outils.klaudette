@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1136DB">
+<meta name="description" content="Récapitulatif des déclarations de TVA CA3, mensuelles ou trimestrielles : déposez les déclarations imprimées depuis impots.gouv.fr ou depuis le logiciel comptable, la page en lit chaque ligne et dresse le tableau de l'année. Gratuit, sans envoi de vos fichiers.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-m-180.png">
+<title>Récapitulatif des CA3 — Mini-outils</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mini-outils">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Récapitulatif des CA3 — Mini-outils">
+<meta property="og:description" content="Récapitulatif des déclarations de TVA CA3, mensuelles ou trimestrielles, lues dans les PDF d'impots.gouv.fr ou du logiciel comptable.">
+<meta property="og:url" content="https://mini-outils.fr/recap-ca3.html">
+<link rel="canonical" href="https://mini-outils.fr/recap-ca3.html">
+<meta property="og:image" content="https://mini-outils.fr/images/og-tempete.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un navire dans la tempête, avec le slogan « Quand la période fiscale se déchaîne, gardez le cap. »">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="commun.css">
+<!-- Polices de tout écran, demandées dès l'en-tête plutôt qu'après la lecture du style. -->
+<link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Le récapitulatif reprend les colonnes de l'onglet CTRL du « Tableau de contrôle de TVA » :
+   il prend toute la largeur, sous la grille. */
+.pleine-largeur { margin-top: 32px; }
+#recap { min-width: 1180px; }
+#recap thead th { padding-right: 8px; white-space: nowrap; }
+#recap thead tr.groupes th { border-bottom: 0; padding-bottom: 0; color: var(--ink); }
+#recap thead th .lignes { display: block; margin-top: 2px; font-size: 10px; color: var(--blue); text-transform: none; letter-spacing: 0; }
+#recap tbody td { padding-right: 8px; }
+#recap tbody td.droite, #recap thead th.droite { padding-left: 8px; }
+#recap tbody tr.vide td { color: var(--muted); }
+#recap tbody tr.total td { border-top: 1px solid var(--ink); font-weight: 700; }
+#recap tbody tr.tva td { color: var(--blue); }
+#recap td.obs { font-family: var(--sans); font-size: 13px; white-space: nowrap; }
+#recap td.obs.alerte, td .alerte { color: var(--rouge); }
+#recap td.sep, #recap th.sep { border-left: 1px solid var(--line); }
+#detail { min-width: 100%; }
+#detail td.calcule { color: var(--blue); }
+#declarations td.lib { font-size: 14px; white-space: normal; }
+#declarations td .sous { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+#declarations td input[type="date"] { width: 140px; font-size: 12px; }
+#declarations td.actions-ligne { text-align: right; white-space: nowrap; }
+#declarations td.actions-ligne button { padding: 4px 10px; font-size: 12px; height: auto; }
+.etat-ok { color: var(--blue); }
+.controles { margin: 0; padding: 0; list-style: none; }
+.controles li { padding: 8px 12px; border-radius: 8px; background: var(--chip); font-size: 14px; }
+.controles li + li { margin-top: 6px; }
+.controles li.ko { background: rgba(198, 40, 40, .1); box-shadow: inset 3px 0 0 var(--rouge); }
+.controles li .titre { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav id="menu" aria-label="Outils"></nav>
+<div id="fond"></div>
+<div id="contenu">
+<div id="barre-mobile">
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <span>MINI-OUTILS</span>
+</div>
+
+<main>
+  <div class="conteneur">
+    <p class="eyebrow">Déclarations 3310-CA3 — mensuelles ou trimestrielles</p>
+    <h1>Récapitulatif <em>des CA3.</em></h1>
+    <p class="lead"><strong>But de la page :</strong> dresser le récapitulatif des déclarations de TVA de l'année, dans les colonnes de l'onglet CTRL du tableau de contrôle de TVA. Déposez les déclarations CA3 en PDF : la page en lit chaque ligne, contrôle les totaux et remplit le tableau mois par mois (ou trimestre par trimestre).</p>
+    <p class="lead">La déclaration annuelle CA12 (formulaire 3517-S, régime simplifié) est lue aussi : elle occupe une ligne du tableau. Deux présentations sont lues : la déclaration déposée en ligne sur impots.gouv.fr (EFI), imprimée ou téléchargée depuis l'espace professionnel, et la déclaration télétransmise par le logiciel comptable (EDI), imprimée en PDF.</p>
+
+    <div class="grille">
+
+      <div class="colonne">
+        <section class="panel">
+          <p class="eyebrow">01 — Déclarations</p>
+          <p class="aide-bloc">Déposez une ou plusieurs déclarations à la fois (un PDF peut en contenir plusieurs). <strong>impots.gouv.fr</strong> : espace professionnel, Consulter le compte fiscal, Accès par impôt, TVA, puis le formulaire de la période, imprimé ou téléchargé en PDF. <strong>Logiciel</strong> : la déclaration CA3 imprimée en PDF après télétransmission.</p>
+          <label class="lecteur-depot" id="depot">
+            <input id="fichier" class="lecteur-fichier" type="file" multiple accept="application/pdf,.pdf">
+            <span class="lecteur-titre">Glisser les PDF des déclarations ici</span>
+            <span class="lecteur-sous">ou cliquer pour choisir — lus dans votre navigateur, rien n'est envoyé</span>
+          </label>
+          <div class="lecteur-suivi">
+            <p class="lecteur-etat" id="etatLecture" role="status"></p>
+          </div>
+          <ul class="alertes" id="alertesLecture"></ul>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">02 — Lignes retenues dans le tableau</p>
+          <p class="aide-bloc">Chaque colonne du tableau additionne des lignes de la déclaration, rappelées sous son titre. Les totaux absents de la déclaration (CA3 : lignes 16, 23, TD ou 25, 27, 28, 32 ; CA12 : lignes 16, 19, 22, 26, 28 ou 29, 33, 54, 56) sont recalculés et affichés en bleu dans le détail.</p>
+          <div class="cadre-table">
+            <table>
+              <thead><tr><th>Colonne</th><th>Lignes de la CA3</th><th>Lignes de la CA12</th></tr></thead>
+              <tbody id="correspondance"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="colonne">
+        <section class="panel">
+          <div class="barre">
+            <p class="eyebrow" id="titreDecl">03 — Déclarations lues</p>
+            <div class="actions">
+              <button class="btn ghost" id="toutRetirer" type="button" hidden>Tout retirer</button>
+            </div>
+          </div>
+          <div class="cadre-table" id="cadreDecl" hidden>
+            <table id="declarations">
+              <thead><tr><th>Période</th><th>Société</th><th>Fichier</th><th class="droite">Lignes lues</th><th>Contrôles</th><th></th></tr></thead>
+              <tbody id="tDecl"></tbody>
+            </table>
+          </div>
+          <p class="vide" id="videDecl">Aucune déclaration pour l'instant. Déposez les PDF des déclarations CA3 de l'année.</p>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">04 — Contrôles</p>
+          <ul class="controles" id="controles"></ul>
+          <p class="vide" id="videControles">Les contrôles de chaque déclaration s'affichent ici : totaux des lignes 16 et 23, TVA due ou crédit, crédit à reporter, total à payer, et taxe égale à la base multipliée par le taux.</p>
+        </section>
+      </div>
+
+    </div>
+
+    <section class="panel pleine-largeur">
+      <div class="barre">
+        <p class="eyebrow" id="titreRecap">05 — Récapitulatif déclarations CA3 / CA12</p>
+        <div class="actions">
+          <span class="etat" id="etat" role="status"></span>
+          <button class="btn" id="copier" type="button" disabled>Copier pour le tableau de contrôle</button>
+        </div>
+      </div>
+      <p class="aide-bloc">« Copier pour le tableau de contrôle » copie les lignes des périodes (une seule ligne pour une CA12, déclaration annuelle), colonnes A à S, sans les titres : dans l'onglet CTRL, cliquez la cellule A7 (« janvier ») puis collez. Les montants collés remplacent les formules des colonnes J, K, O, P et R par les montants déclarés.</p>
+      <div class="cadre-table">
+        <table id="recap">
+          <thead id="teteRecap"></thead>
+          <tbody id="corpsRecap"></tbody>
+        </table>
+      </div>
+      <ul class="alertes" id="alertesRecap"></ul>
+    </section>
+
+    <section class="panel pleine-largeur">
+      <div class="barre">
+        <p class="eyebrow">06 — Détail : une colonne par ligne de déclaration</p>
+        <div class="actions">
+          <span class="etat" id="etatDetail" role="status"></span>
+          <button class="btn ghost" id="copierDetail" type="button" disabled>Copier le détail</button>
+        </div>
+      </div>
+      <div class="cadre-table">
+        <table id="detail">
+          <thead id="teteDetail"></thead>
+          <tbody id="corpsDetail"></tbody>
+        </table>
+      </div>
+      <p class="vide" id="videDetail">Une ligne par déclaration : la date de fin de la période, puis chaque ligne de la déclaration (base hors taxe et taxe due pour les lignes de taux).</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="conteneur">
+    <span>Formulaire n° 3310-CA3-SD (cerfa n° 10963*31) — notice n° 50449*29</span>
+    <span>Déclarations lues dans votre navigateur, rien n'est envoyé.</span>
+  </div>
+</footer>
+</div>
+
+<script src="commun.js"></script>
+<script src="lecteur.js"></script>
+<script src="ca3-moteur.js"></script>
+<script>
+(function () {
+  "use strict";
+  var M = window.MiniOutils, L = window.MiniLecteur, C = window.MoteurCA3, $ = M.$;
+  var decls = [];          // déclarations lues, dans l'ordre de dépôt
+  var dernier = null;      // dernier récapitulatif affiché (pour la copie)
+  var TAB = "\t";
+
+  function el(balise, classe, texte) {
+    var e = document.createElement(balise);
+    if (classe) e.className = classe;
+    if (texte !== undefined && texte !== null) e.textContent = texte;
+    return e;
+  }
+  // Montants en euros entiers (la CA3 se déclare à l'euro), centimes affichés s'il y en a.
+  function eu(c) {
+    if (c === undefined || c === null) return "";
+    var s = M.affiche(c);
+    return /,00$/.test(s) ? s.slice(0, -3) : s;
+  }
+  function brut(c) {
+    if (c === undefined || c === null) return "";
+    var s = (c < 0 ? "-" : "") + Math.floor(Math.abs(c) / 100) + (Math.abs(c) % 100 ? "," + M.deux(Math.abs(c) % 100) : "");
+    return s;
+  }
+  function vers(d) { return d ? d.a + "-" + M.deux(d.m) + "-" + M.deux(d.j) : ""; }
+  function depuis(txt) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(txt); return m ? { a: +m[1], m: +m[2], j: +m[3] } : null; }
+
+  // ---------- Correspondance colonnes / lignes ----------
+  function correspondance() {
+    var tb = $("correspondance");
+    C.COLONNES.forEach(function (c) {
+      var tr = el("tr");
+      tr.appendChild(el("td", "compte", c.col + " — " + c.groupe.replace(/ à$| de$/, "") + " " + c.titre));
+      tr.appendChild(el("td", "", c.total ? "B à I" : c.ca3.join(" + ") + (c.f === "base" ? " (base HT)" : "")));
+      tr.appendChild(el("td", "", c.total ? "B à I" : c.ca12.join(" + ") + (c.f === "base" ? " (base HT)" : "")));
+      tb.appendChild(tr);
+    });
+  }
+
+  // ---------- Lecture ----------
+  function ajoute(lues, nom) {
+    if (!lues.length) {
+      alerte("« " + nom + " » : aucune déclaration CA3 reconnue (ni période, ni ligne de déclaration). Le document est-il bien une CA3 ?");
+      return 0;
+    }
+    lues.forEach(function (d) {
+      if (!d.periode) alerte("« " + nom + " » : période non lue. Saisissez-la dans la liste des déclarations (03).");
+      d.alertesLecture.forEach(function (a) { alerte("« " + nom + " » — " + C.libellePeriode(d.periode) + " : " + a); });
+      if (d.ignorees.length) alerte("« " + nom + " » — " + C.libellePeriode(d.periode) + " : " + d.ignorees.length + " ligne(s) avec des montants non rattachées à une ligne de déclaration : " + d.ignorees.slice(0, 3).map(function (t) { return "« " + L.extrait(t) + " »"; }).join(", ") + (d.ignorees.length > 3 ? "…" : "") + ".");
+      decls.push(d);
+    });
+    return lues.length;
+  }
+  function alerte(t) { $("alertesLecture").appendChild(el("li", "", t)); }
+
+  function lisFichiers(liste) {
+    var fichiers = Array.prototype.slice.call(liste || []);
+    if (!fichiers.length) return;
+    $("alertesLecture").textContent = "";
+    $("depot").classList.add("occupe");
+    var total = 0;
+    fichiers.reduce(function (p, f, i) {
+      return p.then(function () {
+        var pre = fichiers.length > 1 ? "Fichier " + (i + 1) + " sur " + fichiers.length + " — " : "";
+        return L.lireDocument(f, { etat: function (t) { $("etatLecture").textContent = pre + t; } }).then(function (doc) {
+          if (doc.ocr) alerte("« " + f.name + " » : document scanné, lu par reconnaissance de caractères. Vérifiez chaque montant.");
+          total += ajoute(C.lire(doc.lignes, f.name), f.name);
+        }, function (e) { alerte("« " + f.name + " » : lecture impossible — " + (e && e.message || "erreur") + "."); });
+      });
+    }, Promise.resolve()).then(function () {
+      $("depot").classList.remove("occupe");
+      $("etatLecture").textContent = total ? total + " déclaration" + (total > 1 ? "s" : "") + " lue" + (total > 1 ? "s" : "") + "." : "";
+      dessine();
+    });
+  }
+  $("fichier").addEventListener("change", function () { lisFichiers(this.files); this.value = ""; });
+  ["dragenter", "dragover"].forEach(function (t) { $("depot").addEventListener(t, function (e) { e.preventDefault(); $("depot").classList.add("survol"); }); });
+  ["dragleave", "drop"].forEach(function (t) { $("depot").addEventListener(t, function () { $("depot").classList.remove("survol"); }); });
+  $("depot").addEventListener("drop", function (e) { e.preventDefault(); lisFichiers(e.dataTransfer.files); });
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("drop", function (e) { if (!$("depot").contains(e.target)) e.preventDefault(); });
+  $("toutRetirer").addEventListener("click", function () {
+    M.confirmer("Retirer toutes les déclarations ?", "Le récapitulatif sera vidé. Les fichiers déposés ne sont pas touchés.", "Tout retirer", function () {
+      decls = []; $("alertesLecture").textContent = ""; $("etatLecture").textContent = ""; dessine();
+    });
+  });
+
+  // ---------- Liste des déclarations ----------
+  function dessineDeclarations() {
+    var tb = $("tDecl");
+    tb.textContent = "";
+    $("cadreDecl").hidden = !decls.length;
+    $("videDecl").hidden = !!decls.length;
+    $("toutRetirer").hidden = !decls.length;
+    $("titreDecl").textContent = "03 — Déclarations lues" + (decls.length ? " (" + decls.length + ")" : "");
+    decls.forEach(function (d, i) {
+      var tr = el("tr"), td = el("td", "lib");
+      if (d.periode) {
+        td.textContent = C.libellePeriode(d.periode);
+      }
+      // Période modifiable : non lue, ou lue de travers.
+      var du = el("input"), au = el("input");
+      du.type = au.type = "date";
+      du.value = vers(d.periode && d.periode.du); au.value = vers(d.periode && d.periode.au);
+      du.setAttribute("aria-label", "Début de la période"); au.setAttribute("aria-label", "Fin de la période");
+      var change = function () {
+        var a = depuis(du.value), b = depuis(au.value);
+        if (a && b) { d.periode = { du: a, au: b }; dessine(); }
+      };
+      du.addEventListener("change", change); au.addEventListener("change", change);
+      var sp = el("span", "sous");
+      sp.appendChild(du); sp.appendChild(document.createTextNode(" au ")); sp.appendChild(au);
+      td.appendChild(sp);
+      tr.appendChild(td);
+      var soc = el("td", "lib", d.nom || "—");
+      if (d.siret) soc.appendChild(el("span", "sous", "SIRET " + d.siret));
+      tr.appendChild(soc);
+      var fi = el("td", "lib", d.fichier);
+      fi.appendChild(el("span", "sous", d.presentation === "formulaire" ? "formulaire (logiciel, EDI)" : "récapitulatif (impots.gouv.fr, EFI)"));
+      tr.appendChild(fi);
+      tr.appendChild(el("td", "droite", String(Object.keys(d.v).length)));
+      var a = C.analyser(d), ko = a.controles.filter(function (c) { return !c.ok; }).length;
+      tr.appendChild(el("td", ko ? "alerte" : "etat-ok", ko ? ko + " écart" + (ko > 1 ? "s" : "") : (d.neant ? "Néant" : "Cohérente")));
+      var act = el("td", "actions-ligne"), b = el("button", "btn ghost", "Retirer");
+      b.type = "button";
+      b.addEventListener("click", function () { decls.splice(i, 1); dessine(); });
+      act.appendChild(b);
+      tr.appendChild(act);
+      tb.appendChild(tr);
+    });
+  }
+
+  function dessineControles() {
+    var ul = $("controles");
+    ul.textContent = "";
+    $("videControles").hidden = !!decls.length;
+    var tri = decls.slice().sort(function (x, y) { return (x.periode ? x.periode.du.a * 10000 + x.periode.du.m * 100 : 0) - (y.periode ? y.periode.du.a * 10000 + y.periode.du.m * 100 : 0); });
+    tri.forEach(function (d) {
+      C.analyser(d).controles.forEach(function (c) {
+        var li = el("li", c.ok ? "" : "ko");
+        li.appendChild(el("span", "titre", C.libellePeriode(d.periode) + (d.nom ? " — " + d.nom : "")));
+        li.appendChild(document.createTextNode(c.texte));
+        ul.appendChild(li);
+      });
+    });
+  }
+
+  // ---------- Récapitulatif (colonnes du modèle) ----------
+  function dessineRecap() {
+    var r = C.recapitulatif(decls);
+    dernier = r;
+    var th = $("teteRecap"), tb = $("corpsRecap");
+    th.textContent = ""; tb.textContent = "";
+    // Deux lignes de titres, comme dans le modèle : groupe, puis colonne avec ses lignes de CA3.
+    var g = el("tr", "groupes"), t = el("tr");
+    g.appendChild(el("th", "", "Mois"));
+    t.appendChild(el("th", "", ""));
+    var groupes = [];
+    C.COLONNES.forEach(function (c) {
+      var dernierG = groupes[groupes.length - 1];
+      if (dernierG && dernierG.nom === c.groupe) dernierG.n++;
+      else groupes.push({ nom: c.groupe, n: 1 });
+    });
+    groupes.forEach(function (x, k) {
+      var h = el("th", "droite" + (k ? " sep" : ""), x.nom);
+      h.colSpan = x.n;
+      if (x.nom === "Assiette H.T.") h.style.textAlign = "center";
+      g.appendChild(h);
+    });
+    g.appendChild(el("th", "sep", "Observations"));
+    var formes = ["ca3", "ca12"].filter(function (n) { return decls.some(function (d) { return d.formulaire === n; }); });
+    if (!formes.length) formes = ["ca3"];
+    var groupePrec = null;
+    C.COLONNES.forEach(function (c) {
+      var h = el("th", "droite" + (c.groupe !== groupePrec ? " sep" : ""), c.titre);
+      groupePrec = c.groupe;
+      // Liste longue (« Autres taux ») : abrégée, complète au survol.
+      // Lignes du formulaire déposé (CA3 par défaut, les deux si CA3 et CA12 sont mêlées) ;
+      // liste longue abrégée, complète au survol.
+      var abrege = function (l) { return l.length > 5 ? l[0] + " à " + l[l.length - 1] : l.join("+"); };
+      var sous = c.total ? "B à I" : "l. " + formes.map(function (n) { return abrege(c[n]); }).join(" / ");
+      h.appendChild(el("span", "lignes", sous));
+      if (!c.total) h.title = "CA3 : lignes " + c.ca3.join(", ") + "\nCA12 : lignes " + c.ca12.join(", ");
+      t.appendChild(h);
+    });
+    t.appendChild(el("th", "sep", ""));
+    th.appendChild(g); th.appendChild(t);
+
+    function ligne(libelle, cols, classe, obs, alerteObs) {
+      var tr = el("tr", classe || "");
+      tr.appendChild(el("td", "lib", libelle));
+      var prec = null;
+      C.COLONNES.forEach(function (c) {
+        var v = cols[c.col];
+        // Zéros laissés vides sur les lignes des périodes, affichés sur les totaux.
+        tr.appendChild(el("td", "droite" + (c.groupe !== prec ? " sep" : ""), v === undefined || (!v && !classe) ? "" : eu(v)));
+        prec = c.groupe;
+      });
+      tr.appendChild(el("td", "obs sep" + (alerteObs ? " alerte" : ""), obs || ""));
+      tb.appendChild(tr);
+    }
+    r.lignes.forEach(function (l) {
+      if (l.vide) { ligne(l.libelle, {}, "vide", ""); return; }
+      ligne(l.libelle, l.cols, "", l.obs, l.obs === "À vérifier");
+    });
+    if (r.lignes.length) {
+      ligne("TOTAL", r.total, "total", "");
+      ligne("TVA", r.tva, "tva", "TVA théorique sur les assiettes");
+    } else {
+      // Tableau vide, aux 12 mois du modèle.
+      C.MOIS.forEach(function (m) { ligne(m, {}, "vide", ""); });
+    }
+    var al = $("alertesRecap");
+    al.textContent = "";
+    r.alertes.forEach(function (a) { al.appendChild(el("li", "", a)); });
+    // Contrôle de la ligne TVA : TVA théorique sur les assiettes et TVA déclarée sur les mêmes lignes.
+    if (r.lignes.length) {
+      var declaree = r.tvaDeclaree;
+      var theorique = r.tva.B + r.tva.C + r.tva.D + r.tva.E + r.tva.F;
+      if (Math.abs(declaree - theorique) > 100 * decls.length) al.appendChild(el("li", "", "TVA déclarée aux taux de 20, 10, 5,5, 2,1 et 8,5 % : " + eu(declaree) + " €, pour une TVA théorique sur les assiettes de " + eu(theorique) + " €."));
+    }
+    $("titreRecap").textContent = "05 — Récapitulatif déclarations CA3 / CA12" + (r.cadre ? " — " + r.cadre.annee + (r.cadre.pas === 3 ? ", trimestrielles" : ", mensuelles") : "");
+    $("copier").disabled = !decls.length;
+  }
+
+  function texteRecap() {
+    // Colonnes A à S, une ligne par période, sans titres : à coller en A7 de l'onglet CTRL.
+    return dernier.lignes.map(function (l) {
+      var cells = [l.libelle];
+      C.COLONNES.forEach(function (c) { cells.push(l.vide ? "" : brut(l.cols[c.col])); });
+      cells.push(l.obs || "");
+      return cells.join(TAB);
+    }).join("\n");
+  }
+  $("copier").addEventListener("click", function () {
+    if (!dernier || !dernier.lignes.length) return;
+    M.copierTexte(texteRecap(), dernier.lignes.length + " lignes copiées — à coller en A7 de l'onglet CTRL", M.tempsGagne(decls.length * 10));
+  });
+
+  // ---------- Détail : une colonne par ligne ----------
+  var dernierDetail = null;
+  function dessineDetail() {
+    var det = C.detail(decls);
+    dernierDetail = det;
+    var th = $("teteDetail"), tb = $("corpsDetail");
+    th.textContent = ""; tb.textContent = "";
+    $("videDetail").hidden = !!det.lignes.length;
+    $("copierDetail").disabled = !det.lignes.length;
+    if (!det.lignes.length) return;
+    var tr = el("tr");
+    tr.appendChild(el("th", "", "Date"));
+    det.colonnes.forEach(function (c) { var h = el("th", "droite", c.titre); h.title = c.libelle; tr.appendChild(h); });
+    th.appendChild(tr);
+    det.lignes.forEach(function (l) {
+      var r = el("tr");
+      var d = el("td", "", l.date || "—");
+      d.title = l.libelle;
+      r.appendChild(d);
+      det.colonnes.forEach(function (c) {
+        var td = el("td", "droite" + (l.calculees[c.cle] ? " calcule" : ""), eu(l.valeurs[c.cle]));
+        if (l.calculees[c.cle]) td.title = "Absente de la déclaration : recalculée";
+        r.appendChild(td);
+      });
+      tb.appendChild(r);
+    });
+  }
+  $("copierDetail").addEventListener("click", function () {
+    if (!dernierDetail) return;
+    var txt = ["Date" + TAB + dernierDetail.colonnes.map(function (c) { return c.titre; }).join(TAB)].concat(dernierDetail.lignes.map(function (l) {
+      return [l.date].concat(dernierDetail.colonnes.map(function (c) { return brut(l.valeurs[c.cle]); })).join(TAB);
+    })).join("\n");
+    var ok = function () { $("etatDetail").textContent = dernierDetail.lignes.length + " lignes copiées"; M.fete($("copierDetail")); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function () { $("etatDetail").textContent = "Copie impossible dans ce navigateur"; });
+  });
+
+  function dessine() {
+    $("etat").textContent = "";
+    $("etatDetail").textContent = "";
+    dessineDeclarations();
+    dessineControles();
+    dessineRecap();
+    dessineDetail();
+  }
+  window.declarationsCA3 = function () { return decls; };   // pour les contrôles
+
+  correspondance();
+  dessine();
+})();
+</script>
+</body>
+</html>

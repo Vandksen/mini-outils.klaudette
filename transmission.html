@@ -41,7 +41,24 @@ table.saisie-table td.lib { font-family: var(--sans); font-size: 14px; white-spa
 table.saisie-table th { padding-right: 8px; }
 table.saisie-table td.calcule { color: var(--muted); }
 table.saisie-table td.moy { color: var(--blue); font-weight: 600; text-align: right; }
-table.saisie-table tr.retraitement td { background: rgba(17, 54, 219, .04); }
+/* Retraitement de la rémunération : un bloc teinté, de la saisie (rémunérations) au résultat
+   (EBE et REX normatifs), avec l'écart mis en évidence entre les deux. */
+table.saisie-table tr.retraitement td { background: rgba(17, 54, 219, .045); }
+table.saisie-table tr.retraitement td:first-child { box-shadow: inset 3px 0 0 var(--blue); padding-left: 12px; }
+table.saisie-table tr.titre-groupe.titre-retraitement td { padding: 14px 12px 8px; background: rgba(17, 54, 219, .09); color: var(--blue); font-weight: 700; box-shadow: inset 3px 0 0 var(--blue); }
+table.saisie-table tr.titre-groupe.titre-retraitement td .aide-retraitement { display: block; margin-top: 4px; font-family: var(--sans); font-size: 12.5px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+table.saisie-table tr.sous td { padding-top: 1px; padding-bottom: 5px; font-size: 12px; }
+table.saisie-table tr.sous td.lib { padding-left: 26px; white-space: nowrap; font-size: 13px; color: var(--muted); }
+table.saisie-table tr.sous td.calcule, table.saisie-table tr.sous td.moy { font-size: 12px; }
+table.saisie-table td.lib .coef { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
+table.saisie-table td.lib .coef input { width: 62px; height: 26px; }
+table.saisie-table tr.ligne-ecart td { border-top: 1px dashed rgba(17, 54, 219, .35); padding-top: 7px; padding-bottom: 7px; font-weight: 600; }
+table.saisie-table tr.ligne-ecart td.positif { color: var(--blue); }
+table.saisie-table tr.ligne-ecart td.negatif { color: var(--rouge, #C0392B); }
+table.saisie-table tr.normatif td { font-weight: 700; color: var(--ink); }
+table.saisie-table tr.normatif td.calcule { color: var(--ink); }
+table.saisie-table tr.normatif + tr.normatif td { padding-bottom: 10px; }
+table.saisie-table tr.ligne-ecart + tr.normatif td { border-top: 1px solid var(--blue); }
 table.saisie-table tr.titre-groupe td { padding-top: 10px; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .entete-exercice { display: grid; gap: 4px; min-width: 112px; }
 /* Une société : un encadré clair dans le cadre « Sociétés détenues ». */
@@ -377,9 +394,15 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       { cle: "is", nom: "Impôt sur les bénéfices" }, { cle: "resultat", nom: "Résultat net" },
       { titre: "Bilan" },
       { cle: "cp", nom: "Capitaux propres" }, { cle: "treso", nom: "Trésorerie nette" }, { cle: "ac", nom: "Actif circulant" }, { cle: "dettes", nom: "Dettes" },
-      { titre: "Retraitement de la rémunération du dirigeant" },
-      { cle: "remReel", nom: "Rémunération réelle", retraitement: true }, { cle: "remNorm", nom: "Rémunération normative", retraitement: true },
-      { cle: "_ebeN", nom: "EBE normatif", calcule: true }, { cle: "_rexN", nom: "REX normatif", calcule: true }
+      { titre: "Retraitement de la rémunération du dirigeant", retraitement: true,
+        aide: "La rémunération réelle du dirigeant est remplacée par une rémunération normale pour sa fonction, charges comprises. L'écart est ajouté à l'EBE et au REX de chaque exercice." },
+      { cle: "remReel", nom: "Rémunération réelle", retraitement: true },
+      { cle: "_reelCh", nom: "Charges comprises", calcule: true, retraitement: true, sous: true, coef: "coefReel" },
+      { cle: "remNorm", nom: "Rémunération normative", retraitement: true },
+      { cle: "_normCh", nom: "Charges comprises", calcule: true, retraitement: true, sous: true, coef: "coefNorm" },
+      { cle: "_ecart", nom: "Écart ajouté à l'EBE et au REX", calcule: true, retraitement: true, ecart: true },
+      { cle: "_ebeN", nom: "EBE normatif", calcule: true, retraitement: true, normatif: true },
+      { cle: "_rexN", nom: "REX normatif", calcule: true, retraitement: true, normatif: true }
     ],
     immobiliere: [
       { titre: "Compte de résultat" },
@@ -527,9 +550,22 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     var tb = el("tbody");
     RUBRIQUES[s.type].forEach(function (r) {
       var ligne = el("tr");
-      if (r.titre) { ligne.className = "titre-groupe"; var td0 = el("td", "", r.titre); td0.colSpan = NB_EX + 2; ligne.appendChild(td0); tb.appendChild(ligne); return; }
-      if (r.retraitement || r.calcule) ligne.className = "retraitement";
-      ligne.appendChild(el("td", "lib", r.nom));
+      if (r.titre) {
+        ligne.className = "titre-groupe" + (r.retraitement ? " titre-retraitement" : "");
+        var td0 = el("td", "", r.titre); td0.colSpan = NB_EX + 2;
+        if (r.aide) td0.appendChild(el("span", "aide-retraitement", r.aide));
+        ligne.appendChild(td0); tb.appendChild(ligne); return;
+      }
+      ligne.className = [r.retraitement ? "retraitement" : "", r.sous ? "sous" : "", r.ecart ? "ligne-ecart" : "", r.normatif ? "normatif" : ""].join(" ").trim();
+      var lib = el("td", "lib", r.nom);
+      // Coefficient de charges dans le libellé de la ligne « Charges comprises » : il s'applique aux quatre exercices.
+      if (r.coef) {
+        var c = el("span", "coef");
+        c.appendChild(document.createTextNode("× "));
+        c.appendChild(saisie(r.coef, s[r.coef], "droite", "Coefficient de charges — " + (r.coef === "coefReel" ? "rémunération réelle" : "rémunération normative")));
+        lib.appendChild(c);
+      }
+      ligne.appendChild(lib);
       s.exercices.forEach(function (x, i) {
         var td = el("td", r.calcule ? "calcule droite" : "");
         if (r.calcule) td.setAttribute("data-sortie", r.cle + "." + i);
@@ -546,8 +582,6 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     // Paramètres et méthodes.
     var p = el("div", "parametres");
     if (s.type === "exploitation") {
-      champParam(p, s, "coefReel", "Charges sur rém. réelle", "coefficient");
-      champParam(p, s, "coefNorm", "Charges sur rém. normative", "coefficient");
       champParam(p, s, "mEbe", "Multiple de l'EBE");
       champParam(p, s, "mRex", "Multiple du REX");
       champParam(p, s, "mCa", "Multiple du CA");
@@ -697,12 +731,21 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     RUBRIQUES[s.type].forEach(function (rb) {
       if (!rb.cle) return;
       var vals;
+      var coefR = valeur(s.coefReel, 1), coefN = valeur(s.coefNorm, 1), avecRem = function (e) { return e.remReel !== null || e.remNorm !== null; };
       if (rb.cle === "_ebeN") vals = r.ebeNormatifs; else if (rb.cle === "_rexN") vals = r.rexNormatifs;
+      else if (rb.cle === "_reelCh") vals = ex.map(function (e) { return e.remReel === null ? null : e.remReel * coefR; });
+      else if (rb.cle === "_normCh") vals = ex.map(function (e) { return e.remNorm === null ? null : e.remNorm * coefN; });
+      else if (rb.cle === "_ecart") vals = ex.map(function (e, i) { return avecRem(e) ? r.ecarts[i] : null; });
       else vals = ex.map(function (e) { return e[rb.cle]; });
-      if (rb.calcule) vals.forEach(function (v, i) { sortie(bloc, rb.cle + "." + i, v === null ? "" : euros(v)); });
+      if (rb.calcule) vals.forEach(function (v, i) {
+        var cel = bloc.querySelector('[data-sortie="' + rb.cle + "." + i + '"]');
+        if (!cel) return;
+        cel.textContent = v === null ? "" : (rb.ecart && v > 0 ? "+" : "") + euros(v);
+        if (rb.ecart) { cel.classList.toggle("positif", v !== null && v > 0); cel.classList.toggle("negatif", v !== null && v < 0); }
+      });
       var m = T.moyennePonderee(vals, poids);
       var e = bloc.querySelector('[data-sortie="moy.' + rb.cle + '"]');
-      if (e) { e.textContent = m.valeur === null ? "—" : euros(m.valeur); e.title = m.exercices ? "Sur " + m.exercices + " exercice" + (m.exercices > 1 ? "s" : "") + ", pondérations " + nb(m.diviseur) : ""; }
+      if (e) { e.textContent = m.valeur === null ? "—" : (rb.ecart && m.valeur > 0 ? "+" : "") + euros(m.valeur); e.title = m.exercices ? "Sur " + m.exercices + " exercice" + (m.exercices > 1 ? "s" : "") + ", pondérations " + nb(m.diviseur) : ""; }
     });
     var nom = s.nom || "Société " + (k + 1);
     var carte = function (cle, montant, calcul) {

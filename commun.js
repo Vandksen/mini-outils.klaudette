@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.47.1";
+  var VERSION = "1.48.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -55,7 +55,11 @@ window.MiniOutils = (function () {
     { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", pro: true },
     { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul" }
   ];
-  var OUTILS = PRODUCTION.concat(REVISION);
+  // Catégorie « Taxes » du menu : calcul et déclaration des taxes annuelles.
+  var TAXES = [
+    { fichier: "tvs.html", nom: "Taxes véhicules (ex-TVS)", type: "document" }
+  ];
+  var OUTILS = PRODUCTION.concat(REVISION, TAXES);
   // Catégorie « Analyse » du menu : contrôles et revues à partir de données collées.
   // Pour y ajouter une page : une ligne ici, de la même forme que dans OUTILS.
   var ANALYSE = [
@@ -259,6 +263,10 @@ window.MiniOutils = (function () {
                ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
       rubrique("revision", "Outils de révision", REVISION.map(function (o, i) {
+        return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
+               ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
+      }).join(""), "outil") +
+      rubrique("taxes", "Taxes", TAXES.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
@@ -688,7 +696,7 @@ window.MiniOutils = (function () {
     if (!ecritures.length) return;
     var p = litPile();
     var page = location.pathname.split("/").pop();
-    var outil = PRODUCTION.concat(REVISION, ANALYSE, DASHBOARD).filter(function (o) { return o.fichier === page; })[0];
+    var outil = PRODUCTION.concat(REVISION, TAXES, ANALYSE, DASHBOARD).filter(function (o) { return o.fichier === page; })[0];
     p.lots.push({
       nom: outil ? outil.nom : document.title.split(" — ")[0],
       lignes: ecritures.map(function (e) {

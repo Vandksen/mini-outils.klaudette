@@ -272,7 +272,28 @@ window.MiniLecteur = (function () {
     if (p3) r.energie = { valeur: p3.valeur, ligne: p3.ligne, nom: ENERGIES[p3.valeur] || "" };
     var v7 = rubrique(L, "V.7", "(\\d{1,3})\\b");
     if (v7 && +v7.valeur <= 500) r.co2 = { valeur: String(+v7.valeur), ligne: v7.ligne };
-    r.reconnue = !!(r.co2 || r.genre || r.energie || (r.immat && r.b));
+    // Rubriques utiles aux taxes sur les véhicules de tourisme (ex-TVS) : catégorie européenne (J),
+    // carrosseries (J.2, J.3), réception (K), puissance administrative (P.6), places assises (S.1)
+    // et norme Euro (V.9).
+    var j = rubrique(L, "J", "([MNLOT][1-7][A-Z]?)\\b");
+    if (j) r.categorie = j;
+    var j2 = rubrique(L, "J.2", "([A-F][A-Z])\\b");
+    if (j2) r.carrosserieCE = j2;
+    var j3 = rubrique(L, "J.3", "([A-Z][A-Z .\\-]{0,18}?)" + FIN_RUBRIQUE);
+    if (j3) r.carrosserie = j3;
+    var k = rubrique(L, "K", "([eE]\\s?\\d{1,2}\\s?\\*[^\\s]{4,40}|[A-Z0-9*\\/]{5,40})");
+    if (k) r.reception = { valeur: k.valeur, ligne: k.ligne, europeenne: /^e\s?\d/i.test(k.valeur) };
+    var p6 = rubrique(L, "P.6", "(\\d{1,2})\\b");
+    if (p6 && +p6.valeur > 0) r.cv = { valeur: String(+p6.valeur), ligne: p6.ligne };
+    var s1 = rubrique(L, "S.1", "(\\d{1,2})\\b");
+    if (s1 && +s1.valeur > 0) r.places = { valeur: String(+s1.valeur), ligne: s1.ligne };
+    var v9 = rubrique(L, "V.9", "(.{2,80}?)" + FIN_RUBRIQUE);
+    var euro = /EURO\s?([1-6]|VI|V|IV|III|II|I)\b/i.exec(v9 ? v9.valeur : "");
+    if (v9) {
+      var romains = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 };
+      r.euro = { valeur: euro ? String(romains[euro[1].toUpperCase()] || +euro[1]) : "", texte: v9.valeur, ligne: v9.ligne };
+    }
+    r.reconnue = !!(r.co2 || r.genre || r.energie || r.cv || (r.immat && r.b));
     return r;
   }
 

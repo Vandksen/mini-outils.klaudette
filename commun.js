@@ -294,6 +294,8 @@ window.MiniOutils = (function () {
       ' title="Goodies"><span class="num">' + ICONE_GOODIES + '</span>' +
       '<span class="lib">Goodies</span></a>') +
       '<span class="entree-vide" id="menu-aucun" hidden>' + ICONE_FANTOME + 'Erreur 471, aucun outil trouvé</span>' +
+      // Sous les résultats d'une recherche : ce que la touche Entrée ouvre.
+      '<p class="astuce-entree" id="menu-entree" role="status" hidden></p>' +
       '</div>' +
       // Encart slogan vers l'accueil, au-dessus du trait qui sépare le bas du menu ;
       // inutile sur l'accueil lui-même, qui porte déjà ce bandeau.
@@ -368,6 +370,7 @@ window.MiniOutils = (function () {
           $("rubrique-" + b.getAttribute("data-cle")).hidden = !avant[b.getAttribute("data-cle")];
         });
         $("menu-aucun").hidden = true;
+        astuce();
         avant = null;
         return;
       }
@@ -393,6 +396,18 @@ window.MiniOutils = (function () {
         trouves += nombre;
       });
       $("menu-aucun").hidden = trouves > 0;
+      astuce();
+    };
+    // Note sous les résultats : la touche Entrée ouvre le premier, dont le nom est rappelé.
+    var astuce = function () {
+      var note = $("menu-entree"), premier = champ.value.trim() && nav.querySelector(".defile .entree:not([hidden])");
+      note.hidden = !premier;
+      note.textContent = "";
+      if (!premier) return;
+      var touche = document.createElement("kbd"), nom = document.createElement("strong");
+      touche.textContent = "Entrée ↵";
+      nom.textContent = (premier.querySelector(".lib") || premier).textContent.trim();
+      note.append("Appuyez sur ", touche, " pour ouvrir « ", nom, " », le premier résultat.");
     };
     // La croix crème au bout du champ n'apparaît que s'il y a du texte ; elle vide le champ
     // comme Échap et y laisse le curseur.

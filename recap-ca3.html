@@ -30,6 +30,12 @@
    il prend toute la largeur, sous la grille. */
 .pleine-largeur { margin-top: 32px; }
 #recap { min-width: 1180px; }
+/* Correspondance colonnes / lignes, dans la colonne étroite : les listes de lignes vont à la
+   ligne au lieu d'être coupées. */
+#tCorrespondance { table-layout: fixed; }
+#tCorrespondance th:nth-child(1) { width: 44%; }
+#tCorrespondance td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; line-height: 1.45; }
+#tCorrespondance td.compte { font-family: var(--sans); font-size: 14px; }
 #recap thead th { padding-right: 8px; white-space: nowrap; }
 #recap thead tr.groupes th { border-bottom: 0; padding-bottom: 0; color: var(--ink); }
 #recap thead th .lignes { display: block; margin-top: 2px; font-size: 10px; color: var(--blue); text-transform: none; letter-spacing: 0; }
@@ -92,10 +98,10 @@
 
         <section class="panel">
           <p class="eyebrow">02 — Lignes retenues dans le tableau</p>
-          <p class="aide-bloc">Chaque colonne du tableau additionne des lignes de la déclaration, rappelées sous son titre. Les totaux absents de la déclaration (CA3 : lignes 16, 23, TD ou 25, 27, 28, 32 ; CA12 : lignes 16, 19, 22, 26, 28 ou 29, 33, 54, 56) sont recalculés et affichés en bleu dans le détail.</p>
+          <p class="aide-bloc">Chaque colonne du tableau additionne des lignes de la déclaration, rappelées sous son titre. Les totaux absents de la déclaration (CA3 : lignes 16, 23, TD ou 25, 27, 28, 32 ; CA12 : lignes 16, 19, 22, 26, 28 ou 29, 33, 54, 56) sont recalculés et affichés en bleu dans le détail. Colonnes B à G : base hors taxe des lignes.</p>
           <div class="cadre-table">
-            <table>
-              <thead><tr><th>Colonne</th><th>Lignes de la CA3</th><th>Lignes de la CA12</th></tr></thead>
+            <table id="tCorrespondance">
+              <thead><tr><th>Colonne</th><th>CA3</th><th>CA12</th></tr></thead>
               <tbody id="correspondance"></tbody>
             </table>
           </div>
@@ -210,8 +216,8 @@
     C.COLONNES.forEach(function (c) {
       var tr = el("tr");
       tr.appendChild(el("td", "compte", c.col + " — " + c.groupe.replace(/ à$| de$/, "") + " " + c.titre));
-      tr.appendChild(el("td", "", c.total ? "B à I" : c.ca3.join(" + ") + (c.f === "base" ? " (base HT)" : "")));
-      tr.appendChild(el("td", "", c.total ? "B à I" : c.ca12.join(" + ") + (c.f === "base" ? " (base HT)" : "")));
+      tr.appendChild(el("td", "", c.total ? "B à I" : c.ca3.join(" + ")));
+      tr.appendChild(el("td", "", c.total ? "B à I" : c.ca12.join(" + ")));
       tb.appendChild(tr);
     });
   }

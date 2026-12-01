@@ -123,5 +123,61 @@ var retourne = T.lireBalance(balance.replace(/\t(-?)(\d+)/g, function (m, s, d) 
 verifie("Balance au sens inverse : retournée", retourne.retourne, true);
 verifie("Balance au sens inverse : même CA", T.agregats(retourne.comptes, "n").ca, 110000);
 
+// --- 4. Liasse fiscale (lignes telles que les rend la lecture d'un PDF : deux espaces entre les cases) ---
+var normal = [
+  "BILAN – ACTIF  DGFiP N° 2050-SD 2026", "Exercice N clos le  31/12/2025",
+  "BJ 500 000  BK 120 000  380 000  400 000",
+  "Participations  CS 300 000  CT  300 000  300 000",
+  "TOTAL (III) CJ 400 000  CK 10 000  390 000  360 000",
+  "Disponibilités  CF 150 000  CG  150 000  120 000",
+  "TOTAL GÉNÉRAL (I à VI)  CO 900 000  1A 130 000  770 000  760 000",
+  "TOTAL (I)  DL 470 000  430 000", "TOTAL (IV)  EC 300 000  330 000", "(5) Dont concours bancaires courants  EH 5 000  0",
+  "TOTAL GENERAL (I à V)  EE 770 000  760 000",
+  "Chiffres d'affaires nets *  FJ  FK  FL 700 000  650 000", "Reprises sur amortissements  FP 3 000  2 000", "Autres produits (1) (11)  FQ 1 000  500",
+  "Salaires et traitements *  FY 200 000  190 000", "Cotisations sociales (10)  FZ 80 000  76 000", "- dotations aux amortissements * (14)  GA 30 000  28 000",
+  "Autres charges (12)  GE 2 000  1 500", "1 – RÉSULTAT D'EXPLOITATION (I – II)  GG 150 000  140 000", "2 – RÉSULTAT FINANCIER (V – VI)  GV -5 000  -6 000",
+  "3 – RÉSULTAT COURANT AVANT IMPÔTS  GW 145 000  134 000", "4 – RÉSULTAT EXCEPTIONNEL (VII – VIII)  HI 1 000  0", "Impôts sur les bénéfices * (X)  HK 36 000  33 000",
+  "5 – BÉNÉFICE OU PERTE  HN 110 000  101 000"
+];
+var ln = T.lireLiasse(normal);
+verifie("Liasse 2050 : régime reconnu", ln.formulaire, "normal");
+verifie("Liasse 2050 : cases attendues toutes trouvées", ln.manquants.length, 0);
+verifie("Liasse 2050 : chiffre d'affaires N (FL)", ln.n.ca, 700000);
+verifie("Liasse 2050 : chiffre d'affaires N-1", ln.p.ca, 650000);
+verifie("Liasse 2050 : frais de personnel (FY + FZ)", ln.n.personnel, 280000);
+verifie("Liasse 2050 : EBE = GG + GA − FP − FQ + GE", ln.n.ebe, 178000);
+verifie("Liasse 2050 : résultat financier négatif", ln.n.rf, -5000);
+verifie("Liasse 2050 : capitaux propres (DL)", ln.n.cp, 470000);
+verifie("Liasse 2050 : actif circulant net (CJ − CK)", ln.n.ac, 390000);
+verifie("Liasse 2050 : actif circulant net N-1", ln.p.ac, 360000);
+verifie("Liasse 2050 : disponibilités sans dépréciation, net = brut", ln.n.tresoActif, 150000);
+verifie("Liasse 2050 : trésorerie nette (CF − EH)", ln.n.treso, 145000);
+verifie("Liasse 2050 : participations sans dépréciation", ln.n.participations, 300000);
+verifie("Liasse 2050 : actif = passif", ln.desequilibre, false);
+verifie("Liasse 2050 : date de clôture", ln.dates[0], "31/12/2025");
+var simplifie = [
+  "BILAN SIMPLIFIÉ  DGFiP N° 2033-A-SD 2026",
+  "ACTIF IMMOBILISÉ  Total I (5) 044 480 000  048 60 000  420 000  430 000",
+  "Total II  096 30 000  098  30 000  26 000", "Disponibilités  084 25 000  086  25 000  20 000",
+  "Total général (I + II)  110 510 000  112 60 000  450 000  456 000",
+  "Total I 142 150 000  140 000", "Total III 176 300 000  316 000", "Total général ( I + II + III )  180 450 000  456 000",
+  "Ventes de marchandises *  209  210 12 000  10 000", "Services *  217  218 40 000  38 000",
+  "Rémunérations du personnel *  250 9 000  8 000", "Cotisations sociales  252 3 000  2 500",
+  "1 – RÉSULTAT D'EXPLOITATION (I – II)  270 28 000  26 000",
+  "Produits financiers (III)  280 0  Charges financières (V) 294 8 000",
+  "2 – BÉNÉFICES OU PERTES  310 20 000  17 000"
+];
+var ls = T.lireLiasse(simplifie);
+verifie("Liasse 2033 : régime reconnu", ls.formulaire, "simplifie");
+verifie("Liasse 2033 : CA = 210 + 218 (209 « dont export » vide)", ls.n.ca, 52000);
+verifie("Liasse 2033 : immobilisations brutes (044) après un renvoi « (5) »", ls.n.aib, 480000);
+verifie("Liasse 2033 : actif circulant net sans dépréciation", ls.n.ac, 30000);
+verifie("Liasse 2033 : dettes (176), « 300 000 » n'est pas la case 300", ls.n.dettes, 300000);
+verifie("Liasse 2033 : capitaux propres (142)", ls.n.cp, 150000);
+verifie("Liasse 2033 : personnel (250 + 252)", ls.n.personnel, 12000);
+verifie("Liasse 2033 : résultat financier (280 − 294)", ls.n.rf, -8000);
+verifie("Liasse 2033 : résultat N-1", ls.p.resultat, 17000);
+verifie("Liasse 2033 : total actif 112 lu malgré le montant qui précède", ls.n.bilan, 450000);
+
 console.log(echecs ? "\n" + echecs + " contrôle(s) en échec." : "\nTous les contrôles passent.");
 process.exit(echecs ? 1 : 0);

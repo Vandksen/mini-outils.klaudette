@@ -302,13 +302,158 @@
     return r;
   }
 
+  // ---------- Lecture d'une liasse fiscale ----------
+  // Codes des cases relevés sur les formulaires DGFiP 2026 : 2050-SD à 2053-SD (régime réel
+  // normal) et 2033-A-SD, 2033-B-SD (régime simplifié). Le texte vient d'un PDF (lu ligne à
+  // ligne, deux espaces entre deux cases) ou d'un collage. Sur une ligne, chaque code de case
+  // est suivi des montants de ses colonnes, jusqu'au code suivant :
+  //   - bilan actif : code du brut, brut ; code des amortissements, amortissements, net N, net N-1 ;
+  //   - bilan passif et compte de résultat : code, montant N, montant N-1.
+  // Les montants lus sont montrés dans l'aperçu avec leur ligne : ils se vérifient avant l'import.
+  var LIASSE = {
+    normal: {
+      nom: "Régime réel normal (2050 à 2053)",
+      codes: /^(?:[A-H][A-Z]|1A)$/,
+      // Paires de l'actif : code du brut -> code des amortissements.
+      actif: { BJ: "BK", CJ: "CK", CF: "CG", CD: "CE", CS: "CT", CO: "1A" },
+      voisines: {},
+      rubriques: {
+        ca: [["+", "FL"]],
+        personnel: [["+", "FY"], ["+", "FZ"]],
+        // EBE recalculé : résultat d'exploitation + dotations − reprises et transferts − autres produits + autres charges.
+        ebe: [["+", "GG"], ["+", "GA"], ["+", "GB"], ["+", "GC"], ["+", "GD"], ["-", "FP"], ["-", "FQ"], ["+", "GE"]],
+        rex: [["+", "GG"]], rf: [["+", "GV"]], rcai: [["+", "GW"]], rexc: [["+", "HI"]], is: [["+", "HK"]], resultat: [["+", "HN"]],
+        cp: [["+", "DL"]], dettes: [["+", "EC"]],
+        treso: [["+", "net:CF"], ["+", "net:CD"], ["-", "EH"]],
+        ac: [["+", "net:CJ"]], aib: [["+", "brut:BJ"]], ain: [["+", "net:BJ"]], participations: [["+", "net:CS"]],
+        tresoActif: [["+", "net:CF"], ["+", "net:CD"]], bilan: [["+", "net:CO"]], passif: [["+", "EE"]]
+      },
+      requis: ["FL", "GG", "HN", "DL"]
+    },
+    simplifie: {
+      nom: "Régime simplifié (2033-A et 2033-B)",
+      codes: /^\d{3}$/,
+      actif: { "044": "048", "096": "098", "084": "086", "080": "082", "110": "112" },
+      // Cases voisines sur une même ligne, hors actif (« dont export » puis total).
+      voisines: { "209": "210" },
+      rubriques: {
+        ca: [["+", "210"], ["+", "214"], ["+", "218"]],
+        personnel: [["+", "250"], ["+", "252"]],
+        ebe: [["+", "270"], ["+", "254"], ["+", "256"], ["-", "230"], ["+", "262"]],
+        rex: [["+", "270"]], rf: [["+", "280"], ["-", "294"]], rcai: [["+", "270"], ["+", "280"], ["-", "294"]],
+        rexc: [["+", "290"], ["-", "300"]], is: [["+", "306"]], resultat: [["+", "310"]],
+        cp: [["+", "142"]], dettes: [["+", "176"]],
+        treso: [["+", "net:084"], ["+", "net:080"]],
+        ac: [["+", "net:096"]], aib: [["+", "brut:044"]], ain: [["+", "net:044"]],
+        tresoActif: [["+", "net:084"], ["+", "net:080"]], bilan: [["+", "net:110"]], passif: [["+", "180"]]
+      },
+      requis: ["270", "310", "142"]
+    }
+  };
+  function codesDe(spec) {
+    var l = {};
+    Object.keys(spec.rubriques).forEach(function (k) { spec.rubriques[k].forEach(function (t) { l[t[1].replace(/^(net|brut):/, "")] = true; }); });
+    [spec.actif, spec.voisines].forEach(function (m) { Object.keys(m).forEach(function (k) { l[k] = true; l[m[k]] = true; }); });
+    return l;
+  }
+  // Une ligne -> cases : [{ code, montants: [..] }]. Les colonnes sont séparées par deux espaces
+  // ou une tabulation ; dans une colonne, les mots faits de chiffres forment un seul montant
+  // (« 1 234 567 »). Un code de case peut être collé à son libellé ou à son montant (« FL 700 000 »).
+  // Un code numérique (2033) placé en tête de colonne après des montants n'est un code que s'il est
+  // la case des amortissements de la case en cours : sinon c'est un montant.
+  function casesLigne(ligne, connus, paires) {
+    var cases = [], courante = null, chiffre = /^\(?-?[\d.,]+\)?-?$/;
+    String(ligne).split(/\t| {2,}/).forEach(function (morceau) {
+      var mots = morceau.trim().split(/[  ]+/).filter(Boolean), i = 0;
+      while (i < mots.length) {
+        var w = mots[i], numerique = /^\d+$/.test(w), code = false;
+        if (connus[w]) {
+          if (!numerique) code = true;
+          else if (i > 0 && !chiffre.test(mots[i - 1])) code = true;          // juste après un libellé
+          else if (courante && paires[courante.code] === w) code = true;      // case voisine sur la même ligne
+          else code = !courante;                                              // sinon, après une case : un montant
+        }
+        if (code) { courante = { code: w, montants: [] }; cases.push(courante); i++; continue; }
+        if (chiffre.test(w)) {
+          var j = i, morceaux = [];
+          // Un montant continue tant que le mot suivant est un groupe de trois chiffres (« 480 000 »).
+          do { morceaux.push(mots[j]); j++; } while (j < mots.length && !/\)$/.test(mots[j - 1]) && /^\d{3}(?:[.,]\d+)?\)?-?$/.test(mots[j]));
+          var v = montant(morceaux.join(""));
+          if (courante && !isNaN(v)) courante.montants.push(v);
+          i = j;
+          continue;
+        }
+        courante = null;   // libellé : la case précédente est close
+        i++;
+      }
+    });
+    return cases;
+  }
+  function lireLiasse(lignes) {
+    if (typeof lignes === "string") lignes = lignes.split(/\r?\n/);
+    var texte = lignes.join("\n");
+    var essais = ["normal", "simplifie"].map(function (cle) {
+      var spec = LIASSE[cle], connus = codesDe(spec), trouves = {};
+      lignes.forEach(function (ligne, i) {
+        casesLigne(ligne, connus, Object.assign({}, spec.actif, spec.voisines)).forEach(function (c) {
+          if (c.montants.length && !trouves[c.code]) trouves[c.code] = { montants: c.montants, ligne: i, texte: ligne };
+        });
+      });
+      var requis = spec.requis.filter(function (c) { return trouves[c]; }).length;
+      return { cle: cle, spec: spec, trouves: trouves, score: requis * 10 + Object.keys(trouves).length };
+    });
+    if (/2033-[AB]/.test(texte)) essais[1].score += 100;
+    if (/205[0-3]/.test(texte)) essais[0].score += 100;
+    var e = essais[0].score >= essais[1].score ? essais[0] : essais[1], spec = e.spec, t = e.trouves;
+    var amortDe = {};
+    Object.keys(spec.actif).forEach(function (b) { amortDe[spec.actif[b]] = b; });
+    // Valeur d'une case pour la colonne N (0) ou N-1 (1).
+    function valeur(ref, col) {
+      var genre = /^(net|brut):/.test(ref) ? ref.split(":")[0] : "simple", code = ref.replace(/^(net|brut):/, "");
+      if (genre === "simple") { var c = t[code]; return c && c.montants.length > col ? c.montants[col] : null; }
+      var brut = t[code] ? t[code].montants[0] : null, a = t[spec.actif[code]];
+      var am = a ? a.montants : [];
+      if (genre === "brut") return col === 0 ? brut : null;
+      // Après le code des amortissements : amortissements, net N, net N-1. Sans amortissement,
+      // la case est vide : net N, net N-1 (le net N est alors égal au brut).
+      var sansAmort = am.length && am.length < 3 && brut !== null && am[0] === brut;
+      if (sansAmort) return am.length > col ? am[col] : null;
+      if (col === 0) return am.length >= 2 ? am[1] : (brut !== null ? brut - (am[0] || 0) : null);
+      return am.length >= 3 ? am[2] : null;
+    }
+    function colonne(col) {
+      var r = {}, detail = {};
+      Object.keys(spec.rubriques).forEach(function (k) {
+        var total = 0, un = false, sources = [];
+        spec.rubriques[k].forEach(function (terme) {
+          var v = valeur(terme[1], col);
+          if (v === null) return;
+          un = true; total += terme[0] === "-" ? -v : v;
+          sources.push(terme[0] + terme[1].replace(/^(net|brut):/, ""));
+        });
+        r[k] = un ? total : null;
+        detail[k] = sources.join(" ").replace(/^\+/, "");
+      });
+      r.autresImmo = r.ain !== null ? r.ain - (r.participations || 0) : null;
+      r.comptesCourants = [];
+      return { valeurs: r, codes: detail };
+    }
+    var n = colonne(0), p = colonne(1);
+    var aN1 = Object.keys(p.valeurs).some(function (k) { return k !== "comptesCourants" && nombre(p.valeurs[k]); });
+    var manquants = spec.requis.filter(function (c) { return !t[c]; });
+    var desequilibre = nombre(n.valeurs.bilan) && nombre(n.valeurs.passif) && Math.abs(n.valeurs.bilan - n.valeurs.passif) > 1;
+    return { formulaire: e.cle, nom: spec.nom, cases: t, nbCases: Object.keys(t).length, n: n.valeurs, p: aN1 ? p.valeurs : null,
+             codes: n.codes, manquants: manquants, desequilibre: desequilibre, dates: (texte.match(/\d{2}\/\d{2}\/\d{4}/g) || []).slice(0, 2) };
+  }
+
   var api = {
     BAREME_LIGNE_DIRECTE: BAREME_LIGNE_DIRECTE, ABATTEMENT_ENFANT: ABATTEMENT_ENFANT, RAPPEL_FISCAL_ANS: RAPPEL_FISCAL_ANS,
     BAREME_EMOLUMENTS_DONATION: BAREME_EMOLUMENTS_DONATION, TVA: TVA, NUE_PROPRIETE: NUE_PROPRIETE, TAUX_DUTREIL: TAUX_DUTREIL,
     AGE_REDUCTION_790: AGE_REDUCTION_790,
     lit: lit, arrondi: arrondi, moyennePonderee: moyennePonderee, parTranches: parTranches, tauxNuePropriete: tauxNuePropriete,
     valoriseExploitation: valoriseExploitation, valoriseImmobiliere: valoriseImmobiliere, valoriseHolding: valoriseHolding,
-    donation: donation, emoluments: emoluments, lireBalance: lireBalance, agregats: agregats, montant: montant
+    donation: donation, emoluments: emoluments, lireBalance: lireBalance, agregats: agregats, montant: montant,
+    LIASSE: LIASSE, lireLiasse: lireLiasse
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.MoteurTransmission = api;

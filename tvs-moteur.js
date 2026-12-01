@@ -136,6 +136,8 @@
     }
     return res;
   }
+  // Montant en centimes arrondi à l'euro le plus proche (0,50 € compte pour 1).
+  function arrondiEuro(c) { return Math.floor((c + 50) / 100) * 100; }
   function somme(l) { return l.reduce(function (t, x) { return t + x.montant; }, 0); }
 
   // ---------- Qualification du véhicule ----------
@@ -314,11 +316,16 @@
     // (CIBS art. L. 421-107). Quand le tarif change en cours d'année, chaque tarif compte pour ses
     // jours d'affectation (art. L. 421-108). Pour un véhicule de salarié, le résultat est multiplié
     // par le coefficient des kilomètres remboursés (art. L. 421-110 ; fiche 2858-FC-SD, colonne N).
-    r.taxeCO2 = 0; r.taxePolluants = 0;
+    // Chaque taxe de chaque véhicule est arrondie à l'euro le plus proche, 0,50 € comptant pour 1
+    // (CIBS art. L. 131-1 ; BOI-AIS-MOB-10-30-10 § 150) ; le montant exact reste en mémoire pour
+    // le détail du calcul.
+    r.taxeCO2 = 0; r.taxePolluants = 0; r.exactCO2 = 0; r.exactPolluants = 0;
     if (!r.blocage) {
       var coef = r.salarie ? r.coefficient / 100 : 1;
-      r.taxeCO2 = Math.round(co2.tarif * 100 * r.jours / r.joursAnnee * coef);
-      r.taxePolluants = Math.round(pol.periodes.reduce(function (t, p) { return t + p.tarif * 100 * p.jours; }, 0) / r.joursAnnee * coef);
+      r.exactCO2 = Math.round(co2.tarif * 100 * r.jours / r.joursAnnee * coef);
+      r.exactPolluants = Math.round(pol.periodes.reduce(function (t, p) { return t + p.tarif * 100 * p.jours; }, 0) / r.joursAnnee * coef);
+      r.taxeCO2 = arrondiEuro(r.exactCO2);
+      r.taxePolluants = arrondiEuro(r.exactPolluants);
       if (r.exoneration) { r.exonereCO2 = r.taxeCO2; r.exonerePolluants = r.taxePolluants; r.taxeCO2 = 0; r.taxePolluants = 0; }
       if (!r.salarie && !r.exoneration && v.detention === "location" && r.jours > 0 && r.jours <= 30)
         r.alertes.push("Location de " + r.jours + " jours dans l'année : si la location ne dépasse pas un mois civil ou 30 jours consécutifs, choisissez l'exonération « Location de courte durée ».");
@@ -329,9 +336,9 @@
   }
 
   // ---------- Parc ----------
-  // Additionne les véhicules calculés, applique l'abattement de 15 000 € aux véhicules des
-  // salariés, et arrondit chaque taxe à l'euro le plus proche pour la déclaration (notice
-  // 2857-FC-NOT-SD, « Arrondis fiscaux » : montant total de la taxe à payer ; 0,50 € compte pour 1).
+  // Additionne les véhicules calculés (montants déjà arrondis à l'euro) et applique l'abattement
+  // de 15 000 € aux véhicules des salariés. L'arrondi final des totaux ne change alors plus rien ;
+  // il est gardé pour la déclaration (notice 2857-FC-NOT-SD, « Arrondis fiscaux »).
   function parc(resultats) {
     var t = { co2: 0, polluants: 0, salaries: 0, abattement: 0 };
     resultats.forEach(function (r) {
@@ -354,7 +361,7 @@
   var api = { BAREMES: BAREMES, TARIFS_CO2: TARIFS_CO2, TRANCHES_PA: TRANCHES_PA, ANNEES: ANNEES, E85: E85, SALARIE: SALARIE,
               ENERGIES: ENERGIES, EXONERATIONS: EXONERATIONS, famille: famille, jour: jour, joursAnnee: joursAnnee,
               detailCO2: detailCO2, detailPA: detailPA, soumis: soumis, methode: methode, categorie: categorie,
-              calcule: calcule, parc: parc };
+              calcule: calcule, parc: parc, arrondiEuro: arrondiEuro };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.MoteurTVS = api;
 })(typeof window !== "undefined" ? window : this);

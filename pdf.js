@@ -188,7 +188,8 @@
       },
       // Image PNG indexée, coin haut gauche en (x, y), étirée sur l × h points. img : { largeur,
       // hauteur (en pixels), bits, couleurs, palette (hexadécimal RVB), donnees (base64 des
-      // données PNG compressées, morceaux IDAT mis bout à bout) }, voir scripts/pdf-annexe-bofip.py.
+      // données PNG compressées, morceaux IDAT mis bout à bout) }, voir scripts/pdf-annexe-bofip.py ;
+      // ou image JPEG : { largeur, hauteur, jpeg (base64 du fichier JPEG) }, voir MiniLecteur.apercu.
       image: function (x, y, l, h, img) {
         images.push(img);
         contenu.push("q " + nombre(l) + " 0 0 " + nombre(h) + " " + nombre(x) + " " + nombre(HAUTEUR - y - h) + " cm /Im" + images.length + " Do Q");
@@ -225,6 +226,13 @@
                     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
         objets = objets.concat(annotations);
         images.forEach(function (im) {
+          if (im.jpeg) {
+            // Photo ou page rendue en JPEG : le PDF lit directement le fichier JPEG (DCTDecode).
+            var jpeg = atob(im.jpeg);
+            objets.push("<< /Type /XObject /Subtype /Image /Width " + im.largeur + " /Height " + im.hauteur +
+                        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n" + jpeg + "\nendstream");
+            return;
+          }
           var flux = atob(im.donnees);   // octets compressés, un caractère par octet
           objets.push("<< /Type /XObject /Subtype /Image /Width " + im.largeur + " /Height " + im.hauteur +
                       " /ColorSpace [/Indexed /DeviceRGB " + (im.couleurs - 1) + " <" + im.palette + ">] /BitsPerComponent " + im.bits +

@@ -437,7 +437,7 @@
     ["e85", "Superéthanol E85", "Pour un véhicule qui fonctionne au superéthanol E85, les émissions de CO₂ retenues sont réduites de 40 %, sauf si elles dépassent 250 g/km ; au barème de la puissance administrative, la puissance retenue est réduite de 2 CV, sauf si elle dépasse 12 CV (CIBS, art. L. 421-125). Codes énergie concernés (P.3) : FE, FG, FN, FL, FH, FR, FQ, FM et FP.", "Les grammes retenus après abattement sont arrondis au gramme le plus proche."],
     ["salarie", "Véhicule du salarié ou du dirigeant", "Quand l'entreprise rembourse les frais du véhicule personnel d'un salarié ou d'un dirigeant (indemnités kilométriques), elle est redevable des taxes. La proportion d'affectation (jours de prise en charge dans l'année) est multipliée par un coefficient selon les kilomètres remboursés dans l'année : 0 % jusqu'à 15 000 km, 25 % de 15 001 à 25 000 km, 50 % de 25 001 à 35 000 km, 75 % de 35 001 à 45 000 km, 100 % au-delà. Un abattement de 15 000 € s'applique ensuite au montant total des deux taxes dû pour ces seuls véhicules ; il ne réduit pas la taxe des véhicules de l'entreprise.", "En pratique, l'abattement de 15 000 € annule la taxe dans la plupart des entreprises."],
     ["dirigeant", "Véhicule affecté à un dirigeant ou un cadre", "Information demandée par la fiche d'aide au calcul : elle n'a pas d'effet sur le montant des taxes, mais signale un probable avantage en nature à évaluer (outil « Avantage en nature »)."],
-    ["declaration", "Déclaration et paiement", "Régime réel normal de TVA : annexe 3310-A de la déclaration CA3 déposée en janvier N+1 (au titre de décembre ou du 4e trimestre). Régime simplifié : déclaration annuelle CA12 (formulaire 3517-S) déposée au plus tard le 2e jour ouvré suivant le 1er mai N+1 pour un exercice civil. Entreprise non redevable de la TVA : annexe 3310-A seule, déposée en janvier N+1. La taxe est payée avec la déclaration.", "Les deux taxes sont déclarées sur deux lignes distinctes, chacune arrondie à l'euro le plus proche : lignes 117 (CO₂, case 4323) et 118 (polluants, case 4313) de l'annexe 3310-A ; lignes 70B et 70C (mêmes cases) de la CA12 (3517-S). Sous la ligne CO₂ se portent aussi les nombres de véhicules par barème et de véhicules exonérés."],
+    ["declaration", "Déclaration et paiement", "Régime réel normal de TVA : annexe 3310-A de la déclaration CA3 déposée en janvier N+1 (au titre de décembre ou du 4e trimestre). Régime simplifié : déclaration annuelle CA12 (formulaire 3517-S) déposée au plus tard le 2e jour ouvré suivant le 1er mai N+1 pour un exercice civil. Entreprise non redevable de la TVA : annexe 3310-A seule, déposée en janvier N+1. La taxe est payée avec la déclaration.", "Les deux taxes sont déclarées sur deux lignes distinctes. Chaque taxe de chaque véhicule est arrondie à l'euro le plus proche (CIBS, art. L. 131-1), si bien que les totaux sont en euros entiers : lignes 117 (CO₂, case 4323) et 118 (polluants, case 4313) de l'annexe 3310-A ; lignes 70B et 70C (mêmes cases) de la CA12 (3517-S). Sous la ligne CO₂ se portent aussi les nombres de véhicules par barème et de véhicules exonérés."],
     ["fiche", "Fiche d'aide au calcul (2857-FC-SD)", "Tableau, véhicule par véhicule, des éléments du calcul : immatriculation, dates, barème, émissions, jours d'affectation, tarifs. Il n'est pas déposé : il se conserve pour le présenter en cas de contrôle. Le justificatif PDF de cette page en reprend le contenu."],
     ["arrondi", "Arrondi", "Les montants sont calculés au centime véhicule par véhicule, puis chaque taxe est arrondie à l'euro le plus proche sur la déclaration."],
     ["ecriture", "Écriture comptable", "La taxe de l'année N est payée en N+1 : à la clôture, elle est une charge à payer. Débit 635140 (taxes sur les véhicules), crédit 448600 (État, charges fiscales à payer).", "Dans une société à l'impôt sur les sociétés, ces taxes ne sont pas déductibles : elles sont réintégrées sur le tableau 2058-A."]
@@ -649,6 +649,10 @@
   }
   function nom(c) { return [c.immat, [c.marque, c.modele].filter(Boolean).join(" ")].filter(Boolean).join(" — ") || "Véhicule sans immatriculation"; }
   function euros(c) { return M.affiche(c) + " €"; }
+  // Montant en centimes déjà arrondi à l'euro (taxe d'un véhicule, totaux du parc) : sans centimes.
+  function eurosArrondis(c) { return eurosEntiers(c / 100); }
+  function sansCentimes(c) { return M.affiche(c).replace(/,00$/, ""); }   // texte de la note et du PDF
+  function nombreArrondi(c) { return eurosArrondis(c).slice(0, -2); }
   function eurosEntiers(e) { return e.toLocaleString("fr-FR").replace(/ /g, " ") + " €"; }
   function dateCourte(d) { return M.deux(d.j) + "/" + M.deux(d.m); }
   var NOMS_METHODE = { wltp: "WLTP", nedc: "NEDC", pa: "Puissance administrative" };
@@ -756,9 +760,14 @@
     $("titreLu").textContent = "04 — Données lues sur la carte grise" + (lu ? " « " + lu.nom + " »" : "");
   }
   var occupe = false, lecture = null;
+  // Image de la carte grise chargée pour le véhicule de la fiche, jointe en dernière page du
+  // justificatif. Elle suit le véhicule dans le parc, sans être enregistrée avec le dossier.
+  var apercuFiche = null;
   function traite(fichier) {
     if (!fichier || occupe) return;
     occupe = true;
+    apercuFiche = null;
+    L.apercu(fichier).then(function (a) { apercuFiche = a; calcule(); }, function () { apercuFiche = null; });
     $("depot").classList.add("occupe");
     lecture = L.lireDocument(fichier, {
       etat: function (e) { $("etatLecture").textContent = e; },
@@ -831,7 +840,12 @@
     }
     ligneDetail(corps, "Proportion d'affectation", r.jours + " / " + r.joursAnnee + " jours", r.intervalles && r.intervalles.length ? periodesTexte(r) : "");
     if (r.salarie) ligneDetail(corps, "Coefficient des kilomètres remboursés", r.coefficient + " %", (r.km || 0).toLocaleString("fr-FR") + " km remboursés dans l'année. Il multiplie la proportion d'affectation.");
-    if (!r.blocage) ligneDetail(corps, "Taxe CO₂ due", euros(r.taxeCO2), r.exoneration ? "Montant avant exonération : " + euros(r.exonereCO2) + "." : "", "debut");
+    if (!r.blocage) {
+      var exactCO2 = r.exactCO2;   // montant avant exonération éventuelle
+      var calculCO2 = eurosEntiers(co2.tarif) + " × " + r.jours + " j / " + r.joursAnnee + " j" + (r.salarie ? " × " + r.coefficient + " %" : "") + " = " + euros(exactCO2) +
+        ", arrondi à l'euro : " + eurosArrondis(r.exoneration ? r.exonereCO2 : r.taxeCO2) + "." + (r.exoneration ? " Montant exonéré : rien à payer." : "");
+      ligneDetail(corps, "Taxe CO₂ due", eurosArrondis(r.taxeCO2), calculCO2, "debut");
+    }
 
     ligneDetail(corps, "Taxe sur les polluants atmosphériques", "", "", "titre");
     ligneDetail(corps, "Catégorie", r.categorie.cle ? NOMS_CATEGORIE[r.categorie.cle] : "—", r.categorie.pourquoi);
@@ -847,11 +861,12 @@
       // puis le coefficient des kilomètres pour un véhicule de salarié.
       var termes = r.polluants.periodes.filter(function (p) { return p.jours > 0; }).map(function (p) { return eurosEntiers(p.tarif) + " × " + p.jours + " j"; });
       var calculPol = termes.length ? (termes.length > 1 ? "(" + termes.join(" + ") + ")" : termes[0]) + " / " + r.joursAnnee + " j" +
-        (r.salarie ? " × " + r.coefficient + " %" : "") + " = " + euros(r.exoneration ? r.exonerePolluants : r.taxePolluants) + "." : "Aucun jour d'affectation dans l'année.";
+        (r.salarie ? " × " + r.coefficient + " %" : "") + " = " + euros(r.exactPolluants) +
+        ", arrondi à l'euro : " + eurosArrondis(r.exoneration ? r.exonerePolluants : r.taxePolluants) + "." : "Aucun jour d'affectation dans l'année.";
       if (r.exoneration) calculPol += " Montant exonéré : rien à payer.";
-      ligneDetail(corps, "Taxe polluants due", euros(r.taxePolluants), calculPol, "debut");
+      ligneDetail(corps, "Taxe polluants due", eurosArrondis(r.taxePolluants), calculPol, "debut");
     }
-    if (!r.blocage) ligneDetail(corps, "Total du véhicule", euros(r.total), r.salarie ? "Avant l'abattement de 15 000 € des véhicules des salariés, appliqué au parc." : "", "debut");
+    if (!r.blocage) ligneDetail(corps, "Total du véhicule", eurosArrondis(r.total), r.salarie ? "Avant l'abattement de 15 000 € des véhicules des salariés, appliqué au parc." : "", "debut");
   }
   function periodesTexte(r) {
     return "Périodes retenues : " + r.intervalles.map(function (x) {
@@ -896,8 +911,8 @@
     $("ajouter").textContent = edition >= 0 ? "Enregistrer les modifications" : "Ajouter au parc";
 
     // Parc : les véhicules ajoutés, ou à défaut le véhicule de la fiche.
-    var liste = parc.length ? parc.map(function (p) { var x = vehicule(p.champs, annee); var rr = T.calcule(x.v); if (x.erreurs.length) rr.blocage = rr.blocage || "Date ou nombre non reconnu."; return { champs: p.champs, r: rr }; })
-                            : [{ champs: c, r: r, fiche: true }];
+    var liste = parc.length ? parc.map(function (p) { var x = vehicule(p.champs, annee); var rr = T.calcule(x.v); if (x.erreurs.length) rr.blocage = rr.blocage || "Date ou nombre non reconnu."; return { champs: p.champs, r: rr, apercu: p.apercu }; })
+                            : [{ champs: c, r: r, fiche: true, apercu: apercuFiche }];
     if (!parc.length) alertes.push("Le parc est vide : la déclaration reprend le véhicule de la fiche. « Ajouter au parc » pour en déclarer plusieurs.");
     else if (edition < 0 && (c.immat || c.co2 || c.cv) && !parc.some(function (p) { return p.champs.immat === c.immat; }))
       alertes.push("Le véhicule de la fiche (" + nom(c) + ") n'est pas encore dans le parc : il n'est pas compté.");
@@ -911,13 +926,13 @@
       tr.appendChild(a);
       tr.appendChild(el("td", "", x.methode && x.methode.cle ? NOMS_METHODE[x.methode.cle] + (x.co2 && x.co2.retenu !== null ? " — " + x.co2.retenu + " " + x.co2.unite : "") : "—"));
       tr.appendChild(el("td", "droite", x.salarie ? "coef. " + x.coefficient + " %" : x.jours + " j"));
-      tr.appendChild(el("td", "droite", x.blocage ? "—" : M.affiche(x.taxeCO2)));
-      tr.appendChild(el("td", "droite", x.blocage ? "—" : M.affiche(x.taxePolluants)));
+      tr.appendChild(el("td", "droite", x.blocage ? "—" : nombreArrondi(x.taxeCO2)));
+      tr.appendChild(el("td", "droite", x.blocage ? "—" : nombreArrondi(x.taxePolluants)));
       var act = el("td", "actions-ligne");
       if (!p.fiche) {
         var m = el("button", "btn ghost", "Modifier"), s = el("button", "btn ghost", "Retirer");
         m.type = s.type = "button";
-        m.addEventListener("click", function () { edition = k; poseFiche(parc[k].champs); calcule(); $("fiche").scrollIntoView({ behavior: "smooth" }); });
+        m.addEventListener("click", function () { edition = k; apercuFiche = parc[k].apercu || null; poseFiche(parc[k].champs); calcule(); $("fiche").scrollIntoView({ behavior: "smooth" }); });
         s.addEventListener("click", function () {
           M.confirmer("Retirer le véhicule ?", nom(parc[k].champs) + " sera retiré du parc.", "Retirer", function () {
             parc.splice(k, 1);
@@ -938,8 +953,8 @@
         var tr = el("tr", l[3] || "");
         var a = el("td", "", l[0]); a.colSpan = 3;
         tr.appendChild(a);
-        tr.appendChild(el("td", "droite", M.affiche(l[1])));
-        tr.appendChild(el("td", "droite", M.affiche(l[2])));
+        tr.appendChild(el("td", "droite", nombreArrondi(l[1])));
+        tr.appendChild(el("td", "droite", nombreArrondi(l[2])));
         tr.appendChild(el("td"));
         corps.appendChild(tr);
       });
@@ -989,16 +1004,16 @@
         if (x.exoneration) { phrases.push(s + x.exoneration.replace(/ :.*$/, "") + ", exonéré des deux taxes."); return; }
         var prop = x.jours + " jours / " + x.joursAnnee + " jours" + (x.salarie ? " x coefficient de " + x.coefficient + " % pour " + (x.km || 0) + " km remboursés" : "");
         s += "barème " + NOMS_METHODE[x.methode.cle] + " (" + x.co2.retenu + " " + x.co2.unite + "), tarif annuel " + M.affiche(x.co2.tarif * 100) + " Euros x " + prop +
-             " = " + M.affiche(x.taxeCO2) + " Euros de taxe CO2 ; " + NOMS_CATEGORIE[x.categorie.cle] + " pour la taxe polluants" +
+             " = " + M.affiche(x.exactCO2) + " Euros, soit " + sansCentimes(x.taxeCO2) + " Euros de taxe CO2 arrondie à l'euro ; " + NOMS_CATEGORIE[x.categorie.cle] + " pour la taxe polluants" +
              (x.polluants.periodes.length > 1 ? " (" + x.polluants.periodes.filter(function (pp) { return pp.jours > 0; }).map(function (pp) { return M.affiche(pp.tarif * 100) + " Euros x " + pp.jours + " jours"; }).join(" + ") + ") / " + x.joursAnnee + " jours" +
                                                 (x.salarie ? " x coefficient de " + x.coefficient + " %" : "")
                                               : ", tarif " + M.affiche(x.polluants.periodes[0].tarif * 100) + " Euros x " + prop) +
-             " = " + M.affiche(x.taxePolluants) + " Euros.";
+             " = " + M.affiche(x.exactPolluants) + " Euros, soit " + sansCentimes(x.taxePolluants) + " Euros arrondis à l'euro.";
         phrases.push(s);
       });
-      if (t.abattement) phrases.push("Abattement de 15 000 Euros sur les véhicules des salariés : " + M.affiche(t.abattement) + " Euros.");
-      phrases.push("Montants déclarés, arrondis à l'euro : taxe CO2 " + M.affiche(t.co2Declare) + " Euros, taxe polluants " + M.affiche(t.polluantsDeclare) + " Euros, soit " +
-                   M.affiche(t.total) + " Euros, " + DECL[regime].charAt(0).toLowerCase() + DECL[regime].slice(1, -1) + ".");
+      if (t.abattement) phrases.push("Abattement de 15 000 Euros sur les véhicules des salariés : " + sansCentimes(t.abattement) + " Euros.");
+      phrases.push("Montants déclarés : taxe CO2 " + sansCentimes(t.co2Declare) + " Euros, taxe polluants " + sansCentimes(t.polluantsDeclare) + " Euros, soit " +
+                   sansCentimes(t.total) + " Euros, " + DECL[regime].charAt(0).toLowerCase() + DECL[regime].slice(1, -1) + ".");
       if (t.total) phrases.push("Charge à payer au 31/12/" + annee + " portée au débit du compte " + cptCharge + " par le crédit du compte " + cptEtat + ".");
       note = phrases.join("\n");
       dernier = { annee: annee, dossier: $("dossier").value.trim(), regime: regime, decl: DECL[regime], liste: valides, t: t, ecritures: ecritures };
@@ -1026,17 +1041,17 @@
   // ---------- Parc : ajout, modification, nouveau véhicule ----------
   $("ajouter").addEventListener("click", function () {
     var c = litFiche();
-    if (edition >= 0 && parc[edition]) parc[edition] = { champs: c };
-    else { parc.push({ champs: c }); edition = parc.length - 1; }
+    if (edition >= 0 && parc[edition]) parc[edition] = { champs: c, apercu: apercuFiche };
+    else { parc.push({ champs: c, apercu: apercuFiche }); edition = parc.length - 1; }
     calcule();
   });
-  $("nouveau").addEventListener("click", function () { edition = -1; poseFiche({}); calcule(); $("immat").focus(); });
+  $("nouveau").addEventListener("click", function () { edition = -1; apercuFiche = null; poseFiche({}); calcule(); $("immat").focus(); });
   // Le parc est gardé avec le dossier enregistré.
   M.etatDossier({
-    lit: function () { return { parc: parc }; },
+    lit: function () { return { parc: parc.map(function (p) { return { champs: p.champs }; }) }; },
     ecrit: function (e) { parc = e && e.parc ? e.parc : []; edition = -1; calcule(); }
   });
-  document.addEventListener("mini-outils-reinitialise", function () { parc = []; edition = -1; lu = null; $("etatLecture").textContent = ""; afficheLu(); });
+  document.addEventListener("mini-outils-reinitialise", function () { parc = []; edition = -1; lu = null; apercuFiche = null; $("etatLecture").textContent = ""; afficheLu(); });
 
   // ---------- Note et justificatif ----------
   $("copierNote").addEventListener("click", function () {
@@ -1057,10 +1072,10 @@
       d.liste.map(function (p) {
         var x = p.r;
         return [nom(p.champs), x.exoneration ? "Exonéré" : NOMS_METHODE[x.methode.cle] + " " + x.co2.retenu + " " + x.co2.unite,
-                x.salarie ? x.coefficient + " %" : x.jours + " j", M.affiche(x.taxeCO2), M.affiche(x.taxePolluants)];
-      }).concat(d.t.abattement ? [["Abattement 15 000 € (salariés)", "", "", "", "- " + M.affiche(d.t.abattement)]] : [])
-        .concat([Object.assign(["À déclarer, arrondi à l'euro", "", "", M.affiche(d.t.co2Declare), M.affiche(d.t.polluantsDeclare)], { gras: true })]));
-    f.total("Total à payer", M.affiche(d.t.total) + " €");
+                x.salarie ? x.coefficient + " %" : x.jours + " j", sansCentimes(x.taxeCO2), sansCentimes(x.taxePolluants)];
+      }).concat(d.t.abattement ? [["Abattement 15 000 € (salariés)", "", "", "", "- " + sansCentimes(d.t.abattement)]] : [])
+        .concat([Object.assign(["À déclarer, arrondi à l'euro", "", "", sansCentimes(d.t.co2Declare), sansCentimes(d.t.polluantsDeclare)], { gras: true })]));
+    f.total("Total à payer", sansCentimes(d.t.total) + " €");
     d.liste.forEach(function (p) {
       var x = p.r, ch = p.champs;
       f.section(nom(ch));
@@ -1072,16 +1087,16 @@
       f.ligne("Barème CO2", NOMS_METHODE[x.methode.cle] + " — " + x.co2.assiette + " " + x.co2.unite + (x.co2.abattementE85 ? " (retenu " + x.co2.retenu + " après E85)" : ""));
       f.ligne("Tarif annuel CO2", eurosEntiers(x.co2.tarif));
       f.ligne(x.salarie ? "Coefficient (km remboursés)" : "Jours d'affectation", x.salarie ? x.coefficient + " % (" + (x.km || 0) + " km)" : x.jours + " / " + x.joursAnnee);
-      f.ligne("Taxe CO2", euros(x.taxeCO2), { gras: true });
+      f.ligne("Taxe CO2", euros(x.exactCO2) + ", arrondie à " + sansCentimes(x.taxeCO2) + " €", { gras: true });
       f.ligne("Catégorie polluants", NOMS_CATEGORIE[x.categorie.cle]);
       f.ligne("Tarif polluants", x.polluants.periodes.map(function (pp) { return eurosEntiers(pp.tarif) + (x.polluants.periodes.length > 1 ? " (" + pp.jours + " j)" : ""); }).join(" puis "));
-      f.ligne("Taxe polluants", euros(x.taxePolluants), { gras: true });
+      f.ligne("Taxe polluants", euros(x.exactPolluants) + ", arrondie à " + sansCentimes(x.taxePolluants) + " €", { gras: true });
     });
     f.texte("Taxe CO2 : tarif annuel lu sur le barème WLTP ou NEDC (tarif marginal par gramme de CO2) ou sur le barème de la puissance administrative " +
             "(tarif marginal par cheval fiscal), multiplié par la proportion d'affectation (jours d'affectation / jours de l'année). Taxe polluants : " +
             "tarif fixe selon la catégorie (E, 1 ou véhicules les plus polluants), au prorata des jours d'affectation ; en 2026, tarifs relevés au 1er mars. " +
             "Véhicules personnels des salariés : proportion d'affectation multipliée par un coefficient selon les kilomètres remboursés, puis abattement de 15 000 € " +
-            "sur le total des deux taxes de ces seuls véhicules. Chaque taxe est arrondie à l'euro pour la déclaration. " +
+            "sur le total des deux taxes de ces seuls véhicules. Chaque taxe de chaque véhicule est arrondie à l'euro le plus proche, 0,50 € comptant pour 1 (CIBS, art. L. 131-1 ; BOI-AIS-MOB-10-30-10 § 150). " +
             "Code des impositions sur les biens et services, art. L. 421-93 et suivants ; BOFiP BOI-AIS-MOB-10-30-20, dont les pages qui portent les barèmes sont jointes en annexe." +
             (d.annee >= 2026 ? " Les tarifs de la taxe polluants qui y figurent (100 € et 500 €) sont ceux en vigueur jusqu'au 28 février 2026 : ils sont portés à 130 € et 650 € " +
                                "à compter du 1er mars 2026, puis à 160 € et 800 € en 2027 (CIBS, art. L. 421-135)." : ""));
@@ -1090,6 +1105,8 @@
     // tarifs de la taxe polluants, jointes en dernières pages.
     var pages = window.MiniPdfAnnexes && window.MiniPdfAnnexes.bofipTVS;
     if (pages) pages.forEach(function (page) { f.annexe(page.titre.replace(/^BOFiP /, "extrait du BOFiP "), page); });
+    // Cartes grises chargées, une page par véhicule, en dernier.
+    d.liste.forEach(function (p) { if (p.apercu) f.annexe("carte grise — " + nom(p.champs), p.apercu); });
     return f;
   }
   $("pdf").addEventListener("click", function () {

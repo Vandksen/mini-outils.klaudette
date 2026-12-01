@@ -44,12 +44,12 @@ verifie("Essence 2022, 120 g/km, année 2026 entière : barème WLTP", r.methode
 verifie("… taxe CO2 383,00 €", r.taxeCO2, 38300);
 verifie("… catégorie polluants 1", r.categorie.cle, "1");
 // 100 € x 59 / 365 + 130 € x 306 / 365 = 125,15 €.
-verifie("… taxe polluants 2026 : 125,15 € (tarif relevé au 1er mars)", r.taxePolluants, 12515);
+verifie("… taxe polluants 2026 : 125,15 € (tarif relevé au 1er mars) (montant exact)", r.exactPolluants, 12515);
 r = T.calcule(vp({ energie: "GO", periodes: [{ debut: { a: 2026, m: 7, j: 1 }, fin: { a: 2026, m: 12, j: 31 } }] }));
 verifie("Gazole, 184 jours en 2026 : catégorie la plus polluante", r.categorie.cle, "autre");
 verifie("… 184 jours", r.jours, 184);
-verifie("… taxe CO2 = 383 x 184 / 365", r.taxeCO2, Math.round(38300 * 184 / 365));
-verifie("… taxe polluants = 650 x 184 / 365", r.taxePolluants, Math.round(65000 * 184 / 365));
+verifie("… taxe CO2 = 383 x 184 / 365 (montant exact)", r.exactCO2, Math.round(38300 * 184 / 365));
+verifie("… taxe polluants = 650 x 184 / 365 (montant exact)", r.exactPolluants, Math.round(65000 * 184 / 365));
 r = T.calcule(vp({ b: { a: 2018, m: 3, j: 1 }, co2: 100 }));
 verifie("Première immatriculation 2018 : barème NEDC", r.methode.cle, "nedc");
 r = T.calcule(vp({ b: { a: 2003, m: 3, j: 1 }, energie: "ES" }));
@@ -80,11 +80,11 @@ verifie("Périodes qui se chevauchent : 212 jours comptés une fois", r.jours, 2
 function wltp100(o) { return vp(Object.assign({ b: { a: 2024, m: 3, j: 1 }, co2: 100, energie: "ES" }, o)); }
 r = T.calcule(wltp100({ annee: 2025, periodes: [{ debut: { a: 2025, m: 1, j: 1 }, fin: { a: 2025, m: 12, j: 6 } }] }));
 verifie("BOFiP ex. 2 — 2025, 340 jours sur 365 (25 jours de fourrière)", r.jours, 340);
-verifie("BOFiP ex. 2 — 2025 : 193 x 340 / 365 = 179,78 €", r.taxeCO2, 17978);
+verifie("BOFiP ex. 2 — 2025 : 193 x 340 / 365 = 179,78 € (montant exact)", r.exactCO2, 17978);
 r = T.calcule(wltp100({ periodes: [{ debut: { a: 2026, m: 1, j: 1 }, fin: { a: 2026, m: 3, j: 31 } }] }));
-verifie("BOFiP ex. 2 — 2026, entreprise A, 90 jours : 213 x 90 / 365 = 52,52 €", r.taxeCO2, 5252);
+verifie("BOFiP ex. 2 — 2026, entreprise A, 90 jours : 213 x 90 / 365 = 52,52 € (montant exact)", r.exactCO2, 5252);
 r = T.calcule(wltp100({ periodes: [{ debut: { a: 2026, m: 4, j: 1 }, fin: { a: 2026, m: 12, j: 31 } }] }));
-verifie("BOFiP ex. 2 — 2026, entreprise B, 275 jours : 213 x 275 / 365 = 160,48 €", r.taxeCO2, 16048);
+verifie("BOFiP ex. 2 — 2026, entreprise B, 275 jours : 213 x 275 / 365 = 160,48 € (montant exact)", r.exactCO2, 16048);
 r = T.calcule(wltp100({ annee: 2027 }));
 verifie("BOFiP ex. 2 — 2027, année entière : 232 € (avant la moitié exonérée de l'exemple)", r.taxeCO2, 23200);
 // § 290 : catégorie 1, véhicule d'un salarié, 30 000 km remboursés -> coefficient 50 % ; 100 € x 50 %
@@ -111,6 +111,14 @@ verifie("… tarif 2026 : 12 000 €", r.co2.tarif, 12000);
 r = T.calcule(vp({ energie: "FE", b: { a: 2003, m: 1, j: 1 }, cv: 13 }));
 verifie("E85, 13 CV (plus de 12 CV) : pas d'abattement", r.co2.retenu, 13);
 
+// --- Arrondi de chaque taxe de chaque véhicule à l'euro (CIBS art. L. 131-1 ; BOI-AIS-MOB-10-30-10 § 150) ---
+r = T.calcule(wltp100({ annee: 2025, periodes: [{ debut: { a: 2025, m: 1, j: 1 }, fin: { a: 2025, m: 12, j: 6 } }] }));
+verifie("BOFiP ex. 2 — 2025 : 179,78 € arrondi à 180 €", r.taxeCO2, 18000);
+r = T.calcule(vp());
+verifie("Taxe polluants 2026 : 125,15 € arrondi à 125 €", r.taxePolluants, 12500);
+verifie("0,50 € compte pour 1 : 125,50 € donne 126 €", T.arrondiEuro(12550), 12600);
+verifie("0,49 € est négligé : 125,49 € donne 125 €", T.arrondiEuro(12549), 12500);
+
 // --- Champs nécessaires au calcul non renseignés ---
 r = T.calcule(vp({ co2: "" }));
 verifie("CO2 vide (barème WLTP) : champ manquant co2", r.manquants.join(","), "co2");
@@ -124,10 +132,10 @@ verifie("Électrique sans CO2 renseigné : rien ne manque, taxe nulle", r.manqua
 // --- Véhicules de salariés ---
 r = T.calcule(vp({ detention: "salarie", km: 20000 }));
 verifie("Salarié, 20 000 km remboursés : coefficient 25 %", r.coefficient, 25);
-verifie("… taxe CO2 = 383 x 25 %", r.taxeCO2, 9575);
+verifie("… taxe CO2 = 383 x 25 % (montant exact)", r.exactCO2, 9575);
 r2 = T.calcule(vp({ detention: "salarie", km: 30000, periodes: [{ debut: { a: 2026, m: 7, j: 1 }, fin: { a: 2026, m: 12, j: 31 } }] }));
-verifie("Salarié pris en charge 184 jours, 30 000 km : 383 x 184 / 365 x 50 % (BOI-AIS-MOB-10-30-10 § 260)", r2.taxeCO2, Math.round(38300 * 184 / 365 * 0.5));
-verifie("… taxe polluants 2026, catégorie 1 : 130 x 184 / 365 x 50 %", r2.taxePolluants, Math.round(13000 * 184 / 365 * 0.5));
+verifie("Salarié pris en charge 184 jours, 30 000 km : 383 x 184 / 365 x 50 % (BOI-AIS-MOB-10-30-10 § 260) (montant exact)", r2.exactCO2, Math.round(38300 * 184 / 365 * 0.5));
+verifie("… taxe polluants 2026, catégorie 1 : 130 x 184 / 365 x 50 % (montant exact)", r2.exactPolluants, Math.round(13000 * 184 / 365 * 0.5));
 var t = T.parc([r, T.calcule(vp())]);
 verifie("Parc : abattement de 15 000 € absorbe la part du salarié", t.abattement, r.total);
 verifie("Parc : taxe CO2 déclarée arrondie à l'euro", t.co2Declare, 38300);

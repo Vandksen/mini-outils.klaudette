@@ -242,7 +242,7 @@
           <p class="eyebrow" id="titreLu">04 — Données lues sur la carte grise</p>
           <div class="cadre-table lecteur-resultat" id="cadreLu" hidden>
             <table>
-              <thead><tr><th>Rubrique</th><th>Valeur lue</th><th>Lu dans le document</th></tr></thead>
+              <thead><tr><th>Rubrique</th><th>Valeur lue</th></tr></thead>
               <tbody id="lu"></tbody>
             </table>
           </div>
@@ -632,7 +632,6 @@
       a.appendChild(document.createTextNode(" " + (EXPLICATIONS[x[0]] ? EXPLICATIONS[x[0]][1].split(" — ")[1] : "")));
       tr.appendChild(a);
       tr.appendChild(el("td", "", x[1]));
-      tr.appendChild(el("td", "lu-extrait", L.extrait(x[2] || "")));
       corps.appendChild(tr);
     });
     $("cadreLu").hidden = !l.length;

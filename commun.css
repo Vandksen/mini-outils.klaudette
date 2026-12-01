@@ -133,7 +133,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .astuce-entree { margin: 14px 12px 4px; padding: 10px 12px; border: 1px dashed rgba(248, 243, 230, .35); border-radius: 8px;
                  font-size: 12px; line-height: 1.5; color: var(--on-blue-muted); }
 .astuce-entree strong { font-weight: 500; color: var(--on-blue); }
-.astuce-entree kbd { display: inline-block; padding: 0 5px; border: 1px solid rgba(248, 243, 230, .6); border-bottom-width: 2px; border-radius: 4px;
+.astuce-entree kbd { display: inline-block; padding: 0 5px; border: 1px solid rgba(248, 243, 230, .6); border-radius: 4px;
                      font-family: var(--mono); font-size: 11px; color: var(--on-blue); white-space: nowrap; }
 @media (max-width: 820px) { .astuce-entree { display: none; } }   /* écran tactile : pas de touche Entrée à montrer */
 /* Recherche sans résultat : fantôme crème centré au-dessus du message. */

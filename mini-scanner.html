@@ -40,7 +40,7 @@
   <div class="conteneur">
     <p class="eyebrow">Lecture de la carte grise — PDF, scan ou photo</p>
     <h1>Mini-<em>scanner.</em></h1>
-    <p class="lead"><strong>But de la page :</strong> ne plus retaper la carte grise. Déposez-la : la page en lit les rubriques utiles, puis remplit « Plafond véhicule » ou « Avantage en nature ».</p>
+    <p class="lead"><strong>But de la page :</strong> ne plus retaper la carte grise. Déposez-la : la page en lit les rubriques utiles, puis remplit « Plafond véhicule », « Taxes véhicules de tourisme » ou « Avantage en nature ».</p>
     <p class="lead">Déposez le fichier, vérifiez les valeurs lues, puis ouvrez l'outil prérempli. Le document est lu dans votre navigateur : il n'est envoyé nulle part.</p>
 
     <div class="grille">
@@ -149,6 +149,23 @@
         // Les cartes grises établies depuis le 1er mars 2020 portent un CO2 mesuré en WLTP.
         c.push({ id: "norme", valeur: jb >= L.jour({ a: 2020, m: 3, j: 1 }) ? "wltp" : "autre", libelle: "mesure WLTP ou NEDC" });
       }
+      return c;
+    } },
+    { page: "tvs.html", nom: "Taxes véhicules de tourisme", champs: function (d) {
+      var c = [];
+      if (d.immat) c.push({ id: "immat", valeur: d.immat.valeur, libelle: "immatriculation" });
+      if (d.marque) c.push({ id: "marque", valeur: d.marque.valeur, libelle: "marque" });
+      if (d.modele) c.push({ id: "modele", valeur: d.modele.valeur, libelle: "modèle" });
+      if (d.b) c.push({ id: "b", valeur: d.b.valeur, libelle: "première immatriculation" });
+      if (d.categorie) { var cat = d.categorie.valeur.slice(0, 2).toUpperCase(); c.push({ id: "categorie", valeur: cat === "M1" || cat === "N1" ? cat : "autre", libelle: "catégorie" }); }
+      if (d.genre) c.push({ id: "genre", valeur: d.genre.valeur, libelle: "genre" });
+      if (d.carrosserie) c.push({ id: "carrosserie", valeur: d.carrosserie.valeur, libelle: "carrosserie" });
+      if (d.places) c.push({ id: "places", valeur: d.places.valeur, libelle: "places assises" });
+      if (d.energie) c.push({ id: "energie", valeur: d.energie.valeur, libelle: "énergie" });
+      if (d.co2) c.push({ id: "co2", valeur: d.co2.valeur, libelle: "CO₂" });
+      if (d.cv) c.push({ id: "cv", valeur: d.cv.valeur, libelle: "puissance fiscale" });
+      if (d.euro && d.euro.valeur) c.push({ id: "euro", valeur: +d.euro.valeur <= 3 ? "3" : d.euro.valeur, libelle: "norme Euro" });
+      if (d.reception) c.push({ id: "reception", valeur: d.reception.europeenne, libelle: "réception européenne" });
       return c;
     } },
     { page: "avantage-nature.html", nom: "Avantage en nature", champs: function (d) {

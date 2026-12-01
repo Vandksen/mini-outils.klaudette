@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<!-- Outil retiré du site (hors menu, accueil et sitemap) : utilisable en local, sans compte PRO. -->
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1136DB">
 <meta name="description" content="Valorise une holding et ses filiales (société d'exploitation, sociétés immobilières), puis chiffre sa transmission par donation : Dutreil, démembrement, rappel fiscal, réduction de l'article 790 et émoluments du notaire au barème.">
@@ -59,6 +61,22 @@ table.saisie-table tr.normatif td { font-weight: 700; color: var(--ink); }
 table.saisie-table tr.normatif td.calcule { color: var(--ink); }
 table.saisie-table tr.normatif + tr.normatif td { padding-bottom: 10px; }
 table.saisie-table tr.ligne-ecart + tr.normatif td { border-top: 1px solid var(--blue); }
+/* Retraitements repliables : le titre ouvre ou ferme le bloc, « Vider » efface ses montants. */
+table.saisie-table tr.accordeon td { padding: 6px 12px; }
+/* Un trait entre deux retraitements (et avant le résultat normatif). */
+table.saisie-table tr.retraitement + tr.titre-retraitement td,
+table.saisie-table tr.titre-retraitement + tr.titre-retraitement td { border-top: 1px solid rgba(17, 54, 219, .3); }
+.tete-accordeon { display: flex; align-items: center; gap: 12px; }
+.bouton-accordeon { display: inline-flex; align-items: center; gap: 8px; flex: 1; min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
+  font: inherit; font-weight: 700; letter-spacing: inherit; text-transform: inherit; color: var(--blue); }
+.bouton-accordeon .chevron { display: inline-block; width: 12px; font-size: 16px; line-height: 1; transition: transform .15s; }
+.bouton-accordeon[aria-expanded="true"] .chevron { transform: rotate(90deg); }
+.bouton-accordeon .etat-accordeon { font-weight: 400; color: var(--muted); }
+.bouton-accordeon:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+.resume-accordeon { font-family: var(--mono); font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--blue); white-space: nowrap; }
+table.saisie-table .btn.ghost.vider { height: 26px; padding: 0 10px; font-size: 12px; text-transform: none; letter-spacing: 0; }
+table.saisie-table tr.accordeon td .aide-retraitement { margin: 2px 0 4px 20px; }
+table.saisie-table tr.ligne-ecart.suite td { border-top: 0; padding-top: 0; }
 table.saisie-table tr.titre-groupe td { padding-top: 10px; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .entete-exercice { display: grid; gap: 4px; min-width: 112px; }
 /* Une société : un encadré clair dans le cadre « Sociétés détenues ». */
@@ -297,14 +315,6 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
 
     </div>
     </div>
-    <div class="verrou-pro" hidden>
-      <div class="panel carte-compte">
-        <span class="logo-compte" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor"><path id="traceLogo"/></svg></span>
-        <p class="eyebrow">Outil PRO</p>
-        <p class="titre-verrou"></p>
-        <a class="btn" href="connexion.html">Se connecter</a>
-      </div>
-    </div>
     </div>
   </div>
 </main>
@@ -399,13 +409,40 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       { cle: "is", nom: "Impôt sur les bénéfices" }, { cle: "resultat", nom: "Résultat net" },
       { titre: "Bilan" },
       { cle: "cp", nom: "Capitaux propres" }, { cle: "treso", nom: "Trésorerie nette" }, { cle: "ac", nom: "Actif circulant" }, { cle: "dettes", nom: "Dettes" },
-      { titre: "Retraitement de la rémunération du dirigeant", retraitement: true,
+      { titre: "Retraitement de la rémunération du dirigeant", retraitement: true, groupe: "rem",
         aide: "La rémunération réelle du dirigeant est remplacée par une rémunération normale pour sa fonction, charges comprises. L'écart est ajouté à l'EBE et au REX de chaque exercice." },
-      { cle: "remReel", nom: "Rémunération réelle", retraitement: true },
-      { cle: "_reelCh", nom: "Charges comprises", calcule: true, retraitement: true, sous: true, coef: "coefReel" },
-      { cle: "remNorm", nom: "Rémunération normative", retraitement: true },
-      { cle: "_normCh", nom: "Charges comprises", calcule: true, retraitement: true, sous: true, coef: "coefNorm" },
-      { cle: "_ecart", nom: "Écart ajouté à l'EBE et au REX", calcule: true, retraitement: true, ecart: true },
+      { cle: "remReel", nom: "Rémunération réelle", retraitement: true, groupe: "rem" },
+      { cle: "_reelCh", nom: "Charges comprises", calcule: true, retraitement: true, groupe: "rem", sous: true, coef: "coefReel" },
+      { cle: "remNorm", nom: "Rémunération normative", retraitement: true, groupe: "rem" },
+      { cle: "_normCh", nom: "Charges comprises", calcule: true, retraitement: true, groupe: "rem", sous: true, coef: "coefNorm" },
+      { cle: "_ecart", nom: "Écart ajouté à l'EBE et au REX", calcule: true, retraitement: true, groupe: "rem", ecart: true },
+      { titre: "Retraitement du loyer", retraitement: true, groupe: "loyer",
+        aide: "Le loyer payé pour les locaux, souvent à une SCI du dirigeant, est remplacé par le loyer de marché. L'écart est ajouté à l'EBE et au REX : positif si le loyer payé est trop haut, négatif s'il est trop bas." },
+      { cle: "loyerReel", nom: "Loyer payé", retraitement: true, groupe: "loyer" },
+      { cle: "loyerMarche", nom: "Loyer de marché", retraitement: true, groupe: "loyer" },
+      { cle: "_ecartLoyer", nom: "Écart ajouté à l'EBE et au REX", calcule: true, retraitement: true, groupe: "loyer", ecart: true },
+      { titre: "Retraitement du crédit-bail", retraitement: true, groupe: "cb",
+        aide: "Les biens en crédit-bail sont traités comme s'ils avaient été achetés. Les redevances sont ajoutées à l'EBE. Au REX, elles sont remplacées par l'amortissement que la société aurait pratiqué." },
+      { cle: "cbRedev", nom: "Redevances de crédit-bail", retraitement: true, groupe: "cb" },
+      { cle: "cbAmort", nom: "Amortissement théorique des biens", retraitement: true, groupe: "cb" },
+      { cle: "_cbEbe", nom: "Ajouté à l'EBE", calcule: true, retraitement: true, groupe: "cb", ecart: true },
+      { cle: "_cbRex", nom: "Ajouté au REX", calcule: true, retraitement: true, groupe: "cb", ecart: true, suite: true },
+      { titre: "Éléments non récurrents", retraitement: true, groupe: "nr",
+        aide: "Charges et produits d'exploitation qui ne se reproduiront pas : litige, sinistre, déménagement, indemnité ou subvention ponctuelle. Ils sont retirés de l'EBE et du REX. Les montants déjà classés en résultat exceptionnel n'y entrent pas." },
+      { cle: "nrCharges", nom: "Charges non récurrentes", retraitement: true, groupe: "nr" },
+      { cle: "nrProduits", nom: "Produits non récurrents", retraitement: true, groupe: "nr" },
+      { cle: "_ecartNr", nom: "Écart ajouté à l'EBE et au REX", calcule: true, retraitement: true, groupe: "nr", ecart: true },
+      { titre: "Participation des salariés", retraitement: true, groupe: "part",
+        aide: "Classée sous le résultat exceptionnel dans le compte de résultat, la participation est une charge de personnel : elle est déduite de l'EBE et du REX." },
+      { cle: "participation", nom: "Participation des salariés", retraitement: true, groupe: "part" },
+      { cle: "_ecartPart", nom: "Déduit de l'EBE et du REX", calcule: true, retraitement: true, groupe: "part", ecart: true },
+      { titre: "Autres retraitements", retraitement: true, groupe: "autres",
+        aide: "Tout autre retraitement, en plus ou en moins : provision de confort reprise, provision manquante, crédit d'impôt qui finance des charges d'exploitation, charge personnelle du dirigeant… Saisissez le montant avec son signe ; justifiez-le dans le dossier." },
+      { cle: "autres", nom: "Montant ajouté (+) ou retiré (−)", retraitement: true, groupe: "autres" },
+      { titre: "Résultat normatif", retraitement: true,
+        aide: "EBE et REX de chaque exercice, une fois tous les retraitements ajoutés. Ce sont eux qui servent aux méthodes de valorisation." },
+      { cle: "_ajEbe", nom: "Retraitements ajoutés à l'EBE", calcule: true, retraitement: true, ecart: true },
+      { cle: "_ajRex", nom: "Retraitements ajoutés au REX", calcule: true, retraitement: true, ecart: true, suite: true },
       { cle: "_ebeN", nom: "EBE normatif", calcule: true, retraitement: true, normatif: true },
       { cle: "_rexN", nom: "REX normatif", calcule: true, retraitement: true, normatif: true }
     ],
@@ -417,6 +454,22 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       { cle: "cp", nom: "Capitaux propres" }, { cle: "aib", nom: "Immobilisations brutes" }, { cle: "ac", nom: "Actif circulant" }, { cle: "dettes", nom: "Dettes" }
     ]
   };
+  // Retraitements repliables : les saisies de chaque groupe (vidées par le bouton « Vider »).
+  var GROUPES = { rem: ["remReel", "remNorm"], loyer: ["loyerReel", "loyerMarche"], cb: ["cbRedev", "cbAmort"], nr: ["nrCharges", "nrProduits"], part: ["participation"], autres: ["autres"] };
+  // Groupes ouverts ou fermés à la main, par société (non enregistré : à l'ouverture d'un dossier,
+  // un retraitement est ouvert s'il contient une saisie, fermé sinon).
+  var ouvertures = new WeakMap();
+  function groupeVide(s, g) {
+    return s.exercices.every(function (x) { return GROUPES[g].every(function (c) { return !String(x.v[c] === undefined || x.v[c] === null ? "" : x.v[c]).trim(); }); });
+  }
+  function groupeOuvert(s, g) {
+    var o = ouvertures.get(s);
+    return o && g in o ? o[g] : !groupeVide(s, g);
+  }
+  function ouvreGroupe(s, g, ouvert) {
+    var o = ouvertures.get(s) || {};
+    o[g] = ouvert; ouvertures.set(s, o);
+  }
   var etat = null;
 
   function exercicesVides(dateFin) {
@@ -586,11 +639,49 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       var ligne = el("tr");
       if (r.titre) {
         ligne.className = "titre-groupe" + (r.retraitement ? " titre-retraitement" : "");
-        var td0 = el("td", "", r.titre); td0.colSpan = NB_EX + 2;
-        if (r.aide) td0.appendChild(el("span", "aide-retraitement", r.aide));
+        var td0 = el("td"); td0.colSpan = NB_EX + 2;
+        if (r.groupe) {
+          // En-tête d'accordéon : le titre ouvre ou ferme le retraitement ; l'aide ne se voit qu'ouvert.
+          var ouvert = groupeOuvert(s, r.groupe), vide = groupeVide(s, r.groupe);
+          ligne.classList.add("accordeon");
+          ligne.setAttribute("data-entete", r.groupe);
+          var tete = el("div", "tete-accordeon");
+          var bt = el("button", "bouton-accordeon");
+          bt.type = "button";
+          bt.setAttribute("aria-expanded", ouvert ? "true" : "false");
+          bt.appendChild(el("span", "chevron", "›"));
+          bt.appendChild(el("span", "", r.titre));
+          bt.appendChild(el("span", "etat-accordeon", vide ? "vide" : ""));
+          bt.addEventListener("click", function () {
+            var nv = bt.getAttribute("aria-expanded") !== "true";
+            ouvreGroupe(s, r.groupe, nv);
+            bt.setAttribute("aria-expanded", nv ? "true" : "false");
+            tb.querySelectorAll('[data-groupe="' + r.groupe + '"]').forEach(function (l) { l.hidden = !nv; });
+          });
+          tete.appendChild(bt);
+          var resume = el("span", "resume-accordeon");
+          resume.setAttribute("data-sortie", "resume." + r.groupe);
+          tete.appendChild(resume);
+          var bv = bouton("Vider", function () {
+            M.confirmer("Vider ce retraitement ?", "Les montants de « " + r.titre + " » seront effacés sur les " + NB_EX + " exercices de « " + (s.nom || "Société") + " ».", "Vider", function () {
+              s.exercices.forEach(function (x) { GROUPES[r.groupe].forEach(function (c) { delete x.v[c]; }); });
+              ouvreGroupe(s, r.groupe, false);
+              dessine();
+            });
+          }, "vider");
+          bv.disabled = vide;
+          bv.setAttribute("aria-label", "Vider : " + r.titre);
+          tete.appendChild(bv);
+          td0.appendChild(tete);
+          if (r.aide) { var ai = el("span", "aide-retraitement", r.aide); ai.setAttribute("data-groupe", r.groupe); ai.hidden = !ouvert; td0.appendChild(ai); }
+        } else {
+          td0.appendChild(document.createTextNode(r.titre));
+          if (r.aide) td0.appendChild(el("span", "aide-retraitement", r.aide));
+        }
         ligne.appendChild(td0); tb.appendChild(ligne); return;
       }
-      ligne.className = [r.retraitement ? "retraitement" : "", r.sous ? "sous" : "", r.ecart ? "ligne-ecart" : "", r.normatif ? "normatif" : ""].join(" ").trim();
+      ligne.className = [r.retraitement ? "retraitement" : "", r.sous ? "sous" : "", r.ecart ? "ligne-ecart" : "", r.suite ? "suite" : "", r.normatif ? "normatif" : ""].join(" ").trim();
+      if (r.groupe) { ligne.setAttribute("data-groupe", r.groupe); ligne.hidden = !groupeOuvert(s, r.groupe); }
       var lib = el("td", "lib", r.nom);
       // Coefficient de charges dans le libellé de la ligne « Charges comprises » : il s'applique aux quatre exercices.
       if (r.coef) {
@@ -765,11 +856,21 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     RUBRIQUES[s.type].forEach(function (rb) {
       if (!rb.cle) return;
       var vals;
-      var coefR = valeur(s.coefReel, 1), coefN = valeur(s.coefNorm, 1), avecRem = function (e) { return e.remReel !== null || e.remNorm !== null; };
+      var coefR = valeur(s.coefReel, 1), coefN = valeur(s.coefNorm, 1);
+      var avec = function (g) { return function (e) { return GROUPES[g].some(function (c) { return e[c] !== null && e[c] !== undefined; }); }; };
+      var si = function (g, l) { return ex.map(function (e, i) { return avec(g)(e) ? l[i] : null; }); };
+      var tousVides = ex.map(function (e) { return !Object.keys(GROUPES).some(function (g) { return avec(g)(e); }); });
       if (rb.cle === "_ebeN") vals = r.ebeNormatifs; else if (rb.cle === "_rexN") vals = r.rexNormatifs;
-      else if (rb.cle === "_reelCh") vals = ex.map(function (e) { return e.remReel === null ? null : e.remReel * coefR; });
-      else if (rb.cle === "_normCh") vals = ex.map(function (e) { return e.remNorm === null ? null : e.remNorm * coefN; });
-      else if (rb.cle === "_ecart") vals = ex.map(function (e, i) { return avecRem(e) ? r.ecarts[i] : null; });
+      else if (rb.cle === "_ecartLoyer") vals = si("loyer", r.retraitements.loyer);
+      else if (rb.cle === "_cbEbe") vals = si("cb", r.retraitements.cbEbe);
+      else if (rb.cle === "_cbRex") vals = si("cb", r.retraitements.cbRex);
+      else if (rb.cle === "_ecartNr") vals = si("nr", r.retraitements.nr);
+      else if (rb.cle === "_ecartPart") vals = si("part", r.retraitements.part);
+      else if (rb.cle === "_ajEbe") vals = r.ajoutsEbe.map(function (v, i) { return tousVides[i] ? null : v; });
+      else if (rb.cle === "_ajRex") vals = r.ajoutsRex.map(function (v, i) { return tousVides[i] ? null : v; });
+      else if (rb.cle === "_reelCh") vals = ex.map(function (e) { return e.remReel === null || e.remReel === undefined ? null : e.remReel * coefR; });
+      else if (rb.cle === "_normCh") vals = ex.map(function (e) { return e.remNorm === null || e.remNorm === undefined ? null : e.remNorm * coefN; });
+      else if (rb.cle === "_ecart") vals = si("rem", r.ecarts);
       else vals = ex.map(function (e) { return e[rb.cle]; });
       if (rb.calcule) vals.forEach(function (v, i) {
         var cel = bloc.querySelector('[data-sortie="' + rb.cle + "." + i + '"]');
@@ -780,6 +881,20 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       var m = T.moyennePonderee(vals, poids);
       var e = bloc.querySelector('[data-sortie="moy.' + rb.cle + '"]');
       if (e) { e.textContent = m.valeur === null ? "—" : (rb.ecart && m.valeur > 0 ? "+" : "") + euros(m.valeur); e.title = m.exercices ? "Sur " + m.exercices + " exercice" + (m.exercices > 1 ? "s" : "") + ", pondérations " + nb(m.diviseur) : ""; }
+      // Résumé dans l'en-tête de l'accordéon : moyenne pondérée de l'écart du groupe.
+      var resume = { _ecart: "rem", _ecartLoyer: "loyer", _cbEbe: "cb", _ecartNr: "nr", _ecartPart: "part", autres: "autres" }[rb.cle];
+      if (resume) {
+        var rs = bloc.querySelector('[data-sortie="resume.' + resume + '"]');
+        if (rs) rs.textContent = m.valeur === null ? "" : (resume === "cb" ? "EBE " : "") + (m.valeur > 0 ? "+" : "") + euros(m.valeur) + " en moyenne";
+      }
+    });
+    // En-têtes des retraitements : mention « vide » et bouton « Vider », suivis pendant la saisie.
+    Object.keys(GROUPES).forEach(function (g) {
+      var t = bloc.querySelector('[data-entete="' + g + '"]');
+      if (!t) return;
+      var vide = groupeVide(s, g);
+      t.querySelector(".etat-accordeon").textContent = vide ? "vide" : "";
+      t.querySelector(".vider").disabled = vide;
     });
     var nom = s.nom || "Société " + (k + 1);
     var carte = function (cle, montant, calcul) {
@@ -796,6 +911,10 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       carte("moyenne", r.methodes.moyenne, "(" + euros(r.methodes.ebe) + " + " + euros(r.methodes.rex) + ") / 2");
       carte("ca", r.methodes.ca, nb(valeur(s.mCa, 0)) + " × " + euros(ca.valeur) + (ca.exercices ? "\nCA moyen sur " + ca.exercices + " exercice" + (ca.exercices > 1 ? "s" : "") : ""));
       if (r.coefsDifferents) alertes.push(nom + " : le coefficient de charges n'est pas le même sur la rémunération réelle (" + s.coefReel + ") et sur la normative (" + s.coefNorm + "). L'écart pèse sur l'EBE normatif ; vérifiez que c'est voulu.");
+      // Retraitement à moitié saisi : un loyer sans loyer de marché ajouterait tout le loyer à l'EBE.
+      var exM = exercicesMoteur(s), present = function (v) { return v !== null && v !== undefined; };
+      if (exM.some(function (e) { return present(e.loyerReel) !== present(e.loyerMarche); })) alertes.push(nom + " : retraitement du loyer saisi à moitié sur un exercice (loyer payé ou loyer de marché manquant). Le montant absent compte pour zéro.");
+      if (exM.some(function (e) { return present(e.cbRedev) !== present(e.cbAmort); })) alertes.push(nom + " : retraitement du crédit-bail saisi à moitié sur un exercice (redevances ou amortissement théorique manquant). Le montant absent compte pour zéro.");
       if (cp === null) alertes.push(nom + " : capitaux propres non renseignés, les approches par l'EBE et le REX ne sont pas calculées.");
       var vals = [r.methodes.ebe, r.methodes.rex, r.methodes.ca].filter(function (x) { return x !== null && isFinite(x); });
       if (vals.length > 1) {
@@ -1108,7 +1227,6 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
 
   etat = exemple();
   dessine();
-  window.MiniCompte.verrouPro("transmission", $("zonePro"), function () { $("dossier").focus({ preventScroll: true }); });
 })();
 </script>
 </body>

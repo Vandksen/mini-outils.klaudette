@@ -30,6 +30,14 @@ verifie("Exploitation : 2 × CA moyen pondéré (classeur × K)", sarl.valeur, 1
 verifie("Exploitation : moyenne EBE / REX (classeur × K)", sarl.methodes.moyenne, 781561, 5);
 verifie("Exploitation : taux de charges différents signalés", sarl.coefsDifferents, true);
 
+// Retraitements cumulés sur un exercice : loyer, crédit-bail, non récurrents, participation, autres.
+var ret = T.valoriseExploitation({ exercices: [{ poids: 1, ca: 500000, ebe: 100000, rex: 80000, cp: 200000,
+  loyerReel: 30000, loyerMarche: 24000, cbRedev: 12000, cbAmort: 9000, nrCharges: 5000, nrProduits: 2000, participation: 4000, autres: -1000 }],
+  coefReel: 1.35, coefNorm: 1.35, mEbe: 3, mRex: 3, mCa: 1, methode: "ebe", decote: 0 });
+verifie("Retraitements : EBE normatif = 100 000 + 6 000 + 12 000 + 3 000 − 4 000 − 1 000", ret.ebeNormatifs[0], 116000);
+verifie("Retraitements : REX normatif = 80 000 + 6 000 + 3 000 + 3 000 − 4 000 − 1 000", ret.rexNormatifs[0], 87000);
+verifie("Retraitements : sans rémunération saisie, pas d'alerte sur les coefficients", T.valoriseExploitation({ exercices: [{ poids: 1, ebe: 1 }], coefReel: 1.3, coefNorm: 1.35, mEbe: 3, mRex: 3, mCa: 1, methode: "ebe" }).coefsDifferents, false);
+
 // Société immobilière : le classeur faisait la moyenne du CA sur trois ans avec un exercice vide.
 var vide = { poids: [1, 1, 1], ca: [null, 30000, 32000] };
 verifie("Immobilière : CA moyen sur les seuls exercices renseignés (et non sur trois)", T.moyennePonderee(vide.ca, vide.poids).valeur, 31000);

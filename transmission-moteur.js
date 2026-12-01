@@ -81,18 +81,36 @@
   }
 
   // ---------- Société d'exploitation ----------
-  // s : { exercices: [{ poids, ca, ebe, rex, cp, remReel, remNorm, … }], coefReel, coefNorm, mEbe, mRex, mCa, methode, decote }
-  // Le retraitement de la rémunération ajoute à l'EBE et au REX l'écart entre la rémunération réelle
-  // chargée et la rémunération normative chargée, exercice par exercice, avant la moyenne.
+  // s : { exercices: [{ poids, ca, ebe, rex, cp, remReel, remNorm, loyerReel, loyerMarche, cbRedev, cbAmort,
+  //                     nrCharges, nrProduits, participation, autres, … }], coefReel, coefNorm, mEbe, mRex, mCa, methode, decote }
+  // Retraitements, exercice par exercice, avant la moyenne :
+  //  - rémunération du dirigeant : écart entre la rémunération réelle chargée et la normative chargée ;
+  //  - loyer : écart entre le loyer réel et le loyer de marché ;
+  //  - crédit-bail : redevances ajoutées à l'EBE ; au REX, redevances moins l'amortissement théorique ;
+  //  - éléments non récurrents : charges non récurrentes moins produits non récurrents ;
+  //  - participation des salariés : déduite (charge de personnel, sous le REX dans le compte de résultat) ;
+  //  - autres retraitements : montant signé, ajouté tel quel (provisions de confort, crédits d'impôt…).
+  // Liste reprise du guide de la DGFiP « L'évaluation des entreprises et des titres de sociétés » (fiche 1).
+  // Tous s'ajoutent à l'EBE et au REX, sauf le crédit-bail qui n'a pas le même effet sur les deux.
   function valoriseExploitation(s) {
     var ex = s.exercices || [], poids = ex.map(function (e) { return e.poids; });
     var coefR = nombre(s.coefReel) ? s.coefReel : 1, coefN = nombre(s.coefNorm) ? s.coefNorm : 1;
+    var n = function (v) { return nombre(v) ? v : 0; };
+    var aucun = function (e, cles) { return cles.every(function (c) { return !nombre(e[c]); }); };
     var ecarts = ex.map(function (e) {
-      if (!nombre(e.remReel) && !nombre(e.remNorm)) return 0;
-      return (nombre(e.remReel) ? e.remReel * coefR : 0) - (nombre(e.remNorm) ? e.remNorm * coefN : 0);
+      if (aucun(e, ["remReel", "remNorm"])) return 0;
+      return n(e.remReel) * coefR - n(e.remNorm) * coefN;
     });
-    var ebeN = ex.map(function (e, i) { return nombre(e.ebe) ? e.ebe + ecarts[i] : null; });
-    var rexN = ex.map(function (e, i) { return nombre(e.rex) ? e.rex + ecarts[i] : null; });
+    var loyer = ex.map(function (e) { return aucun(e, ["loyerReel", "loyerMarche"]) ? 0 : n(e.loyerReel) - n(e.loyerMarche); });
+    var cbEbe = ex.map(function (e) { return n(e.cbRedev); });
+    var cbRex = ex.map(function (e) { return n(e.cbRedev) - n(e.cbAmort); });
+    var nr = ex.map(function (e) { return n(e.nrCharges) - n(e.nrProduits); });
+    var part = ex.map(function (e) { return -n(e.participation); });
+    var autres = ex.map(function (e) { return n(e.autres); });
+    var ajoutsEbe = ex.map(function (e, i) { return ecarts[i] + loyer[i] + cbEbe[i] + nr[i] + part[i] + autres[i]; });
+    var ajoutsRex = ex.map(function (e, i) { return ecarts[i] + loyer[i] + cbRex[i] + nr[i] + part[i] + autres[i]; });
+    var ebeN = ex.map(function (e, i) { return nombre(e.ebe) ? e.ebe + ajoutsEbe[i] : null; });
+    var rexN = ex.map(function (e, i) { return nombre(e.rex) ? e.rex + ajoutsRex[i] : null; });
     var ca = moyennePonderee(ex.map(function (e) { return e.ca; }), poids);
     var ebe = moyennePonderee(ebeN, poids), rex = moyennePonderee(rexN, poids);
     var cp = derniere(ex, "cp");
@@ -104,9 +122,11 @@
     var avant = m[s.methode], decote = nombre(s.decote) ? s.decote : 0;
     return {
       moyennes: { ca: ca, ebeNormatif: ebe, rexNormatif: rex }, ebeNormatifs: ebeN, rexNormatifs: rexN, ecarts: ecarts,
+      retraitements: { loyer: loyer, cbEbe: cbEbe, cbRex: cbRex, nr: nr, part: part, autres: autres }, ajoutsEbe: ajoutsEbe, ajoutsRex: ajoutsRex,
       capitauxPropres: cp, methodes: m, avantDecote: nombre(avant) ? avant : null,
       decote: nombre(avant) ? -avant * decote : null, valeur: nombre(avant) ? avant * (1 - decote) : null,
-      coefsDifferents: nombre(s.coefReel) && nombre(s.coefNorm) && s.coefReel !== s.coefNorm
+      coefsDifferents: nombre(s.coefReel) && nombre(s.coefNorm) && s.coefReel !== s.coefNorm &&
+        ex.some(function (e) { return !aucun(e, ["remReel", "remNorm"]); })
     };
   }
   // Dernier exercice renseigné pour une rubrique (le plus à droite).

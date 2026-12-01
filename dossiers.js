@@ -6,8 +6,10 @@
      - le stockage : une « fiche » par enregistrement, { id, dossier, outil, nomOutil, libelle,
        champs, etat, creeLe, modifieLe } ; un dossier est le nom que partagent plusieurs fiches ;
      - le relevé et la restauration des champs d'un outil, sans code propre à chaque page ;
-     - sur chaque outil, les boutons « Ouvrir », « Enregistrer », « Importer » et « Exporter »,
-       à côté de « Réinitialiser ».
+     - sur chaque outil, un encadré « Menu » avec les boutons « Ouvrir », « Enregistrer »,
+       « Enregistrer sous », « Importer » et « Exporter », à côté de « Réinitialiser ».
+       Le premier « Enregistrer » demande le dossier ; les suivants écrivent dans le même
+       enregistrement, sans fenêtre. « Enregistrer sous » crée un nouvel enregistrement.
 
    Une page qui garde un choix hors de ses champs (case cochée dans un tableau, par exemple) le
    déclare avec MiniOutils.etatDossier({ lit: function () { … }, ecrit: function (etat) { … } }). */
@@ -209,7 +211,7 @@ window.MiniDossiers = (function () {
     var r = $("rappel-dossier");
     if (!r) return;
     var ok = connecte();
-    ["ouvrir-dossier", "enregistrer-dossier", "importer-dossier", "exporter-dossier"].forEach(function (id) { if ($(id)) $(id).disabled = !ok; });
+    ["ouvrir-dossier", "enregistrer-dossier", "enregistrer-sous-dossier", "importer-dossier", "exporter-dossier"].forEach(function (id) { if ($(id)) $(id).disabled = !ok; });
     r.textContent = "";
     if (!ok) {
       r.classList.add("sans-fiche");
@@ -228,7 +230,27 @@ window.MiniDossiers = (function () {
     majRappel();
   }
 
+  // « Enregistrer » : une fois l'outil enregistré (ou rouvert), écrit dans le même enregistrement,
+  // sans fenêtre. Sinon, demande le dossier comme « Enregistrer sous ».
   function enregistrer() {
+    if (!connecte()) return;
+    if (!courante) { enregistrerSous(); return; }
+    var r = releve();
+    enregistre({ id: courante.id, creeLe: courante.creeLe, dossier: courante.dossier, libelle: courante.libelle || "",
+                 outil: outil.fichier, nomOutil: outil.nom, champs: r.champs, etat: r.etat })
+      .then(function (f) {
+              courante = f; majRappel();
+              // Sans fenêtre, l'heure du rappel peut ne pas changer : une confirmation, effacée après 3 s.
+              var texte = "Enregistré dans « " + titreFiche(f) + " ».";
+              messageOutil(texte);
+              setTimeout(function () { if ($("message-outil") && $("message-outil").textContent === texte) messageOutil(""); }, 3000);
+            },
+            function (e) { messageOutil("L'enregistrement a échoué (" + (e && e.message || "erreur") + ").", true); });
+  }
+
+  // « Enregistrer sous » : un nouvel enregistrement, dans le dossier choisi. Il devient
+  // l'enregistrement ouvert : les « Enregistrer » suivants écrivent dedans.
+  function enregistrerSous() {
     if (!connecte()) return;
     if (!fenetreEnregistrer) {
       fenetreEnregistrer = fenetre("fenetre-enregistrer", "Enregistrer dans un dossier",
@@ -240,18 +262,16 @@ window.MiniDossiers = (function () {
         '<input id="dossier-libelle" type="text" maxlength="120" placeholder="Par exemple : Clôture 2026">' +
         '<p class="aide-dossier">Enregistré dans ce navigateur, sur ce poste. Rien n\'est envoyé.</p>' +
         '<p class="message-dossier" id="dossier-message" role="status"></p>' +
-        '<div class="actions-fenetre"><button class="btn ghost" type="button" id="dossier-copie" hidden>Enregistrer une copie</button>' +
-        '<button class="btn" type="submit" id="dossier-valider">Enregistrer</button></div></form>');
-      var ecrit = function (enCopie) {
+        '<div class="actions-fenetre"><button class="btn" type="submit" id="dossier-valider">Enregistrer</button></div></form>');
+      var ecrit = function () {
         var nom = $("dossier-nom").value.trim(), libelle = $("dossier-libelle").value.trim();
         if (!nom) { $("dossier-nom").focus(); return; }
         var r = releve();
         var pose = function (id, creeLe) {
           return enregistre({ id: id, creeLe: creeLe, dossier: nom, libelle: libelle, outil: outil.fichier, nomOutil: outil.nom, champs: r.champs, etat: r.etat })
-            .then(function (f) { courante = f; majRappel(); fenetreEnregistrer.close(); });
+            .then(function (f) { courante = f; majRappel(); messageOutil(""); fenetreEnregistrer.close(); });
         };
         var echec = function (e) { $("dossier-message").textContent = "L'enregistrement a échoué (" + (e && e.message || "erreur") + ")."; };
-        if (courante && !enCopie) { pose(courante.id, courante.creeLe).catch(echec); return; }
         // Nouvelle fiche : si ce dossier a déjà une fiche du même libellé pour cet outil, on propose de la remplacer.
         liste({ outil: outil.fichier, dossier: nom }).then(function (l) {
           var meme = l.filter(function (f) { return (f.libelle || "") === libelle; })[0];
@@ -261,15 +281,15 @@ window.MiniDossiers = (function () {
             "Remplacer", function () { pose(meme.id, meme.creeLe).catch(echec); });
         }).catch(echec);
       };
-      fenetreEnregistrer.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); ecrit(false); });
-      $("dossier-copie").addEventListener("click", function () { ecrit(true); });
+      fenetreEnregistrer.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); ecrit(); });
     }
+    // Premier enregistrement : le nom du dossier vient du champ « Dossier » de l'outil s'il en a un.
+    // « Enregistrer sous » depuis un enregistrement ouvert : un nouveau dossier, à nommer.
     var champ = $("dossier");
-    $("dossier-nom").value = courante ? courante.dossier : (champ && champ.value.trim()) || "";
-    $("dossier-libelle").value = courante ? (courante.libelle || "") : "";
+    $("fenetre-enregistrer-titre").textContent = courante ? "Enregistrer sous" : "Enregistrer dans un dossier";
+    $("dossier-nom").value = courante ? "" : (champ && champ.value.trim()) || "";
+    $("dossier-libelle").value = "";
     $("dossier-message").textContent = "";
-    $("dossier-copie").hidden = !courante;
-    $("dossier-valider").textContent = courante ? "Mettre à jour" : "Enregistrer";
     toutes().then(function (l) {
       var noms = {}, liste = $("dossiers-connus");
       liste.textContent = "";
@@ -381,6 +401,8 @@ window.MiniDossiers = (function () {
     var icone = function (trace) { return '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + trace + '"/></svg>'; };
     var ICONE_OUVRIR = icone("M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208h0a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Z");
     var ICONE_ENREGISTRER = icone("M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM208,208H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z");
+    // « Enregistrer sous » : Copy (Phosphor).
+    var ICONE_ENREGISTRER_SOUS = icone("M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z");
     var ICONE_IMPORTER = icone("M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM88,80h32v64a8,8,0,0,0,16,0V80h32a8,8,0,0,0,5.66-13.66l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,88,80Z");
     var ICONE_EXPORTER = icone("M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40A8,8,0,0,0,168,96H136V32a8,8,0,0,0-16,0V96H88a8,8,0,0,0-5.66,13.66Z");
     var bouton = function (id, image, texte, titre, faire) {
@@ -390,7 +412,8 @@ window.MiniDossiers = (function () {
       actions.appendChild(b);
     };
     bouton("ouvrir-dossier", ICONE_OUVRIR, "Ouvrir", "Rouvrir un enregistrement de cet outil", ouvrir);
-    bouton("enregistrer-dossier", ICONE_ENREGISTRER, "Enregistrer", "Enregistrer le contenu de l'outil dans un dossier, sur ce poste", enregistrer);
+    bouton("enregistrer-dossier", ICONE_ENREGISTRER, "Enregistrer", "Enregistrer le contenu de l'outil, dans le dossier ouvert s'il y en a un", enregistrer);
+    bouton("enregistrer-sous-dossier", ICONE_ENREGISTRER_SOUS, "Enregistrer sous", "Enregistrer le contenu de l'outil dans un nouveau dossier", enregistrerSous);
     // Import et export d'un fichier « .mo », sans passer par la page Mes dossiers.
     var choix = document.createElement("input");
     choix.type = "file"; choix.accept = ".mo,.json,application/json"; choix.hidden = true;
@@ -409,7 +432,14 @@ window.MiniDossiers = (function () {
     info.id = "message-outil";
     info.className = "message-dossier";
     info.setAttribute("role", "status");
-    cadre.appendChild(rappel);
+    // À gauche : le titre « Menu » et, dessous, l'enregistrement ouvert.
+    var gauche = document.createElement("div"), titre = document.createElement("p");
+    gauche.className = "tete-dossier";
+    titre.className = "titre-dossier";
+    titre.textContent = "Menu";
+    gauche.appendChild(titre);
+    gauche.appendChild(rappel);
+    cadre.appendChild(gauche);
     cadre.appendChild(actions);
     cadre.appendChild(choix);
     cadre.appendChild(info);

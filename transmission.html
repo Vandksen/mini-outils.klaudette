@@ -64,10 +64,15 @@ table.saisie-table tr.titre-groupe td { padding-top: 10px; font-family: var(--mo
 /* Une société : un encadré clair dans le cadre « Sociétés détenues ». */
 .societe { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px 18px; margin-top: 18px; background: var(--cream); }
 .societe table.saisie-table input, .societe .parametres input, .societe .entete-societe input, .societe .entete-societe select { background: var(--paper); }
-.entete-societe { display: grid; grid-template-columns: minmax(160px, 2fr) minmax(150px, 1.2fr) 110px auto; gap: 10px; align-items: end; }
+.entete-societe { display: grid; grid-template-columns: auto minmax(160px, 2fr) minmax(150px, 1.2fr) 110px auto; gap: 10px; align-items: end; }
+/* Icône de la nature de la société : usine (exploitation), maison (immobilière). */
+.icone-societe { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: var(--on-blue); }
+.icone-societe svg { width: 22px; height: 22px; fill: currentColor; }
+.icone-ligne { display: inline-block; width: 15px; height: 15px; margin-right: 7px; vertical-align: -2px; fill: var(--blue); }
+.ajouts .btn svg { width: 16px; height: 16px; fill: currentColor; vertical-align: -3px; margin-right: 7px; }
 .entete-societe label, .parametres label { display: block; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); margin-bottom: 4px; }
 .entete-societe .boutons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-@media (max-width: 760px) { .entete-societe { grid-template-columns: minmax(0, 1fr); } .entete-societe .boutons { justify-content: flex-start; } }
+@media (max-width: 760px) { .entete-societe { grid-template-columns: auto minmax(0, 1fr); } .entete-societe > div:not(.icone-societe) { grid-column: 1 / -1; } .entete-societe > div:nth-child(2) { grid-column: 2; } .entete-societe .boutons { justify-content: flex-start; } }
 .parametres { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 14px; margin: 14px 0 4px; }
 .parametres .case { display: flex; align-items: center; gap: 8px; font-size: 13px; padding-top: 18px; }
 .parametres .case input { width: 18px; height: 18px; flex: none; accent-color: var(--blue); }
@@ -184,8 +189,8 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
         <p class="aide-bloc">Une société par encadré, jusqu'à quatre exercices. <strong>Les moyennes ne comptent que les exercices renseignés</strong> : une case vide n'est pas un zéro, et le diviseur est la somme des pondérations des exercices remplis.</p>
         <div id="societes"></div>
         <div class="ajouts">
-          <button class="btn ghost" type="button" id="ajoutExploitation">+ Société d'exploitation</button>
-          <button class="btn ghost" type="button" id="ajoutImmo">+ Société immobilière</button>
+          <button class="btn ghost" type="button" id="ajoutExploitation">Société d'exploitation</button>
+          <button class="btn ghost" type="button" id="ajoutImmo">Société immobilière</button>
         </div>
       </section>
 
@@ -483,6 +488,32 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       expertise: valeur(s.expertise), methode: s.methode, plancher: !!s.plancher, decote: fraction(s.decote, 0) });
   }
 
+  // ---------- Icônes de la nature d'une société (Phosphor, graisse Fill) ----------
+  var TRACES = {
+    exploitation: "M232,208h-8V136c0-.05,0-.09,0-.14s0-.29,0-.43,0-.28,0-.41a.76.76,0,0,0,0-.15l-15-105.13A16.08,16.08,0,0,0,193.06,16H174.94A16.08,16.08,0,0,0,159.1,29.74l-11.56,80.91L108.8,81.6A8,8,0,0,0,96,88v32L44.8,81.6A8,8,0,0,0,32,88V208H24a8,8,0,0,0,0,16H232a8,8,0,0,0,0-16ZM108,184H80a8,8,0,0,1,0-16h28a8,8,0,0,1,0,16Zm68,0H148a8,8,0,0,1,0-16h28a8,8,0,0,1,0,16Zm-5.33-56-8.53-6.4L174.94,32h18.12l13.72,96Z",
+    immobiliere: "M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"
+  };
+  var NATURES = { exploitation: "Société d'exploitation", immobiliere: "Société immobilière" };
+  function icone(type, classe) {
+    var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), chemin = document.createElementNS(ns, "path");
+    svg.setAttribute("viewBox", "0 0 256 256");
+    svg.setAttribute("aria-hidden", "true");
+    if (classe) svg.setAttribute("class", classe);
+    chemin.setAttribute("d", TRACES[type] || TRACES.exploitation);
+    svg.appendChild(chemin);
+    return svg;
+  }
+  // Libellé d'une participation précédé de l'icône de la société.
+  function libelleParticipation(s, texte) {
+    var td = el("td", "lib");
+    td.appendChild(icone(s.type, "icone-ligne"));
+    td.appendChild(document.createTextNode(texte));
+    td.title = NATURES[s.type] || "";
+    return td;
+  }
+  $("ajoutExploitation").prepend(icone("exploitation"));
+  $("ajoutImmo").prepend(icone("immobiliere"));
+
   // ---------- Construction des encadrés de sociétés ----------
   function bouton(texte, faire, classe) {
     var b = el("button", "btn ghost" + (classe ? " " + classe : ""), texte);
@@ -533,7 +564,10 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
         etat.societes.splice(k, 1); dessine();
       });
     }));
-    tete.appendChild(dNom); tete.appendChild(dType); tete.appendChild(dDet); tete.appendChild(dBtn);
+    var badge = el("div", "icone-societe");
+    badge.title = NATURES[s.type];
+    badge.appendChild(icone(s.type));
+    tete.appendChild(badge); tete.appendChild(dNom); tete.appendChild(dType); tete.appendChild(dDet); tete.appendChild(dBtn);
     bloc.appendChild(tete);
 
     // Exercices.
@@ -623,7 +657,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     tb.textContent = "";
     etat.societes.forEach(function (s) {
       var tr = el("tr", "retenue-ligne");
-      tr.appendChild(el("td", "lib", "Participation : " + (s.nom || "Société") + " (" + (s.detention || "0") + " %)"));
+      tr.appendChild(libelleParticipation(s, "Participation : " + (s.nom || "Société") + " (" + (s.detention || "0") + " %)"));
       var m = el("td", "droite"); m.setAttribute("data-sortie-participation", etat.societes.indexOf(s)); tr.appendChild(m);
       tr.appendChild(el("td", "", ""));
       tb.appendChild(tr);
@@ -641,17 +675,17 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
   function dessineDutreil() {
     var tb = $("tDutreil");
     tb.textContent = "";
-    var ligne = function (nom, ref, coche) {
+    var ligne = function (nom, ref, coche, societe) {
       var tr = el("tr"), c = el("td"), cb = el("input");
       cb.type = "checkbox"; cb.checked = !!coche; cb.setAttribute("data-eligible", ref); cb.setAttribute("aria-label", "Éligible : " + nom);
       c.appendChild(cb); tr.appendChild(c);
-      tr.appendChild(el("td", "lib", nom));
+      tr.appendChild(societe ? libelleParticipation(societe, nom) : el("td", "lib", nom));
       var m = el("td", "droite"); m.setAttribute("data-sortie-dutreil", ref); tr.appendChild(m);
       var p = el("td", "droite"); p.setAttribute("data-sortie-part", ref); tr.appendChild(p);
       tr.classList.toggle("exclu", !coche);
       tb.appendChild(tr);
     };
-    etat.societes.forEach(function (s, k) { ligne("Participation : " + (s.nom || "Société"), "s" + k, s.eligible); });
+    etat.societes.forEach(function (s, k) { ligne("Participation : " + (s.nom || "Société"), "s" + k, s.eligible, s); });
     etat.actifs.forEach(function (a, k) { ligne(a.libelle || "Autre actif", "a" + k, a.eligible); });
   }
 

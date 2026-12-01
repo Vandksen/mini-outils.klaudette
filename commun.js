@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.57.0";
+  var VERSION = "1.57.1";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -36,8 +36,7 @@ window.MiniOutils = (function () {
     { fichier: "loyer-bureau.html", nom: "Loyer du bureau à domicile", type: "calcul" },
     { fichier: "rem-gerance.html", nom: "Rémunération gérance", type: "calcul" },
     { fichier: "indemnites-km.html", nom: "Indemnités kilométriques", type: "calcul" },
-    { fichier: "import-banque.html", nom: "Import banque", type: "detail" },
-    { fichier: "mini-scanner.html", nom: "Mini-scanner", type: "document" }
+    { fichier: "import-banque.html", nom: "Import banque", type: "detail" }
   ];
   // Catégorie « Outils de révision » du menu : calculs et écritures de clôture.
   var REVISION = [

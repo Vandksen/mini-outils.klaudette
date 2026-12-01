@@ -842,7 +842,15 @@
         ligneDetail(corps, lib, eurosEntiers(p.tarif), plusieurs ? p.jours + " jours d'affectation sur cette période." : "");
       });
     }
-    if (!r.blocage) ligneDetail(corps, "Taxe polluants due", euros(r.taxePolluants), r.exoneration ? "Montant avant exonération : " + euros(r.exonerePolluants) + "." : "", "debut");
+    if (!r.blocage) {
+      // Calcul sous le montant : chaque tarif × ses jours d'affectation, sur les jours de l'année,
+      // puis le coefficient des kilomètres pour un véhicule de salarié.
+      var termes = r.polluants.periodes.filter(function (p) { return p.jours > 0; }).map(function (p) { return eurosEntiers(p.tarif) + " × " + p.jours + " j"; });
+      var calculPol = termes.length ? (termes.length > 1 ? "(" + termes.join(" + ") + ")" : termes[0]) + " / " + r.joursAnnee + " j" +
+        (r.salarie ? " × " + r.coefficient + " %" : "") + " = " + euros(r.exoneration ? r.exonerePolluants : r.taxePolluants) + "." : "Aucun jour d'affectation dans l'année.";
+      if (r.exoneration) calculPol += " Montant exonéré : rien à payer.";
+      ligneDetail(corps, "Taxe polluants due", euros(r.taxePolluants), calculPol, "debut");
+    }
     if (!r.blocage) ligneDetail(corps, "Total du véhicule", euros(r.total), r.salarie ? "Avant l'abattement de 15 000 € des véhicules des salariés, appliqué au parc." : "", "debut");
   }
   function periodesTexte(r) {

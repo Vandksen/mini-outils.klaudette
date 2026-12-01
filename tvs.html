@@ -51,6 +51,14 @@
 #tParc tr.courant td { background: rgba(17, 54, 219, .06); }
 #tParc td.actions-ligne { white-space: nowrap; text-align: right; }
 #tParc td.actions-ligne button { padding: 4px 10px; font-size: 12px; }
+/* La carte grise (02) est en haut de la colonne de droite, à côté de la configuration ; sur une
+   seule colonne, elle reste entre la configuration (01) et la fiche du véhicule (03). */
+@media (max-width: 1100px) {
+  .grille > .colonne { display: contents; }
+  #fiche { order: 1; }
+  .grille > .colonne:last-child > section:not(#encartCarte) { order: 2; }
+}
+.lien-titulaire { grid-column: 1 / -1; justify-self: start; margin-top: 6px; padding: 4px 10px; font-size: 12px; white-space: normal; text-align: left; }
 .declaration { margin: 14px 0 0; padding: 14px 18px; border-radius: 8px; background: var(--cream); font-size: 14px; line-height: 1.55; }
 .declaration p { margin: 0 0 8px; }
 .declaration p:last-child { margin: 0; }
@@ -94,6 +102,7 @@
           <div class="champ">
             <label for="dossier">Dossier<span class="aide">Facultatif, pour le justificatif PDF</span></label>
             <input id="dossier" type="text" value="SAS ATELIER MARCHAL">
+            <button type="button" class="btn lien-titulaire" id="titulaire" hidden></button>
           </div>
           <div class="champ">
             <label for="annee" data-terme="periode">Année d'affectation</label>
@@ -132,21 +141,6 @@
             <span class="valeur" id="montantTotal"></span>
           </div>
           <ul class="alertes" id="alertes"></ul>
-        </section>
-
-        <section class="panel">
-          <p class="eyebrow">02 — Carte grise</p>
-          <p class="aide-bloc">Déposez le certificat d'immatriculation en PDF, scan ou photo : ses rubriques remplissent la fiche du véhicule ci-dessous. <strong>Les dates de location, le mode de détention et les exonérations n'y figurent pas</strong> : ils restent à saisir.</p>
-          <label class="lecteur-depot" id="depot">
-            <input id="fichier" class="lecteur-fichier" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp">
-            <span class="lecteur-titre">Glisser un PDF ou une photo ici</span>
-            <span class="lecteur-sous">ou cliquer pour choisir un fichier — lu dans votre navigateur, rien n'est envoyé</span>
-          </label>
-          <div class="lecteur-suivi">
-            <p class="lecteur-etat" id="etatLecture" role="status"></p>
-            <button class="btn ghost" id="arreter" type="button" hidden>Arrêter la lecture</button>
-          </div>
-          <ul class="alertes" id="alertesLecture"></ul>
         </section>
 
         <section class="panel" id="fiche">
@@ -238,6 +232,21 @@
       </div>
 
       <div class="colonne">
+        <section class="panel" id="encartCarte">
+          <p class="eyebrow">02 — Carte grise</p>
+          <p class="aide-bloc">Déposez le certificat d'immatriculation en PDF, scan ou photo : ses rubriques remplissent la fiche du véhicule ci-dessous. <strong>Les dates de location, le mode de détention et les exonérations n'y figurent pas</strong> : ils restent à saisir.</p>
+          <label class="lecteur-depot" id="depot">
+            <input id="fichier" class="lecteur-fichier" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp">
+            <span class="lecteur-titre">Glisser un PDF ou une photo ici</span>
+            <span class="lecteur-sous">ou cliquer pour choisir un fichier — lu dans votre navigateur, rien n'est envoyé</span>
+          </label>
+          <div class="lecteur-suivi">
+            <p class="lecteur-etat" id="etatLecture" role="status"></p>
+            <button class="btn ghost" id="arreter" type="button" hidden>Arrêter la lecture</button>
+          </div>
+          <ul class="alertes" id="alertesLecture"></ul>
+        </section>
+
         <section class="panel">
           <p class="eyebrow" id="titreLu">04 — Données lues sur la carte grise</p>
           <div class="cadre-table lecteur-resultat" id="cadreLu" hidden>
@@ -571,6 +580,7 @@
     var l = [];
     var ajoute = function (code, x, texte) { if (x) l.push([code, texte || x.valeur, x.ligne]); };
     ajoute("A", d.immat);
+    ajoute("C.1", d.titulaire);
     if (d.b) ajoute("B", d.b, M.dateFr(d.b.valeur));
     ajoute("D.1", d.marque); ajoute("D.3", d.modele);
     ajoute("J", d.categorie); ajoute("J.1", d.genre); ajoute("J.2", d.carrosserieCE); ajoute("J.3", d.carrosserie);
@@ -583,6 +593,28 @@
     if (d.i) ajoute("I", d.i, M.dateFr(d.i.valeur));
     return l;
   }
+  // Titulaire de la carte grise (C.1) proposé comme nom du dossier : repris d'office si le champ
+  // est vide ou garde l'exemple, sinon proposé par un bouton.
+  function proposeTitulaire(nomTitulaire) {
+    var dossier = $("dossier"), bouton = $("titulaire"), actuel = dossier.value.trim();
+    bouton.hidden = true;
+    if (!nomTitulaire || actuel === nomTitulaire) return;
+    if (!actuel || actuel === dossier.defaultValue) {
+      dossier.value = nomTitulaire;
+      dossier.dispatchEvent(new Event("input", { bubbles: true }));
+      dossier.closest(".champ").classList.add("prerempli");
+      return;
+    }
+    bouton.textContent = "Utiliser le titulaire de la carte grise : " + nomTitulaire;
+    bouton.dataset.nom = nomTitulaire;
+    bouton.hidden = false;
+  }
+  $("titulaire").addEventListener("click", function () {
+    var dossier = $("dossier");
+    dossier.value = this.dataset.nom;
+    dossier.dispatchEvent(new Event("input", { bubbles: true }));
+    this.hidden = true;
+  });
   // Report des rubriques lues dans une fiche neuve ; les champs remplis sont surlignés.
   function reporte(d) {
     edition = -1;
@@ -597,6 +629,7 @@
       (x.closest(".champ") || x).classList.add("prerempli");
     };
     if (d.immat) pose("immat", d.immat.valeur);
+    proposeTitulaire(d.titulaire ? d.titulaire.valeur : "");
     if (d.marque) pose("marque", d.marque.valeur);
     if (d.modele) pose("modele", d.modele.valeur);
     if (d.b) pose("b", M.dateFr(d.b.valeur));

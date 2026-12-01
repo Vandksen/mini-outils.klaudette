@@ -45,6 +45,17 @@
 .controle-pct.ok strong { color: var(--blue); }
 .controle-pct.ecart { color: var(--rouge); background: rgba(198, 40, 40, .08); box-shadow: inset 0 0 0 1px rgba(198, 40, 40, .35); }
 .controle-pct.ecart strong { color: var(--rouge); }
+/* Type de bien : cinq choix dans une colonne étroite, sur deux rangées, icône au-dessus du libellé. */
+.type-bien div.segments { flex-wrap: wrap; border-radius: 14px; }
+.type-bien div.segments button.avec-icone { flex: 1 1 30%; flex-direction: column; gap: 2px; padding: 6px 4px; border-radius: 11px; font-size: 11px; }
+/* Repères du BOFiP pour le type de bien choisi : fourchettes et valeurs retenues. */
+.reperes-bofip { margin: 0 0 16px; }
+.reperes-bofip table { width: 100%; font-size: 12px; }
+.reperes-bofip td { white-space: normal; vertical-align: top; }
+.reperes-bofip td small { display: block; margin-top: 2px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.reperes-bofip td.retenu { color: var(--blue); font-weight: 600; white-space: nowrap; }
+.reperes-bofip .source { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+.reperes-bofip .source.adapte { color: var(--rouge); }
 </style>
 </head>
 <body>
@@ -62,7 +73,7 @@
     <p class="eyebrow">Immobilisations — approche par composants</p>
     <h1>Décomposition d'un <em>immeuble.</em></h1>
     <p class="lead"><strong>But de la page :</strong> ventiler le prix d'acquisition d'un bien immobilier entre le terrain, non amortissable, et les composants de la construction, chacun avec sa durée d'amortissement, puis passer l'écriture d'acquisition par le crédit du compte du vendeur.</p>
-    <p class="lead">Renseignez le bien et son prix. Les pourcentages et les durées proposés sont des valeurs courantes, à adapter au bien.</p>
+    <p class="lead">Renseignez le bien et son prix. Choisissez le type de bien pour appliquer la décomposition moyenne du BOFiP, ou gardez « Personnalisé » et saisissez vos propres pourcentages et durées, à adapter au bien.</p>
 
     <div class="grille">
 
@@ -118,6 +129,25 @@
 
         <section class="panel">
           <p class="eyebrow">02 — Composants</p>
+          <div class="champ pleine type-bien">
+            <label for="typeBien">Type de bien<span class="aide">Décomposition moyenne du BOFiP</span></label>
+            <select id="typeBien" class="segments">
+              <option value="" data-icone="type-libre">Personnalisé</option>
+              <option value="activite" data-icone="type-activite">Locaux d'activité</option>
+              <option value="commerce" data-icone="type-commerce">Centres commerciaux</option>
+              <option value="logement" data-icone="type-logement">Logements</option>
+              <option value="bureaux" data-icone="type-bureaux">Bureaux</option>
+            </select>
+            <!-- Icônes des types de bien, reprises par le sélecteur à segments (commun.js). -->
+            <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+              <symbol id="type-libre" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+              <symbol id="type-activite" viewBox="0 0 24 24"><path d="M3 20.5V10l5 3V10l5 3V10l5 3V4h3v16.5Z"/><path d="M7 17h2M11.5 17h2M16 17h2"/></symbol>
+              <symbol id="type-commerce" viewBox="0 0 24 24"><path d="M3.5 9.5L5 4.5H19L20.5 9.5"/><path d="M3.5 9.5a2.83 2.83 0 0 0 5.67 0a2.83 2.83 0 0 0 5.66 0a2.83 2.83 0 0 0 5.67 0"/><path d="M5 12.5V20.5H19V12.5"/><path d="M13 20.5V15.5h3.5v5"/><rect x="7.5" y="15.5" width="3" height="2.5" rx=".5"/></symbol>
+              <symbol id="type-logement" viewBox="0 0 24 24"><path d="M2.5 11.5L12 3.5L21.5 11.5"/><path d="M5 9.8V20.5H19V9.8"/><path d="M9.5 20.5V14.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V20.5"/></symbol>
+              <symbol id="type-bureaux" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M10 21v-3.5h4V21"/><g fill="currentColor" stroke="none"><rect x="8" y="6" width="2" height="2" rx=".4"/><rect x="11" y="6" width="2" height="2" rx=".4"/><rect x="14" y="6" width="2" height="2" rx=".4"/><rect x="8" y="10" width="2" height="2" rx=".4"/><rect x="11" y="10" width="2" height="2" rx=".4"/><rect x="14" y="10" width="2" height="2" rx=".4"/><rect x="8" y="14" width="2" height="2" rx=".4"/><rect x="14" y="14" width="2" height="2" rx=".4"/></g></symbol>
+            </svg>
+          </div>
+          <div class="reperes-bofip" id="reperes" hidden></div>
           <p class="aide-bloc">Le terrain, non amortissable, est un pourcentage de la valeur d'origine. Les composants se partagent le reste : leurs pourcentages doivent faire 100. Durées d'amortissement en années.</p>
           <div class="composants">
             <span class="tete">Compte</span><span class="tete">Composant</span><span class="tete">%</span><span class="tete">Durée</span>
@@ -228,10 +258,101 @@
   "use strict";
   var M = window.MiniOutils, $ = M.$;
   var RANGS = [1, 2, 3, 4, 5];
-  var ids = ["dossier", "date", "rue", "ville", "valeur", "droits", "honoraires", "tauxTerrain", "cptTerrain", "tiersForce", "piece"];
+  var ids = ["typeBien", "dossier", "date", "rue", "ville", "valeur", "droits", "honoraires", "tauxTerrain", "cptTerrain", "tiersForce", "piece"];
   RANGS.forEach(function (i) { ids.push("cpt" + i, "nom" + i, "pct" + i, "dur" + i); });
   var note = "";
   var dernier = null;   // dernier calcul valide, repris par le justificatif PDF
+
+  // Décomposition moyenne par type de bien : BOFiP, BOI-ANNX-000115-20141013 (méthode par
+  // composants). Pour chaque composant, la fourchette de durée en années et celle de la
+  // quote-part en % du prix de revient d'une construction neuve. « Sup à » et « Inf à » n'ont
+  // qu'une borne, retenue telle quelle. Le terrain n'y a pas de valeur.
+  var BOFIP = {
+    source: "BOFiP, BOI-ANNX-000115-20141013 — Évaluation des actifs immobilisés, méthode par composants",
+    composants: [
+      { nom: "Gros œuvre", compte: "213000" }, { nom: "Façades et étanchéité", compte: "213100" },
+      { nom: "Installation générale et technique", compte: "218100" }, { nom: "Agencements", compte: "218110" }
+    ],
+    types: {
+      activite: { nom: "Locaux d'activité", duree: [[25, 50], [20, 40], [15, 30], [7, 15]], part: [[60, 90], [5, 10], [5, 15], [5, 15]] },
+      commerce: { nom: "Centres commerciaux", duree: [[40, null, "Sup à 40"], [20, 30], [10, 25], [5, 15]], part: [[40, 60], [10, 25], [15, 30], [10, 20]] },
+      logement: { nom: "Logements", duree: [[50, null, "Sup à 50"], [20, 50], [15, 30], [5, 15]], part: [[40, 50], [5, 20], [20, 30], [20, 25]] },
+      bureaux: { nom: "Bureaux", duree: [[null, 40, "Inf à 40"], [20, 40], [15, 30], [7, 15]], part: [[40, 60], [10, 25], [15, 30], [10, 20]] }
+    }
+  };
+  function fourchette(f) { return f[2] || f[0] + " à " + f[1]; }
+  function milieu(f) { return f[0] === null ? f[1] : f[1] === null ? f[0] : (f[0] + f[1]) / 2; }
+  // Valeurs moyennes d'un type : milieu de chaque fourchette. Les milieux des quotes-parts
+  // dépassent 100 % : ils sont ramenés à 100 % à proportion, en pourcentages entiers (le reste
+  // de l'arrondi va aux plus fortes décimales). Durées arrondies à l'année.
+  function moyennes(cle) {
+    var T = BOFIP.types[cle], milieux = T.part.map(milieu), somme = milieux.reduce(function (a, b) { return a + b; }, 0);
+    var bruts = milieux.map(function (m) { return m * 100 / somme; }), pcts = bruts.map(Math.floor);
+    var manque = 100 - pcts.reduce(function (a, b) { return a + b; }, 0);
+    bruts.map(function (b, k) { return k; }).sort(function (a, b) { return (bruts[b] - pcts[b]) - (bruts[a] - pcts[a]); })
+         .slice(0, manque).forEach(function (k) { pcts[k] += 1; });
+    return BOFIP.composants.map(function (c, k) {
+      return { nom: c.nom, compte: c.compte, duree: Math.round(milieu(T.duree[k])), pct: pcts[k],
+               fDuree: fourchette(T.duree[k]), fPart: fourchette(T.part[k]), milieuPart: milieux[k] };
+    });
+  }
+  // Applique la décomposition moyenne du type choisi aux quatre premiers composants ; le
+  // cinquième est vidé. Les comptes déjà saisis sont gardés.
+  function appliqueType() {
+    var cle = $("typeBien").value;
+    if (!BOFIP.types[cle]) return;
+    moyennes(cle).forEach(function (m, k) {
+      var i = k + 1;
+      if (!$("cpt" + i).value.trim()) $("cpt" + i).value = m.compte;
+      $("nom" + i).value = m.nom;
+      $("pct" + i).value = String(m.pct);
+      $("dur" + i).value = String(m.duree);
+    });
+    ["cpt5", "nom5", "pct5", "dur5"].forEach(function (id) { $(id).value = ""; });
+  }
+  // Repères du type choisi, et si les composants saisis s'en écartent.
+  function reperesType(composants) {
+    var cle = $("typeBien").value;
+    if (!BOFIP.types[cle]) return null;
+    var m = moyennes(cle);
+    var conforme = composants.length === m.length && composants.every(function (c, k) {
+      return c.nom === m[k].nom && c.pct === m[k].pct * 100 && c.duree === m[k].duree;
+    });
+    return { cle: cle, nom: BOFIP.types[cle].nom, lignes: m, conforme: conforme };
+  }
+  function afficheReperes(r) {
+    var zone = $("reperes");
+    zone.hidden = !r;
+    zone.textContent = "";
+    if (!r) return;
+    var cadre = document.createElement("div"), table = document.createElement("table"), tete = document.createElement("thead"), corps = document.createElement("tbody");
+    cadre.className = "cadre-table";
+    var ligne = function (parent, cellules, balise) {
+      var tr = document.createElement("tr");
+      cellules.forEach(function (c) {
+        var td = document.createElement(balise);
+        td.textContent = c[0];
+        if (c[1]) td.className = c[1];
+        tr.appendChild(td);
+      });
+      parent.appendChild(tr);
+    };
+    ligne(tete, [["Composant — fourchettes du BOFiP"], ["Retenu", "droite"]], "th");
+    r.lignes.forEach(function (l) {
+      ligne(corps, [[l.nom], [l.pct + " % · " + l.duree + " ans", "droite retenu"]], "td");
+      var bofip = document.createElement("small");
+      bofip.textContent = l.fPart + " % · " + l.fDuree.toLowerCase() + " ans";
+      corps.lastChild.firstChild.appendChild(bofip);
+    });
+    table.append(tete, corps);
+    cadre.appendChild(table);
+    var source = document.createElement("p");
+    source.className = "source" + (r.conforme ? "" : " adapte");
+    source.textContent = r.conforme
+      ? "Milieu de chaque fourchette, quotes-parts ramenées à 100 %. Le BOFiP ne donne pas de part pour le terrain. Source : " + BOFIP.source + "."
+      : "Les composants saisis ne reprennent plus exactement la décomposition moyenne : ils ont été adaptés au bien.";
+    zone.append(cadre, source);
+  }
 
   function pourcent(c) { return M.affiche(c).replace(/,00$/, "") + " %"; }
   // Compte du vendeur : 467 suivi des trois premières lettres de la ville, comme dans le classeur.
@@ -276,6 +397,8 @@
       somme += pct;
       composants.push({ rang: i, cpt: v["cpt" + i], nom: v["nom" + i] || "Composant " + i, pct: pct, duree: duree });
     });
+    var reperes = reperesType(composants);
+    afficheReperes(reperes);
     $("sommePct").textContent = invalide ? "—" : pourcent(somme);
     // Contrôle des 100 % sous le tableau des composants, à chaque saisie.
     var ctl = $("controlePct"), ecart = 10000 - somme;
@@ -346,10 +469,13 @@
              " Euros, non amortissable. Reste " + M.affiche(reste) + " Euros répartis par composants : " +
              composants.map(function (c) {
                return c.nom + " " + pourcent(c.pct) + " soit " + M.affiche(c.valeur) + " Euros" + (c.duree ? " sur " + c.duree + " ans" : "");
-             }).join(" ; ") + ".";
+             }).join(" ; ") + "." +
+             (reperes ? " Type de bien : " + reperes.nom.toLowerCase() + ". " +
+                        (reperes.conforme ? "Pourcentages et durées repris de la décomposition moyenne du BOFiP (BOI-ANNX-000115-20141013), au milieu de chaque fourchette, quotes-parts ramenées à 100 %."
+                                          : "Pourcentages et durées adaptés au bien, à partir de la décomposition moyenne du BOFiP (BOI-ANNX-000115-20141013).") : "");
 
       dernier = { dossier: v.dossier, adresse: adresse, ville: v.ville, date: d, valeur: valeur, droits: droits, honoraires: honoraires,
-                  total: total, terrain: terrain, taux: taux, reste: reste, lignes: lignes, ecritures: ecritures };
+                  total: total, terrain: terrain, taux: taux, reste: reste, lignes: lignes, ecritures: ecritures, reperes: reperes };
       if (!d) blocage = "Renseignez la date d'acquisition.";
       else if (!cptTiers) blocage = "Renseignez la ville du bien ou le compte vendeur forcé.";
       else if (composants.some(function (c) { return !c.cpt; })) blocage = "Renseignez le compte de chaque composant.";
@@ -404,6 +530,17 @@
             " €, et n'est pas amortissable. Le reste de la valeur totale, soit " + M.affiche(d.reste) +
             " €, est réparti entre les composants selon les pourcentages indiqués ; chaque composant est amorti sur sa propre durée. " +
             "La dotation par an est donnée pour une année entière, en amortissement linéaire.");
+    if (d.reperes) {
+      var r = d.reperes;
+      f.section("Décomposition moyenne du BOFiP — " + r.nom);
+      f.tableau([{ nom: "Composant", largeur: 179 }, { nom: "Durée BOFiP", largeur: 80, droite: true }, { nom: "Quote-part BOFiP", largeur: 90, droite: true },
+                 { nom: "Retenu", largeur: 150, droite: true }],
+                r.lignes.map(function (l) { return [l.nom, l.fDuree + " ans", l.fPart + " %", l.pct + " % sur " + l.duree + " ans"]; }));
+      f.texte("Source : " + BOFIP.source + ". Fourchettes de durée selon la localisation ; quotes-parts déterminées sur la base du prix de revient actuel " +
+              "d'une opération de construction neuve. Valeurs retenues : milieu de chaque fourchette (la borne quand une seule est donnée), durées arrondies à l'année, " +
+              "quotes-parts ramenées à 100 % à proportion. Le BOFiP ne donne pas de part pour le terrain, retenue ici pour " + pourcent(d.taux) + " de la valeur d'origine. " +
+              (r.conforme ? "La décomposition ci-dessus reprend ces valeurs." : "La décomposition ci-dessus a été adaptée au bien à partir de ces valeurs."));
+    }
     return f.ecritures(d.ecritures, M.affiche);
   }
 
@@ -413,6 +550,7 @@
     $("etatNote").textContent = "Justificatif téléchargé";
   });
   window.justificatifPdf = function () { return dernier ? justificatif(dernier) : null; };   // pour les contrôles
+  $("typeBien").addEventListener("change", appliqueType);   // avant le calcul, branché ensuite
   M.brancher(ids, calcule);
 })();
 </script>

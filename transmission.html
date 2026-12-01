@@ -82,7 +82,7 @@ table.saisie-table tr.titre-groupe td { padding-top: 10px; font-family: var(--mo
 /* Une société : un encadré clair dans le cadre « Sociétés détenues ». */
 .societe { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px 18px; margin-top: 18px; background: var(--cream); }
 .societe table.saisie-table input, .societe .parametres input, .societe .entete-societe input, .societe .entete-societe select { background: var(--paper); }
-.entete-societe { display: grid; grid-template-columns: auto minmax(160px, 2fr) minmax(150px, 1.2fr) 110px auto; gap: 10px; align-items: end; }
+.entete-societe { display: grid; grid-template-columns: auto minmax(160px, 2fr) minmax(150px, 1.2fr) 190px auto; gap: 10px; align-items: end; }
 /* Icône de la nature de la société : usine (exploitation), maison (immobilière). */
 .icone-societe { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: var(--on-blue); }
 .icone-societe svg { width: 22px; height: 22px; fill: currentColor; }
@@ -130,7 +130,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
 .import textarea { min-height: 180px; margin: 10px 0; }
 .import .reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; margin: 6px 0 10px; }
 .import .reglages label { display: block; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
-.import .reglages select { width: 100%; height: 34px; padding: 0 8px; font-family: var(--mono); font-size: 12.5px; background: var(--cream); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); }
+.import .reglages select, .import .reglages input { width: 100%; height: 34px; padding: 0 8px; font-family: var(--mono); font-size: 12.5px; background: var(--cream); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); }
 .import .apercu { font-size: 13px; }
 .import .apercu td { padding: 3px 10px 3px 0; font-size: 12.5px; }
 .import .depot-liasse { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 0; }
@@ -178,7 +178,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
             </div>
             <div class="champ">
               <label for="dateEval">Date d'évaluation</label>
-              <input id="dateEval" type="date" value="2026-06-30">
+              <input id="dateEval" type="date" value="2026-12-31">
             </div>
           </div>
           <div>
@@ -207,8 +207,8 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
         <p class="aide-bloc">Une société par encadré, jusqu'à quatre exercices. <strong>Les moyennes ne comptent que les exercices renseignés</strong> : une case vide n'est pas un zéro, et le diviseur est la somme des pondérations des exercices remplis.</p>
         <div id="societes"></div>
         <div class="ajouts">
-          <button class="btn ghost" type="button" id="ajoutExploitation">Société d'exploitation</button>
-          <button class="btn ghost" type="button" id="ajoutImmo">Société immobilière</button>
+          <button class="btn ghost" type="button" id="ajoutExploitation">Ajouter une société d'exploitation</button>
+          <button class="btn ghost" type="button" id="ajoutImmo">Ajouter une société immobilière</button>
         </div>
       </section>
 
@@ -472,6 +472,8 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
   }
   var etat = null;
 
+  // Dernière clôture proposée pour une nouvelle société : le 31 décembre de l'année en cours.
+  function derniereCloture() { return new Date().getFullYear() + "-12-31"; }
   function exercicesVides(dateFin) {
     var l = [], a = parseInt(dateFin.slice(0, 4), 10), md = dateFin.slice(4);
     for (var i = 0; i < NB_EX; i++) l.push({ date: (a - NB_EX + 1 + i) + md, poids: String(i + 1), v: {} });
@@ -479,7 +481,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
   }
   function nouvelleSociete(type) {
     var s = { type: type, nom: type === "exploitation" ? "Société d'exploitation" : "Société immobilière", detention: "100",
-              eligible: type === "exploitation", exercices: exercicesVides("2025-12-31") };
+              eligible: type === "exploitation", exercices: exercicesVides(derniereCloture()) };
     if (type === "exploitation") { s.coefReel = "1,35"; s.coefNorm = "1,35"; s.mEbe = "3"; s.mRex = "3"; s.mCa = "1"; s.methode = "moyenne"; s.decote = "0"; }
     else { s.valeurBrute = ""; s.loyer = ""; s.taux = "6"; s.expertise = ""; s.methode = "moyenne"; s.plancher = true; s.decote = "0"; }
     return s;
@@ -516,7 +518,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     if (!e || !Array.isArray(e.societes)) return exemple();
     e.actifs = Array.isArray(e.actifs) ? e.actifs : [];
     e.societes.forEach(function (s) {
-      if (!Array.isArray(s.exercices)) s.exercices = exercicesVides("2025-12-31");
+      if (!Array.isArray(s.exercices)) s.exercices = exercicesVides(derniereCloture());
       while (s.exercices.length < NB_EX) s.exercices.unshift({ date: "", poids: "", v: {} });
       s.exercices.forEach(function (x) { if (!x.v) x.v = {}; });
     });
@@ -609,7 +611,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       var op = el("option", "", o[1]); op.value = o[0]; op.selected = s.type === o[0]; sel.appendChild(op);
     });
     dType.appendChild(sel);
-    var dDet = el("div"); dDet.appendChild(el("label", "", "Détenue à (%)")); var det = saisie("detention", s.detention, "droite", "Pourcentage détenu par la holding"); dDet.appendChild(det);
+    var dDet = el("div"); dDet.appendChild(el("label", "", "Détenue à (%) par la holding")); var det = saisie("detention", s.detention, "droite", "Pourcentage détenu par la holding"); dDet.appendChild(det);
     var dBtn = el("div", "boutons");
     dBtn.appendChild(bouton("Importer les comptes", function () { ouvreImport(k); }));
     dBtn.appendChild(bouton("Retirer", function () {
@@ -1075,18 +1077,33 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
 
   ids.forEach(function (id) { $(id).addEventListener("input", calcule); $(id).addEventListener("change", calcule); });
 
-  // Pourcentages de détention (« Part des titres donnée », « Détenue à (%) ») : la flèche du haut
-  // ajoute 1 point, celle du bas en retire 1 (10 avec Maj), entre 0 et 100. La décimale saisie
-  // est gardée (99,91 → 98,91).
-  function pourcentageAuClavier(c) { return c.id === "pctTransmis" || c.getAttribute("data-cle") === "detention"; }
+  // Cases réglables aux flèches du clavier : la flèche du haut ajoute un pas, celle du bas en
+  // retire un (pas plus grand avec Maj), dans les bornes de la case. La décimale saisie est gardée
+  // (99,91 → 98,91).
+  //  - pourcentages (part donnée, détention, décote) : 1 point, 10 avec Maj, entre 0 et 100 ;
+  //  - multiples de l'EBE, du REX et du CA : 0,1, 1 avec Maj ;
+  //  - coefficients de charges : 0,01, 0,1 avec Maj ;
+  //  - pondération des exercices : 1, 10 avec Maj ;
+  //  - âge du donateur : 1 an, 10 avec Maj, jusqu'à 120.
+  function reglageClavier(c) {
+    var cle = c.getAttribute("data-cle") || "";
+    if (c.id === "pctTransmis" || cle === "detention" || cle === "decote") return { pas: 1, grand: 10, min: 0, max: 100 };
+    if (cle === "mEbe" || cle === "mRex" || cle === "mCa") return { pas: 0.1, grand: 1, min: 0, max: Infinity };
+    if (cle === "coefReel" || cle === "coefNorm") return { pas: 0.01, grand: 0.1, min: 0, max: Infinity };
+    if (/^ex\.\d+\.poids$/.test(cle)) return { pas: 1, grand: 10, min: 0, max: Infinity };
+    if (c.id === "age") return { pas: 1, grand: 10, min: 0, max: 120 };
+    return null;
+  }
   $("contenu").addEventListener("keydown", function (e) {
     var c = e.target;
-    if ((e.key !== "ArrowUp" && e.key !== "ArrowDown") || e.altKey || e.ctrlKey || e.metaKey || c.tagName !== "INPUT" || !pourcentageAuClavier(c)) return;
+    if ((e.key !== "ArrowUp" && e.key !== "ArrowDown") || e.altKey || e.ctrlKey || e.metaKey || c.tagName !== "INPUT") return;
+    var r = reglageClavier(c);
+    if (!r) return;
     e.preventDefault();
     var v = T.lit(c.value);
     if (v === null) v = 0;
-    var pas = (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1);
-    var n = Math.round(Math.max(0, Math.min(100, v + pas)) * 10000) / 10000;
+    var pas = (e.shiftKey ? r.grand : r.pas) * (e.key === "ArrowUp" ? 1 : -1);
+    var n = Math.round(Math.max(r.min, Math.min(r.max, v + pas)) * 10000) / 10000;
     c.value = String(n).replace(".", ",");
     c.dispatchEvent(new Event("input", { bubbles: true }));
   });

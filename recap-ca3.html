@@ -283,20 +283,25 @@
       if (d.periode) {
         td.textContent = C.libellePeriode(d.periode);
       }
-      // Période modifiable : non lue, ou lue de travers.
+      // Période à saisir seulement quand elle n'a pas été lue dans le document (elle reste
+      // modifiable après la saisie).
+      if (d.periode && !d.periodeSaisie) { tr.appendChild(td); }
+      else {
+      td.appendChild(el("span", "sous alerte", d.periode ? "" : "Période non lue : saisissez-la"));
       var du = el("input"), au = el("input");
       du.type = au.type = "date";
       du.value = vers(d.periode && d.periode.du); au.value = vers(d.periode && d.periode.au);
       du.setAttribute("aria-label", "Début de la période"); au.setAttribute("aria-label", "Fin de la période");
       var change = function () {
         var a = depuis(du.value), b = depuis(au.value);
-        if (a && b) { d.periode = { du: a, au: b }; dessine(); }
+        if (a && b) { d.periode = { du: a, au: b }; d.periodeSaisie = true; dessine(); }
       };
       du.addEventListener("change", change); au.addEventListener("change", change);
       var sp = el("span", "sous");
       sp.appendChild(du); sp.appendChild(document.createTextNode(" au ")); sp.appendChild(au);
       td.appendChild(sp);
       tr.appendChild(td);
+      }
       var soc = el("td", "lib", d.nom || "—");
       if (d.siret) soc.appendChild(el("span", "sous", "SIRET " + d.siret));
       tr.appendChild(soc);

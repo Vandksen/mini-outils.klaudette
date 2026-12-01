@@ -46,6 +46,7 @@
 .periodes .entete { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--muted); }
 .actions-parc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 #detail td .pourquoi, #tParc td .pourquoi { display: block; font-size: 12px; color: var(--muted); white-space: normal; margin-top: 2px; }
+#detail tr.calcul td .pourquoi { color: var(--blue); }   /* lignes de calcul (tarif, taxes dues), en bleu */
 #detail td.lib { white-space: normal; }
 #detail tr.titre td { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--blue); font-weight: 700; padding-top: 14px; }
 #tParc tr.courant td { background: rgba(17, 54, 219, .06); }
@@ -830,13 +831,13 @@
     if (co2.assiette !== null && co2.assiette !== undefined) {
       ligneDetail(corps, r.methode.cle === "pa" ? "Puissance administrative (P.6)" : "Émissions de CO₂ (V.7)", co2.assiette + " " + co2.unite);
       if (co2.abattementE85) ligneDetail(corps, co2.unite === "CV" ? "Puissance retenue après l'abattement E85 de 2 CV" : "Émissions retenues après l'abattement E85 de 40 %", co2.retenu + " " + co2.unite,
-        co2.unite === "CV" ? co2.assiette + " − 2 = " + co2.retenu + " CV." : co2.assiette + " × 60 % = " + co2.retenu + " g/km, arrondi au gramme.");
+        co2.unite === "CV" ? co2.assiette + " − 2 = " + co2.retenu + " CV." : co2.assiette + " × 60 % = " + co2.retenu + " g/km, arrondi au gramme.", "calcul");
       if (co2.electrique) ligneDetail(corps, "Véhicule électrique ou à hydrogène", "0 €", "Aucune taxe CO₂.");
       else co2.tranches.forEach(function (t) { ligneDetail(corps, quantite(t, co2.unite === "CV" ? "CV" : "g"), eurosEntiers(t.montant)); });
       // Calcul du tarif sous le montant : somme des tranches (quantité × tarif marginal).
       var calculTarif = co2.electrique ? "Véhicule électrique ou à hydrogène : exonéré." :
         co2.tranches.length ? co2.tranches.map(function (t) { return t.quantite + " × " + eurosEntiers(t.taux); }).join(" + ") + " = " + eurosEntiers(co2.tarif) + "." : "";
-      ligneDetail(corps, "Tarif annuel de la taxe CO₂ " + r.annee, eurosEntiers(co2.tarif), calculTarif, "debut");
+      ligneDetail(corps, "Tarif annuel de la taxe CO₂ " + r.annee, eurosEntiers(co2.tarif), calculTarif, "debut calcul");
     }
     ligneDetail(corps, "Proportion d'affectation", r.jours + " / " + r.joursAnnee + " jours", r.intervalles && r.intervalles.length ? periodesTexte(r) : "");
     if (r.salarie) ligneDetail(corps, "Coefficient des kilomètres remboursés", r.coefficient + " %", (r.km || 0).toLocaleString("fr-FR") + " km remboursés dans l'année. Il multiplie la proportion d'affectation.");
@@ -844,7 +845,7 @@
       var exactCO2 = r.exactCO2;   // montant avant exonération éventuelle
       var calculCO2 = eurosEntiers(co2.tarif) + " × " + r.jours + " j / " + r.joursAnnee + " j" + (r.salarie ? " × " + r.coefficient + " %" : "") + " = " + euros(exactCO2) +
         ", arrondi à l'euro : " + eurosArrondis(r.exoneration ? r.exonereCO2 : r.taxeCO2) + "." + (r.exoneration ? " Montant exonéré : rien à payer." : "");
-      ligneDetail(corps, "Taxe CO₂ due", eurosArrondis(r.taxeCO2), calculCO2, "debut");
+      ligneDetail(corps, "Taxe CO₂ due", eurosArrondis(r.taxeCO2), calculCO2, "debut calcul");
     }
 
     ligneDetail(corps, "Taxe sur les polluants atmosphériques", "", "", "titre");
@@ -864,7 +865,7 @@
         (r.salarie ? " × " + r.coefficient + " %" : "") + " = " + euros(r.exactPolluants) +
         ", arrondi à l'euro : " + eurosArrondis(r.exoneration ? r.exonerePolluants : r.taxePolluants) + "." : "Aucun jour d'affectation dans l'année.";
       if (r.exoneration) calculPol += " Montant exonéré : rien à payer.";
-      ligneDetail(corps, "Taxe polluants due", eurosArrondis(r.taxePolluants), calculPol, "debut");
+      ligneDetail(corps, "Taxe polluants due", eurosArrondis(r.taxePolluants), calculPol, "debut calcul");
     }
     if (!r.blocage) ligneDetail(corps, "Total du véhicule", eurosArrondis(r.total), r.salarie ? "Avant l'abattement de 15 000 € des véhicules des salariés, appliqué au parc." : "", "debut");
   }

@@ -59,14 +59,7 @@
   #fiche { order: 1; }
   .grille > .colonne:last-child > section:not(#encartCarte) { order: 2; }
 }
-/* Énergie (P.3) : champ de recherche et liste filtrée en dessous ; le menu caché garde la valeur. */
-.recherche-liste { position: relative; }
-.choix-liste { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; max-height: 290px; overflow-y: auto;
-               background: var(--paper); border: 1px solid var(--blue); border-radius: 8px; box-shadow: 0 12px 30px -12px rgba(17, 54, 219, .35); }
-.choix-liste li { padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; }
-.choix-liste li[aria-selected="true"], .choix-liste li:hover { background: var(--chip); }
-.choix-liste li b { font-family: var(--mono); font-size: 12px; margin-right: 8px; }
-.choix-liste li.aucun { cursor: default; color: var(--muted); background: none; }
+/* Énergie (P.3) : menu à recherche, styles communs dans commun.css (.recherche-liste, .choix-liste). */
 /* Champ de la fiche nécessaire au calcul et resté vide : fond rouge, et note en tête du calcul (05). */
 .champ input.manquant, .champ select.manquant { border-color: var(--rouge); background: rgba(198, 40, 40, .12); box-shadow: inset 3px 0 0 var(--rouge); }
 .manque { margin: 0 0 14px; padding: 12px 16px; border-radius: 8px; background: rgba(198, 40, 40, .1); box-shadow: inset 3px 0 0 var(--rouge);

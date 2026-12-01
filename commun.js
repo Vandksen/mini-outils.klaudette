@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.57.1";
+  var VERSION = "1.57.2";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -1626,6 +1626,150 @@ window.MiniOutils = (function () {
   // Sélecteur à segments : une liste déroulante de classe « segments » est remplacée à
   // l'écran par des boutons accolés, un par choix. La liste reste dans la page, masquée :
   // les calculs lisent toujours sa valeur et « Réinitialiser » agit sur elle comme avant.
+  // Listes déroulantes : chaque <select> (sauf « segments », déjà en boutons) devient un menu à
+  // recherche, comme l'énergie (P.3) des taxes véhicules : un champ où l'on tape pour filtrer, la
+  // liste des choix en dessous. Le <select> reste dans la page, caché : il garde la valeur, que les
+  // outils lisent et posent comme avant (value, selectedIndex, évènements input et change).
+  // Exceptions : un <select> déjà caché par la page (aria-hidden="true"), multiple, ou marqué
+  // data-natif. Les listes ajoutées plus tard par un outil sont transformées à leur arrivée.
+  var DESC_VALEUR = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+  var DESC_INDEX = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "selectedIndex");
+  var nMenus = 0;
+  function simplifie(t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function menuRecherche(sel) {
+    if (sel.menuRecherche || sel.multiple || sel.classList.contains("segments") || sel.hasAttribute("data-natif") ||
+        sel.getAttribute("aria-hidden") === "true") return;
+    sel.menuRecherche = true;
+    var n = ++nMenus;
+    var cadre = document.createElement("div"), champ = document.createElement("input"), ul = document.createElement("ul");
+    cadre.className = "recherche-liste menu-liste";
+    champ.type = "text";
+    champ.autocomplete = "off";
+    champ.spellcheck = false;
+    champ.setAttribute("role", "combobox");
+    champ.setAttribute("aria-autocomplete", "list");
+    champ.setAttribute("aria-expanded", "false");
+    ul.className = "choix-liste";
+    ul.id = "menu-liste-" + n;
+    ul.setAttribute("role", "listbox");
+    ul.hidden = true;
+    champ.setAttribute("aria-controls", ul.id);
+    // Libellé : celui du <select> (aria-label ou <label for>), dont le clic place le curseur dans le champ.
+    if (sel.getAttribute("aria-label")) champ.setAttribute("aria-label", sel.getAttribute("aria-label"));
+    var libelle = sel.id && document.querySelector('label[for="' + sel.id + '"]');
+    if (libelle) {
+      if (!libelle.id) libelle.id = "menu-libelle-" + n;
+      champ.setAttribute("aria-labelledby", libelle.id);
+      libelle.addEventListener("click", function (e) { e.preventDefault(); champ.focus(); });
+    }
+    sel.parentNode.insertBefore(cadre, sel);
+    cadre.appendChild(champ);
+    cadre.appendChild(ul);
+    cadre.appendChild(sel);
+    sel.classList.add("menu-remplace");
+    sel.tabIndex = -1;
+
+    var proposees = [], active = -1;
+    var texte = function () { var o = sel.options[DESC_INDEX.get.call(sel)]; return o ? o.textContent.trim() : ""; };
+    var tous = function () {
+      return Array.prototype.filter.call(sel.options, function (o) { return !o.disabled && !o.hidden; })
+        .map(function (o) { return { valeur: o.value, nom: o.textContent.trim(), groupe: o.parentNode.tagName === "OPTGROUP" ? o.parentNode.label : "" }; });
+    };
+    var maj = function () {
+      if (document.activeElement !== champ) champ.value = texte();
+      // Classe d'état posée par l'outil sur la liste (champ manquant…), reprise par le champ.
+      champ.className = Array.prototype.filter.call(sel.classList, function (c) { return c !== "menu-remplace"; }).join(" ");
+      champ.disabled = sel.disabled;
+      cadre.hidden = sel.hidden;
+    };
+    var montre = function () {
+      ul.textContent = "";
+      var groupe = "";
+      proposees.forEach(function (c, k) {
+        if (c.groupe && c.groupe !== groupe) {
+          groupe = c.groupe;
+          var g = document.createElement("li");
+          g.className = "groupe";
+          g.textContent = groupe;
+          ul.appendChild(g);
+        }
+        var li = document.createElement("li");
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", String(k === active));
+        li.textContent = c.nom;
+        li.addEventListener("mousedown", function (e) { e.preventDefault(); choisit(c); });
+        ul.appendChild(li);
+      });
+      if (!proposees.length && !ul.hidden) {
+        var vide = document.createElement("li");
+        vide.className = "aucun";
+        vide.textContent = "Aucun choix ne correspond.";
+        ul.appendChild(vide);
+      }
+      champ.setAttribute("aria-expanded", String(!ul.hidden));
+      var a = ul.querySelector('[aria-selected="true"]');
+      if (a) a.scrollIntoView({ block: "nearest" });
+    };
+    var ouvre = function () {
+      proposees = tous();
+      active = Math.max(0, proposees.map(function (c) { return c.valeur; }).indexOf(DESC_VALEUR.get.call(sel)));
+      ul.hidden = false;
+      montre();
+    };
+    var filtre = function () {
+      // Tous les mots tapés doivent se retrouver, dans n'importe quel ordre.
+      var mots = simplifie(champ.value.trim()).split(/\s+/).filter(Boolean);
+      proposees = tous().filter(function (c) { var t = simplifie(c.nom + " " + c.valeur + " " + c.groupe); return mots.every(function (m) { return t.indexOf(m) !== -1; }); });
+      active = proposees.length ? 0 : -1;
+      ul.hidden = false;
+      montre();
+    };
+    var ferme = function () { ul.hidden = true; proposees = []; montre(); };
+    var choisit = function (c) {
+      var change = DESC_VALEUR.get.call(sel) !== c.valeur;
+      DESC_VALEUR.set.call(sel, c.valeur);
+      champ.value = texte();
+      ferme();
+      if (change) {
+        sel.dispatchEvent(new Event("input", { bubbles: true }));
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    };
+    champ.addEventListener("focus", function () { champ.select(); ouvre(); });
+    champ.addEventListener("click", function () { if (ul.hidden) ouvre(); });
+    champ.addEventListener("input", filtre);
+    champ.addEventListener("keydown", function (e) {
+      if (ul.hidden) { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); ouvre(); } return; }
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && proposees.length) {
+        e.preventDefault();
+        active = (active + (e.key === "ArrowDown" ? 1 : -1) + proposees.length) % proposees.length;
+        montre();
+      } else if (e.key === "Enter") { e.preventDefault(); if (active >= 0 && proposees[active]) choisit(proposees[active]); }
+      else if (e.key === "Escape") { e.stopPropagation(); champ.value = texte(); ferme(); }
+    });
+    champ.addEventListener("blur", function () { champ.value = texte(); ferme(); });
+    // Valeur posée par l'outil (calcul, dossier rouvert, « Réinitialiser ») : le champ suit.
+    Object.defineProperty(sel, "value", { configurable: true, get: function () { return DESC_VALEUR.get.call(this); },
+      set: function (v) { DESC_VALEUR.set.call(this, v); maj(); } });
+    Object.defineProperty(sel, "selectedIndex", { configurable: true, get: function () { return DESC_INDEX.get.call(this); },
+      set: function (v) { DESC_INDEX.set.call(this, v); maj(); } });
+    sel.addEventListener("change", maj);
+    new MutationObserver(maj).observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "disabled", "hidden", "selected"] });
+    maj();
+  }
+  function menusRecherche() {
+    Array.prototype.forEach.call(document.querySelectorAll("select"), menuRecherche);
+    new MutationObserver(function (l) {
+      l.forEach(function (m) {
+        Array.prototype.forEach.call(m.addedNodes, function (nd) {
+          if (nd.nodeType !== 1) return;
+          if (nd.tagName === "SELECT") menuRecherche(nd);
+          else Array.prototype.forEach.call(nd.querySelectorAll("select"), menuRecherche);
+        });
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
   function segments() {
     Array.prototype.forEach.call(document.querySelectorAll("select.segments"), function (liste) {
       var groupe = document.createElement("div");
@@ -1837,6 +1981,7 @@ window.MiniOutils = (function () {
   installation();
   icone();
   reinitialisation();
+  menusRecherche();
   croixRecherche();
   etiquettesType();
   messagesErreur();

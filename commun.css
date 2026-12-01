@@ -1054,3 +1054,24 @@ body.filtres-replies #filtres { display: none; }
   #avis-mobile { display: none !important; }
   #menu, #barre-mobile, .btn { display: none !important; }
 }
+
+/* ---------- Menus à recherche (listes déroulantes) ----------
+   Un champ où l'on tape pour filtrer, la liste des choix en dessous (commun.js, menuRecherche ;
+   énergie P.3 des taxes véhicules). Le <select> d'origine reste caché et garde la valeur. */
+.recherche-liste { position: relative; }
+.choix-liste { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; max-height: 290px; overflow-y: auto;
+               background: var(--paper); border: 1px solid var(--blue); border-radius: 8px; box-shadow: 0 12px 30px -12px rgba(17, 54, 219, .35);
+               text-align: left; text-transform: none; letter-spacing: 0; }
+.choix-liste li { padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; font-family: var(--sans); color: var(--ink); }
+.choix-liste li[aria-selected="true"], .choix-liste li:hover { background: var(--chip); }
+.choix-liste li b { font-family: var(--mono); font-size: 12px; margin-right: 8px; }
+.choix-liste li.aucun { cursor: default; color: var(--muted); background: none; }
+.choix-liste li.groupe { cursor: default; background: none; padding-top: 10px; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+select.menu-remplace { display: none !important; }
+.menu-liste { display: block; }
+.menu-liste input { width: 100%; padding-right: 30px; cursor: pointer; text-overflow: ellipsis; }
+.menu-liste input:focus { cursor: text; }
+/* Chevron : le champ ouvre une liste. */
+.menu-liste::after { content: ""; position: absolute; right: 12px; top: 50%; width: 7px; height: 7px; margin-top: -5px; pointer-events: none;
+                     border-right: 1.5px solid var(--blue); border-bottom: 1.5px solid var(--blue); transform: rotate(45deg); }
+.menu-liste[hidden] { display: none; }

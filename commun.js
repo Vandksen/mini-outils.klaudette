@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.55.1";
+  var VERSION = "1.56.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -53,6 +53,7 @@ window.MiniOutils = (function () {
     { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail" },
     { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", type: "detail" },
     { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", pro: true },
+    { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true },
     { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul" }
   ];
   // Catégorie « Taxes » du menu : calcul et déclaration des taxes annuelles.

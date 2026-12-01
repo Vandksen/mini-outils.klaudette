@@ -74,7 +74,7 @@
           <div class="cadre-table lecteur-resultat" id="cadreLu" hidden>
             <table>
               <thead>
-                <tr><th>Donnée</th><th>Valeur lue</th><th>Lu dans le document</th></tr>
+                <tr><th>Donnée</th><th>Valeur lue</th></tr>
               </thead>
               <tbody id="lu"></tbody>
             </table>
@@ -216,7 +216,6 @@
       var tr = el("tr");
       tr.appendChild(el("td", "", x[0]));
       tr.appendChild(el("td", "", x[1]));
-      tr.appendChild(el("td", "lu-extrait", L.extrait(x[2] || "")));
       corps.appendChild(tr);
     });
     $("cadreLu").hidden = !l.length;

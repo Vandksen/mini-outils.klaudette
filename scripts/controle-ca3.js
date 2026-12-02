@@ -443,5 +443,41 @@ verifie("Formulaire : total à payer", dj[0].v["32"], { m: 2800 });
 verifie("Formulaire : crédit de la ligne 25 collé au libellé de TD", dm[0].v["25"], { m: 7600 });
 verifie("Formulaire : pas de TD sur une déclaration en crédit", !!dm[0].v.TD, false);
 
+// --- Plusieurs déclarations EFI dans un même PDF ---
+// Export du site (bloc « Identification », « Période déclarée », « page x sur 5 ») puis PDF
+// enregistré depuis le navigateur (« Déclaration pour la période : Octobre 2024 », « 3310−CA3 »
+// avec un tiret typographique, adresse de la page et « 1/3 » en bas de page), sans dénomination.
+function exportSite(periode, base, taxe, deductible) {
+  return ["Identification", "Dénomination : SAS EXEMPLE", "SIREN : 123456789", "TVA",
+    "Période déclarée : " + periode, "Date limite de dépôt : 26/02/2024", "Date de dépôt : 21/02/2024", "Déclaration", "page 1 sur 3",
+    "DIRECTION GÉNÉRALE DES FINANCES PUBLIQUES  N° 3310-CA3", "(Applicable à compter", "du 01/01/2024)",
+    "A1 Ventes, prestations de services  " + base, "08 Taux normal 20 %  " + base + "  " + taxe,
+    "16 Total de la TVA brute due (lignes 08 à 5B)  " + taxe, "20 Autres biens et services  " + deductible,
+    "23 Total TVA déductible (lignes 19 à 2C)  " + deductible, "page 2 sur 3",
+    "AB Total à payer acquitté par la société tête de groupe sur la déclaration récapitulative N° 3310-CA3G (lignes 28 + 29 + Z5)",
+    "Taux réduit 1,05 %  Ligne I6 :", "page 3 sur 3"];
+}
+function pdfNavigateur(mois, base, taxe, deductible) {
+  return ["04/02/2025 16:39  Visualisation de la déclaration", "DIRECTION GÉNÉRALE", "DES FINANCES PUBLIQUES",
+    "Déclaration pour la période : " + mois, "Formulaire N° 3310–CA3 (applicable à compter du 01/01/2024)",
+    "https://cfspro.impots.gouv.fr/efitvamapi/visualiser.html?_s=abc  1/2", "04/02/2025 16:39  Visualisation de la déclaration",
+    "DIRECTION GÉNÉRALE DES FINANCES PUBLIQUES  N° 3310−CA3", "(Applicable à compter du", "01/01/2024)",
+    "A1 Ventes, prestations de services  " + base, "08 Taux normal 20 %  " + base + "  " + taxe,
+    "16 Total de la TVA brute due (lignes 08 à 5B)  " + taxe, "20 Autres biens et services  " + deductible,
+    "23 Total TVA déductible (lignes 19 à 2C)  " + deductible,
+    "https://cfspro.impots.gouv.fr/efitvamapi/visualiser.html?_s=abc  2/2"];
+}
+var plusieurs = C.lire([].concat(
+  exportSite("01/01/2024 au 31/01/2024", "100 000", "20 000", "5 000"),
+  exportSite("01/02/2024 au 29/02/2024", "110 000", "22 000", "6 000"),
+  pdfNavigateur("Octobre 2024", "120 000", "24 000", "7 000"),
+  pdfNavigateur("Novembre 2024", "130 000", "26 000", "8 000")), "annee.pdf");
+verifie("Plusieurs déclarations : quatre lues", plusieurs.length, 4);
+verifie("Plusieurs déclarations : périodes", plusieurs.map(function (d) { return d.periode ? d.periode.du.m + "/" + d.periode.au.j : null; }), ["1/31", "2/29", "10/31", "11/30"]);
+verifie("Plusieurs déclarations : base de la ligne 08 de chacune", plusieurs.map(function (d) { return d.v["08"] && d.v["08"].base; }), [10000000, 11000000, 12000000, 13000000]);
+verifie("Plusieurs déclarations : la période de février ne reste pas dans janvier", plusieurs[0].v["23"], { m: 500000 });
+verifie("Plusieurs déclarations : SIREN repris pour les déclarations qui ne l'impriment pas", plusieurs.map(function (d) { return d.siret + (d.identiteReprise ? "*" : ""); }), ["123456789", "123456789", "123456789*", "123456789*"]);
+verifie("Période déclarée : 01/01/2024 au 31/01/2024", C.lirePeriode("Période déclarée : 01/01/2024 au 31/01/2024"), { du: { a: 2024, m: 1, j: 1 }, au: { a: 2024, m: 1, j: 31 } });
+
 console.log(echecs ? "\n" + echecs + " échec(s)" : "\nTous les contrôles passent.");
 process.exit(echecs ? 1 : 0);

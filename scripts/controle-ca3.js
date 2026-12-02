@@ -135,6 +135,7 @@ d = C.lire(deux);
 verifie("Deux déclarations dans un document", d.map(function (x) { return C.libellePeriode(x.periode); }), ["janvier 2026", "février 2026"]);
 var det = C.detail(d);
 verifie("Détail : première colonne date", det.lignes.map(function (l) { return l.date; }), ["31/01/2026", "28/02/2026"]);
+verifie("Détail : totaux de janvier et février (08 base, 20, 32)", [det.totaux.ca308b, det.totaux.ca320, det.totaux.ca332], [20000000, 860000, 3400000]);
 verifie("Détail : colonnes", det.colonnes.map(function (c) { return c.titre; }).join(" "), "A1 F2 08 base 08 taxe 9B base 9B taxe 16 19 20 23 25 TD 27 28 32");
 
 // --- CA12 (3517-S) imprimée par ACD ---
@@ -201,6 +202,8 @@ a = C.analyser(d);
 verifie("CA12 : écart ligne 54 signalé (5 700 au lieu de 4 700)", a.controles.map(function (c) { return c.texte.replace(/[\u00a0\u202f]/g, " "); }), ["Ligne 54 lue 5 700 €, alors que la ligne 33 − la ligne X5 donne 4 700 €.", "Ligne 56 lue 4 700 €, alors que les lignes 54 + 55 + Z5 donne 5 700 €."]);
 r = C.recapitulatif([d]);
 verifie("CA12 : une ligne dans le récapitulatif", r.lignes.length, 1);
+verifie("CA12 : colonne Mois avec l'année sur deux chiffres", r.lignes[0].libelle, "année 25");
+verifie("CA3 : colonne Mois « janvier 26 »", C.recapitulatif(C.lire(efi)).lignes.map(function (l) { return l.libelle; }).slice(0, 2), ["janvier 26", "février 26"]);
 verifie("CA12 : colonnes du modèle", [r.lignes[0].cols.B, r.lignes[0].cols.C, r.lignes[0].cols.I, r.lignes[0].cols.J, r.lignes[0].cols.K, r.lignes[0].cols.L, r.lignes[0].cols.M, r.lignes[0].cols.O],
         [4000000, 500000, 120000, 4620000, 850000, 150000, 30000, 670000]);
 

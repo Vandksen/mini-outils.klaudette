@@ -543,12 +543,13 @@
   // ---------- Périodes ----------
   function cle(p) { return p ? p.du.a * 10000 + p.du.m * 100 + p.du.j : 0; }
   function nbMois(p) { return p ? (p.au.a - p.du.a) * 12 + p.au.m - p.du.m + 1 : 0; }
-  function libellePeriode(p) {
+  // court : année sur deux chiffres (« janvier 26 »), pour la colonne Mois du récapitulatif.
+  function libellePeriode(p, court) {
     if (!p) return "Période non lue";
-    var n = nbMois(p);
-    if (n === 1 && p.du.j === 1) return MOIS[p.du.m - 1] + " " + p.du.a;
-    if (n === 3 && p.du.j === 1 && (p.du.m - 1) % 3 === 0) { var t = (p.du.m - 1) / 3 + 1; return (t === 1 ? "1er" : t + "e") + " trimestre " + p.du.a; }
-    if (n === 12 && p.du.j === 1 && p.du.m === 1) return "année " + p.du.a;
+    var n = nbMois(p), an = court ? deux(p.du.a % 100) : p.du.a;
+    if (n === 1 && p.du.j === 1) return MOIS[p.du.m - 1] + " " + an;
+    if (n === 3 && p.du.j === 1 && (p.du.m - 1) % 3 === 0) { var t = (p.du.m - 1) / 3 + 1; return (t === 1 ? "1er" : t + "e") + " trimestre " + an; }
+    if (n === 12 && p.du.j === 1 && p.du.m === 1) return "année " + an;
     return "du " + deux(p.du.j) + "/" + deux(p.du.m) + "/" + p.du.a + " au " + deux(p.au.j) + "/" + deux(p.au.m) + "/" + p.au.a;
   }
   function dateFin(p) { return p ? deux(p.au.j) + "/" + deux(p.au.m) + "/" + p.au.a : ""; }
@@ -605,11 +606,11 @@
       for (var m = 1; m <= 12; m += cadre.pas) {
         var p = mois(cadre.annee, m, cadre.pas);
         var ds = tri.filter(function (d) { return d.periode.du.m === m; });
-        if (!ds.length) lignes.push({ libelle: libellePeriode(p), periode: p, vide: true, cols: {}, obs: "" });
+        if (!ds.length) lignes.push({ libelle: libellePeriode(p, true), periode: p, vide: true, cols: {}, obs: "" });
         if (ds.length > 1) alertes.push(libellePeriode(p) + " : " + ds.length + " déclarations déposées pour la même période (déclaration rectificative ?). Toutes sont additionnées : retirez celle qui est remplacée.");
         ds.forEach(function (d) { lignes.push(construit(d)); });
       }
-      var manquent = lignes.filter(function (l) { return l.vide; }).map(function (l) { return l.libelle; });
+      var manquent = lignes.filter(function (l) { return l.vide; }).map(function (l) { return libellePeriode(l.periode); });
       if (manquent.length && manquent.length < lignes.length) alertes.push("Déclarations manquantes : " + manquent.join(", ") + ".");
     } else {
       tri.forEach(function (d) { lignes.push(construit(d)); });
@@ -623,7 +624,7 @@
       var r = ligneRecap(d);
       var obs = r.analyse.controles.filter(function (c) { return !c.ok; }).length ? "À vérifier" : (d.formulaire === "ca12" ? "CA12" : "");
       if (d.neant) obs = "Néant";
-      return { libelle: libellePeriode(d.periode), periode: d.periode, decl: d, cols: r.cols, analyse: r.analyse, obs: obs };
+      return { libelle: libellePeriode(d.periode, true), periode: d.periode, decl: d, cols: r.cols, analyse: r.analyse, obs: obs };
     }
     var total = {};
     COLONNES.forEach(function (c) { total[c.col] = lignes.reduce(function (t, l) { return t + (l.cols[c.col] || 0); }, 0); });
@@ -671,7 +672,12 @@
       });
       return { date: dateFin(d.periode), libelle: libellePeriode(d.periode), valeurs: v, calculees: calc, decl: d };
     });
-    return { colonnes: colonnes, lignes: lignes };
+    // Ligne de totaux : somme de chaque colonne sur les déclarations qui la portent.
+    var totaux = {};
+    colonnes.forEach(function (c) {
+      lignes.forEach(function (l) { if (l.valeurs[c.cle] !== undefined && l.valeurs[c.cle] !== null) totaux[c.cle] = (totaux[c.cle] || 0) + l.valeurs[c.cle]; });
+    });
+    return { colonnes: colonnes, lignes: lignes, totaux: totaux };
   }
 
   var api = { FORMULAIRES: FORMULAIRES, COLONNES: COLONNES, MOIS: MOIS,

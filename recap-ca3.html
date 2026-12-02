@@ -61,13 +61,13 @@ body.grand-ecran-ouvert { overflow: hidden; }
 #recap tbody tr.vide td { color: var(--muted); }
 #recap tbody tr.total td { border-top: 1px solid var(--ink); font-weight: 700; }
 #recap tbody tr.tva td { color: var(--blue); }
-#recap td.obs { font-family: var(--sans); font-size: 13px; white-space: nowrap; }
-#recap td.obs.alerte, td .alerte { color: var(--rouge); }
+#recap td.lib.alerte, td .alerte { color: var(--rouge); }
 /* Traits verticaux : un trait fin entre chaque colonne, un trait marqué entre deux groupes. */
 #recap td + td, #recap th + th { border-left: 1px solid rgba(27, 36, 80, .12); }
 #recap td.sep, #recap th.sep { border-left: 2px solid rgba(27, 36, 80, .38); }
 #detail { min-width: 100%; }
 #detail td.calcule { color: var(--blue); }
+#detail tbody tr.total td { border-top: 1px solid var(--ink); font-weight: 700; }
 #declarations td.lib { font-size: 14px; white-space: normal; }
 #declarations td .sous { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 #declarations td input[type="date"] { width: 140px; font-size: 12px; }
@@ -163,7 +163,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
           <button class="btn" id="copier" type="button" disabled>Copier pour le tableau de contrôle</button>
         </div>
       </div>
-      <p class="aide-bloc">« Copier pour le tableau de contrôle » copie les lignes des périodes (une seule ligne pour une CA12, déclaration annuelle), colonnes A à S, sans les titres : dans l'onglet CTRL, cliquez la cellule A7 (« janvier ») puis collez. Les montants collés remplacent les formules des colonnes J, K, O, P et R par les montants déclarés.</p>
+      <p class="aide-bloc">« Copier pour le tableau de contrôle » copie les lignes des périodes (une seule ligne pour une CA12, déclaration annuelle), colonnes A à R, sans les titres : dans l'onglet CTRL, cliquez la cellule A7 (« janvier ») puis collez. Les montants collés remplacent les formules des colonnes J, K, O, P et R par les montants déclarés.</p>
       <div class="cadre-table">
         <table id="recap">
           <thead id="teteRecap"></thead>
@@ -410,7 +410,6 @@ body.grand-ecran-ouvert { overflow: hidden; }
       if (x.nom === "Assiette H.T.") h.style.textAlign = "center";
       g.appendChild(h);
     });
-    g.appendChild(el("th", "sep", "Observations"));
     var formes = ["ca3", "ca12"].filter(function (n) { return decls.some(function (d) { return d.formulaire === n; }); });
     if (!formes.length) formes = ["ca3"];
     var groupePrec = null;
@@ -426,12 +425,15 @@ body.grand-ecran-ouvert { overflow: hidden; }
       if (!c.total) h.title = "CA3 : lignes " + c.ca3.join(", ") + "\nCA12 : lignes " + c.ca12.join(", ");
       t.appendChild(h);
     });
-    t.appendChild(el("th", "sep", ""));
     th.appendChild(g); th.appendChild(t);
 
-    function ligne(libelle, cols, classe, obs, alerteObs) {
+    // Pas de colonne « Observations » : une déclaration à vérifier a son libellé en rouge (le
+    // détail est dans les contrôles, 03).
+    function ligne(libelle, cols, classe, aide, aVerifier) {
       var tr = el("tr", classe || "");
-      tr.appendChild(el("td", "lib", libelle));
+      var lib = el("td", "lib" + (aVerifier ? " alerte" : ""), libelle);
+      if (aide) lib.title = aide;
+      tr.appendChild(lib);
       var prec = null;
       C.COLONNES.forEach(function (c) {
         var v = cols[c.col];
@@ -439,19 +441,20 @@ body.grand-ecran-ouvert { overflow: hidden; }
         tr.appendChild(el("td", "droite" + (c.groupe !== prec ? " sep" : ""), v === undefined || (!v && !classe) ? "" : eu(v)));
         prec = c.groupe;
       });
-      tr.appendChild(el("td", "obs sep" + (alerteObs ? " alerte" : ""), obs || ""));
       tb.appendChild(tr);
     }
     r.lignes.forEach(function (l) {
       if (l.vide) { ligne(l.libelle, {}, "vide", ""); return; }
-      ligne(l.libelle, l.cols, "", l.obs, l.obs === "À vérifier");
+      ligne(l.libelle, l.cols, "", l.obs === "À vérifier" ? "Déclaration à vérifier : voir les contrôles (03)" : "", l.obs === "À vérifier");
     });
     if (r.lignes.length) {
       ligne("TOTAL", r.total, "total", "");
       ligne("TVA", r.tva, "tva", "TVA théorique sur les assiettes");
     } else {
       // Tableau vide, aux 12 mois du modèle.
-      C.MOIS.forEach(function (m) { ligne(m, {}, "vide", ""); });
+      // Tableau vide : les 12 mois de l'année en cours.
+      var an = M.deux(new Date().getFullYear() % 100);
+      C.MOIS.forEach(function (m) { ligne(m + " " + an, {}, "vide", ""); });
     }
     var al = $("alertesRecap");
     al.textContent = "";
@@ -467,11 +470,10 @@ body.grand-ecran-ouvert { overflow: hidden; }
   }
 
   function texteRecap() {
-    // Colonnes A à S, une ligne par période, sans titres : à coller en A7 de l'onglet CTRL.
+    // Colonnes A à R, une ligne par période, sans titres : à coller en A7 de l'onglet CTRL.
     return dernier.lignes.map(function (l) {
       var cells = [l.libelle];
       C.COLONNES.forEach(function (c) { cells.push(l.vide ? "" : brut(l.cols[c.col])); });
-      cells.push(l.obs || "");
       return cells.join(TAB);
     }).join("\n");
   }
@@ -506,12 +508,17 @@ body.grand-ecran-ouvert { overflow: hidden; }
       });
       tb.appendChild(r);
     });
+    // Ligne de totaux, comme dans le récapitulatif.
+    var tot = el("tr", "total");
+    tot.appendChild(el("td", "", "TOTAL"));
+    det.colonnes.forEach(function (c) { tot.appendChild(el("td", "droite", eu(det.totaux[c.cle]))); });
+    tb.appendChild(tot);
   }
   $("copierDetail").addEventListener("click", function () {
     if (!dernierDetail) return;
     var txt = ["Date" + TAB + dernierDetail.colonnes.map(function (c) { return c.titre; }).join(TAB)].concat(dernierDetail.lignes.map(function (l) {
       return [l.date].concat(dernierDetail.colonnes.map(function (c) { return brut(l.valeurs[c.cle]); })).join(TAB);
-    })).join("\n");
+    })).concat(["TOTAL" + TAB + dernierDetail.colonnes.map(function (c) { return brut(dernierDetail.totaux[c.cle]); }).join(TAB)]).join("\n");
     var ok = function () { $("etatDetail").textContent = dernierDetail.lignes.length + " lignes copiées"; M.fete($("copierDetail")); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function () { $("etatDetail").textContent = "Copie impossible dans ce navigateur"; });
   });

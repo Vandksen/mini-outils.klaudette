@@ -200,6 +200,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
             <p class="eyebrow">06 — Facture</p>
             <div class="actions">
               <span class="etat" id="etat" role="status"></span>
+              <button class="btn ghost" id="pdf" type="button">Télécharger le justificatif PDF</button>
               <button class="btn" id="copier" type="button">Copier la ligne de débours</button>
             </div>
           </div>
@@ -254,6 +255,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 <script src="nice-donnees.js"></script>
 <script src="nice-liste.js"></script>
 <script src="marques-moteur.js"></script>
+<script src="pdf.js"></script>
 <script>
 (function () {
   "use strict";
@@ -542,7 +544,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
       (offices.indexOf("euipo") >= 0 ? " La taxe EUIPO est à payer dans le mois du dépôt, sinon la date de dépôt est perdue." : "");
 
     // Échéances.
-    var dates = $("dates"), priorite = $("priorite").checked, depots = [];
+    var dates = $("dates"), priorite = $("priorite").checked, depots = [], echeances = [];
     dates.textContent = "";
     if (date && n) {
       offices.forEach(function (o) {
@@ -557,17 +559,20 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
         lignes.forEach(function (l) {
           var tr = document.createElement("tr");
           cellule(tr, l[0]); cellule(tr, T.BAREMES[o].office); cellule(tr, M.dateFr(l[1]), "montant");
+          echeances.push([l[0], T.BAREMES[o].office, M.dateFr(l[1])]);
           dates.appendChild(tr);
         });
       });
     }
     $("ics").disabled = !depots.length;
+    $("pdf").disabled = !debours;
 
     var ul = $("alertes");
     ul.textContent = "";
     alertes.forEach(function (a) { var li = document.createElement("li"); li.textContent = a; ul.appendChild(li); });
 
-    dernier = { debours: debours, depots: depots };
+    dernier = { debours: debours, depots: depots, echeances: echeances, offices: offices, n: n, date: date,
+                marge: marge, margeTotale: margeTotale, tva: tva, taux: taux };
   }
 
   function telecharge() {
@@ -580,6 +585,62 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
+
+  // ---------- Justificatif PDF ----------
+  // Dossier, classes et libellé, taxes office par office, ligne de facture, échéances et barèmes :
+  // de quoi justifier les débours refacturés au client.
+  function justificatif(d) {
+    var marque = $("marque").value.trim(), client = $("client").value.trim(), numero = $("numero").value.trim();
+    var f = window.MiniPdf.fiche("Taxes de dépôt de marque" + (marque ? " — " + marque : ""));
+    f.section("Dépôt");
+    f.ligne("Client", client).ligne("Marque", marque).ligne("Date de dépôt", d.date ? M.dateFr(d.date) : "")
+     .ligne("Numéro de dépôt", numero)
+     .ligne("Office" + (d.offices.length > 1 ? "s" : ""), d.offices.map(function (o) { return T.BAREMES[o].nom; }).join(" et "))
+     .ligne("Classes de Nice", d.n + " (" + retenues().join(", ") + ")");
+    f.section("Produits et services désignés");
+    libelleDepot().split("\n").forEach(function (l) { f.texte(l); });
+    f.section("Taxes");
+    var lignes = [];
+    d.offices.forEach(function (o) {
+      var b = T.BAREMES[o], dep = T.depot(o, d.n);
+      lignes.push(Object.assign([b.nom, "", "", ""], { gras: true }));
+      dep.lignes.forEach(function (l) { lignes.push([l.libelle, String(l.nombre), euros(l.unitaire), euros(l.montant)]); });
+      lignes.push(["Taxes " + b.office, "", "", euros(dep.total)]);
+    });
+    lignes.push(Object.assign(["Total des taxes", d.n + " classe" + (d.n > 1 ? "s" : ""), "", euros(d.debours)], { gras: true }));
+    f.tableau([{ nom: "Taxe", largeur: 289 }, { nom: "Nombre", largeur: 60, droite: true }, { nom: "Unitaire", largeur: 75, droite: true },
+               { nom: "Montant", largeur: 75, droite: true }], lignes);
+    f.total("Débours, taxes de dépôt", euros(d.debours));
+    f.section("Facture");
+    f.ligne("Débours, taxes de dépôt (hors TVA)", euros(d.debours));
+    if (d.margeTotale) {
+      f.ligne("Honoraires (marge) HT", euros(d.margeTotale) + (d.offices.length > 1 ? " (" + d.offices.length + " dépôts)" : ""))
+       .ligne("TVA sur honoraires (" + String(d.taux).replace(".", ",") + " %)", euros(d.tva));
+    }
+    f.ligne("Total à facturer TTC", euros(d.debours + d.margeTotale + d.tva), { gras: true });
+    f.texte("Les taxes restent des débours hors TVA si elles sont payées au nom et pour le compte du client, en vertu d'un mandat, " +
+            "refacturées pour leur montant exact et justifiées (CGI, art. 267, II-2°). La marge rémunère le service : elle s'ajoute aux honoraires et porte la TVA." +
+            (d.offices.indexOf("euipo") >= 0 ? " La taxe EUIPO est à payer dans le mois du dépôt, sinon la date de dépôt est perdue." : ""));
+    if (d.echeances.length) {
+      f.section("Échéances");
+      f.tableau([{ nom: "Événement", largeur: 299 }, { nom: "Office", largeur: 100 }, { nom: "Date", largeur: 100, droite: true }], d.echeances);
+      f.texte("INPI : fin de validité au jour anniversaire du dépôt, renouvellement dans l'année qui précède. EUIPO : fin de validité au dernier jour " +
+              "du mois anniversaire, renouvellement dans les 6 mois qui précèdent. Les deux offices accordent ensuite un délai de grâce de 6 mois, avec un supplément.");
+    }
+    f.section("Barèmes appliqués");
+    f.texte(d.offices.map(function (o) {
+      var b = T.BAREMES[o];
+      return b.nom + " : " + b.source + ", vérifié le " + M.dateFr(M.lireDate(b.verifieLe)) + (b.confirme ? "." : " (à confirmer).");
+    }).join("\n") + "\nClassification de Nice " + NICE.edition + ".");
+    return f;
+  }
+  $("pdf").addEventListener("click", function () {
+    if (!dernier || !dernier.debours) return;
+    var marque = $("marque").value.trim();
+    justificatif(dernier).telecharger(window.MiniPdf.nomFichier(["Taxes marque", marque, dernier.date ? T.iso(dernier.date) : ""].filter(Boolean).join(" ")) + ".pdf");
+    $("etat").textContent = "Justificatif téléchargé";
+  });
+  window.justificatifPdf = function () { return dernier && dernier.debours ? justificatif(dernier) : null; };   // pour les contrôles
 
   // Sources des barèmes.
   OFFICES.forEach(function (o) {

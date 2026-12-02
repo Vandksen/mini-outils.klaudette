@@ -76,6 +76,8 @@ var sl = M.suggere("Restaurant avec service traiteur", N, 6, L);
 verifie("suggestion avec la liste : 43 en tête", sl[0].numero, 43);
 verifie("suggestion avec la liste : services de traiteurs proposé", sl[0].indications.some(function (x) { return x.base === "430010"; }), true);
 verifie("suggestion avec la liste : agence immobilière -> 36 seule", M.suggere("Agence immobilière", N, 6, L).map(function (s) { return s.numero; }), [36]);
+verifie("suggestion avec la liste : boulangerie -> 30 en tête", M.suggere("Boulangerie", N, 6, L)[0].numero, 30);
+verifie("suggestion avec la liste : vêtements vendus en ligne -> 25 et 35", [25, 35].every(function (k) { return M.suggere("Vêtements vendus en ligne", N, 6, L).some(function (s) { return s.numero === k; }); }), true);
 verifie("suggestion avec la liste : « traiteurs » ne rejoint pas « traitement »", M.suggere("traiteur", N, 6, L).some(function (s) { return s.numero === 40; }), false);
 
 // Calendrier

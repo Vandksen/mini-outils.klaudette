@@ -179,9 +179,10 @@
       if (!e) return;
       var classes = Object.keys(e), rarete = Math.log(46 / classes.length);   // un mot présent partout pèse peu
       classes.forEach(function (k) {
-        var s = scores[k] || (scores[k] = { numero: +k, score: 0, mots: [] });
+        var s = scores[k] || (scores[k] = { numero: +k, score: 0, courant: 0, mots: [] });
         // Un mot courant d'activité garde un poids minimal, même s'il revient dans beaucoup de notes.
-        s.score += e[k] === 4 ? Math.max(e[k] * rarete, 10) : e[k] * rarete;
+        if (e[k] === 4) { var c = Math.max(e[k] * rarete, 10); s.score += c; s.courant = Math.max(s.courant, c); }
+        else s.score += e[k] * rarete;
         s.mots.push(m);
       });
     });
@@ -218,7 +219,10 @@
         l.slice(0, 3).forEach(function (y) { y.mots.forEach(function (m) { vus[m] = true; }); });
         if (intitules[k]) intitules[k].mots.forEach(function (m) { vus[m] = true; });
         return { numero: +k, mots: Object.keys(vus), indications: l.slice(0, 3).map(function (y) { return y.x; }),
-                 score: (l[0] ? l[0].score : 0) + (l[1] ? l[1].score * 0.3 : 0) + (intitules[k] ? intitules[k].score * 0.3 : 0) };
+                 // Le principal mot courant d'activité (« boulangerie » -> 30) compte en entier : la liste
+                 // officielle ne l'emploie pas toujours (le pain y est « pain », pas « boulangerie »).
+                 score: (l[0] ? l[0].score : 0) + (l[1] ? l[1].score * 0.3 : 0) +
+                        (intitules[k] ? intitules[k].score * 0.3 + intitules[k].courant * 0.7 : 0) };
       });
     }
     classement.sort(function (x, y) { return y.score - x.score || x.numero - y.numero; });

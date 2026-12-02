@@ -520,5 +520,17 @@ verifie("OCR : numéro de ligne du libellé laissé au libellé (lignes 19 à 20
 verifie("OCR : n° de formulaire 3519 non lu comme un montant", syn[0].v["26"], undefined);
 verifie("OCR : montant seul en fin de ligne", syn[0].v["28"], { m: 15109400 });
 
+// --- OCR d'une déclaration scannée (cadres autour des montants, codes mal lus) ---
+var scan = C.lire(["N° 3310-CA3", "Période déclarée : Mai 2025",
+  "a Achats de prestations de services réalisés auprès d'un assujetti non établi en France (art 283-2 du code général des 71",
+  "impôts) 40",
+  "El Exportations hors UE _ 5383", "E2 Autres opérations non imposables Le —_19479]",
+  "Importations n", "11 Taux normal 20 % 406 [- 81", "08 Taux normal 20% 1211729 242346"], "scan.pdf")[0];
+verifie("OCR : A3 retrouvé par son libellé, montant coupé par le retour à la ligne rejoint", scan.v.A3, { m: 714000 });
+verifie("OCR : « El » lu E1", scan.v.E1, { m: 538300 });
+verifie("OCR : signes du cadre collés au montant ignorés (—_19479])", scan.v.E2, { m: 1947900 });
+verifie("OCR : « 11 Taux normal 20 % » sous « Importations » lu I1", scan.v.I1, { base: 40600, taxe: 8100 });
+verifie("OCR : base et taxe collées (1211729 242346)", scan.v["08"], { base: 121172900, taxe: 24234600 });
+
 console.log(echecs ? "\n" + echecs + " échec(s)" : "\nTous les contrôles passent.");
 process.exit(echecs ? 1 : 0);

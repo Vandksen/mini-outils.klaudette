@@ -337,7 +337,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
         var pre = fichiers.length > 1 ? "Fichier " + (i + 1) + " sur " + fichiers.length + " — " : "";
         // Un fichier annuel peut réunir douze déclarations scannées ou imprimées depuis le
         // navigateur, de deux à quatre pages chacune : le plafond de pages reconnues est relevé.
-        return L.lireDocument(f, { pagesOcrMax: 60, etat: function (t) { $("etatLecture").textContent = pre + t; } }).then(function (doc) {
+        return L.lireDocument(f, { pagesOcrMax: 60, effacerCadres: true, etat: function (t) { $("etatLecture").textContent = pre + t; } }).then(function (doc) {
           if (doc.ocr) alerte(f.name, "", "pages scannées ou dessinées, lues par reconnaissance de caractères. Vérifiez chaque montant.");
           if (doc.scanneesNonLues) alerte(f.name, "", doc.scanneesNonLues + " page" + (doc.scanneesNonLues > 1 ? "s" : "") + " scannée" + (doc.scanneesNonLues > 1 ? "s" : "") + " non lue" + (doc.scanneesNonLues > 1 ? "s" : "") + " (plafond de reconnaissance atteint) : déposez-les dans un fichier à part.");
           if (doc.reste) alerte(f.name, "", "seules les " + (doc.total - doc.reste) + " premières pages sont lues : déposez les suivantes dans un fichier à part.");

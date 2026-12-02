@@ -522,13 +522,37 @@
   // montants de fin de ligne sont détachés en cellules. Pour une ligne à deux montants (base et
   // taxe), la coupure retenue est celle où la taxe vaut la base fois le taux de la ligne (à 1 %
   // près) ; sans coupure sûre, la ligne est laissée telle quelle.
-  function separeOcr(ligne, F) {
+  // Numéro de ligne mal lu par l'OCR : « El » pour E1, « Il » pour I1 ; numéro illisible, retrouvé
+  // par le libellé (« a Achats de prestations… (art 283-2 » : A3) ou par le titre au-dessus
+  // (« M Taux normal 20% » sous « Importations » : I1). Rend les mots, numéro corrigé en tête.
+  var LIBELLES_OCR = [
+    [/^achats de prestations de services realises aupres d.un assujetti non etabli.*283-2/, "A3"],
+    [/^achats de biens ou prestations de services realises aupres d.un assujetti non etabli.*283-1/, "B4"],
+    [/^exportations hors ue/, "E1"],
+    [/^autres operations non imposables/, "E2"]
+  ];
+  function codeOcr(mots, precedente, F) {
+    // « Taux normal 20 % » sous « Importations » : I1, même lu « 11 » (autre ligne, autre taux).
+    if (F === FORMULAIRES.ca3 && /^importations\b/.test(simple(precedente || "").trim()) &&
+        /^taux normal ?20/.test(simple(mots.slice(1).join(" "))) && mots[0] !== "I1") return ["I1"].concat(mots.slice(1));
+    if (F.parLigne[mots[0]]) return mots;
+    var c = mots[0].toUpperCase().replace(/[LI|!]/g, "1").replace(/O/g, "0");
+    if (/\d/.test(c) && /^[A-Z0-9]{2,3}$/.test(c) && F.parLigne[c]) return [c].concat(mots.slice(1));
+    if (F !== FORMULAIRES.ca3) return mots;
+    // Premier mot parasite (une ou deux lettres) ou libellé en tête de ligne.
+    var sans = mots[0].length <= 2 ? mots.slice(1) : mots, texte = simple(sans.join(" "));
+    for (var i = 0; i < LIBELLES_OCR.length; i++) if (LIBELLES_OCR[i][0].test(texte)) return [LIBELLES_OCR[i][1]].concat(sans);
+    return mots;
+  }
+  function separeOcr(ligne, F, precedente) {
     if (/\S\s{2,}\S/.test(ligne)) return ligne;
-    var mots = ligne.trim().split(/\s+/), def = F.parLigne[mots[0]];
+    var mots = codeOcr(ligne.trim().split(/\s+/), precedente, F), def = F.parLigne[mots[0]];
     if (!def || mots.length < 3 || def.nature === "pct") return ligne;
     var nombres = [];
     for (var i = mots.length - 1; i > 1; i--) {
-      var n = /^[(\[{|]?(\d+)[)\]}|;.,]?$/.exec(mots[i]);
+      // Signe isolé laissé par un cadre (« [- », « — », « _ ») : ignoré, avant ou entre les montants.
+      if (/^[^0-9A-Za-zÀ-ÿ]+$/.test(mots[i])) { mots.splice(i, 1); continue; }
+      var n = /^[^0-9A-Za-zÀ-ÿ]*(\d+)[^0-9A-Za-zÀ-ÿ]*$/.exec(mots[i]);
       // Numéro de ligne cité dans le libellé (« Total TVA déductible (lignes 19 à 20 165 044 », « formulaire N° 3519 ») : il reste au libellé.
       if (!n || /^(?:à|a|et|\(?lignes?|n°|no)$/i.test(mots[i - 1])) break;
       nombres.unshift(n[1]);
@@ -565,7 +589,17 @@
   function lire(lignes, nomFichier) {
     if (typeof lignes === "string") lignes = lignes.split(/\r?\n/);
     var F = quelFormulaire(lignes);
-    lignes = lignes.map(function (l) { return separeOcr(l, F); });
+    // OCR : montant d'une ligne au libellé sur deux lignes (A3, B4) coupé par le retour à la ligne
+    // du libellé (« … du code général des 71 » puis « impôts) 40 » pour 7 140) : les chiffres sont rejoints.
+    lignes = lignes.reduce(function (l, ligne) {
+      var suite = /^\s*imp[ôo]ts\)\s+(\d+)\s*$/.exec(ligne), avant = l[l.length - 1];
+      if (suite && avant && /^\S{1,2}\s.*283-[12].*\s(\d+)\s*$/.test(avant) && !/\S\s{2,}\S/.test(avant)) {
+        l[l.length - 1] = avant.replace(/\s*$/, "") + suite[1];
+        l.push("impôts)");
+      } else l.push(ligne);
+      return l;
+    }, []);
+    lignes = lignes.map(function (l, i) { return separeOcr(l, F, lignes[i - 1]); });
     var formulaire = presentationFormulaire(lignes, F);
     var decls = decouper(lignes, F).map(function (bloc) {
       var lu = lireMontants(bloc, F, formulaire);

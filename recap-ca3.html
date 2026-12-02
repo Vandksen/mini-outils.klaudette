@@ -79,6 +79,15 @@ body.grand-ecran-ouvert { overflow: hidden; }
 .controles li + li { margin-top: 6px; }
 .controles li.ko { background: rgba(198, 40, 40, .1); box-shadow: inset 3px 0 0 var(--rouge); }
 .controles li .titre { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--muted); }
+/* Points de lecture à vérifier : une ligne de titre, puis une ligne par alerte (cliquer pour la
+   lire en entier), cinq lignes visibles au plus, le reste en défilement. */
+.bloc-alertes { margin-top: 12px; border-radius: 8px; background: var(--chip); }
+.bloc-alertes summary { padding: 8px 12px; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; }
+#alertesLecture { margin: 0; padding: 0 12px 6px; list-style: none; max-height: 9.4em; overflow-y: auto; }
+#alertesLecture li { padding: 4px 0; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+#alertesLecture li.ouverte { white-space: normal; }
+#alertesLecture li .quand { margin-right: 6px; font-weight: 600; color: var(--blue); }
+#alertesLecture li.fichier { cursor: default; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -112,7 +121,10 @@ body.grand-ecran-ouvert { overflow: hidden; }
           <div class="lecteur-suivi">
             <p class="lecteur-etat" id="etatLecture" role="status"></p>
           </div>
-          <ul class="alertes" id="alertesLecture"></ul>
+          <details class="bloc-alertes" id="blocAlertes" open hidden>
+            <summary id="resumeAlertes"></summary>
+            <ul id="alertesLecture"></ul>
+          </details>
         </section>
 
       </div>
@@ -278,32 +290,55 @@ body.grand-ecran-ouvert { overflow: hidden; }
   // ---------- Lecture ----------
   function ajoute(lues, nom) {
     if (!lues.length) {
-      alerte("« " + nom + " » : aucune déclaration CA3 reconnue (ni période, ni ligne de déclaration). Le document est-il bien une CA3 ?");
+      alerte(nom, "", "aucune déclaration CA3 reconnue (ni période, ni ligne de déclaration). Le document est-il bien une CA3 ?");
       return 0;
     }
     lues.forEach(function (d) {
-      if (!d.periode) alerte("« " + nom + " » : période non lue. Saisissez-la dans la liste des déclarations (02).");
-      d.alertesLecture.forEach(function (a) { alerte("« " + nom + " » — " + C.libellePeriode(d.periode) + " : " + a); });
-      if (d.ignorees.length) alerte("« " + nom + " » — " + C.libellePeriode(d.periode) + " : " + d.ignorees.length + " ligne(s) avec des montants non rattachées à une ligne de déclaration : " + d.ignorees.slice(0, 3).map(function (t) { return "« " + L.extrait(t) + " »"; }).join(", ") + (d.ignorees.length > 3 ? "…" : "") + ".");
+      var quand = d.periode ? C.libellePeriode(d.periode) : "";
+      if (!d.periode) alerte(nom, "", "période non lue. Saisissez-la dans la liste des déclarations (02).");
+      d.alertesLecture.forEach(function (a) { alerte(nom, quand, a); });
+      if (d.ignorees.length) alerte(nom, quand, d.ignorees.length + " ligne(s) avec des montants non rattachées à une ligne de déclaration : " + d.ignorees.slice(0, 3).map(function (t) { return "« " + L.extrait(t) + " »"; }).join(", ") + (d.ignorees.length > 3 ? "…" : "") + ".");
       decls.push(d);
     });
     return lues.length;
   }
-  function alerte(t) { $("alertesLecture").appendChild(el("li", "", t)); }
+  // Alertes de lecture : regroupées par fichier (le nom n'est écrit qu'une fois, en tête de ses
+  // alertes), la période en tête de chaque ligne.
+  var alertes = [];
+  function alerte(fichier, quand, texte) { alertes.push({ fichier: fichier, quand: quand, texte: texte }); afficheAlertes(); }
+  function videAlertes() { alertes = []; afficheAlertes(); }
+  function afficheAlertes() {
+    var ul = $("alertesLecture"), fichiers = {};
+    ul.textContent = "";
+    alertes.forEach(function (a) { fichiers[a.fichier] = true; });
+    var plusieurs = Object.keys(fichiers).length > 1, dernier = null;
+    alertes.forEach(function (a) {
+      if (a.fichier !== dernier) { var lf = el("li", "fichier", a.fichier); lf.title = a.fichier; ul.appendChild(lf); dernier = a.fichier; }
+      var li = el("li");
+      if (a.quand) li.appendChild(el("span", "quand", a.quand));
+      li.appendChild(document.createTextNode(a.texte.charAt(0).toUpperCase() + a.texte.slice(1)));
+      li.title = (a.quand ? a.quand + " : " : "") + a.texte;
+      li.addEventListener("click", function () { li.classList.toggle("ouverte"); });
+      ul.appendChild(li);
+    });
+    var n = alertes.length;
+    $("blocAlertes").hidden = !n;
+    $("resumeAlertes").textContent = n + " point" + (n > 1 ? "s" : "") + " à vérifier" + (plusieurs ? " (" + Object.keys(fichiers).length + " fichiers)" : "");
+  }
 
   function lisFichiers(liste) {
     var fichiers = Array.prototype.slice.call(liste || []);
     if (!fichiers.length) return;
-    $("alertesLecture").textContent = "";
+    videAlertes();
     $("depot").classList.add("occupe");
     var total = 0;
     fichiers.reduce(function (p, f, i) {
       return p.then(function () {
         var pre = fichiers.length > 1 ? "Fichier " + (i + 1) + " sur " + fichiers.length + " — " : "";
         return L.lireDocument(f, { etat: function (t) { $("etatLecture").textContent = pre + t; } }).then(function (doc) {
-          if (doc.ocr) alerte("« " + f.name + " » : document scanné, lu par reconnaissance de caractères. Vérifiez chaque montant.");
+          if (doc.ocr) alerte(f.name, "", "document scanné, lu par reconnaissance de caractères. Vérifiez chaque montant.");
           total += ajoute(C.lire(doc.lignes, f.name), f.name);
-        }, function (e) { alerte("« " + f.name + " » : lecture impossible — " + (e && e.message || "erreur") + "."); });
+        }, function (e) { alerte(f.name, "", "lecture impossible — " + (e && e.message || "erreur") + "."); });
       });
     }, Promise.resolve()).then(function () {
       $("depot").classList.remove("occupe");
@@ -319,7 +354,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
   window.addEventListener("drop", function (e) { if (!$("depot").contains(e.target)) e.preventDefault(); });
   $("toutRetirer").addEventListener("click", function () {
     M.confirmer("Retirer toutes les déclarations ?", "Le récapitulatif sera vidé. Les fichiers déposés ne sont pas touchés.", "Tout retirer", function () {
-      decls = []; $("alertesLecture").textContent = ""; $("etatLecture").textContent = ""; dessine();
+      decls = []; videAlertes(); $("etatLecture").textContent = ""; dessine();
     });
   });
 

@@ -44,6 +44,13 @@
 
     <!-- À chaque publication : ajouter un bloc en tête, avec le même numéro que VERSION dans commun.js. -->
     <section class="version-bloc">
+      <h2><span class="numero">1.57.11</span> 2 décembre 2026</h2>
+      <ul>
+        <li>« Récapitulatif des CA3 » : lecture plus fiable des déclarations scannées. Les traits des cadres autour des montants sont effacés avant la reconnaissance de caractères, et la page est lue à plus haute résolution.</li>
+        <li>Codes de ligne mal reconnus retrouvés : « El » pour E1, « 11 » ou « M » pour I1 sous « Importations », A3 d'après son libellé. Les signes laissés par les cadres (« [ », « — ») sont ignorés, et un montant coupé par le retour à la ligne du libellé de A3 est rejoint.</li>
+      </ul>
+    </section>
+    <section class="version-bloc">
       <h2><span class="numero">1.57.10</span> 2 décembre 2026</h2>
       <ul>
         <li>« Récapitulatif des CA3 » lit les synthèses imprimées depuis impots.gouv.fr (« Synthèse de la déclaration ») : période écrite en toutes lettres (« Période déclarée : Juillet 2025 »), texte en gras qui était lu en double (« AA11 »), et pages dont le contenu est dessiné, lues par reconnaissance de caractères comme un scan.</li>

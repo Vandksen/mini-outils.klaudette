@@ -248,6 +248,19 @@ window.MiniDossiers = (function () {
             function (e) { messageOutil("L'enregistrement a échoué (" + (e && e.message || "erreur") + ").", true); });
   }
 
+  // Nom du client saisi dans l'outil : champ « Dossier » (id dossier) ou « Client » (id client).
+  // Vide si le champ manque, est vide ou garde sa valeur par défaut (l'exemple de la page).
+  var CHAMPS_CLIENT = ["dossier", "client"];
+  function clientRenseigne() {
+    for (var i = 0; i < CHAMPS_CLIENT.length; i++) {
+      var c = document.querySelector("#contenu #" + CHAMPS_CLIENT[i]);
+      if (!c || c.value === undefined) continue;
+      var v = c.value.trim();
+      if (v && v !== String(c.defaultValue || "").trim()) return v;
+    }
+    return "";
+  }
+
   // « Enregistrer sous » : un nouvel enregistrement, dans le dossier choisi. Il devient
   // l'enregistrement ouvert : les « Enregistrer » suivants écrivent dedans.
   function enregistrerSous() {
@@ -283,11 +296,10 @@ window.MiniDossiers = (function () {
       };
       fenetreEnregistrer.querySelector("form").addEventListener("submit", function (e) { e.preventDefault(); ecrit(); });
     }
-    // Premier enregistrement : le nom du dossier vient du champ « Dossier » de l'outil s'il en a un.
-    // « Enregistrer sous » depuis un enregistrement ouvert : un nouveau dossier, à nommer.
-    var champ = $("dossier");
+    // Le nom du dossier proposé est celui du client renseigné dans l'outil, sauf s'il est resté
+    // l'exemple affiché par défaut.
     $("fenetre-enregistrer-titre").textContent = courante ? "Enregistrer sous" : "Enregistrer dans un dossier";
-    $("dossier-nom").value = courante ? "" : (champ && champ.value.trim()) || "";
+    $("dossier-nom").value = clientRenseigne();
     $("dossier-libelle").value = "";
     $("dossier-message").textContent = "";
     toutes().then(function (l) {

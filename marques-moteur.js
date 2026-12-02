@@ -66,18 +66,14 @@
                "fait faire fabrication fabrique marque marques agence agences cabinet societes propre propres").split(" ");
   var EST_VIDE = {};
   VIDES.forEach(function (m) { EST_VIDE[m] = true; });
-  var SUFFIXES = ["issements", "issement", "ements", "ement", "ations", "ation", "atrices", "atrice", "ateurs", "ateur",
-                  "euses", "euse", "eurs", "eur", "ismes", "isme", "istes", "iste", "iques", "ique", "ages", "age",
-                  "elles", "elle", "ers", "er", "ies", "ie", "es", "e", "s", "x"];
   function simplifie(t) {
     return String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ");
   }
-  // Racine grossière d'un mot : retire les terminaisons courantes, garde au moins 4 lettres.
+  // Forme réduite d'un mot : sans la marque du pluriel ni le « e » final (« pâtisseries » et
+  // « pâtisserie » -> « patisseri »). Volontairement légère : « traiteurs » ne doit pas rejoindre « traitement ».
   function radical(m) {
-    for (var i = 0; i < SUFFIXES.length; i++) {
-      var s = SUFFIXES[i];
-      if (m.length - s.length >= 4 && m.slice(-s.length) === s) return m.slice(0, -s.length);
-    }
+    if (m.length > 4 && /[sx]$/.test(m)) m = m.slice(0, -1);
+    if (m.length > 4 && /e$/.test(m)) m = m.slice(0, -1);
     return m;
   }
   function mots(texte) {
@@ -124,8 +120,8 @@
   };
 
   // Index : pour chaque racine, poids par classe (le plus fort rencontré).
-  var index = null;
-  function indexe(nice) {
+  var indexSeul = null;
+  function indexe(nice, liste) {
     var idx = {};
     function ajoute(texte, classe, poids) {
       mots(texte).forEach(function (m) {
@@ -139,14 +135,42 @@
       c.comprend.forEach(function (t) { ajoute(t, c.numero, 2); });
       c.exclus.forEach(function (x) { x.classes.forEach(function (k) { ajoute(x.texte, k, 2); }); });
     });
+    // Liste alphabétique : chaque indication compte pour sa classe, comme l'intitulé.
+    if (liste) preparees(liste).forEach(function (x) { x.radicaux.forEach(function (rad) {
+      var e = idx[rad] || (idx[rad] = {});
+      if (!e[x.classe] || e[x.classe] < 3) e[x.classe] = 3;
+    }); });
     Object.keys(MOTS_COURANTS).forEach(function (k) { ajoute(MOTS_COURANTS[k], +k, 4); });
     return idx;
   }
 
-  // Classes proposées : [{numero, score, mots}], de la plus pertinente à la moins pertinente.
-  function suggere(description, nice, max) {
-    if (!index) index = indexe(nice);
-    var scores = {}, vus = {};
+  // Indications de la liste alphabétique, préparées une fois : {base, classe, texte, simple, radicaux}.
+  // Le texte perd l'astérisque de la liste officielle (indication propre à la version française).
+  var cachePreparees = null, sourcePreparees = null;
+  function preparees(liste) {
+    if (cachePreparees && sourcePreparees === liste) return cachePreparees;
+    sourcePreparees = liste;
+    cachePreparees = liste.indications.map(function (ligne) {
+      var i = ligne.indexOf("|"), base = ligne.slice(0, i), texte = ligne.slice(i + 1).replace(/\*/g, "").trim();
+      var vus = {}, radicaux = [];
+      mots(texte).forEach(function (m) { var rad = radical(m); if (!vus[rad]) { vus[rad] = true; radicaux.push(rad); } });
+      return { base: base, classe: Math.floor(+base / 10000), texte: texte, simple: simplifie(texte), radicaux: radicaux };
+    });
+    return cachePreparees;
+  }
+  function indication(base, liste) {
+    var p = preparees(liste);
+    for (var i = 0; i < p.length; i++) if (p[i].base === base) return p[i];
+    return null;
+  }
+
+  // Classes proposées : [{numero, score, mots, indications}], de la plus pertinente à la moins pertinente.
+  // Sans la liste alphabétique : d'après les intitulés, les notes et les mots courants.
+  // Avec elle : chaque classe est notée sur ses indications les plus proches de la description
+  // (un mot rare dans la liste pèse plus qu'un mot fréquent), avec l'appoint des intitulés ; elle
+  // vient avec ces indications (3 au plus).
+  function scoresIntitules(description, nice) {
+    var index = indexSeul || (indexSeul = indexe(nice)), scores = {}, vus = {};
     mots(description).forEach(function (m) {
       var r = radical(m);
       if (vus[r]) return;
@@ -161,11 +185,62 @@
         s.mots.push(m);
       });
     });
-    var liste = Object.keys(scores).map(function (k) { return scores[k]; });
-    liste.sort(function (x, y) { return y.score - x.score || x.numero - y.numero; });
-    var meilleur = liste.length ? liste[0].score : 0;
-    // Garde les classes au moins au tiers du meilleur score, et assez marquées.
-    return liste.filter(function (s) { return s.score >= Math.max(5, meilleur / 3); }).slice(0, max || 6);
+    return scores;
+  }
+  var frequences = null;
+  function suggere(description, nice, max, liste) {
+    var intitules = scoresIntitules(description, nice), classement;
+    if (!liste) {
+      classement = Object.keys(intitules).map(function (k) { return intitules[k]; });
+    } else {
+      var p = preparees(liste);
+      if (!frequences) {
+        frequences = {};
+        p.forEach(function (x) { x.radicaux.forEach(function (r) { frequences[r] = (frequences[r] || 0) + 1; }); });
+      }
+      var cherches = {}, parClasse = {};
+      mots(description).forEach(function (m) { var r = radical(m); if (frequences[r] && !cherches[r]) cherches[r] = m; });
+      var radicaux = Object.keys(cherches);
+      p.forEach(function (x) {
+        var score = 0, n = 0, trouves = [];
+        radicaux.forEach(function (r) {
+          if (x.radicaux.indexOf(r) >= 0) { score += Math.log(p.length / frequences[r]); n++; trouves.push(cherches[r]); }
+        });
+        if (!n) return;
+        score *= n / (n + (x.radicaux.length - n) * 0.3);   // une longue indication peu couverte pèse moins
+        (parClasse[x.classe] || (parClasse[x.classe] = [])).push({ x: x, score: score, mots: trouves });
+      });
+      var numeros = {};
+      Object.keys(parClasse).concat(Object.keys(intitules)).forEach(function (k) { numeros[k] = true; });
+      classement = Object.keys(numeros).map(function (k) {
+        var l = (parClasse[k] || []).sort(function (a, b) { return b.score - a.score || a.x.texte.length - b.x.texte.length; });
+        var vus = {};
+        l.slice(0, 3).forEach(function (y) { y.mots.forEach(function (m) { vus[m] = true; }); });
+        if (intitules[k]) intitules[k].mots.forEach(function (m) { vus[m] = true; });
+        return { numero: +k, mots: Object.keys(vus), indications: l.slice(0, 3).map(function (y) { return y.x; }),
+                 score: (l[0] ? l[0].score : 0) + (l[1] ? l[1].score * 0.3 : 0) + (intitules[k] ? intitules[k].score * 0.3 : 0) };
+      });
+    }
+    classement.sort(function (x, y) { return y.score - x.score || x.numero - y.numero; });
+    var meilleur = classement.length ? classement[0].score : 0;
+    // Garde les classes assez proches de la meilleure, et assez marquées.
+    var seuil = liste ? Math.max(4, meilleur * 0.45) : Math.max(5, meilleur / 3);
+    return classement.filter(function (s) { return s.score >= seuil; }).slice(0, max || 6);
+  }
+
+  // Recherche dans la liste alphabétique : indications qui contiennent tous les mots cherchés,
+  // celles qui commencent par le premier mot d'abord, puis les plus courtes.
+  function chercheIndications(texte, liste, max) {
+    var cherches = simplifie(texte).trim().split(" ").filter(function (m) { return m.length >= 2; });
+    if (!cherches.length) return [];
+    var trouvees = preparees(liste).filter(function (x) {
+      return cherches.every(function (m) { return (" " + x.simple).indexOf(" " + m) >= 0; });
+    });
+    trouvees.sort(function (a, b) {
+      var da = (" " + a.simple).indexOf(" " + cherches[0]) === 0 ? 0 : 1, db = (" " + b.simple).indexOf(" " + cherches[0]) === 0 ? 0 : 1;
+      return da - db || a.texte.length - b.texte.length || a.classe - b.classe;
+    });
+    return trouvees.slice(0, max || 30);
   }
 
   // Recherche d'une classe dans le menu : par numéro ou par mots de l'intitulé et de la note.
@@ -363,7 +438,8 @@
 
   var api = { BAREMES: BAREMES, lireClasses: lireClasses, depot: depot, renouvellement: renouvellement, surtaxe: surtaxe,
               echeances: echeances, evenements: evenements, calendrier: calendrier, decale: decale, dateFr: dateFr,
-              iso: iso, euros: euros, suggere: suggere, filtreClasses: filtreClasses };
+              iso: iso, euros: euros, suggere: suggere, filtreClasses: filtreClasses,
+              chercheIndications: chercheIndications, indication: indication };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.MoteurMarques = api;
 })(typeof window !== "undefined" ? window : this);

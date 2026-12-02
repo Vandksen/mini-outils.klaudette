@@ -1978,7 +1978,7 @@ window.MiniOutils = (function () {
   chargeDossiers();
 
   return { VERSION: VERSION, $: $, centimes: centimes, deux: deux, code6: code6, affiche: affiche, lireDate: lireDate,
-           decale: decale, dateFr: dateFr, copierTexte: copierTexte, fete: fete, tempsGagne: tempsGagne, verifieVersion: verifieVersion, rendre: rendre, texteACopier: texteACopier, brancher: brancher,
+           decale: decale, dateFr: dateFr, copierTexte: copierTexte, pressePapiers: pressePapiers, fete: fete, tempsGagne: tempsGagne, verifieVersion: verifieVersion, rendre: rendre, texteACopier: texteACopier, brancher: brancher,
            envoieScanner: envoieScanner, secondMenu: secondMenu, aLaLigne: aLaLigne, afficheNote: afficheNote, calculs: calculs,
            TRACE_COMPTE: TRACE_COMPTE, confirmer: confirmer, outilPage: outilPage, compteConnecte: compteConnecte, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
            // Outils PRO : { cle (nom de la page sans « .html », utilisé dans la table « acces »), nom, fichier }.

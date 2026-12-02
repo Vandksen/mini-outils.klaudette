@@ -64,6 +64,20 @@ verifie("description vide -> rien", numeros("").length, 0);
 verifie("menu : recherche par numéro", M.filtreClasses("35", N).map(function (c) { return c.numero; }), [35]);
 verifie("menu : recherche par mot sans accent, intitulé en tête", M.filtreClasses("vetements", N)[0].numero, 25);
 
+// Liste alphabétique (nice-liste.js)
+var L = require("../nice-liste.js");
+verifie("liste : plus de 10 000 indications", L.indications.length > 10000, true);
+verifie("liste : numéros de base de 6 chiffres", L.indications.every(function (l) { return /^\d{6}\|.+/.test(l); }), true);
+verifie("liste : indication retrouvée par son numéro", M.indication("430010", L).texte, "services de traiteurs");
+verifie("liste : astérisque retiré", M.indication("010565", L).texte, "acétate d'alumine");
+verifie("recherche : « traiteur » -> services de traiteurs (43)", M.chercheIndications("traiteur", L).map(function (x) { return x.base; }), ["430010"]);
+verifie("recherche : plusieurs mots", M.chercheIndications("location voitures", L).every(function (x) { return /location/.test(x.texte) && /voitures/.test(x.texte); }), true);
+var sl = M.suggere("Restaurant avec service traiteur", N, 6, L);
+verifie("suggestion avec la liste : 43 en tête", sl[0].numero, 43);
+verifie("suggestion avec la liste : services de traiteurs proposé", sl[0].indications.some(function (x) { return x.base === "430010"; }), true);
+verifie("suggestion avec la liste : agence immobilière -> 36 seule", M.suggere("Agence immobilière", N, 6, L).map(function (s) { return s.numero; }), [36]);
+verifie("suggestion avec la liste : « traiteurs » ne rejoint pas « traitement »", M.suggere("traiteur", N, 6, L).some(function (s) { return s.numero === 40; }), false);
+
 // Calendrier
 var depot = { office: "inpi", marque: "MIRABELLE, la vraie", client: "Restaurant Mirabelle", numero: "5012345",
               dateDepot: d(2026, 12, 2), classes: [29, 43], priorite: true };

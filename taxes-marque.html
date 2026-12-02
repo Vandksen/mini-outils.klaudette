@@ -58,6 +58,16 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 .menu-classes li.active, .menu-classes li:hover { background: rgba(17, 54, 219, .08); }
 .menu-classes li.deja { color: var(--muted); }
 .menu-classes li.aucune { display: block; cursor: default; color: var(--muted); }
+.pastilles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pastille { padding: 3px 10px; border-radius: 9999px; border: 1px solid rgba(17, 54, 219, .35); background: transparent; color: var(--blue);
+            font-family: var(--sans); font-size: 12.5px; line-height: 1.35; text-align: left; cursor: pointer; }
+.pastille:hover { background: rgba(17, 54, 219, .08); }
+.pastille.choisie { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.pastille:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.liste-classes li.ligne-vide { display: block; }
+.menu-classes li.groupe { display: block; padding: 8px 10px 4px; cursor: default; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase;
+                          letter-spacing: .05em; color: var(--muted); background: none; }
+.sous-titre .actions { display: flex; align-items: center; gap: 10px; }
 .sous-titre .aide { text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 11px; }
 </style>
 </head>
@@ -100,6 +110,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
             <input id="numero" type="text" value="">
           </div>
           <input id="classes" type="hidden" value="29, 30, 43">
+          <input id="libelles" type="hidden" value="">
         </section>
 
         <section class="panel">
@@ -136,14 +147,14 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
           <p class="sous-titre"><span>Classes proposées</span><button class="btn ghost" id="toutAjouter" type="button">Tout ajouter</button></p>
           <ul class="liste-classes" id="proposees"></ul>
 
-          <label class="sous-titre" for="filtreClasse">Ajouter une classe<span class="aide">Numéro ou mot : « 35 », « logiciel », « vêtements »</span></label>
+          <label class="sous-titre" for="filtreClasse">Ajouter une classe, un produit ou un service<span class="aide">Numéro ou mots : « 35 », « traiteur », « logiciel jeux »</span></label>
           <div class="ajout-classe">
-            <input id="filtreClasse" class="filtre-classe" type="text" autocomplete="off" placeholder="Rechercher parmi les 45 classes"
+            <input id="filtreClasse" class="filtre-classe" type="text" autocomplete="off" placeholder="Rechercher parmi les 45 classes et les 10 000 produits et services"
                    role="combobox" aria-expanded="false" aria-controls="menuClasses" aria-autocomplete="list">
             <ul class="menu-classes" id="menuClasses" role="listbox" hidden></ul>
           </div>
 
-          <p class="sous-titre"><span id="titreRetenues">Classes retenues</span></p>
+          <p class="sous-titre"><span id="titreRetenues">Classes retenues</span><span class="actions"><span class="etat" id="etatLibelle" role="status"></span><button class="btn ghost" id="copierLibelle" type="button">Copier la liste des produits et services</button></span></p>
           <ul class="liste-classes" id="retenues"></ul>
           <p class="aide-bloc" id="sourceNice"></p>
         </section>
@@ -220,6 +231,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 
 <script src="commun.js"></script>
 <script src="nice-donnees.js"></script>
+<script src="nice-liste.js"></script>
 <script src="marques-moteur.js"></script>
 <script>
 (function () {
@@ -239,17 +251,35 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
   function choisis() { return OFFICES.filter(function (o) { return $(o).checked; }); }
 
   // ---------- Classes de Nice ----------
-  // Les classes retenues sont gardées dans le champ caché #classes (« 29, 30, 43 ») : il est
-  // enregistré avec le dossier comme les autres champs.
-  var NICE = window.NICE, PAR_NUMERO = {};
+  // Les classes retenues sont gardées dans le champ caché #classes (« 29, 30, 43 ») et les
+  // produits et services choisis dans la liste alphabétique dans #libelles (numéros de base,
+  // « 430010, 430102 ») : ils sont enregistrés avec le dossier comme les autres champs.
+  var NICE = window.NICE, LISTE = window.NICE_LISTE, PAR_NUMERO = {};
   NICE.classes.forEach(function (c) { PAR_NUMERO[c.numero] = c; });
   function retenues() { return T.lireClasses($("classes").value).classes; }
-  function ecritRetenues(liste) {
-    $("classes").value = liste.slice().sort(function (x, y) { return x - y; }).join(", ");
+  function libelles() {
+    return ($("libelles").value.match(/\d{6}/g) || []).map(function (b) { return T.indication(b, LISTE); }).filter(Boolean);
+  }
+  function ecrit(classes, choisis) {
+    $("classes").value = classes.slice().sort(function (x, y) { return x - y; }).join(", ");
+    $("libelles").value = choisis.map(function (x) { return x.base; }).join(", ");
     calcule();
   }
-  function ajoute(n) { var l = retenues(); if (l.indexOf(n) < 0) { l.push(n); ecritRetenues(l); } }
-  function retire(n) { ecritRetenues(retenues().filter(function (k) { return k !== n; })); }
+  function ajoute(n) { var l = retenues(); if (l.indexOf(n) < 0) { l.push(n); ecrit(l, libelles()); } }
+  // Retirer une classe retire aussi ses produits et services.
+  function retire(n) {
+    ecrit(retenues().filter(function (k) { return k !== n; }), libelles().filter(function (x) { return x.classe !== n; }));
+  }
+  // Choisir un produit ou un service retient sa classe.
+  function ajouteLibelle(x) {
+    var l = retenues(), c = libelles();
+    if (l.indexOf(x.classe) < 0) l.push(x.classe);
+    if (!c.some(function (y) { return y.base === x.base; })) c.push(x);
+    ecrit(l, c);
+  }
+  function retireLibelle(x) { ecrit(retenues(), libelles().filter(function (y) { return y.base !== x.base; })); }
+  function estChoisi(x) { return libelles().some(function (y) { return y.base === x.base; }); }
+
   // Intitulé abrégé : les premiers membres, jusqu'à 150 caractères environ.
   function court(c) {
     var t = "", parts = c.intitule.replace(/\.$/, "").split(";");
@@ -260,118 +290,149 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
     }
     return t + ".";
   }
-  function ligneClasse(c, classe, pourquoi, bouton) {
-    var li = document.createElement("li");
-    if (classe) li.className = classe;
-    var num = document.createElement("span");
-    num.className = "num-classe"; num.textContent = c.numero;
-    var txt = document.createElement("span");
-    txt.className = "intitule"; txt.textContent = court(c); txt.title = c.intitule;
-    if (pourquoi) { var p = document.createElement("span"); p.className = "pourquoi"; p.textContent = pourquoi; txt.appendChild(p); }
-    li.append(num, txt, bouton || document.createElement("span"));
-    return li;
+  function el(balise, classe, texte) {
+    var e = document.createElement(balise);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
   }
   function bouton(texte, aria, action) {
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "btn ghost"; b.textContent = texte;
+    var b = el("button", "btn ghost", texte);
+    b.type = "button";
     b.setAttribute("aria-label", aria);
     b.addEventListener("click", action);
     return b;
   }
+  // Pastille d'un produit ou service : « + services de traiteurs » pour l'ajouter, « ✓ » s'il l'est.
+  function pastille(x, retirable) {
+    var choisi = estChoisi(x), b = el("button", "pastille" + (choisi ? " choisie" : ""), (retirable ? "" : choisi ? "✓ " : "+ ") + x.texte + (retirable ? " ×" : ""));
+    b.type = "button";
+    b.title = (retirable ? "Retirer « " : choisi ? "Déjà retenu : « " : "Ajouter « ") + x.texte + " » (n° de base " + x.base + ")";
+    b.addEventListener("click", function () { if (retirable || choisi) retireLibelle(x); else ajouteLibelle(x); });
+    return b;
+  }
+  function ligneClasse(c, classe, pourquoi, action, pastilles) {
+    var li = el("li", classe);
+    var num = el("span", "num-classe", c.numero);
+    var txt = el("span", "intitule", court(c));
+    txt.title = c.intitule;
+    if (pourquoi) txt.appendChild(el("span", "pourquoi", pourquoi));
+    if (pastilles && pastilles.length) {
+      var zone = el("span", "pastilles");
+      pastilles.forEach(function (p) { zone.appendChild(p); });
+      txt.appendChild(zone);
+    }
+    li.append(num, txt, action || el("span"));
+    return li;
+  }
+  function vide(ul, texte) { var li = el("li", "ligne-vide"); li.appendChild(el("span", "vide", texte)); ul.appendChild(li); }
+
   var propositions = [];
   function afficheClasses() {
-    var l = retenues();
-    // Proposées, d'après la description de l'activité.
-    propositions = T.suggere($("activite").value, NICE);
+    var l = retenues(), choisis = libelles();
+    // Proposées, d'après la description de l'activité, avec les indications les plus proches.
+    propositions = T.suggere($("activite").value, NICE, 6, LISTE);
     var ul = $("proposees");
     ul.textContent = "";
     propositions.forEach(function (s) {
-      var c = PAR_NUMERO[s.numero], deja = l.indexOf(s.numero) >= 0;
+      var deja = l.indexOf(s.numero) >= 0;
       var b = deja ? bouton("Retenue ✓", "Classe " + s.numero + " déjà retenue", function () {})
                    : bouton("Ajouter", "Ajouter la classe " + s.numero, function () { ajoute(s.numero); });
       if (deja) b.disabled = true;
-      ul.appendChild(ligneClasse(c, "proposee", "Mots reconnus : " + s.mots.join(", "), b));
+      ul.appendChild(ligneClasse(PAR_NUMERO[s.numero], "proposee", "Mots reconnus : " + s.mots.join(", "), b,
+                                 (s.indications || []).map(function (x) { return pastille(x); })));
     });
-    if (!propositions.length) {
-      var v = document.createElement("li");
-      v.innerHTML = '<span class="vide"></span>';
-      v.firstChild.textContent = $("activite").value.trim() ? "Aucune classe reconnue : ajoutez-les depuis la liste ci-dessous." :
-                                                             "Décrivez l'activité pour obtenir des propositions.";
-      v.style.display = "block";
-      ul.appendChild(v);
-    }
+    if (!propositions.length) vide(ul, $("activite").value.trim() ? "Aucune classe reconnue : cherchez-les ci-dessous." :
+                                                                   "Décrivez l'activité pour obtenir des propositions.");
     $("toutAjouter").disabled = !propositions.some(function (s) { return l.indexOf(s.numero) < 0; });
-    // Retenues.
+    // Retenues, chacune avec ses produits et services choisis.
     var r = $("retenues");
     r.textContent = "";
     l.forEach(function (n) {
-      r.appendChild(ligneClasse(PAR_NUMERO[n], "", "", bouton("Retirer", "Retirer la classe " + n, function () { retire(n); })));
+      var siens = choisis.filter(function (x) { return x.classe === n; });
+      r.appendChild(ligneClasse(PAR_NUMERO[n], "", siens.length ? "" : "Aucun produit ou service choisi : le libellé reprendra l'intitulé de la classe.",
+                                bouton("Retirer", "Retirer la classe " + n, function () { retire(n); }),
+                                siens.map(function (x) { return pastille(x, true); })));
     });
-    if (!l.length) {
-      var w = document.createElement("li");
-      w.style.display = "block";
-      w.innerHTML = '<span class="vide">Aucune classe retenue.</span>';
-      r.appendChild(w);
-    }
-    $("titreRetenues").textContent = "Classes retenues (" + l.length + ")";
+    if (!l.length) vide(r, "Aucune classe retenue.");
+    $("titreRetenues").textContent = "Classes retenues (" + l.length + ")" + (choisis.length ? ", " + choisis.length + " produit" + (choisis.length > 1 ? "s et services" : " ou service") : "");
+    $("copierLibelle").disabled = !l.length;
     if (!$("menuClasses").hidden) montreMenu();
   }
 
-  // Menu de recherche parmi les 45 classes.
-  var actif = 0, trouvees = [];
+  // Libellé du dépôt : une ligne par classe, ses produits et services séparés par « ; », ou
+  // l'intitulé de la classe si aucun n'est choisi.
+  function libelleDepot() {
+    var choisis = libelles();
+    return retenues().map(function (n) {
+      var siens = choisis.filter(function (x) { return x.classe === n; }).map(function (x) { return x.texte; });
+      return "Classe " + n + " : " + (siens.length ? siens.join(" ; ") + "." : PAR_NUMERO[n].intitule);
+    }).join("\n");
+  }
+  $("copierLibelle").addEventListener("click", function () {
+    var etat = $("etatLibelle"), b = $("copierLibelle");
+    M.pressePapiers(libelleDepot(), function () { etat.textContent = "Liste copiée"; M.fete(b); },
+                    function () { etat.textContent = "Copie impossible dans ce navigateur"; });
+  });
+
+  // Menu de recherche : les classes, puis les produits et services de la liste alphabétique.
+  var actif = 0, choix = [];
   function montreMenu() {
-    var ul = $("menuClasses"), l = retenues();
-    trouvees = T.filtreClasses($("filtreClasse").value, NICE);
-    actif = Math.min(actif, Math.max(trouvees.length - 1, 0));
+    var ul = $("menuClasses"), l = retenues(), saisie = $("filtreClasse").value;
+    var classes = T.filtreClasses(saisie, NICE), indications = saisie.trim() && !/^\d+$/.test(saisie.trim()) ? T.chercheIndications(saisie, LISTE, 40) : [];
+    if (saisie.trim()) classes = classes.slice(0, 6);
+    choix = classes.map(function (c) { return { classe: c }; }).concat(indications.map(function (x) { return { indication: x }; }));
+    actif = Math.min(actif, Math.max(choix.length - 1, 0));
     ul.textContent = "";
-    trouvees.forEach(function (c, k) {
-      var li = document.createElement("li"), deja = l.indexOf(c.numero) >= 0;
+    choix.forEach(function (o, k) {
+      if (k === 0 && o.classe) ul.appendChild(el("li", "groupe", "Classes"));
+      if (o.indication && (k === 0 || choix[k - 1].classe)) ul.appendChild(el("li", "groupe", "Produits et services (liste alphabétique)"));
+      var li = el("li"), deja;
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", String(k === actif));
+      if (o.classe) {
+        deja = l.indexOf(o.classe.numero) >= 0;
+        li.append(el("strong", "", o.classe.numero), el("span", "", court(o.classe) + (deja ? " — retenue" : "")));
+      } else {
+        deja = estChoisi(o.indication);
+        li.append(el("strong", "", o.indication.classe), el("span", "", o.indication.texte + (deja ? " — retenu" : "")));
+      }
       li.className = (k === actif ? "active " : "") + (deja ? "deja" : "");
-      var n = document.createElement("strong"); n.textContent = c.numero;
-      var t = document.createElement("span"); t.textContent = court(c) + (deja ? " — retenue" : "");
-      li.append(n, t);
-      li.addEventListener("mousedown", function (e) { e.preventDefault(); choisit(c); });
+      li.addEventListener("mousedown", function (e) { e.preventDefault(); choisit(o); });
       ul.appendChild(li);
     });
-    if (!trouvees.length) {
-      var a = document.createElement("li");
-      a.className = "aucune"; a.textContent = "Aucune classe ne contient ces mots.";
-      ul.appendChild(a);
-    }
+    if (!choix.length) ul.appendChild(el("li", "aucune", "Aucune classe ni aucun produit ou service ne contient ces mots."));
     ul.hidden = false;
     $("filtreClasse").setAttribute("aria-expanded", "true");
     var sel = ul.querySelector(".active");
     if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: "nearest" });
   }
   function fermeMenu() { $("menuClasses").hidden = true; $("filtreClasse").setAttribute("aria-expanded", "false"); }
-  function choisit(c) {
-    if (retenues().indexOf(c.numero) >= 0) retire(c.numero); else ajoute(c.numero);
-    $("filtreClasse").value = "";
-    actif = 0;
-    fermeMenu();
+  // Un choix déjà retenu se retire ; le menu reste ouvert pour en choisir d'autres.
+  function choisit(o) {
+    if (o.classe) { if (retenues().indexOf(o.classe.numero) >= 0) retire(o.classe.numero); else ajoute(o.classe.numero); }
+    else if (estChoisi(o.indication)) retireLibelle(o.indication); else ajouteLibelle(o.indication);
   }
   $("filtreClasse").addEventListener("focus", function () { actif = 0; montreMenu(); });
   $("filtreClasse").addEventListener("input", function () { actif = 0; montreMenu(); });
   $("filtreClasse").addEventListener("blur", fermeMenu);
   $("filtreClasse").addEventListener("keydown", function (e) {
-    if (e.key === "ArrowDown") { e.preventDefault(); actif = Math.min(actif + 1, trouvees.length - 1); montreMenu(); }
+    if (e.key === "ArrowDown") { e.preventDefault(); actif = Math.min(actif + 1, choix.length - 1); montreMenu(); }
     else if (e.key === "ArrowUp") { e.preventDefault(); actif = Math.max(actif - 1, 0); montreMenu(); }
-    else if (e.key === "Enter") { e.preventDefault(); if (trouvees[actif]) choisit(trouvees[actif]); }
+    else if (e.key === "Enter") { e.preventDefault(); if (choix[actif]) choisit(choix[actif]); }
     else if (e.key === "Escape") { fermeMenu(); }
   });
   $("toutAjouter").addEventListener("click", function () {
     var l = retenues();
     propositions.forEach(function (s) { if (l.indexOf(s.numero) < 0) l.push(s.numero); });
-    ecritRetenues(l);
+    ecrit(l, libelles());
   });
   (function () {
-    var s = $("sourceNice"), a = document.createElement("a");
+    var s = $("sourceNice"), a = el("a", "", "liste des classes avec notes explicatives (INPI)"), b = el("a", "", "liste alphabétique des produits et services (OMPI)");
     a.href = NICE.source; a.target = "_blank"; a.rel = "noopener";
-    a.textContent = "liste des classes avec notes explicatives (INPI)";
-    s.append("Classification de Nice " + NICE.edition + ", d'après la ", a,
-             ". Les propositions comparent la description aux intitulés et aux notes explicatives : elles se vérifient avant le dépôt.");
+    b.href = LISTE.source; b.target = "_blank"; b.rel = "noopener";
+    s.append("Classification de Nice " + NICE.edition + " : ", a, " et ", b, " (" + LISTE.indications.length.toLocaleString("fr-FR") +
+             " indications). Les propositions rapprochent la description de ces textes : elles se vérifient avant le dépôt.");
   })();
 
   function calcule() {
@@ -478,7 +539,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 
   var t = new Date();
   $("dateDepot").value = t.getFullYear() + "-" + M.deux(t.getMonth() + 1) + "-" + M.deux(t.getDate());
-  ["client", "marque", "dateDepot", "numero", "classes", "activite", "inpi", "euipo", "marge", "tauxTva", "priorite"].forEach(function (id) {
+  ["client", "marque", "dateDepot", "numero", "classes", "libelles", "activite", "inpi", "euipo", "marge", "tauxTva", "priorite"].forEach(function (id) {
     $(id).addEventListener("input", calcule);
     $(id).addEventListener("change", calcule);
   });

@@ -53,6 +53,7 @@ const FICHIERS = [
   "taxes-marque.html",
   "marques-moteur.js",
   "nice-donnees.js",
+  "nice-liste.js",
   "controle-coherence.html",
   "dates-week-end.html",
   "analyse-achats.html",

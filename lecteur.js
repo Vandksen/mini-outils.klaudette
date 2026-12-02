@@ -74,6 +74,14 @@ window.MiniLecteur = (function () {
       return { x: it.transform[4], y: it.transform[5], l: it.width || 0, h: Math.abs(it.transform[3]) || 10, t: it.str };
     });
     morceaux.sort(function (a, b) { return b.y - a.y || a.x - b.x; });
+    // Texte écrit deux fois au même endroit (gras simulé de certaines impressions depuis le
+    // navigateur) : le doublon est ignoré, sinon « A1 » serait lu « AA11 ».
+    morceaux = morceaux.filter(function (m, i) {
+      for (var j = i - 1; j >= 0 && morceaux[j].y - m.y < 1.5; j--) {
+        if (morceaux[j].t === m.t && Math.abs(morceaux[j].x - m.x) < 1.5) return false;
+      }
+      return true;
+    });
     var lignes = [];
     morceaux.forEach(function (m) {
       var l = lignes[lignes.length - 1];
@@ -84,6 +92,22 @@ window.MiniLecteur = (function () {
       l.m.sort(function (a, b) { return a.x - b.x; });
       var txt = "", fin = null;
       l.m.forEach(function (m) {
+        // Gras simulé en écrivant le texte deux fois, décalé d'une fraction de point :
+        // pdf.js rend des morceaux qui se chevauchent (« A », « A - », « - M »…). Les
+        // caractères du début du morceau déjà écrits à la fin du précédent sont retirés.
+        if (fin !== null && fin - m.x > m.h * 0.2) {
+          // Nombre de caractères repris, estimé d'après la largeur moyenne ; une lettre
+          // étroite (« I », apostrophe) fausse l'estimation d'un caractère.
+          var e = Math.round((fin - m.x) / (m.l / m.t.length));
+          var k = [e, e + 1, e - 1].filter(function (n) {
+            return n > 0 && n <= m.t.length && txt.slice(-n) === m.t.slice(0, n);
+          })[0];
+          if (k) {
+            txt += m.t.slice(k);
+            fin = m.x + m.l;
+            return;
+          }
+        }
         if (fin !== null) {
           var ecart = m.x - fin;
           if (ecart > m.h * 1.5) txt += "  ";
@@ -96,11 +120,21 @@ window.MiniLecteur = (function () {
     });
   }
 
+  // Texte qui compte pour dire qu'une page « contient du texte » : sans l'en-tête et le
+  // pied de page qu'ajoute un navigateur à l'impression (titre et adresse de la page,
+  // « 1 sur 2  21/02/2025, 10:54 »). Une page imprimée depuis le navigateur dont le contenu
+  // est dessiné (et non écrit) n'a que ce texte-là : elle est lue comme un scan.
+  function texteUtile(lignes) {
+    return lignes.filter(function (l) {
+      return !/https?:\/\/\S+/.test(l) && !/^\s*\d+ sur \d+\s+\d{1,2}\/\d{1,2}\/\d{2,4},? \d{1,2}:\d{2}\s*$/.test(l);
+    }).join("").replace(/\s/g, "");
+  }
+
   function etat(z, texte) { if (z) z(texte); }
 
   // Lecture d'un PDF, page après page. ctl : { arrete, signal } pour l'arrêt demandé par
   // l'utilisateur ; assez(lignes) : true quand les données cherchées sont trouvées.
-  function lirePdf(fichier, z, ctl, assez) {
+  function lirePdf(fichier, z, ctl, assez, ocrMax) {
     etat(z, "Ouverture du PDF…");
     return Promise.all([chargePdf(), fichier.arrayBuffer()]).then(function (r) {
       var lib = r[0];
@@ -118,16 +152,16 @@ window.MiniLecteur = (function () {
         return pdf.getPage(k).then(function (pg) {
           return pg.getTextContent().then(function (c) {
             var lignes = lignesPage(c);
-            if (lignes.join("").replace(/\s/g, "").length >= 30) { lu.pages.push({ lignes: lignes, ocr: false }); return; }
+            if (texteUtile(lignes).length >= 30) { lu.pages.push({ lignes: lignes, ocr: false }); return; }
             // Page sans texte : c'est un scan, la reconnaissance de caractères prend le
             // relais, sauf si les données sont déjà trouvées ou le plafond atteint.
-            if (lu.suffisant || lu.scannees >= PAGES_OCR_MAX) { lu.scanneesNonLues++; return; }
+            if (lu.suffisant || lu.scannees >= ocrMax) { lu.scanneesNonLues++; return; }
             lu.scannees++;
             var vue = pg.getViewport({ scale: 2.5 });
             var toile = document.createElement("canvas");
             toile.width = Math.ceil(vue.width); toile.height = Math.ceil(vue.height);
             return pg.render({ canvasContext: toile.getContext("2d"), viewport: vue }).promise.then(function () {
-              return reconnait(toile, z, ctl, "Page " + k + " sur " + n + " (page scannée " + lu.scannees + " sur " + PAGES_OCR_MAX + " au plus)");
+              return reconnait(toile, z, ctl, "Page " + k + " sur " + n + " (page scannée " + lu.scannees + " sur " + ocrMax + " au plus)");
             }).then(function (lignesOcr) {
               lu.pages.push({ lignes: lignesOcr, ocr: true });
               if (assez && assez(toutes())) lu.suffisant = true;
@@ -165,9 +199,9 @@ window.MiniLecteur = (function () {
     }, function (e) { suivi = null; throw e; });
   }
 
-  function lire(fichier, z, ctl, assez) {
+  function lire(fichier, z, ctl, assez, ocrMax) {
     var pdf = fichier.type === "application/pdf" || /\.pdf$/i.test(fichier.name);
-    if (pdf) return lirePdf(fichier, z, ctl, assez);
+    if (pdf) return lirePdf(fichier, z, ctl, assez, ocrMax || PAGES_OCR_MAX);
     if (/^image\//.test(fichier.type)) {
       return reconnait(fichier, z, ctl, "").then(function (lignes) {
         return { pages: [{ lignes: lignes, ocr: true }], total: 1, reste: 0, scannees: 1, scanneesNonLues: 0, suffisant: false, arretPage: 0 };
@@ -197,7 +231,8 @@ window.MiniLecteur = (function () {
 
   // Lit un fichier. o : { etat: fonction qui reçoit l'avancement à afficher,
   //                        assez: fonction(doc partiel) -> true quand les données cherchées
-  //                               sont trouvées : les pages scannées suivantes sont sautées }.
+  //                               sont trouvées : les pages scannées suivantes sont sautées,
+  //                        pagesOcrMax: plafond de pages scannées reconnues, PAGES_OCR_MAX par défaut }.
   // Rend une promesse de { nom, lignes, texte, ocr, total, reste, scannees, scanneesNonLues,
   // suffisant, arretPage } ; la promesse porte arreter(), qui interrompt la lecture et garde
   // les pages déjà lues (arretPage : première page non lue).
@@ -207,7 +242,7 @@ window.MiniLecteur = (function () {
     var ctl = { arrete: false };
     ctl.signal = new Promise(function (r) { ctl.declenche = r; });
     var assez = o.assez && function (lignes) { return o.assez({ lignes: lignes, texte: lignes.join("\n") }); };
-    var p = lire(fichier, o.etat, ctl, assez).then(function (lu) {
+    var p = lire(fichier, o.etat, ctl, assez, o.pagesOcrMax).then(function (lu) {
       var lignes = [], ocr = false;
       lu.pages.forEach(function (pg) { lignes = lignes.concat(pg.lignes); ocr = ocr || pg.ocr; });
       var doc = { nom: fichier.name, lignes: lignes, texte: lignes.join("\n"), ocr: ocr, total: lu.total, reste: lu.reste,

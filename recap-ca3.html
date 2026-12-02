@@ -447,15 +447,14 @@ body.grand-ecran-ouvert { overflow: hidden; }
       if (l.vide) { ligne(l.libelle, {}, "vide", ""); return; }
       ligne(l.libelle, l.cols, "", l.obs === "À vérifier" ? "Déclaration à vérifier : voir les contrôles (03)" : "", l.obs === "À vérifier");
     });
-    if (r.lignes.length) {
-      ligne("TOTAL", r.total, "total", "");
-      ligne("TVA", r.tva, "tva", "TVA théorique sur les assiettes");
-    } else {
-      // Tableau vide, aux 12 mois du modèle.
+    if (!r.lignes.length) {
       // Tableau vide : les 12 mois de l'année en cours.
       var an = M.deux(new Date().getFullYear() % 100);
       C.MOIS.forEach(function (m) { ligne(m + " " + an, {}, "vide", ""); });
     }
+    // Lignes TOTAL et TVA toujours affichées, comme dans le modèle (à zéro tant que rien n'est lu).
+    ligne("TOTAL", r.total, "total", "");
+    ligne("TVA", r.tva, "tva", "TVA théorique sur les assiettes");
     var al = $("alertesRecap");
     al.textContent = "";
     r.alertes.forEach(function (a) { al.appendChild(el("li", "", a)); });

@@ -493,5 +493,32 @@ verifie("Intracom. : colonne Intraco. = B2", ri.cols.I, 9612700);
 verifie("Intracom. : non imposable = E1 + F2", ri.cols.H, 170500);
 verifie("Intracom. : total HT inchangé (08 + E1 + F2)", ri.cols.J, 70642600);
 
+// --- Synthèses imprimées depuis impots.gouv.fr (« Période déclarée : Juillet 2025 ») ---
+// Pages dessinées lues par OCR : un seul espace entre libellé et montants ; accusé de réception
+// d'une déclaration suivi de la synthèse du mois suivant, sans montant entre les deux.
+verifie("Période déclarée : Juillet 2025", C.lirePeriode("Période déclarée : Juillet 2025"), { du: { a: 2025, m: 7, j: 1 }, au: { a: 2025, m: 7, j: 31 } });
+function synthese(mois, ocr, l08, l23) {
+  var e = ocr ? " " : "  ";
+  return ["Synthèse de la déclaration https://cfspro.impots.gouv.fr/efitvamapi/synthese.html", "IDENTIFICATION",
+    "N° d'adhérent : 20101103220505  N° SIREN : 123 456 789", "Période déclarée : " + mois,
+    "Formulaire N° 3310-CA3 (applicable à compter du 01/06/2025)", "1 sur 2 20/08/2025, 13:36",
+    "Synthèse de la déclaration https://cfspro.impots.gouv.fr/efitvamapi/synthese.html", "N° 3310−CA3",
+    "A1 Ventes, prestations de services" + e + "794 520", "08 Taux normal 20%" + e + l08,
+    "16 Total de la TVA brute due (lignes 08 à 5B)" + e + "217 210",
+    "23 Total TVA déductible (lignes 19 à" + e + l23,
+    "26 Remboursement de crédit de TVA demandé sur formulaire N° 3519",
+    "28 TVA nette due (ligne TD - ligne X5)" + e + "151 094", "2 sur 2 20/08/2025, 13:36"];
+}
+var accuse = ["ACCUSÉ DE RÉCEPTION SIGNÉ", "Formulaire principal : 3310-CA3", "Période déclarée : 01/06/2025 au 30/06/2025",
+  "Numéro de dépôt : TVA-2025174-00000001 81126966"];
+var syn = C.lire([].concat(synthese("Juin 2025", true, "1086 049 217 210", "20 66 116"), accuse,
+  synthese("Juillet 2025", false, "1 086 049  217 210", "2C)  66 116")), "synthese.pdf");
+verifie("Synthèses : deux déclarations, accusé de réception rattaché à juin", syn.map(function (d) { return C.libellePeriode(d.periode); }), ["juin 2025", "juillet 2025"]);
+verifie("Synthèses : SIREN lu après le n° d'adhérent", syn.map(function (d) { return d.siret; }), ["123456789", "123456789"]);
+verifie("OCR : base et taxe séparées par le taux (1086 049 217 210)", syn[0].v["08"], { base: 108604900, taxe: 21721000 });
+verifie("OCR : numéro de ligne du libellé laissé au libellé (lignes 19 à 20 66 116)", syn[0].v["23"], { m: 6611600 });
+verifie("OCR : n° de formulaire 3519 non lu comme un montant", syn[0].v["26"], undefined);
+verifie("OCR : montant seul en fin de ligne", syn[0].v["28"], { m: 15109400 });
+
 console.log(echecs ? "\n" + echecs + " échec(s)" : "\nTous les contrôles passent.");
 process.exit(echecs ? 1 : 0);

@@ -294,8 +294,9 @@
     var m = new RegExp("periode declaree ?:? ?" + d + " ?(?:au|-|a) ?:? ?" + d).exec(s) ||
             new RegExp("\\bdu ?:? ?" + d + " ?(?:au|-|a) ?:? ?" + d).exec(s);
     if (m) return { du: { a: +m[3], m: +m[2], j: +m[1] }, au: { a: +m[6], m: +m[5], j: +m[4] } };
-    // « Période d'imposition : Juin 2026 », « Période : janvier 2026 »
-    m = new RegExp("periode[^0-9a-z]{0,3}(?:d.imposition|de declaration)?[ :]*(" + MOIS_SIMPLES.join("|") + ") (\\d{4})").exec(s);
+    // « Période d'imposition : Juin 2026 », « Période : janvier 2026 »,
+    // « Période déclarée : Juillet 2025 » (synthèse imprimée depuis impots.gouv.fr)
+    m = new RegExp("periode[^0-9a-z]{0,3}(?:d.imposition|de declaration|declaree)?[ :]*(" + MOIS_SIMPLES.join("|") + ") (\\d{4})").exec(s);
     if (m) return mois(+m[2], MOIS_SIMPLES.indexOf(m[1]) + 1, 1);
     // « 1er trimestre 2026 », « 2e trimestre 2026 », « T3 2026 »
     m = /\b([1-4]) ?(?:er|e|eme|ème)? trimestre (\d{4})/.exec(s) || /\bt([1-4]) (\d{4})\b/.exec(s);
@@ -314,7 +315,10 @@
     for (var i = 0; i < lignes.length; i++) {
       var s = simple(lignes[i]);
       if (!r.siret && /siret|siren|identification de l.etablissement|n° tva|tva intracommunautaire/.test(s)) {
-        var chiffres = lignes[i].replace(/FR\s?\d{2}/i, function (x) { return x.replace(/\d/g, ""); }).replace(/\D/g, "");
+        // Sur la synthèse d'impots.gouv.fr, le n° d'adhérent précède le SIREN sur la même
+        // ligne : on lit ce qui suit le mot « SIRET » ou « SIREN ».
+        var source = lignes[i].replace(/^.*?\b(?=SIRE[TN]\b)/i, "");
+        var chiffres = source.replace(/FR\s?\d{2}/i, function (x) { return x.replace(/\d/g, ""); }).replace(/\D/g, "");
         if (chiffres.length >= 14) r.siret = chiffres.slice(0, 14);
         else if (chiffres.length >= 9) r.siret = chiffres.slice(-9);
       }
@@ -477,10 +481,21 @@
     var TITRE = /3310\s*[-–−]?\s*CA3(?!\s*G)|3517\s*[-–−]?\s*S/i;
     var PERIODE = /p[ée]riode de d[ée]claration|p[ée]riode d.imposition|p[ée]riode d[ée]clar[ée]e|d[ée]claration pour la p[ée]riode|relative a l.exercice/i;
     // Fin de page : « page 5 sur 5 », ou numéro de page au bout de l'adresse imprimée (« … 3/3 »).
-    var FIN_PAGE = /\bpage \d+ sur \d+\b|\s\d+\s?\/\s?\d+\s*$/i;
-    var blocs = [], cour = [], aDesMontants = false, dernierMontant = -1, derniereFin = -1;
+    // Pied de page d'une impression depuis le navigateur : « 2 sur 2  21/02/2025, 10:54 ».
+    var FIN_PAGE = /\bpage \d+ sur \d+\b|\s\d+\s?\/\s?\d+\s*$|^\s*\d+ sur \d+\s+\d{1,2}\/\d{1,2}\/\d{4},? \d{1,2}:\d{2}\s*$/i;
+    var blocs = [], cour = [], aDesMontants = false, dernierMontant = -1, derniereFin = -1, periodeCour = null;
     lignes.forEach(function (l) {
       var entete = TITRE.test(l) || TITRE.test(simple(l)) || PERIODE.test(l) || PERIODE.test(simple(l));
+      // Une autre période annoncée sans montant lu depuis la précédente (accusé de réception suivi
+      // de la synthèse du mois suivant) : nouvelle déclaration, coupée à cette ligne au plus tard.
+      var p = (PERIODE.test(l) || PERIODE.test(simple(l))) && lirePeriode(l);
+      if (p && periodeCour && cle(p) !== cle(periodeCour) && !aDesMontants) {
+        var c2 = Math.max(dernierMontant, derniereFin) + 1 || cour.length;
+        if (c2 <= 0) c2 = cour.length;
+        blocs.push(cour.slice(0, c2));
+        cour = cour.slice(c2);
+        dernierMontant = -1; derniereFin = -1;
+      }
       if (entete && aDesMontants) {
         // Plusieurs déclarations dans un même document : la nouvelle commence après la dernière
         // ligne de montants ou la dernière fin de page de la précédente. Les lignes d'en-tête
@@ -488,20 +503,69 @@
         var coupe = Math.max(dernierMontant, derniereFin) + 1;
         blocs.push(cour.slice(0, coupe));
         cour = cour.slice(coupe);
-        aDesMontants = false; dernierMontant = -1; derniereFin = -1;
+        aDesMontants = false; dernierMontant = -1; derniereFin = -1; periodeCour = null;
       }
+      if (p) periodeCour = p;
       cour.push(l);
-      if (cellules(l).some(function (c) { return montantsCellule(c); })) { aDesMontants = true; dernierMontant = cour.length - 1; }
+      // Ligne de montants : une cellule de montants, ou (texte reconnu par OCR, sans grands
+      // espaces) un numéro de ligne de la déclaration et un nombre en bout de ligne.
+      if (cellules(l).some(function (c) { return montantsCellule(c); }) ||
+          (F.reDebut.test(l.trim()) && /\d[\])]?\s*$/.test(l) && !FIN_PAGE.test(l))) { aDesMontants = true; dernierMontant = cour.length - 1; }
       if (FIN_PAGE.test(l)) derniereFin = cour.length - 1;
     });
     if (cour.length) blocs.push(cour);
     return blocs;
   }
 
+  // Ligne lue par reconnaissance de caractères (OCR) : un seul espace entre le libellé et les
+  // montants, et entre les tranches de milliers (« 08 Taux normal 20% 1211729) 242 346 »). Les
+  // montants de fin de ligne sont détachés en cellules. Pour une ligne à deux montants (base et
+  // taxe), la coupure retenue est celle où la taxe vaut la base fois le taux de la ligne (à 1 %
+  // près) ; sans coupure sûre, la ligne est laissée telle quelle.
+  function separeOcr(ligne, F) {
+    if (/\S\s{2,}\S/.test(ligne)) return ligne;
+    var mots = ligne.trim().split(/\s+/), def = F.parLigne[mots[0]];
+    if (!def || mots.length < 3 || def.nature === "pct") return ligne;
+    var nombres = [];
+    for (var i = mots.length - 1; i > 1; i--) {
+      var n = /^[(\[{|]?(\d+)[)\]}|;.,]?$/.exec(mots[i]);
+      // Numéro de ligne cité dans le libellé (« Total TVA déductible (lignes 19 à 20 165 044 », « formulaire N° 3519 ») : il reste au libellé.
+      if (!n || /^(?:à|a|et|\(?lignes?|n°|no)$/i.test(mots[i - 1])) break;
+      nombres.unshift(n[1]);
+    }
+    if (!nombres.length) return ligne;
+    var libelle = mots.slice(0, mots.length - nombres.length).join(" ");
+    function valide(t) {
+      return t.length > 0 && t[0].length <= (t.length === 1 ? 9 : 4) && t.slice(1).every(function (x) { return x.length === 3; });
+    }
+    var debut, coupe;
+    if (def.nature === "bt" && def.taux) {
+      var meilleur = null;
+      for (debut = 0; debut < nombres.length - 1; debut++) {
+        for (coupe = debut + 1; coupe < nombres.length; coupe++) {
+          var b = nombres.slice(debut, coupe), t = nombres.slice(coupe);
+          if (!valide(b) || !valide(t)) continue;
+          var base = +b.join(""), taxe = +t.join("");
+          var ecart = Math.abs(taxe - base * def.taux) / Math.max(taxe, 1);
+          if (ecart <= 0.01 && (!meilleur || ecart < meilleur.ecart)) meilleur = { ecart: ecart, debut: debut, base: b.join(""), taxe: t.join("") };
+        }
+      }
+      if (!meilleur) return ligne;
+      return [libelle].concat(nombres.slice(0, meilleur.debut)).join(" ") + "  " + meilleur.base + "  " + meilleur.taxe;
+    }
+    for (debut = 0; debut < nombres.length; debut++) {
+      if (valide(nombres.slice(debut))) {
+        return [libelle].concat(nombres.slice(0, debut)).join(" ") + "  " + nombres.slice(debut).join("");
+      }
+    }
+    return ligne;
+  }
+
   // Lit les déclarations d'un texte (tableau de lignes ou texte entier).
   function lire(lignes, nomFichier) {
     if (typeof lignes === "string") lignes = lignes.split(/\r?\n/);
     var F = quelFormulaire(lignes);
+    lignes = lignes.map(function (l) { return separeOcr(l, F); });
     var formulaire = presentationFormulaire(lignes, F);
     var decls = decouper(lignes, F).map(function (bloc) {
       var lu = lireMontants(bloc, F, formulaire);

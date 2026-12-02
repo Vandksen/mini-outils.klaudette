@@ -51,6 +51,19 @@ verifie("EUIPO fin du délai de grâce", u.grace, d(2036, 9, 30));
 verifie("EUIPO relance à 6 mois", u.relance6, d(2035, 9, 30));
 verifie("EUIPO relance à 3 mois", u.relance3, d(2035, 12, 31));
 
+// Suggestion de classes, d'après la liste officielle des classes (nice-donnees.js)
+var N = require("../nice-donnees.js");
+function numeros(texte) { return M.suggere(texte, N).map(function (s) { return s.numero; }); }
+verifie("Nice : 45 classes", N.classes.length, 45);
+verifie("restaurant et traiteur -> 43 en tête", numeros("Restaurant avec service traiteur")[0], 43);
+verifie("application mobile et SaaS -> 9 et 42", [9, 42].every(function (k) { return numeros("Application mobile et logiciel SaaS").indexOf(k) >= 0; }), true);
+verifie("vêtements vendus en ligne -> 25 et 35", [25, 35].every(function (k) { return numeros("Vêtements vendus en ligne").indexOf(k) >= 0; }), true);
+verifie("cave à vins -> 33", numeros("Cave à vins et spiritueux")[0], 33);
+verifie("cosmétiques -> 3", numeros("Fabrication de cosmétiques et savons")[0], 3);
+verifie("description vide -> rien", numeros("").length, 0);
+verifie("menu : recherche par numéro", M.filtreClasses("35", N).map(function (c) { return c.numero; }), [35]);
+verifie("menu : recherche par mot sans accent, intitulé en tête", M.filtreClasses("vetements", N)[0].numero, 25);
+
 // Calendrier
 var depot = { office: "inpi", marque: "MIRABELLE, la vraie", client: "Restaurant Mirabelle", numero: "5012345",
               dateDepot: d(2026, 12, 2), classes: [29, 43], priorite: true };

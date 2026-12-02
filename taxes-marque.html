@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1136DB">
-<meta name="description" content="Taxes de dépôt d'une marque française (INPI) et d'une marque de l'Union européenne (EUIPO) selon le nombre de classes de Nice, ligne de débours pour la facture, et fichier calendrier des relances de renouvellement.">
+<meta name="description" content="Classes de Nice proposées à partir de l'activité du client, taxes de dépôt d'une marque française (INPI) et d'une marque de l'Union européenne (EUIPO), ligne de débours pour la facture, et fichier calendrier des relances de renouvellement.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-m-180.png">
 <title>Taxes de dépôt de marque — Mini-outils</title>
@@ -34,6 +34,31 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
                font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; vertical-align: middle; }
 .sources { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
 .sources a { color: var(--blue); }
+.zone-activite { width: 100%; min-height: 76px; padding: 10px 12px; resize: vertical; font-family: var(--sans); font-size: 15px; line-height: 1.4;
+                 color: var(--ink); background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
+.zone-activite:focus, .filtre-classe:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.sous-titre { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 18px 0 8px;
+              font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
+.liste-classes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.liste-classes li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.liste-classes .num-classe { display: inline-grid; place-items: center; height: 30px; border-radius: 8px; background: var(--blue); color: var(--on-blue);
+                             font-family: var(--mono); font-weight: 700; font-size: 14px; }
+.liste-classes .proposee .num-classe { background: var(--chip); color: var(--blue); }
+.liste-classes .intitule { font-size: 14px; line-height: 1.4; color: var(--ink); }
+.liste-classes .pourquoi { display: block; margin-top: 3px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.liste-classes .btn.ghost { height: 30px; padding: 0 12px; font-size: 12px; white-space: nowrap; }
+.liste-classes .vide { display: block; padding: 10px 0; font-size: 14px; color: var(--muted); }
+.ajout-classe { position: relative; }
+.filtre-classe { width: 100%; height: 40px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
+                 background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
+.menu-classes { position: absolute; z-index: 20; left: 0; right: 0; top: 44px; max-height: 320px; overflow-y: auto; margin: 0; padding: 4px;
+                list-style: none; background: var(--paper); border: 1px solid var(--blue); border-radius: 8px; box-shadow: 0 10px 30px rgba(27, 36, 80, .18); }
+.menu-classes li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; line-height: 1.35; }
+.menu-classes li strong { font-family: var(--mono); color: var(--blue); }
+.menu-classes li.active, .menu-classes li:hover { background: rgba(17, 54, 219, .08); }
+.menu-classes li.deja { color: var(--muted); }
+.menu-classes li.aucune { display: block; cursor: default; color: var(--muted); }
+.sous-titre .aide { text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 11px; }
 </style>
 </head>
 <body>
@@ -51,7 +76,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
     <p class="eyebrow">Propriété intellectuelle — INPI et EUIPO</p>
     <h1>Taxes de dépôt <em>de marque.</em></h1>
     <p class="lead"><strong>But de la page :</strong> chiffrer les taxes de dépôt d'une marque française (INPI) ou de l'Union européenne (EUIPO) selon le nombre de classes de produits et services, en tirer la ligne de débours de la facture, et mettre les relances de renouvellement dans le calendrier.</p>
-    <p class="lead">Saisissez la marque, la date de dépôt et les numéros des classes de Nice. La marque est protégée 10 ans ; le fichier calendrier place une relance 6 mois et 3 mois avant la fin de validité.</p>
+    <p class="lead">Décrivez en quelques mots l'activité du client : l'outil propose les classes de Nice correspondantes, à retenir ou à compléter depuis la liste des 45 classes. La marque est protégée 10 ans ; le fichier calendrier place une relance 6 mois et 3 mois avant la fin de validité.</p>
 
     <div class="grille">
 
@@ -74,14 +99,11 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
             <label for="numero">N° de dépôt<span class="aide">Facultatif, repris dans le calendrier</span></label>
             <input id="numero" type="text" value="">
           </div>
-          <div class="champ pleine">
-            <label for="classes">Classes de Nice<span class="aide">Numéros de 1 à 45, séparés par des virgules ou des espaces</span></label>
-            <input id="classes" type="text" value="29, 30, 43">
-          </div>
+          <input id="classes" type="hidden" value="29, 30, 43">
         </section>
 
         <section class="panel">
-          <p class="eyebrow">02 — Offices</p>
+          <p class="eyebrow">03 — Offices</p>
           <div class="champ">
             <label for="inpi">Marque française<span class="aide">INPI, dépôt en ligne</span></label>
             <input id="inpi" type="checkbox" class="bascule" role="switch" checked>
@@ -93,7 +115,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
         </section>
 
         <section class="panel">
-          <p class="eyebrow">03 — Honoraires</p>
+          <p class="eyebrow">04 — Honoraires</p>
           <div class="champ">
             <label for="marge">Marge par dépôt<span class="aide">En € HT, facultatif. Facturée en honoraires, soumise à la TVA</span></label>
             <input id="marge" class="droite" type="text" inputmode="decimal" placeholder="0" value="">
@@ -107,7 +129,27 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 
       <div class="colonne">
         <section class="panel">
-          <p class="eyebrow">04 — Taxes</p>
+          <p class="eyebrow">02 — Classes de Nice</p>
+          <label class="sous-titre" for="activite">Activité du client<span class="aide">Quelques mots suffisent</span></label>
+          <textarea id="activite" class="zone-activite" rows="3" placeholder="Ex. : restaurant avec service traiteur et pâtisseries à emporter">Restaurant avec service traiteur, plats cuisinés et pâtisseries à emporter</textarea>
+
+          <p class="sous-titre"><span>Classes proposées</span><button class="btn ghost" id="toutAjouter" type="button">Tout ajouter</button></p>
+          <ul class="liste-classes" id="proposees"></ul>
+
+          <label class="sous-titre" for="filtreClasse">Ajouter une classe<span class="aide">Numéro ou mot : « 35 », « logiciel », « vêtements »</span></label>
+          <div class="ajout-classe">
+            <input id="filtreClasse" class="filtre-classe" type="text" autocomplete="off" placeholder="Rechercher parmi les 45 classes"
+                   role="combobox" aria-expanded="false" aria-controls="menuClasses" aria-autocomplete="list">
+            <ul class="menu-classes" id="menuClasses" role="listbox" hidden></ul>
+          </div>
+
+          <p class="sous-titre"><span id="titreRetenues">Classes retenues</span></p>
+          <ul class="liste-classes" id="retenues"></ul>
+          <p class="aide-bloc" id="sourceNice"></p>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">05 — Taxes</p>
           <p class="resultat" id="resultat" role="status"></p>
           <p class="aide-bloc" id="note"></p>
           <ul class="alertes" id="alertes"></ul>
@@ -123,7 +165,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 
         <section class="panel">
           <div class="barre">
-            <p class="eyebrow">05 — Facture</p>
+            <p class="eyebrow">06 — Facture</p>
             <div class="actions">
               <span class="etat" id="etat" role="status"></span>
               <button class="btn" id="copier" type="button">Copier la ligne de débours</button>
@@ -139,7 +181,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 
         <section class="panel">
           <div class="barre">
-            <p class="eyebrow">06 — Calendrier</p>
+            <p class="eyebrow">07 — Calendrier</p>
             <div class="actions">
               <button class="btn" id="ics" type="button">Télécharger le calendrier (.ics)</button>
             </div>
@@ -177,6 +219,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 </div>
 
 <script src="commun.js"></script>
+<script src="nice-donnees.js"></script>
 <script src="marques-moteur.js"></script>
 <script>
 (function () {
@@ -195,12 +238,148 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
   }
   function choisis() { return OFFICES.filter(function (o) { return $(o).checked; }); }
 
+  // ---------- Classes de Nice ----------
+  // Les classes retenues sont gardées dans le champ caché #classes (« 29, 30, 43 ») : il est
+  // enregistré avec le dossier comme les autres champs.
+  var NICE = window.NICE, PAR_NUMERO = {};
+  NICE.classes.forEach(function (c) { PAR_NUMERO[c.numero] = c; });
+  function retenues() { return T.lireClasses($("classes").value).classes; }
+  function ecritRetenues(liste) {
+    $("classes").value = liste.slice().sort(function (x, y) { return x - y; }).join(", ");
+    calcule();
+  }
+  function ajoute(n) { var l = retenues(); if (l.indexOf(n) < 0) { l.push(n); ecritRetenues(l); } }
+  function retire(n) { ecritRetenues(retenues().filter(function (k) { return k !== n; })); }
+  // Intitulé abrégé : les premiers membres, jusqu'à 150 caractères environ.
+  function court(c) {
+    var t = "", parts = c.intitule.replace(/\.$/, "").split(";");
+    for (var i = 0; i < parts.length; i++) {
+      var suite = (t ? t + ";" : "") + parts[i];
+      if (t && suite.length > 150) return t + "…";
+      t = suite;
+    }
+    return t + ".";
+  }
+  function ligneClasse(c, classe, pourquoi, bouton) {
+    var li = document.createElement("li");
+    if (classe) li.className = classe;
+    var num = document.createElement("span");
+    num.className = "num-classe"; num.textContent = c.numero;
+    var txt = document.createElement("span");
+    txt.className = "intitule"; txt.textContent = court(c); txt.title = c.intitule;
+    if (pourquoi) { var p = document.createElement("span"); p.className = "pourquoi"; p.textContent = pourquoi; txt.appendChild(p); }
+    li.append(num, txt, bouton || document.createElement("span"));
+    return li;
+  }
+  function bouton(texte, aria, action) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "btn ghost"; b.textContent = texte;
+    b.setAttribute("aria-label", aria);
+    b.addEventListener("click", action);
+    return b;
+  }
+  var propositions = [];
+  function afficheClasses() {
+    var l = retenues();
+    // Proposées, d'après la description de l'activité.
+    propositions = T.suggere($("activite").value, NICE);
+    var ul = $("proposees");
+    ul.textContent = "";
+    propositions.forEach(function (s) {
+      var c = PAR_NUMERO[s.numero], deja = l.indexOf(s.numero) >= 0;
+      var b = deja ? bouton("Retenue ✓", "Classe " + s.numero + " déjà retenue", function () {})
+                   : bouton("Ajouter", "Ajouter la classe " + s.numero, function () { ajoute(s.numero); });
+      if (deja) b.disabled = true;
+      ul.appendChild(ligneClasse(c, "proposee", "Mots reconnus : " + s.mots.join(", "), b));
+    });
+    if (!propositions.length) {
+      var v = document.createElement("li");
+      v.innerHTML = '<span class="vide"></span>';
+      v.firstChild.textContent = $("activite").value.trim() ? "Aucune classe reconnue : ajoutez-les depuis la liste ci-dessous." :
+                                                             "Décrivez l'activité pour obtenir des propositions.";
+      v.style.display = "block";
+      ul.appendChild(v);
+    }
+    $("toutAjouter").disabled = !propositions.some(function (s) { return l.indexOf(s.numero) < 0; });
+    // Retenues.
+    var r = $("retenues");
+    r.textContent = "";
+    l.forEach(function (n) {
+      r.appendChild(ligneClasse(PAR_NUMERO[n], "", "", bouton("Retirer", "Retirer la classe " + n, function () { retire(n); })));
+    });
+    if (!l.length) {
+      var w = document.createElement("li");
+      w.style.display = "block";
+      w.innerHTML = '<span class="vide">Aucune classe retenue.</span>';
+      r.appendChild(w);
+    }
+    $("titreRetenues").textContent = "Classes retenues (" + l.length + ")";
+    if (!$("menuClasses").hidden) montreMenu();
+  }
+
+  // Menu de recherche parmi les 45 classes.
+  var actif = 0, trouvees = [];
+  function montreMenu() {
+    var ul = $("menuClasses"), l = retenues();
+    trouvees = T.filtreClasses($("filtreClasse").value, NICE);
+    actif = Math.min(actif, Math.max(trouvees.length - 1, 0));
+    ul.textContent = "";
+    trouvees.forEach(function (c, k) {
+      var li = document.createElement("li"), deja = l.indexOf(c.numero) >= 0;
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-selected", String(k === actif));
+      li.className = (k === actif ? "active " : "") + (deja ? "deja" : "");
+      var n = document.createElement("strong"); n.textContent = c.numero;
+      var t = document.createElement("span"); t.textContent = court(c) + (deja ? " — retenue" : "");
+      li.append(n, t);
+      li.addEventListener("mousedown", function (e) { e.preventDefault(); choisit(c); });
+      ul.appendChild(li);
+    });
+    if (!trouvees.length) {
+      var a = document.createElement("li");
+      a.className = "aucune"; a.textContent = "Aucune classe ne contient ces mots.";
+      ul.appendChild(a);
+    }
+    ul.hidden = false;
+    $("filtreClasse").setAttribute("aria-expanded", "true");
+    var sel = ul.querySelector(".active");
+    if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: "nearest" });
+  }
+  function fermeMenu() { $("menuClasses").hidden = true; $("filtreClasse").setAttribute("aria-expanded", "false"); }
+  function choisit(c) {
+    if (retenues().indexOf(c.numero) >= 0) retire(c.numero); else ajoute(c.numero);
+    $("filtreClasse").value = "";
+    actif = 0;
+    fermeMenu();
+  }
+  $("filtreClasse").addEventListener("focus", function () { actif = 0; montreMenu(); });
+  $("filtreClasse").addEventListener("input", function () { actif = 0; montreMenu(); });
+  $("filtreClasse").addEventListener("blur", fermeMenu);
+  $("filtreClasse").addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); actif = Math.min(actif + 1, trouvees.length - 1); montreMenu(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); actif = Math.max(actif - 1, 0); montreMenu(); }
+    else if (e.key === "Enter") { e.preventDefault(); if (trouvees[actif]) choisit(trouvees[actif]); }
+    else if (e.key === "Escape") { fermeMenu(); }
+  });
+  $("toutAjouter").addEventListener("click", function () {
+    var l = retenues();
+    propositions.forEach(function (s) { if (l.indexOf(s.numero) < 0) l.push(s.numero); });
+    ecritRetenues(l);
+  });
+  (function () {
+    var s = $("sourceNice"), a = document.createElement("a");
+    a.href = NICE.source; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "liste des classes avec notes explicatives (INPI)";
+    s.append("Classification de Nice " + NICE.edition + ", d'après la ", a,
+             ". Les propositions comparent la description aux intitulés et aux notes explicatives : elles se vérifient avant le dépôt.");
+  })();
+
   function calcule() {
+    afficheClasses();
     var alertes = [], lu = T.lireClasses($("classes").value), n = lu.classes.length;
     var date = M.lireDate($("dateDepot").value), offices = choisis();
     var marge = M.centimes($("marge").value), taux = parseFloat(String($("tauxTva").value).replace(",", "."));
-    if (lu.invalides.length) alertes.push("Classe" + (lu.invalides.length > 1 ? "s ignorées" : " ignorée") + " : " + lu.invalides.join(", ") + ". La classification de Nice va de 1 à 45.");
-    if (!n) alertes.push("Indiquez au moins une classe de Nice.");
+    if (!n) alertes.push("Retenez au moins une classe de Nice.");
     if (!offices.length) alertes.push("Choisissez au moins un office.");
     if (!date) alertes.push("Indiquez la date de dépôt pour le calendrier.");
     if (isNaN(marge) || marge < 0) { alertes.push("Marge illisible : elle est comptée à zéro."); marge = 0; }
@@ -299,7 +478,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 
   var t = new Date();
   $("dateDepot").value = t.getFullYear() + "-" + M.deux(t.getMonth() + 1) + "-" + M.deux(t.getDate());
-  ["client", "marque", "dateDepot", "numero", "classes", "inpi", "euipo", "marge", "tauxTva", "priorite"].forEach(function (id) {
+  ["client", "marque", "dateDepot", "numero", "classes", "activite", "inpi", "euipo", "marge", "tauxTva", "priorite"].forEach(function (id) {
     $(id).addEventListener("input", calcule);
     $(id).addEventListener("change", calcule);
   });

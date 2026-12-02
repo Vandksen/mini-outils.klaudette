@@ -53,6 +53,152 @@
     return { classes: classes, invalides: invalides };
   }
 
+  // ---------- Suggestion de classes ----------
+  // À partir d'une description courte de l'activité, propose les classes de Nice dont le texte
+  // officiel (intitulé, note explicative, éléments inclus) emploie les mêmes mots. Les exclusions
+  // d'une classe renvoient à une autre (« la location de voitures (cl. 39) ») : leurs mots comptent
+  // pour la classe de renvoi. S'y ajoutent des mots courants d'activité, absents des notes
+  // officielles (MOTS_COURANTS). Une proposition à vérifier par le conseil, pas un classement.
+  var VIDES = ("a au aux avec ce ces dans de des du en et est la le les leur leurs ou par pour sa se ses son sur un une " +
+               "d l qu que qui nos notre vos votre plus tres tout tous toute toutes autre autres etc ainsi comme " +
+               "activite activites societe entreprise client clients notamment exemple type types produit produits service services " +
+               "vente ventes destine destines destinee destinees usage cette ceci non sans entre lors afin propose proposons " +
+               "fait faire fabrication fabrique marque marques agence agences cabinet societes propre propres").split(" ");
+  var EST_VIDE = {};
+  VIDES.forEach(function (m) { EST_VIDE[m] = true; });
+  var SUFFIXES = ["issements", "issement", "ements", "ement", "ations", "ation", "atrices", "atrice", "ateurs", "ateur",
+                  "euses", "euse", "eurs", "eur", "ismes", "isme", "istes", "iste", "iques", "ique", "ages", "age",
+                  "elles", "elle", "ers", "er", "ies", "ie", "es", "e", "s", "x"];
+  function simplifie(t) {
+    return String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/[^a-z0-9]+/g, " ");
+  }
+  // Racine grossière d'un mot : retire les terminaisons courantes, garde au moins 4 lettres.
+  function radical(m) {
+    for (var i = 0; i < SUFFIXES.length; i++) {
+      var s = SUFFIXES[i];
+      if (m.length - s.length >= 4 && m.slice(-s.length) === s) return m.slice(0, -s.length);
+    }
+    return m;
+  }
+  function mots(texte) {
+    return simplifie(texte).split(" ").filter(function (m) { return m.length >= 3 && !EST_VIDE[m] && !/^\d+$/.test(m); });
+  }
+
+  // Mots courants d'une description d'activité et classes qu'ils désignent le plus souvent.
+  // Choix éditorial, à enrichir avec les retours des utilisateurs.
+  var MOTS_COURANTS = {
+    3: "cosmetique cosmetiques parfum parfums maquillage savon savons shampoing creme cremes soin soins beaute lessive bougie parfumee",
+    5: "medicament medicaments pharmacie pharmaceutique complement complements alimentaire alimentaires vitamines dietetique",
+    9: "logiciel logiciels application applications appli mobile telechargeable smartphone ordinateur informatique electronique lunettes " +
+       "jeu video jeux video casque podcast telechargeable ebook",
+    12: "vehicule vehicules voiture voitures velo velos trottinette moto automobile",
+    14: "bijou bijoux bijouterie joaillerie montre montres horlogerie",
+    16: "livre livres papeterie magazine revue imprime imprimes affiche carte postale",
+    18: "sac sacs maroquinerie bagage bagages valise portefeuille",
+    20: "meuble meubles mobilier",
+    21: "vaisselle ustensile ustensiles cuisine verrerie",
+    25: "vetement vetements textile habillement mode pret porter chaussure chaussures tshirt casquette",
+    28: "jouet jouets jeu societe jeux societe sport sportif",
+    29: "viande viandes charcuterie fromage fromages lait laitier laitiers oeuf oeufs conserve conserves plat cuisine",
+    30: "boulangerie patisserie pain pains viennoiserie chocolat chocolaterie confiserie cafe the epice glace glaces biscuit",
+    31: "fruit fruits legume legumes frais fleur fleurs plante plantes semence animaux vivants",
+    32: "biere bieres brasserie jus soda sodas boisson boissons sans alcool",
+    33: "vin vins spiritueux alcool alcools champagne cidre cave viticole",
+    34: "tabac cigarette cigarettes vapoteuse electronique",
+    35: "ligne vendu vendus vendre revente commerce boutique magasin ecommerce distribution publicite marketing communication conseil gestion " +
+        "comptabilite comptable recrutement franchise import export",
+    36: "banque bancaire assurance assurances immobilier immobiliere agence financement investissement credit courtage " +
+        "gestion patrimoine crypto",
+    37: "construction batiment renovation travaux plomberie electricien maconnerie nettoyage reparation entretien installation",
+    38: "telecommunication telecommunications diffusion streaming messagerie radio television",
+    39: "transport transports livraison logistique voyage voyages tourisme demenagement stockage taxi chauffeur",
+    40: "impression imprimerie recyclage traitement materiaux sur mesure",
+    41: "formation formations enseignement education ecole cours coaching evenement evenements divertissement spectacle " +
+        "concert edition sport salle sport musique cinema",
+    42: "developpement logiciel saas cloud hebergement site internet conception creation web design informatique ingenierie " +
+        "recherche architecture",
+    43: "restaurant restaurants restauration traiteur bar bars cafe cafes hotel hotels hebergement chambre hote gite",
+    44: "medecin medical sante soins coiffure coiffeur esthetique estheticienne spa massage veterinaire paysagiste jardinage " +
+        "pharmacien opticien dentiste",
+    45: "juridique avocat avocats droit securite gardiennage funeraire rencontre matrimoniale reseau social"
+  };
+
+  // Index : pour chaque racine, poids par classe (le plus fort rencontré).
+  var index = null;
+  function indexe(nice) {
+    var idx = {};
+    function ajoute(texte, classe, poids) {
+      mots(texte).forEach(function (m) {
+        var r = radical(m), e = idx[r] || (idx[r] = {});
+        if (!e[classe] || e[classe] < poids) e[classe] = poids;
+      });
+    }
+    nice.classes.forEach(function (c) {
+      ajoute(c.intitule, c.numero, 3);
+      ajoute(c.essentiel, c.numero, 2);
+      c.comprend.forEach(function (t) { ajoute(t, c.numero, 2); });
+      c.exclus.forEach(function (x) { x.classes.forEach(function (k) { ajoute(x.texte, k, 2); }); });
+    });
+    Object.keys(MOTS_COURANTS).forEach(function (k) { ajoute(MOTS_COURANTS[k], +k, 4); });
+    return idx;
+  }
+
+  // Classes proposées : [{numero, score, mots}], de la plus pertinente à la moins pertinente.
+  function suggere(description, nice, max) {
+    if (!index) index = indexe(nice);
+    var scores = {}, vus = {};
+    mots(description).forEach(function (m) {
+      var r = radical(m);
+      if (vus[r]) return;
+      vus[r] = true;
+      var e = index[r];
+      if (!e) return;
+      var classes = Object.keys(e), rarete = Math.log(46 / classes.length);   // un mot présent partout pèse peu
+      classes.forEach(function (k) {
+        var s = scores[k] || (scores[k] = { numero: +k, score: 0, mots: [] });
+        // Un mot courant d'activité garde un poids minimal, même s'il revient dans beaucoup de notes.
+        s.score += e[k] === 4 ? Math.max(e[k] * rarete, 10) : e[k] * rarete;
+        s.mots.push(m);
+      });
+    });
+    var liste = Object.keys(scores).map(function (k) { return scores[k]; });
+    liste.sort(function (x, y) { return y.score - x.score || x.numero - y.numero; });
+    var meilleur = liste.length ? liste[0].score : 0;
+    // Garde les classes au moins au tiers du meilleur score, et assez marquées.
+    return liste.filter(function (s) { return s.score >= Math.max(5, meilleur / 3); }).slice(0, max || 6);
+  }
+
+  // Recherche d'une classe dans le menu : par numéro ou par mots de l'intitulé et de la note.
+  function filtreClasses(texte, nice) {
+    var t = simplifie(texte).trim();
+    if (!t) return nice.classes.slice();
+    if (/^\d+$/.test(t)) return nice.classes.filter(function (c) { return String(c.numero).indexOf(t) === 0; });
+    var cherches = t.split(" ").filter(Boolean);
+    // Écart d'un texte aux mots cherchés : pour chacun, le mot du texte qui commence par lui et
+    // en est le plus proche (« vete » -> « vetements » avant « veterinaires ») ; null s'il en manque un.
+    function ecart(texte) {
+      var liste = simplifie(texte).split(" "), total = 0;
+      for (var i = 0; i < cherches.length; i++) {
+        // Écart de longueur d'abord, puis place du mot : un mot en tête d'intitulé passe devant.
+        var m = cherches[i], best = null;
+        liste.forEach(function (x, k) { var v = (x.length - m.length) * 100 + Math.min(k, 99); if (x.indexOf(m) === 0 && (best === null || v < best)) best = v; });
+        if (best === null) return null;
+        total += best;
+      }
+      return total;
+    }
+    // D'abord l'intitulé, puis la note explicative, puis le mot n'importe où (« revêtements »).
+    var trouvees = [];
+    nice.classes.forEach(function (c) {
+      var note = [c.essentiel].concat(c.comprend).join(" "), e;
+      if ((e = ecart(c.intitule)) !== null) trouvees.push({ c: c, rang: e });
+      else if ((e = ecart(note)) !== null) trouvees.push({ c: c, rang: 100000 + e });
+      else if (cherches.every(function (m) { return simplifie(c.intitule + " " + note).indexOf(m) >= 0; })) trouvees.push({ c: c, rang: 200000 });
+    });
+    trouvees.sort(function (x, y) { return x.rang - y.rang || x.c.numero - y.c.numero; });
+    return trouvees.map(function (x) { return x.c; });
+  }
+
   // ---------- Taxes ----------
   // Détail d'une taxe à n classes : [{libelle, nombre, unitaire, montant}] et total.
   function detail(grille, n) {
@@ -217,7 +363,7 @@
 
   var api = { BAREMES: BAREMES, lireClasses: lireClasses, depot: depot, renouvellement: renouvellement, surtaxe: surtaxe,
               echeances: echeances, evenements: evenements, calendrier: calendrier, decale: decale, dateFr: dateFr,
-              iso: iso, euros: euros };
+              iso: iso, euros: euros, suggere: suggere, filtreClasses: filtreClasses };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.MoteurMarques = api;
 })(typeof window !== "undefined" ? window : this);

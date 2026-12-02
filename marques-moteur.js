@@ -30,12 +30,12 @@
       depot: { premiere: 85000, deuxieme: 5000, suivantes: 15000 },
       renouvellement: { premiere: 85000, deuxieme: 5000, suivantes: 15000 },
       retard: { taux: 0.25, plafond: 150000 },   // 25 % de la taxe de renouvellement, au plus 1 500 €
-      source: "EUIPO, « Fees and payments » (règlement (UE) 2017/1001, annexe I)",
-      lien: "https://www.euipo.europa.eu/en/trade-marks/before-applying/fees-payments",
+      source: "EUIPO, directives d'examen 2026 (version du 1er juillet 2026), partie B, section 2, et partie E, section 4 (règlement (UE) 2017/1001, annexe I)",
+      lien: "https://guidelines.euipo.europa.eu/2319054/2445755/trade-mark-guidelines",
       verifieLe: "2026-12-02",
-      // Montants repris des pages de l'EUIPO via un moteur de recherche : la page officielle
-      // n'a pas pu être lue directement. À confirmer, puis passer à true.
-      confirme: false
+      // Montants lus dans les directives de l'EUIPO en vigueur : dépôt électronique 850 € /
+      // 50 € / 150 € ; renouvellement en ligne identique ; retard 25 %, plafonné à 1 500 €.
+      confirme: true
     }
   };
 

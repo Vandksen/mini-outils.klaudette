@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.58.0";
+  var VERSION = "1.59.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -56,7 +56,8 @@ window.MiniOutils = (function () {
   // Catégorie « Taxes » du menu : calcul et déclaration des taxes annuelles.
   var TAXES = [
     { fichier: "tvs.html", nom: "Taxes véhicules (ex-TVS)", type: "document" },
-    { fichier: "recap-ca3.html", nom: "Récapitulatif des CA3", type: "document" }
+    { fichier: "recap-ca3.html", nom: "Récapitulatif des CA3", type: "document" },
+    { fichier: "taxes-marque.html", nom: "Taxes de dépôt de marque", type: "calcul" }
   ];
   var OUTILS = PRODUCTION.concat(REVISION, TAXES);
   // Outils retirés du site mais gardés pour un usage en local : absents du menu et de l'accueil,
@@ -1977,7 +1978,7 @@ window.MiniOutils = (function () {
   chargeDossiers();
 
   return { VERSION: VERSION, $: $, centimes: centimes, deux: deux, code6: code6, affiche: affiche, lireDate: lireDate,
-           decale: decale, dateFr: dateFr, copierTexte: copierTexte, fete: fete, tempsGagne: tempsGagne, verifieVersion: verifieVersion, rendre: rendre, texteACopier: texteACopier, brancher: brancher,
+           decale: decale, dateFr: dateFr, copierTexte: copierTexte, pressePapiers: pressePapiers, fete: fete, tempsGagne: tempsGagne, verifieVersion: verifieVersion, rendre: rendre, texteACopier: texteACopier, brancher: brancher,
            envoieScanner: envoieScanner, secondMenu: secondMenu, aLaLigne: aLaLigne, afficheNote: afficheNote, calculs: calculs,
            TRACE_COMPTE: TRACE_COMPTE, confirmer: confirmer, outilPage: outilPage, compteConnecte: compteConnecte, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
            // Outils PRO : { cle (nom de la page sans « .html », utilisé dans la table « acces »), nom, fichier }.

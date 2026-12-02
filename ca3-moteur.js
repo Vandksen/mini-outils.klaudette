@@ -522,31 +522,129 @@
   // montants de fin de ligne sont détachés en cellules. Pour une ligne à deux montants (base et
   // taxe), la coupure retenue est celle où la taxe vaut la base fois le taux de la ligne (à 1 %
   // près) ; sans coupure sûre, la ligne est laissée telle quelle.
-  // Numéro de ligne mal lu par l'OCR : « El » pour E1, « Il » pour I1 ; numéro illisible, retrouvé
-  // par le libellé (« a Achats de prestations… (art 283-2 » : A3) ou par le titre au-dessus
-  // (« M Taux normal 20% » sous « Importations » : I1). Rend les mots, numéro corrigé en tête.
-  var LIBELLES_OCR = [
-    [/^achats de prestations de services realises aupres d.un assujetti non etabli.*283-2/, "A3"],
-    [/^achats de biens ou prestations de services realises aupres d.un assujetti non etabli.*283-1/, "B4"],
-    [/^exportations hors ue/, "E1"],
-    [/^autres operations non imposables/, "E2"]
-  ];
-  function codeOcr(mots, precedente, F) {
-    // « Taux normal 20 % » sous « Importations » : I1, même lu « 11 » (autre ligne, autre taux).
-    if (F === FORMULAIRES.ca3 && /^importations\b/.test(simple(precedente || "").trim()) &&
-        /^taux normal ?20/.test(simple(mots.slice(1).join(" "))) && mots[0] !== "I1") return ["I1"].concat(mots.slice(1));
-    if (F.parLigne[mots[0]]) return mots;
-    var c = mots[0].toUpperCase().replace(/[LI|!]/g, "1").replace(/O/g, "0");
-    if (/\d/.test(c) && /^[A-Z0-9]{2,3}$/.test(c) && F.parLigne[c]) return [c].concat(mots.slice(1));
-    if (F !== FORMULAIRES.ca3) return mots;
-    // Premier mot parasite (une ou deux lettres) ou libellé en tête de ligne.
-    var sans = mots[0].length <= 2 ? mots.slice(1) : mots, texte = simple(sans.join(" "));
-    for (var i = 0; i < LIBELLES_OCR.length; i++) if (LIBELLES_OCR[i][0].test(texte)) return [LIBELLES_OCR[i][1]].concat(sans);
-    return mots;
+  // Pied de page d'une impression depuis le navigateur : « 2 sur 2  21/02/2025, 10:54 ».
+  var FIN_PAGE_NAVIGATEUR = /^\s*\d+ sur \d+\s+\d{1,2}\/\d{1,2}\/\d{4},? \d{1,2}:\d{2}\s*$/;
+
+  // ---------- Texte reconnu par OCR ----------
+  // Le numéro d'une ligne est souvent mal lu (« El » pour E1, « 11 » ou « M » pour I1) ou
+  // illisible ; son libellé, lui, est en général lisible. Le numéro est donc retrouvé par le
+  // libellé imprimé sur le formulaire 3310-CA3, et, pour un libellé commun à plusieurs lignes,
+  // par la rubrique où il est imprimé (opérations taxées ou non, France, produits pétroliers,
+  // importations) et par le taux.
+  // [libellé (minuscules sans accents ; une espace peut manquer), numéro, ou { rubrique: numéro }].
+  var LIBELLES_CA3 = [
+    ["ventes, prestations de services", "A1"],
+    ["autres operations imposables", "A2"],
+    ["achats de biens ou prestations de services realises aupres d.un assujetti non etabli", "B4"],
+    ["prestations de services realises aupres d.un assujetti non etabli", "A3"],
+    ["importations placees sous regime fiscal suspensif", "E6"],
+    ["importations de produits petroliers", "F5"],
+    ["importations \\(autres que les produits petroliers\\)", { taxees: "A4", nonTaxees: "E4" }],
+    ["sorties de regime fiscal suspensif", { taxees: "A5", nonTaxees: "E5" }],
+    ["mises a la consommation de produits petroliers", { taxees: "B1", nonTaxees: "F4" }],
+    ["acquisitions intracommunautaires", { taxees: "B2", nonTaxees: "F1" }],
+    ["achats d.electricite", "B3"],
+    ["regularisations", { taxees: "B5", nonTaxees: "F8" }],
+    ["exportations hors ue", "E1"],
+    ["autres operations non imposables", "E2"],
+    ["ventes a distance", "E3"],
+    ["livraisons intracommunautaires", "F2"],
+    ["livraisons d.electricite", "F3"],
+    ["achats en franchise", "F6"],
+    ["ventes de biens ou prestations de services realisees par un assujetti non etabli", "F7"],
+    ["operations internes", "F9"],
+    ["retenue de tva sur droits d.auteur", "T7"],
+    ["anciens taux", "13"],
+    ["tva anterieurement deduite a reverser", "15"],
+    ["sommes a ajouter", "5B"],
+    ["total de la tva brute due", "16"],
+    ["dont tva sur acquisitions intracommunautaires", "17"],
+    ["dont tva sur operations a destination de monaco", "18"],
+    ["biens constituant des immobilisations", "19"],
+    ["autres biens et services", "20"],
+    ["autre tva a deduire", "21"],
+    ["report du credit", "22"],
+    ["sommes a imputer", "2C"],
+    ["total tva deductible", "23"],
+    ["dont tva deductible sur importations", "24"],
+    ["dont tva deductible sur les produits petroliers", "2E"],
+    ["credit de tva \\(ligne 23", "25"],
+    ["tva due \\(ligne 16", "TD"],
+    ["remboursement de credit de tva", "26"],
+    ["credit de tva transfere", "AA"],
+    ["credit a reporter", "27"],
+    ["credit d.accise", "X5"],
+    ["tva nette due", "28"],
+    ["taxes assimilees", "29"],
+    ["total a payer acquitte", "AB"],
+    ["total a payer", "32"]
+  ].map(function (l) { return [new RegExp(l[0].replace(/ /g, " ?")), l[1]]; });
+  // Lignes de TVA brute par taux (en %), selon la rubrique.
+  var TAUX_CA3 = {
+    france: { "20": "08", "10": "9B", "5,5": "09", "8,5": "10", "2,1": "11" },
+    petroliers: { "20": "P1", "13": "P2" },
+    importations: { "20": "I1", "10": "I2", "8,5": "I3", "5,5": "I4", "2,1": "I5", "1,05": "I6" },
+    dom: { "1,75": "T1", "1,05": "T2" },
+    corse: { "13": "TC", "10": "T3", "2,1": "T4", "0,9": "T5" },
+    continentale: { "2,1": "T6" }
+  };
+  // Rubrique annoncée par un titre du formulaire (ligne sans numéro).
+  function rubriqueOcr(texte, rubrique) {
+    var t = simple(texte).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+    if (/^operations? non taxees/.test(t)) return { cadre: "nonTaxees", taux: rubrique.taux };
+    if (/^operations? taxees/.test(t)) return { cadre: "taxees", taux: rubrique.taux };
+    if (/^operations? realisees en france/.test(t)) return { cadre: rubrique.cadre, taux: "france" };
+    if (/^produits petroliers\b/.test(t)) return { cadre: rubrique.cadre, taux: "petroliers" };
+    if (/^importations\b/.test(t) && t.split(" ").length <= 3) return { cadre: rubrique.cadre, taux: "importations" };
+    if (/^tva deductible\b/.test(t)) return { cadre: rubrique.cadre, taux: null };
+    return rubrique;
   }
-  function separeOcr(ligne, F, precedente) {
+  // Numéro de ligne d'après le libellé, ou null. Le libellé peut commencer par un mot mal lu
+  // (« Pda de prestations… ») : il est cherché dans ses premiers caractères.
+  function numeroParLibelle(texte, rubrique) {
+    var t = simple(texte).replace(/[’`]/g, "'").replace(/\s+/g, " ").trim();
+    for (var i = 0; i < LIBELLES_CA3.length; i++) {
+      var m = LIBELLES_CA3[i][0].exec(t);
+      if (!m || m.index > 12) continue;
+      var n = LIBELLES_CA3[i][1];
+      return typeof n === "string" ? n : (n[rubrique.cadre] || null);
+    }
+    var tx = /^(?:operations realisees (?:dans les |en )?(dom|corse|france continentale)\D*?)?taux\D{0,25}?(\d{1,2}(?:[,.]\d{1,2})?) ?%/.exec(t);
+    if (!tx) return null;
+    var taux = tx[2].replace(".", ",").replace(/,(\d)0$/, ",$1").replace(/,0+$/, "");
+    var zone = tx[1] ? (tx[1] === "france continentale" ? "continentale" : tx[1]) : rubrique.taux;
+    return (zone && TAUX_CA3[zone] && TAUX_CA3[zone][taux]) || null;
+  }
+  // Tous les numéros qu'un libellé peut désigner, quelle que soit la rubrique.
+  function numerosPossibles(texte) {
+    var r = [];
+    [{ cadre: "taxees" }, { cadre: "nonTaxees" }].forEach(function (c) {
+      Object.keys(TAUX_CA3).forEach(function (z) {
+        var n = numeroParLibelle(texte, { cadre: c.cadre, taux: z });
+        if (n && r.indexOf(n) === -1) r.push(n);
+      });
+    });
+    return r;
+  }
+  // Mots d'une ligne OCR, numéro de ligne corrigé en tête (inchangés si rien n'est sûr).
+  function codeOcr(mots, rubrique, F) {
+    var code = F.parLigne[mots[0]] ? mots[0] : null;
+    if (!code) {
+      var c = mots[0].toUpperCase().replace(/[LI|!]/g, "1").replace(/O/g, "0");
+      if (/\d/.test(c) && /^[A-Z0-9]{2,3}$/.test(c) && F.parLigne[c]) code = c;
+    }
+    if (F !== FORMULAIRES.ca3) return code ? [code].concat(mots.slice(1)) : mots;
+    // Premier mot : numéro (même mal lu) ou mot parasite court, sinon début du libellé.
+    var sans = (code || mots[0].length <= 3) ? mots.slice(1) : mots;
+    var parLibelle = numeroParLibelle(sans.join(" "), rubrique);
+    // Numéro lu possible pour ce libellé dans une autre rubrique (rubrique mal suivie) : gardé.
+    if (parLibelle && code && code !== parLibelle && numerosPossibles(sans.join(" ")).indexOf(code) !== -1) parLibelle = code;
+    if (parLibelle) return [parLibelle].concat(sans);
+    return code ? [code].concat(mots.slice(1)) : mots;
+  }
+  function separeOcr(ligne, F, rubrique) {
     if (/\S\s{2,}\S/.test(ligne)) return ligne;
-    var mots = codeOcr(ligne.trim().split(/\s+/), precedente, F), def = F.parLigne[mots[0]];
+    var mots = codeOcr(ligne.trim().split(/\s+/), rubrique, F), def = F.parLigne[mots[0]];
     if (!def || mots.length < 3 || def.nature === "pct") return ligne;
     var nombres = [];
     for (var i = mots.length - 1; i > 1; i--) {
@@ -589,17 +687,32 @@
   function lire(lignes, nomFichier) {
     if (typeof lignes === "string") lignes = lignes.split(/\r?\n/);
     var F = quelFormulaire(lignes);
-    // OCR : montant d'une ligne au libellé sur deux lignes (A3, B4) coupé par le retour à la ligne
-    // du libellé (« … du code général des 71 » puis « impôts) 40 » pour 7 140) : les chiffres sont rejoints.
+    // Cadre « Pour information, montants de TVA connus de la DGFIP » (synthèse d'impots.gouv.fr) :
+    // il répète des montants déjà déclarés (« Ligne A4 : 2 126 ») ; ignoré jusqu'à la fin de la page.
+    var info = false;
+    lignes = lignes.filter(function (l) {
+      if (/pour information,? montants de tva connus/i.test(simple(l))) { info = true; return false; }
+      if (info && (FIN_PAGE_NAVIGATEUR.test(l) || /\bpage \d+ sur \d+\b|3310\s*[-–−]?\s*CA3|p[ée]riode d[ée]clar[ée]e/i.test(l))) info = false;
+      return !info;
+    });
+    // OCR : montant d'une ligne dont le libellé tient sur deux lignes, coupé par le retour à la
+    // ligne du libellé (« … du code général des 71 » puis « impôts) 40 » pour 7 140) : la suite du
+    // libellé (sans numéro, en minuscule ou parenthèse fermante) ne porte qu'un nombre, rejoint
+    // aux chiffres de la ligne précédente.
     lignes = lignes.reduce(function (l, ligne) {
-      var suite = /^\s*imp[ôo]ts\)\s+(\d+)\s*$/.exec(ligne), avant = l[l.length - 1];
-      if (suite && avant && /^\S{1,2}\s.*283-[12].*\s(\d+)\s*$/.test(avant) && !/\S\s{2,}\S/.test(avant)) {
-        l[l.length - 1] = avant.replace(/\s*$/, "") + suite[1];
-        l.push("impôts)");
+      var suite = /^\s*([a-zà-ÿ(][^0-9]*?)\s+(\d{1,3})\s*$/.exec(ligne), avant = l[l.length - 1];
+      if (suite && avant && !/\S\s{2,}\S/.test(avant) && !/\S\s{2,}\S/.test(ligne) &&
+          /^\S{1,3}\s+[A-Za-zÀ-ÿ].*\s\d{1,3}\s*$/.test(avant) && !F.reDebut.test(ligne.trim())) {
+        l[l.length - 1] = avant.replace(/\s*$/, "") + suite[2];
+        l.push(suite[1]);
       } else l.push(ligne);
       return l;
     }, []);
-    lignes = lignes.map(function (l, i) { return separeOcr(l, F, lignes[i - 1]); });
+    var rubrique = { cadre: "taxees", taux: "france" };
+    lignes = lignes.map(function (l) {
+      rubrique = rubriqueOcr(l, rubrique);
+      return separeOcr(l, F, rubrique);
+    });
     var formulaire = presentationFormulaire(lignes, F);
     var decls = decouper(lignes, F).map(function (bloc) {
       var lu = lireMontants(bloc, F, formulaire);

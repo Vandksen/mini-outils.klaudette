@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.57.8";
+  var VERSION = "1.57.9";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -483,9 +483,9 @@ window.MiniOutils = (function () {
       if (etat) fermer.focus(); else ouvrir.focus();
     };
     fermer.addEventListener("click", function () { bascule(false); });
-    // Petit écran : pas de raccourci clavier, et les outils ne sont pas dans le menu.
+    // Petit écran : pas de raccourci clavier.
     var petit = window.matchMedia("(max-width: 820px)"), champRecherche = $("recherche-menu");
-    var majRecherche = function () { champRecherche.placeholder = petit.matches ? "Chercher une page" : "Chercher un outil en cliquant " + RACCOURCI; };
+    var majRecherche = function () { champRecherche.placeholder = petit.matches ? "Chercher un outil" : "Chercher un outil en cliquant " + RACCOURCI; };
     majRecherche();
     if (petit.addEventListener) petit.addEventListener("change", majRecherche);
     if (ouvrir) ouvrir.addEventListener("click", function () { bascule(!document.body.classList.contains("menu-ouvert")); });
@@ -1565,28 +1565,15 @@ window.MiniOutils = (function () {
     document.head.appendChild(css);
   }
 
-  // Sur téléphone, seules les pages d'information sont affichées : les tableaux
-  // d'écritures n'y sont pas lisibles. Les pages d'outil reçoivent la classe
-  // « page-outil » et un message de remplacement ; c'est le CSS (écran de 820 px
-  // de large au plus) qui masque l'outil et montre le message.
+  // Sur téléphone, les pages d'outil restent accessibles mais n'affichent que leur
+  // présentation : le surtitre, le titre et le texte d'introduction (paragraphes « lead »).
+  // Les tableaux d'écritures n'y sont pas lisibles. La page reçoit la classe « page-outil » ;
+  // c'est le CSS (écran de 820 px de large au plus) qui masque le reste de l'outil.
   function mobile() {
     var page = location.pathname.split("/").pop() || "index.html";
-    var outil = OUTILS.concat(ANALYSE, DASHBOARD).filter(function (o) { return o.fichier === page; })[0];
-    var contenu = $("contenu"), principal = document.querySelector("main");
-    if (!outil || !contenu || !principal) return;
+    var outil = OUTILS.concat(ANALYSE, DASHBOARD, HORS_MENU).filter(function (o) { return o.fichier === page; })[0];
+    if (!outil || !document.querySelector("main")) return;
     document.body.classList.add("page-outil");
-    var bloc = document.createElement("div");
-    bloc.className = "mobile-info";
-    var c = document.createElement("div");
-    c.className = "conteneur";
-    c.innerHTML = '<p class="eyebrow">Sur ordinateur</p>' +
-      '<h1>Cet outil s’utilise <em>sur ordinateur.</em></h1>' +
-      '<p class="lead"></p>' +
-      '<a class="btn grand" href="index.html">Découvrir l’application</a>';
-    c.querySelector(".lead").textContent = "« " + outil.nom + " » affiche des tableaux d’écritures qui ne sont pas " +
-      "lisibles sur un écran de téléphone. Ouvrez Mini-outils depuis un ordinateur pour l’utiliser.";
-    bloc.appendChild(c);
-    contenu.insertBefore(bloc, principal);
   }
 
   // Sur téléphone, à l'arrivée sur le site : une page bleue en plein écran prévient que le site
@@ -1606,7 +1593,7 @@ window.MiniOutils = (function () {
       '<p class="eyebrow">Sur téléphone</p>' +
       '<h2 id="avis-mobile-titre">Mini-outils s’utilise surtout <em>sur ordinateur.</em></h2>' +
       '<p>Les outils affichent des tableaux d’écritures qui ne sont pas lisibles sur un écran de téléphone. ' +
-      'Ici, vous pouvez consulter les pages d’information et le référentiel ; pour utiliser les outils, ' +
+      'Ici, vous pouvez consulter les pages d’information, le référentiel et la présentation de chaque outil ; pour utiliser les outils, ' +
       'ouvrez Mini-outils depuis un ordinateur.</p>' +
       '<button type="button" class="btn grand">J’ai compris, accéder au site</button>' +
       "</div>";

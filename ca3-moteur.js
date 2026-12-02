@@ -614,15 +614,18 @@
   // Colonnes B à R de l'onglet CTRL, dans l'ordre. ca3 / ca12 : lignes de chaque déclaration
   // additionnées dans la colonne ; f : base hors taxe, montant, ou total recalculé s'il manque.
   var COLONNES = [
-    { col: "B", groupe: "Assiette H.T.", titre: "20 %", ca3: ["08"], ca12: ["5A"], f: "base" },
+    // Acquisitions intracommunautaires (B2) : comptées dans la base du taux auquel elles sont
+    // autoliquidées (ligne 08 en général), elles en sont retirées pour former la colonne Intraco.
+    // affiche : lignes affichées en tête de colonne quand elles diffèrent de la liste additionnée.
+    { col: "B", groupe: "Assiette H.T.", titre: "20 %", ca3: ["08"], ca12: ["5A"], f: "base", affiche: { ca3: "08 − B2" } },
     { col: "C", groupe: "Assiette H.T.", titre: "10 %", ca3: ["9B"], ca12: ["6C"], f: "base" },
     { col: "D", groupe: "Assiette H.T.", titre: "5,5 %", ca3: ["09"], ca12: ["06"], f: "base" },
     { col: "E", groupe: "Assiette H.T.", titre: "2,1 %", ca3: ["11", "T4", "T6"], ca12: ["08"], f: "base" },
     { col: "F", groupe: "Assiette H.T.", titre: "8,5 %", ca3: ["10"], ca12: ["07"], f: "base" },
     { col: "G", groupe: "Assiette H.T.", titre: "Autres taux", ca3: ["T1", "T2", "TC", "T3", "T5", "T7", "13", "P1", "P2", "I1", "I2", "I3", "I4", "I5", "I6"],
       ca12: ["5B", "8B", "09", "9A", "10", "AA", "AB", "AC", "11", "12", "13"], f: "base" },
-    { col: "H", groupe: "Assiette H.T.", titre: "Non impo.", ca3: ["E1", "E2", "E3", "F3", "F7"], ca12: ["02", "03", "3A", "4B", "4D"], f: "m" },
-    { col: "I", groupe: "Assiette H.T.", titre: "Intraco.", ca3: ["F2"], ca12: ["04"], f: "m" },
+    { col: "H", groupe: "Assiette H.T.", titre: "Non impo.", ca3: ["E1", "E2", "E3", "F2", "F3", "F7"], ca12: ["02", "03", "3A", "04", "4B", "4D"], f: "m" },
+    { col: "I", groupe: "Assiette H.T.", titre: "Intraco.", ca3: ["B2"], ca12: [], f: "m" },
     { col: "J", groupe: "Assiette H.T.", titre: "TOTAL", total: true },
     { col: "K", groupe: "TVA Brute", titre: "due", ca3: ["16"], ca12: ["19"], f: "calc" },
     { col: "L", groupe: "TVA à récupérer", titre: "S/ Abs", ca3: ["20"], ca12: ["20", "21"], f: "m" },
@@ -644,8 +647,20 @@
         return t + taxe(d, k);
       }, 0);
     });
+    // Acquisitions intracommunautaires : retirées de la colonne du taux auquel elles sont
+    // taxées, lu sur la ligne 17 (TVA due sur ces acquisitions) ; 20 % si la ligne 17 manque ou
+    // ne correspond à aucun taux d'une seule colonne.
+    var intracom = { base: 0, taxe: 0, colonne: null };
+    if (nom === "ca3" && cols.I) {
+      var b2 = cols.I, t17 = taxe(d, "17"), taux = { B: 0.20, C: 0.10, D: 0.055, E: 0.021, F: 0.085 }, choisie = "B";
+      if (t17) Object.keys(taux).forEach(function (k) { if (Math.abs(b2 * taux[k] - t17) <= 100) choisie = k; });
+      if (cols[choisie] >= b2) {
+        cols[choisie] -= b2;
+        intracom = { base: b2, taxe: t17 || Math.round(b2 * taux[choisie]), colonne: choisie };
+      } else a.controles.push({ ok: false, texte: "Acquisitions intracommunautaires (B2) supérieures à la base du taux auquel elles sont taxées : elles n'en sont pas retirées, vérifiez la colonne Intraco." });
+    }
     cols.J = ["B", "C", "D", "E", "F", "G", "H", "I"].reduce(function (t, k) { return t + cols[k]; }, 0);
-    return { cols: cols, analyse: a };
+    return { cols: cols, analyse: a, intracom: intracom };
   }
 
   // Tableau de l'année. Déclarations toutes mensuelles (ou toutes trimestrielles) d'une même
@@ -680,7 +695,7 @@
       var r = ligneRecap(d);
       var obs = r.analyse.controles.filter(function (c) { return !c.ok; }).length ? "À vérifier" : (d.formulaire === "ca12" ? "CA12" : "");
       if (d.neant) obs = "Néant";
-      return { libelle: libellePeriode(d.periode, true), periode: d.periode, decl: d, cols: r.cols, analyse: r.analyse, obs: obs };
+      return { libelle: libellePeriode(d.periode, true), periode: d.periode, decl: d, cols: r.cols, analyse: r.analyse, obs: obs, intracom: r.intracom };
     }
     var total = {};
     COLONNES.forEach(function (c) { total[c.col] = lignes.reduce(function (t, l) { return t + (l.cols[c.col] || 0); }, 0); });
@@ -688,10 +703,12 @@
     function euro(c) { return Math.round(c / 100) * 100; }   // la TVA se déclare à l'euro
     var tva = { B: euro(total.B * 0.2), C: euro(total.C * 0.1), D: euro(total.D * 0.055), E: euro(total.E * 0.021), F: euro(total.F * 0.085) };
     // TVA déclarée sur les mêmes lignes (taxe due des colonnes B à F).
+    // La TVA autoliquidée sur les acquisitions intracommunautaires est retirée, comme leur base.
     var declaree = 0;
     tri.forEach(function (d) {
       COLONNES.slice(0, 5).forEach(function (c) { c[d.formulaire || "ca3"].forEach(function (k) { if (d.v[k] && d.v[k].taxe) declaree += d.v[k].taxe; }); });
     });
+    lignes.forEach(function (l) { if (l.intracom && l.intracom.colonne) declaree -= l.intracom.taxe; });
     return { lignes: lignes, total: total, tva: tva, tvaDeclaree: declaree, alertes: alertes, cadre: cadre };
   }
 

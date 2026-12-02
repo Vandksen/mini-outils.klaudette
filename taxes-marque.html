@@ -435,13 +435,20 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
     if (o.classe) { if (retenues().indexOf(o.classe.numero) >= 0) retire(o.classe.numero); else ajoute(o.classe.numero); }
     else if (estChoisi(o.indication)) retireLibelle(o.indication); else ajouteLibelle(o.indication);
   }
-  $("filtreClasse").addEventListener("focus", function () { actif = 0; montreMenu(); });
-  $("filtreClasse").addEventListener("input", function () { actif = 0; montreMenu(); });
+  // Le menu s'ouvre quand on tape (ou avec la flèche bas pour parcourir les 45 classes), pas au
+  // simple clic dans le champ ; il se referme quand la saisie est effacée.
+  $("filtreClasse").addEventListener("input", function () {
+    actif = 0;
+    if ($("filtreClasse").value.trim()) montreMenu(); else fermeMenu();
+  });
   $("filtreClasse").addEventListener("blur", fermeMenu);
   $("filtreClasse").addEventListener("keydown", function (e) {
-    if (e.key === "ArrowDown") { e.preventDefault(); actif = Math.min(actif + 1, choix.length - 1); montreMenu(); }
-    else if (e.key === "ArrowUp") { e.preventDefault(); actif = Math.max(actif - 1, 0); montreMenu(); }
-    else if (e.key === "Enter") { e.preventDefault(); if (choix[actif]) choisit(choix[actif]); }
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if ($("menuClasses").hidden) { actif = 0; montreMenu(); } else { actif = Math.min(actif + 1, choix.length - 1); montreMenu(); }
+    }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (!$("menuClasses").hidden) { actif = Math.max(actif - 1, 0); montreMenu(); } }
+    else if (e.key === "Enter") { e.preventDefault(); if (!$("menuClasses").hidden && choix[actif]) choisit(choix[actif]); }
     else if (e.key === "Escape") { fermeMenu(); }
   });
   // Supprimer une classe retenue (et ses produits et services) : icône carré barré (Phosphor « x-square-fill »).

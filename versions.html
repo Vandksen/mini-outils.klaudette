@@ -44,6 +44,14 @@
 
     <!-- À chaque publication : ajouter un bloc en tête, avec le même numéro que VERSION dans commun.js. -->
     <section class="version-bloc">
+      <h2><span class="numero">1.57.4</span> 2 décembre 2026</h2>
+      <ul>
+        <li>« Récapitulatif des CA3 » : sur le formulaire 3310-CA3 imprimé par le logiciel, le numéro de la ligne libre des DOM (« 12 », sans montant) n'est plus lu comme une base de 12 € à 2,1 % sur la ligne 11.</li>
+        <li>La mention « 3310-CA3G » (déclaration récapitulative de groupe) du bas du formulaire ne coupe plus la déclaration en deux. Le montant de la ligne 28 (TVA nette due), imprimé à côté de la ligne AA, revient à la ligne 28 au lieu d'être lu comme un crédit transféré à la tête de groupe.</li>
+        <li>Un crédit de TVA collé au libellé de la ligne TD (« 76 TD TVA due… ») est lu sur la ligne 25, et le code de période et de régime de l'en-tête (« EM 01032611 ») n'est plus signalé comme un montant non rattaché.</li>
+      </ul>
+    </section>
+    <section class="version-bloc">
       <h2><span class="numero">1.57.3</span> 2 décembre 2026</h2>
       <ul>
         <li>Récapitulatif des CA3 : ligne de totaux en bas du détail (06), comprise dans sa copie.</li>

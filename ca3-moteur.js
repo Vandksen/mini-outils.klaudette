@@ -249,6 +249,7 @@
     var t = cel.replace(/€/g, " ").trim();
     if (!t || /[a-zA-Z%]/.test(t)) return null;
     if (/^\d{14}$|^\d{9}$/.test(t)) return null;   // SIRET ou SIREN imprimé en en-tête de page
+    if (/^0\d{5,}$/.test(t)) return null;           // code de l'en-tête (« 01032611 » : période et régime), pas un montant
     if (RE_MONTANT.test(t)) return [centimes(t)];
     var res = [], r = /\(?-?\d{1,3}(?:[   .]\d{3})+(?:,\d{1,2})?\)?|\(?-?\d+(?:,\d{1,2})?\)?/g, m, reste = t;
     while ((m = r.exec(t))) res.push(m[0]);
@@ -356,9 +357,30 @@
       if (!v[ligne]) { v[ligne] = val; sources[ligne] = texte.replace(/\s+/g, " ").trim(); }
     }
 
-    lignes.forEach(function (texte) {
+    // Le code d'une case est-il imprimé sur l'une des trois lignes de texte suivantes ?
+    function codePlusBas(code, i) {
+      for (var j = i + 1; j <= i + 3 && j < lignes.length; j++) if (cellules(lignes[j]).join(" ").split(/\s+/).indexOf(code) !== -1) return true;
+      return false;
+    }
+    lignes.forEach(function (texte, iTexte) {
       var cs = cellules(texte), courante = null, montants = [], codeVu = false, perdus = [], debuts = [], libelle = false;
       var avecMontant = {};
+      // Numéro d'une ligne du formulaire non reprise, suivi de ses points de conduite (« 12 ....... »,
+      // ligne libre des DOM de la 3310-CA3) : c'est un numéro de ligne, pas un montant. Il ferme la
+      // ligne précédente, qui ne reçoit pas ce nombre.
+      var numeroSeul = /^\s*(\d{1,2}[A-Z]?|[A-Z]\d?)\s*(?:\.{3,}|…)/.exec(texte);
+      if (numeroSeul && !F.parLigne[numeroSeul[1]] && cs.length && cs[0] === numeroSeul[1]) { cs.shift(); libelle = true; }
+      // Montant collé au numéro et au libellé de la ligne suivante (« 0705  76 TD TVA due… ») :
+      // la cellule est coupée en deux, le montant d'un côté, la ligne suivante de l'autre.
+      cs = cs.reduce(function (l, c) {
+        var x = /^(\(?-?\d{1,3}(?:[   .]\d{3})*(?:,\d{1,2})?\)?)\s+(\S+\s+[A-Za-zÀ-ÿ(«].*)$/.exec(c), suite = x && F.reDebut.exec(x[2]);
+        if (x && suite && suite[2]) { l.push(x[1], x[2]); } else l.push(c);
+        return l;
+      }, []);
+      // Codes de case imprimés sur cette ligne de texte.
+      var codesIci = {};
+      cs.forEach(function (c) { c.split(/\s+/).forEach(function (w) { if (/^\d{4}$/.test(w)) codesIci[w] = true; }); });
+      var enAvance = [];
       function range() {
         if (courante && montants.length) { pose(courante, montants, texte); avecMontant[courante] = true; }
         else if (!courante && montants.length) perdus = perdus.concat(montants);
@@ -400,6 +422,11 @@
           }
         }
         var mt = montantsCellule(c);
+        // Formulaire imprimé : un montant lu avant le code de la ligne en cours, alors que ce code
+        // n'est imprimé que sur une des lignes de texte suivantes, appartient à une autre ligne du
+        // formulaire, imprimée à côté (« AA Crédit transféré…  28 » : montant de la ligne 28).
+        if (mt && formulaire && courante && !codeVu && !montants.length && F.parLigne[courante].code &&
+            !codesIci[F.parLigne[courante].code] && codePlusBas(F.parLigne[courante].code, iTexte)) { enAvance = enAvance.concat(mt); return; }
         if (mt) { montants = montants.concat(mt); return; }
         // Texte : libellé qui continue, ou fin d'une ligne de déclaration et début d'une autre
         // colonne du formulaire (cadre A sur deux colonnes).
@@ -426,6 +453,8 @@
         else if (!/\d{1,2}\s?\/\s?\d{1,2}\s?\/\s?\d{2,4}|siret|siren|n°|page|\b(19|20)\d{2}\b/i.test(texte)) signale(texte.replace(/\s+/g, " ").trim(), perdus);
       }
       if (debuts.length || libelle) orpheline = sansMontant.length ? { ligne: sansMontant[sansMontant.length - 1], texte: texte } : null;
+      // Montants en avance : ils reviennent à la première ligne restée sans montant de la ligne de texte suivante.
+      if (enAvance.length && !attente) attente = { montants: enAvance, texte: texte.replace(/\s+/g, " ").trim() };
     });
     if (attente) signale(attente.texte, attente.montants);
     Object.keys(v).forEach(function (k) {
@@ -442,7 +471,8 @@
   function decouper(lignes, F) {
     var blocs = [], cour = [], aDesMontants = false;
     lignes.forEach(function (l) {
-      var entete = /3310\s*-?\s*CA3|3517\s*-?\s*S|p[ée]riode de d[ée]claration|p[ée]riode d.imposition|relative a l.exercice/i.test(simple(l)) || /3310\s*-?\s*CA3|3517\s*-?\s*S/i.test(l);
+      // « 3310-CA3G » (déclaration récapitulative de groupe, citée dans le bas du formulaire) n'est pas un en-tête.
+      var entete = /3310\s*-?\s*CA3(?!\s*G)|3517\s*-?\s*S|p[ée]riode de d[ée]claration|p[ée]riode d.imposition|relative a l.exercice/i.test(simple(l)) || /3310\s*-?\s*CA3(?!\s*G)|3517\s*-?\s*S/i.test(l);
       if (entete && aDesMontants) { blocs.push(cour); cour = []; aDesMontants = false; }
       cour.push(l);
       if (cellules(l).some(function (c) { return montantsCellule(c); })) aDesMontants = true;

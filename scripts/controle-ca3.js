@@ -60,7 +60,8 @@ var r = C.recapitulatif([d]);
 verifie("EFI : 12 mois affichés", r.lignes.length, 12);
 verifie("EFI : janvier B 20 %", r.lignes[0].cols.B, 10000000);
 verifie("EFI : janvier C 10 %", r.lignes[0].cols.C, 2500000);
-verifie("EFI : janvier I intraco", r.lignes[0].cols.I, 800000);
+verifie("EFI : janvier H non imposable, livraisons intracom. F2 comprises", r.lignes[0].cols.H, 800000);
+verifie("EFI : janvier I intraco (acquisitions B2, aucune ici)", r.lignes[0].cols.I, 0);
 verifie("EFI : janvier J total", r.lignes[0].cols.J, 13300000);
 verifie("EFI : janvier K TVA brute", r.lignes[0].cols.K, 2250000);
 verifie("EFI : janvier L ABS", r.lignes[0].cols.L, 430000);
@@ -204,7 +205,7 @@ r = C.recapitulatif([d]);
 verifie("CA12 : une ligne dans le récapitulatif", r.lignes.length, 1);
 verifie("CA12 : colonne Mois avec l'année sur deux chiffres", r.lignes[0].libelle, "année 25");
 verifie("CA3 : colonne Mois « janvier 26 »", C.recapitulatif(C.lire(efi)).lignes.map(function (l) { return l.libelle; }).slice(0, 2), ["janvier 26", "février 26"]);
-verifie("CA12 : colonnes du modèle", [r.lignes[0].cols.B, r.lignes[0].cols.C, r.lignes[0].cols.I, r.lignes[0].cols.J, r.lignes[0].cols.K, r.lignes[0].cols.L, r.lignes[0].cols.M, r.lignes[0].cols.O],
+verifie("CA12 : colonnes du modèle (livraisons intracom. 04 en non imposable)", [r.lignes[0].cols.B, r.lignes[0].cols.C, r.lignes[0].cols.H - r.lignes[0].cols.I, r.lignes[0].cols.J, r.lignes[0].cols.K, r.lignes[0].cols.L, r.lignes[0].cols.M, r.lignes[0].cols.O],
         [4000000, 500000, 120000, 4620000, 850000, 150000, 30000, 670000]);
 
 // --- Formulaire 3310-CA3 imprimé par le logiciel : cadre B et bas du formulaire, lignes rendues par lecteur.js ---
@@ -478,6 +479,19 @@ verifie("Plusieurs déclarations : base de la ligne 08 de chacune", plusieurs.ma
 verifie("Plusieurs déclarations : la période de février ne reste pas dans janvier", plusieurs[0].v["23"], { m: 500000 });
 verifie("Plusieurs déclarations : SIREN repris pour les déclarations qui ne l'impriment pas", plusieurs.map(function (d) { return d.siret + (d.identiteReprise ? "*" : ""); }), ["123456789", "123456789", "123456789*", "123456789*"]);
 verifie("Période déclarée : 01/01/2024 au 31/01/2024", C.lirePeriode("Période déclarée : 01/01/2024 au 31/01/2024"), { du: { a: 2024, m: 1, j: 1 }, au: { a: 2024, m: 1, j: 31 } });
+
+// --- Acquisitions intracommunautaires (B2) : colonne Intraco., retirées de la base du taux ---
+// Comme le tableau de contrôle manuel : 20 % = ligne 08 − B2, Intraco. = B2, Non impo. avec F2.
+var ri = C.recapitulatif(C.lire(["N° 3310-CA3", "Période d'imposition : Mai 2024",
+  "A1  Ventes, prestations de services  608 594", "E1  Exportations hors UE  1 558",
+  "B2  Acquisitions intracommunautaires  96 127",
+  "F2  Livraisons intracommunautaires à destination d'une personne assujettie  147",
+  "08  Taux normal 20 %  704 721  140 944", "16  Total de la TVA brute due (lignes 08 à 5B)  140 944",
+  "17  Dont TVA sur acquisitions intracommunautaires  19 225"])).lignes.filter(function (l) { return l.decl; })[0];
+verifie("Intracom. : 20 % = ligne 08 − B2", ri.cols.B, 60859400);
+verifie("Intracom. : colonne Intraco. = B2", ri.cols.I, 9612700);
+verifie("Intracom. : non imposable = E1 + F2", ri.cols.H, 170500);
+verifie("Intracom. : total HT inchangé (08 + E1 + F2)", ri.cols.J, 70642600);
 
 console.log(echecs ? "\n" + echecs + " échec(s)" : "\nTous les contrôles passent.");
 process.exit(echecs ? 1 : 0);

@@ -266,7 +266,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
     [["ca3", "CA3"], ["ca12", "CA12"]].forEach(function (f) {
       var tr = el("tr"), p = null;
       tr.appendChild(el("td", "", f[1]));
-      C.COLONNES.forEach(function (c) { tr.appendChild(el("td", c.groupe !== p ? "sep" : "", c.total ? "B à I" : c[f[0]].join(" + "))); p = c.groupe; });
+      C.COLONNES.forEach(function (c) { tr.appendChild(el("td", c.groupe !== p ? "sep" : "", c.total ? "B à I" : (c.affiche && c.affiche[f[0]]) || c[f[0]].join(" + ") || "—")); p = c.groupe; });
       tb.appendChild(tr);
     });
   }
@@ -455,7 +455,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
       // Lignes du formulaire déposé (CA3 par défaut, les deux si CA3 et CA12 sont mêlées) ;
       // liste longue abrégée, complète au survol.
       var abrege = function (l) { return l.length > 5 ? l[0] + " à " + l[l.length - 1] : l.join("+"); };
-      var sous = c.total ? "B à I" : "l. " + formes.map(function (n) { return abrege(c[n]); }).join(" / ");
+      var sous = c.total ? "B à I" : "l. " + formes.map(function (n) { return (c.affiche && c.affiche[n]) || abrege(c[n]) || "—"; }).join(" / ");
       h.appendChild(el("span", "lignes", sous));
       if (!c.total) h.title = "CA3 : lignes " + c.ca3.join(", ") + "\nCA12 : lignes " + c.ca12.join(", ");
       t.appendChild(h);

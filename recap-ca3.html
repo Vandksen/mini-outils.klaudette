@@ -356,7 +356,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
       tr.appendChild(td);
       }
       var soc = el("td", "lib", d.nom || "—");
-      if (d.siret) soc.appendChild(el("span", "sous", "SIRET " + d.siret));
+      if (d.siret) soc.appendChild(el("span", "sous", "SIRET " + d.siret + (d.identiteReprise ? " — repris des autres déclarations du fichier" : "")));
       tr.appendChild(soc);
       var fi = el("td", "lib", d.fichier);
       fi.appendChild(el("span", "sous", d.presentation === "formulaire" ? "formulaire (logiciel, EDI)" : "récapitulatif (impots.gouv.fr, EFI)"));

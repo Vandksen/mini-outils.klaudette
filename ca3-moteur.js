@@ -290,7 +290,9 @@
     var s = simple(texte).replace(/\s+/g, " ");
     var d = "(\\d{1,2}) ?[\\/.-] ?(\\d{1,2}) ?[\\/.-] ?(\\d{4})";
     // « Du 01/01/2026 au 31/01/2026 », « période du 01/01/2025 au 31/12/2025 »
-    var m = new RegExp("\\bdu ?:? ?" + d + " ?(?:au|-|a) ?:? ?" + d).exec(s);
+    // « Période déclarée : 01/01/2024 au 31/01/2024 » (déclaration consultée sur impots.gouv.fr)
+    var m = new RegExp("periode declaree ?:? ?" + d + " ?(?:au|-|a) ?:? ?" + d).exec(s) ||
+            new RegExp("\\bdu ?:? ?" + d + " ?(?:au|-|a) ?:? ?" + d).exec(s);
     if (m) return { du: { a: +m[3], m: +m[2], j: +m[1] }, au: { a: +m[6], m: +m[5], j: +m[4] } };
     // « Période d'imposition : Juin 2026 », « Période : janvier 2026 »
     m = new RegExp("periode[^0-9a-z]{0,3}(?:d.imposition|de declaration)?[ :]*(" + MOIS_SIMPLES.join("|") + ") (\\d{4})").exec(s);
@@ -469,13 +471,28 @@
   // Découpe le texte d'un document en déclarations : un nouvel en-tête (« 3310-CA3 »,
   // « Période de déclaration ») après des montants ouvre une nouvelle déclaration.
   function decouper(lignes, F) {
-    var blocs = [], cour = [], aDesMontants = false;
+    // En-tête d'une déclaration : titre du formulaire (tiret simple ou typographique, « 3310-CA3 »,
+    // « 3310–CA3 », « 3310−CA3 »), ou sa période (« Période déclarée : … », « Déclaration pour la
+    // période : Octobre 2024 »). « 3310-CA3G » (déclaration de groupe citée en bas du formulaire) n'en est pas un.
+    var TITRE = /3310\s*[-–−]?\s*CA3(?!\s*G)|3517\s*[-–−]?\s*S/i;
+    var PERIODE = /p[ée]riode de d[ée]claration|p[ée]riode d.imposition|p[ée]riode d[ée]clar[ée]e|d[ée]claration pour la p[ée]riode|relative a l.exercice/i;
+    // Fin de page : « page 5 sur 5 », ou numéro de page au bout de l'adresse imprimée (« … 3/3 »).
+    var FIN_PAGE = /\bpage \d+ sur \d+\b|\s\d+\s?\/\s?\d+\s*$/i;
+    var blocs = [], cour = [], aDesMontants = false, dernierMontant = -1, derniereFin = -1;
     lignes.forEach(function (l) {
-      // « 3310-CA3G » (déclaration récapitulative de groupe, citée dans le bas du formulaire) n'est pas un en-tête.
-      var entete = /3310\s*-?\s*CA3(?!\s*G)|3517\s*-?\s*S|p[ée]riode de d[ée]claration|p[ée]riode d.imposition|relative a l.exercice/i.test(simple(l)) || /3310\s*-?\s*CA3(?!\s*G)|3517\s*-?\s*S/i.test(l);
-      if (entete && aDesMontants) { blocs.push(cour); cour = []; aDesMontants = false; }
+      var entete = TITRE.test(l) || TITRE.test(simple(l)) || PERIODE.test(l) || PERIODE.test(simple(l));
+      if (entete && aDesMontants) {
+        // Plusieurs déclarations dans un même document : la nouvelle commence après la dernière
+        // ligne de montants ou la dernière fin de page de la précédente. Les lignes d'en-tête
+        // imprimées avant le titre (dénomination, SIREN, période) passent avec elle.
+        var coupe = Math.max(dernierMontant, derniereFin) + 1;
+        blocs.push(cour.slice(0, coupe));
+        cour = cour.slice(coupe);
+        aDesMontants = false; dernierMontant = -1; derniereFin = -1;
+      }
       cour.push(l);
-      if (cellules(l).some(function (c) { return montantsCellule(c); })) aDesMontants = true;
+      if (cellules(l).some(function (c) { return montantsCellule(c); })) { aDesMontants = true; dernierMontant = cour.length - 1; }
+      if (FIN_PAGE.test(l)) derniereFin = cour.length - 1;
     });
     if (cour.length) blocs.push(cour);
     return blocs;
@@ -486,7 +503,7 @@
     if (typeof lignes === "string") lignes = lignes.split(/\r?\n/);
     var F = quelFormulaire(lignes);
     var formulaire = presentationFormulaire(lignes, F);
-    return decouper(lignes, F).map(function (bloc) {
+    var decls = decouper(lignes, F).map(function (bloc) {
       var lu = lireMontants(bloc, F, formulaire);
       var id = lireIdentite(bloc);
       return {
@@ -512,6 +529,15 @@
       liste.push(d);
       return liste;
     }, []).filter(function (d) { return Object.keys(d.v).length || d.periode; });
+    // Un document qui réunit plusieurs déclarations peut n'imprimer la société que sur certaines
+    // (consultation sur impots.gouv.fr : les dernières n'ont ni dénomination ni SIREN). Si toutes
+    // celles qui la portent désignent la même société, les autres la reprennent.
+    var sirets = {}, ref = null;
+    decls.forEach(function (d) { if (d.siret) { sirets[d.siret] = true; ref = ref || d; } });
+    if (ref && Object.keys(sirets).length === 1) decls.forEach(function (d) {
+      if (!d.siret && !d.nom) { d.siret = ref.siret; d.nom = ref.nom; d.identiteReprise = true; }
+    });
+    return decls;
   }
 
   // ---------- Valeurs, totaux et contrôles ----------

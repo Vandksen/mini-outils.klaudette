@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1136DB">
+<meta name="description" content="Taxes de dépôt d'une marque française (INPI) et d'une marque de l'Union européenne (EUIPO) selon le nombre de classes de Nice, ligne de débours pour la facture, et fichier calendrier des relances de renouvellement.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-m-180.png">
+<title>Taxes de dépôt de marque — Mini-outils</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mini-outils">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Taxes de dépôt de marque — Mini-outils">
+<meta property="og:description" content="Taxes INPI et EUIPO selon le nombre de classes, ligne de débours pour la facture et relances de renouvellement dans votre calendrier.">
+<meta property="og:url" content="https://mini-outils.fr/taxes-marque.html">
+<link rel="canonical" href="https://mini-outils.fr/taxes-marque.html">
+<meta property="og:image" content="https://mini-outils.fr/images/og-tempete.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un navire dans la tempête, avec le slogan « Quand la période fiscale se déchaîne, gardez le cap. »">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="commun.css">
+<!-- Polices de tout écran, demandées dès l'en-tête plutôt qu'après la lecture du style. -->
+<link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+tbody tr.total td { font-weight: 700; color: var(--blue); }
+tbody tr.office td { font-weight: 500; background: var(--cream); }
+td.montant, th.montant { text-align: right; font-family: var(--mono); white-space: nowrap; }
+.ligne-facture { margin: 4px 0 14px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; font-family: var(--mono); font-size: 14px; }
+.a-confirmer { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 9999px; background: rgba(198, 40, 40, .1); color: var(--rouge);
+               font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; vertical-align: middle; }
+.sources { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+.sources a { color: var(--blue); }
+</style>
+</head>
+<body>
+
+<nav id="menu" aria-label="Outils"></nav>
+<div id="fond"></div>
+<div id="contenu">
+<div id="barre-mobile">
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <span>MINI-OUTILS</span>
+</div>
+
+<main>
+  <div class="conteneur">
+    <p class="eyebrow">Propriété intellectuelle — INPI et EUIPO</p>
+    <h1>Taxes de dépôt <em>de marque.</em></h1>
+    <p class="lead"><strong>But de la page :</strong> chiffrer les taxes de dépôt d'une marque française (INPI) ou de l'Union européenne (EUIPO) selon le nombre de classes de produits et services, en tirer la ligne de débours de la facture, et mettre les relances de renouvellement dans le calendrier.</p>
+    <p class="lead">Saisissez la marque, la date de dépôt et les numéros des classes de Nice. La marque est protégée 10 ans ; le fichier calendrier place une relance 6 mois et 3 mois avant la fin de validité.</p>
+
+    <div class="grille">
+
+      <div class="colonne">
+        <section class="panel">
+          <p class="eyebrow">01 — Dépôt</p>
+          <div class="champ">
+            <label for="client">Client<span class="aide">Facultatif</span></label>
+            <input id="client" type="text" value="Restaurant MIRABELLE">
+          </div>
+          <div class="champ">
+            <label for="marque">Marque</label>
+            <input id="marque" type="text" value="MIRABELLE">
+          </div>
+          <div class="champ">
+            <label for="dateDepot">Date de dépôt<span class="aide">Point de départ des 10 ans</span></label>
+            <input id="dateDepot" type="date" value="">
+          </div>
+          <div class="champ">
+            <label for="numero">N° de dépôt<span class="aide">Facultatif, repris dans le calendrier</span></label>
+            <input id="numero" type="text" value="">
+          </div>
+          <div class="champ pleine">
+            <label for="classes">Classes de Nice<span class="aide">Numéros de 1 à 45, séparés par des virgules ou des espaces</span></label>
+            <input id="classes" type="text" value="29, 30, 43">
+          </div>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">02 — Offices</p>
+          <div class="champ">
+            <label for="inpi">Marque française<span class="aide">INPI, dépôt en ligne</span></label>
+            <input id="inpi" type="checkbox" class="bascule" role="switch" checked>
+          </div>
+          <div class="champ">
+            <label for="euipo">Marque de l'Union européenne<span class="aide">EUIPO, dépôt en ligne</span></label>
+            <input id="euipo" type="checkbox" class="bascule" role="switch">
+          </div>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">03 — Honoraires</p>
+          <div class="champ">
+            <label for="marge">Marge par dépôt<span class="aide">En € HT, facultatif. Facturée en honoraires, soumise à la TVA</span></label>
+            <input id="marge" class="droite" type="text" inputmode="decimal" placeholder="0" value="">
+          </div>
+          <div class="champ">
+            <label for="tauxTva">Taux de TVA sur la marge<span class="aide">En %</span></label>
+            <input id="tauxTva" class="droite" type="text" inputmode="decimal" value="20">
+          </div>
+        </section>
+      </div>
+
+      <div class="colonne">
+        <section class="panel">
+          <p class="eyebrow">04 — Taxes</p>
+          <p class="resultat" id="resultat" role="status"></p>
+          <p class="aide-bloc" id="note"></p>
+          <ul class="alertes" id="alertes"></ul>
+          <div class="cadre-table">
+            <table>
+              <thead>
+                <tr><th>Taxe</th><th class="montant">Nombre</th><th class="montant">Unitaire</th><th class="montant">Montant</th></tr>
+              </thead>
+              <tbody id="detail"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="barre">
+            <p class="eyebrow">05 — Facture</p>
+            <div class="actions">
+              <span class="etat" id="etat" role="status"></span>
+              <button class="btn" id="copier" type="button">Copier la ligne de débours</button>
+            </div>
+          </div>
+          <p class="ligne-facture" id="ligneFacture"></p>
+          <div class="champ"><span class="etiquette">Débours, taxes de dépôt<span class="aide">Payées au nom du client, hors TVA</span></span><span class="valeur droite" id="vDebours"></span></div>
+          <div class="champ"><span class="etiquette">Honoraires (marge) HT</span><span class="valeur droite" id="vMarge"></span></div>
+          <div class="champ"><span class="etiquette">TVA sur honoraires</span><span class="valeur droite" id="vTva"></span></div>
+          <div class="champ"><span class="etiquette">Total à facturer TTC</span><span class="valeur droite" id="vTotal"></span></div>
+          <p class="aide-bloc">Les taxes restent des débours hors TVA si elles sont payées au nom et pour le compte du client, en vertu d'un mandat, refacturées pour leur montant exact et justifiées (CGI, art. 267, II-2°). La marge, elle, rémunère le service : elle s'ajoute aux honoraires et porte la TVA.</p>
+        </section>
+
+        <section class="panel">
+          <div class="barre">
+            <p class="eyebrow">06 — Calendrier</p>
+            <div class="actions">
+              <button class="btn" id="ics" type="button">Télécharger le calendrier (.ics)</button>
+            </div>
+          </div>
+          <div class="champ">
+            <label for="priorite">Délai de priorité<span class="aide">Ajoute la fin des 6 mois pour étendre la marque à l'étranger</span></label>
+            <input id="priorite" type="checkbox" class="bascule" role="switch">
+          </div>
+          <div class="cadre-table">
+            <table>
+              <thead>
+                <tr><th>Événement</th><th>Office</th><th class="montant">Date</th></tr>
+              </thead>
+              <tbody id="dates"></tbody>
+            </table>
+          </div>
+          <p class="aide-bloc">Le fichier s'importe dans Outlook, Google Agenda ou Calendrier (Apple) ; chaque événement rappelle la période de renouvellement, la taxe au barème actuel et le délai de grâce. INPI : fin de validité au jour anniversaire du dépôt, renouvellement dans l'année qui précède. EUIPO : fin de validité au dernier jour du mois anniversaire, renouvellement dans les 6 mois qui précèdent. Les deux offices accordent ensuite un délai de grâce de 6 mois, avec un supplément.</p>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">Barèmes</p>
+          <ul class="sources" id="sources"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="conteneur">
+    <span>Taxes de dépôt de marque, INPI et EUIPO</span>
+    <span>Calcul effectué dans votre navigateur, rien n'est envoyé.</span>
+  </div>
+</footer>
+</div>
+
+<script src="commun.js"></script>
+<script src="marques-moteur.js"></script>
+<script>
+(function () {
+  "use strict";
+  var M = window.MiniOutils, $ = M.$, T = window.MoteurMarques;
+  var OFFICES = ["inpi", "euipo"];
+  var dernier = null;   // dernier calcul, pour la copie et le calendrier
+
+  function euros(c) { return M.affiche(c) + " €"; }
+  function cellule(tr, texte, classe) {
+    var td = document.createElement("td");
+    td.textContent = texte;
+    if (classe) td.className = classe;
+    tr.appendChild(td);
+    return td;
+  }
+  function choisis() { return OFFICES.filter(function (o) { return $(o).checked; }); }
+
+  function calcule() {
+    var alertes = [], lu = T.lireClasses($("classes").value), n = lu.classes.length;
+    var date = M.lireDate($("dateDepot").value), offices = choisis();
+    var marge = M.centimes($("marge").value), taux = parseFloat(String($("tauxTva").value).replace(",", "."));
+    if (lu.invalides.length) alertes.push("Classe" + (lu.invalides.length > 1 ? "s ignorées" : " ignorée") + " : " + lu.invalides.join(", ") + ". La classification de Nice va de 1 à 45.");
+    if (!n) alertes.push("Indiquez au moins une classe de Nice.");
+    if (!offices.length) alertes.push("Choisissez au moins un office.");
+    if (!date) alertes.push("Indiquez la date de dépôt pour le calendrier.");
+    if (isNaN(marge) || marge < 0) { alertes.push("Marge illisible : elle est comptée à zéro."); marge = 0; }
+    if (isNaN(taux) || taux < 0) taux = 0;
+
+    // Détail des taxes, office par office.
+    var corps = $("detail"), debours = 0;
+    corps.textContent = "";
+    offices.forEach(function (o) {
+      var b = T.BAREMES[o], dep = T.depot(o, n);
+      var tr = document.createElement("tr");
+      tr.className = "office";
+      var td = cellule(tr, b.nom);
+      if (!b.confirme) { var s = document.createElement("span"); s.className = "a-confirmer"; s.textContent = "à confirmer"; td.appendChild(s); }
+      cellule(tr, ""); cellule(tr, ""); cellule(tr, "");
+      corps.appendChild(tr);
+      dep.lignes.forEach(function (l) {
+        var r = document.createElement("tr");
+        cellule(r, l.libelle); cellule(r, String(l.nombre), "montant"); cellule(r, euros(l.unitaire), "montant"); cellule(r, euros(l.montant), "montant");
+        corps.appendChild(r);
+      });
+      var st = document.createElement("tr");
+      cellule(st, "Taxes " + b.office); cellule(st, ""); cellule(st, ""); cellule(st, euros(dep.total), "montant");
+      corps.appendChild(st);
+      debours += dep.total;
+    });
+    if (offices.length) {
+      var tot = document.createElement("tr");
+      tot.className = "total";
+      cellule(tot, "Total des taxes"); cellule(tot, n + " classe" + (n > 1 ? "s" : ""), "montant"); cellule(tot, ""); cellule(tot, euros(debours), "montant");
+      corps.appendChild(tot);
+    }
+
+    // Facture.
+    var margeTotale = marge * offices.length, tva = Math.round(margeTotale * taux / 100);
+    $("vDebours").textContent = euros(debours);
+    $("vMarge").textContent = euros(margeTotale) + (offices.length > 1 && marge ? " (" + offices.length + " dépôts)" : "");
+    $("vTva").textContent = euros(tva);
+    $("vTotal").textContent = euros(debours + margeTotale + tva);
+    $("ligneFacture").textContent = "Débours, taxes de dépôt : " + euros(debours);
+    $("copier").disabled = !debours;
+
+    $("resultat").textContent = debours ? euros(debours) : "";
+    $("note").textContent = !debours ? "" :
+      "Taxes de dépôt pour " + n + " classe" + (n > 1 ? "s" : "") + (offices.length > 1 ? ", INPI et EUIPO." : ", " + T.BAREMES[offices[0]].office + ".") +
+      (offices.indexOf("euipo") >= 0 ? " La taxe EUIPO est à payer dans le mois du dépôt, sinon la date de dépôt est perdue." : "");
+
+    // Échéances.
+    var dates = $("dates"), priorite = $("priorite").checked, depots = [];
+    dates.textContent = "";
+    if (date && n) {
+      offices.forEach(function (o) {
+        var dep = { office: o, marque: $("marque").value.trim() || "sans nom", client: $("client").value.trim(), numero: $("numero").value.trim(),
+                    dateDepot: date, classes: lu.classes, priorite: priorite && !depots.length };   // un seul délai de priorité
+        depots.push(dep);
+        var e = T.echeances(o, date);
+        var lignes = [["Relance à 6 mois", e.relance6], ["Relance à 3 mois", e.relance3], ["Fin de validité", e.expiration], ["Fin du délai de grâce", e.grace]];
+        if (dep.priorite) lignes.unshift(["Fin du délai de priorité", e.priorite]);
+        lignes.push(["Ouverture du renouvellement", e.ouverture]);
+        lignes.sort(function (x, y) { return T.iso(x[1]) < T.iso(y[1]) ? -1 : 1; });
+        lignes.forEach(function (l) {
+          var tr = document.createElement("tr");
+          cellule(tr, l[0]); cellule(tr, T.BAREMES[o].office); cellule(tr, M.dateFr(l[1]), "montant");
+          dates.appendChild(tr);
+        });
+      });
+    }
+    $("ics").disabled = !depots.length;
+
+    var ul = $("alertes");
+    ul.textContent = "";
+    alertes.forEach(function (a) { var li = document.createElement("li"); li.textContent = a; ul.appendChild(li); });
+
+    dernier = { debours: debours, depots: depots };
+  }
+
+  function telecharge() {
+    if (!dernier || !dernier.depots.length) return;
+    var d = dernier.depots[0];
+    var nom = ("Marque " + d.marque + " " + T.iso(d.dateDepot)).replace(/[\\\/:*?"<>|]/g, "-") + ".ics";
+    var url = URL.createObjectURL(new Blob([T.calendrier(dernier.depots)], { type: "text/calendar;charset=utf-8" }));
+    var a = document.createElement("a");
+    a.href = url; a.download = nom;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // Sources des barèmes.
+  OFFICES.forEach(function (o) {
+    var b = T.BAREMES[o], li = document.createElement("li"), a = document.createElement("a");
+    a.href = b.lien; a.target = "_blank"; a.rel = "noopener"; a.textContent = b.source;
+    li.append(b.nom + " : ", a, ", vérifié le " + M.dateFr(M.lireDate(b.verifieLe)) +
+              (b.confirme ? "." : ". Montants repris des pages de l'EUIPO sans lecture directe de la page officielle : à confirmer."));
+    $("sources").appendChild(li);
+  });
+
+  var t = new Date();
+  $("dateDepot").value = t.getFullYear() + "-" + M.deux(t.getMonth() + 1) + "-" + M.deux(t.getDate());
+  ["client", "marque", "dateDepot", "numero", "classes", "inpi", "euipo", "marge", "tauxTva", "priorite"].forEach(function (id) {
+    $(id).addEventListener("input", calcule);
+    $(id).addEventListener("change", calcule);
+  });
+  $("copier").addEventListener("click", function () {
+    if (dernier && dernier.debours) M.copierTexte("Débours, taxes de dépôt : " + euros(dernier.debours), "Ligne copiée");
+  });
+  $("ics").addEventListener("click", telecharge);
+  calcule();
+})();
+</script>
+</body>
+</html>

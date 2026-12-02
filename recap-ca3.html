@@ -33,7 +33,7 @@
 /* Lignes retenues (04) : mêmes colonnes que le récapitulatif, une ligne par formulaire ; les
    listes longues vont à la ligne. */
 #tCorrespondance { min-width: 1180px; table-layout: fixed; }
-#tCorrespondance thead th { padding-right: 8px; white-space: normal; vertical-align: bottom; line-height: 1.35;
+#tCorrespondance thead th { padding-right: 8px; white-space: normal; vertical-align: top; line-height: 1.35;
                             font-family: var(--sans); font-size: 12px; text-transform: none; letter-spacing: 0; hyphens: auto; }
 #tCorrespondance thead th .lettre { display: block; color: var(--blue); font-weight: 700; font-size: 12px; }
 /* Largeurs posées sur les <col> : en mise en page fixe, la première ligne de titres (groupes
@@ -43,7 +43,8 @@
 #tCorrespondance col.moyen { width: 116px; }
 #tCorrespondance td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; line-height: 1.45; padding-right: 8px; font-size: 12px; }
 #tCorrespondance td:first-child { font-weight: 700; color: var(--blue); font-size: 13px; }
-#tCorrespondance td.sep, #tCorrespondance th.sep { border-left: 1px solid var(--line); padding-left: 8px; }
+#tCorrespondance td + td, #tCorrespondance th + th { border-left: 1px solid rgba(27, 36, 80, .12); padding-left: 8px; }
+#tCorrespondance td.sep, #tCorrespondance th.sep { border-left: 2px solid rgba(27, 36, 80, .38); padding-left: 8px; }
 /* Grand écran du récapitulatif (05) : le cadre occupe tout l'écran, le tableau s'y étale. */
 #cadreRecap.grand-ecran { position: fixed; inset: 0; z-index: 300; margin: 0; border-radius: 0; overflow: auto;
                            padding: 24px 32px; background: var(--paper); }
@@ -62,7 +63,9 @@ body.grand-ecran-ouvert { overflow: hidden; }
 #recap tbody tr.tva td { color: var(--blue); }
 #recap td.obs { font-family: var(--sans); font-size: 13px; white-space: nowrap; }
 #recap td.obs.alerte, td .alerte { color: var(--rouge); }
-#recap td.sep, #recap th.sep { border-left: 1px solid var(--line); }
+/* Traits verticaux : un trait fin entre chaque colonne, un trait marqué entre deux groupes. */
+#recap td + td, #recap th + th { border-left: 1px solid rgba(27, 36, 80, .12); }
+#recap td.sep, #recap th.sep { border-left: 2px solid rgba(27, 36, 80, .38); }
 #detail { min-width: 100%; }
 #detail td.calcule { color: var(--blue); }
 #declarations td.lib { font-size: 14px; white-space: normal; }
@@ -230,7 +233,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
 
   // ---------- Correspondance colonnes / lignes ----------
   // Intitulés courts des colonnes du modèle, pour le tableau 04.
-  var COURTS = { B: "HT 20 %", C: "HT 10 %", D: "HT 5,5 %", E: "HT 2,1 %", F: "HT 8,5 %", G: "HT autres taux", H: "Non imposable",
+  var COURTS = { B: "HT\u00a020\u00a0%", C: "HT\u00a010\u00a0%", D: "HT\u00a05,5\u00a0%", E: "HT\u00a02,1\u00a0%", F: "HT\u00a08,5\u00a0%", G: "HT autres taux", H: "Non imposable",
                  I: "Intracom.", J: "Total HT", K: "TVA brute", L: "Déductible ABS", M: "Déductible immo", N: "À régulariser",
                  O: "TVA nette", P: "Crédit de TVA", Q: "Report crédit", R: "Rembt demandé" };
   function correspondance() {

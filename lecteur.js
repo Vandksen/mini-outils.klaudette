@@ -134,14 +134,14 @@ window.MiniLecteur = (function () {
 
   // Lecture d'un PDF, page après page. ctl : { arrete, signal } pour l'arrêt demandé par
   // l'utilisateur ; assez(lignes) : true quand les données cherchées sont trouvées.
-  function lirePdf(fichier, z, ctl, assez, ocrMax) {
+  function lirePdf(fichier, z, ctl, assez, ocrMax, effacerCadres, pagesMax) {
     etat(z, "Ouverture du PDF…");
     return Promise.all([chargePdf(), fichier.arrayBuffer()]).then(function (r) {
       var lib = r[0];
       // isEvalSupported à false : aucun code tiré du document n'est exécuté.
       return lib.getDocument({ data: new Uint8Array(r[1]), isEvalSupported: false, disableFontFace: true }).promise;
     }).then(function (pdf) {
-      var n = Math.min(pdf.numPages, PAGES_MAX);
+      var n = Math.min(pdf.numPages, pagesMax || PAGES_MAX);
       var lu = { pages: [], total: pdf.numPages, reste: pdf.numPages - n, scannees: 0, scanneesNonLues: 0, suffisant: false, arretPage: 0 };
       var toutes = function () { return lu.pages.reduce(function (t, pg) { return t.concat(pg.lignes); }, []); };
       function page(k) {
@@ -157,10 +157,11 @@ window.MiniLecteur = (function () {
             // relais, sauf si les données sont déjà trouvées ou le plafond atteint.
             if (lu.suffisant || lu.scannees >= ocrMax) { lu.scanneesNonLues++; return; }
             lu.scannees++;
-            var vue = pg.getViewport({ scale: 2.5 });
+            var vue = pg.getViewport({ scale: effacerCadres ? 4 : 2.5 });
             var toile = document.createElement("canvas");
             toile.width = Math.ceil(vue.width); toile.height = Math.ceil(vue.height);
             return pg.render({ canvasContext: toile.getContext("2d"), viewport: vue }).promise.then(function () {
+              if (effacerCadres) effaceCadres(toile);
               return reconnait(toile, z, ctl, "Page " + k + " sur " + n + " (page scannée " + lu.scannees + " sur " + ocrMax + " au plus)");
             }).then(function (lignesOcr) {
               lu.pages.push({ lignes: lignesOcr, ocr: true });
@@ -178,6 +179,45 @@ window.MiniLecteur = (function () {
 
   // Reconnaissance de caractères d'une image ou d'une page rendue. Un arrêt demandé pendant
   // la reconnaissance l'interrompt aussitôt : le moteur est arrêté, puis rechargé au besoin.
+  // Page rendue avant reconnaissance : les traits des cadres (cases des montants, filets sous
+  // les titres) sont effacés. Lus par l'OCR, ils deviennent des « [ », « | » ou « 1 » collés aux
+  // chiffres. Trait horizontal : suite de pixels sombres d'au moins 4 % de la largeur (un
+  // caractère est bien plus court) ; trait vertical : bord d'un cadre, qui relie deux traits
+  // horizontaux effacés (une lettre posée sur un soulignement n'en touche qu'un).
+  function effaceCadres(toile) {
+    var w = toile.width, h = toile.height, cx = toile.getContext("2d");
+    var img = cx.getImageData(0, 0, w, h), d = img.data;
+    var sombre = new Uint8Array(w * h), efface = new Uint8Array(w * h), x, y, i;
+    for (i = 0; i < w * h; i++) sombre[i] = (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) < 235 ? 1 : 0;
+    var minH = Math.round(w * 0.04);
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; ) {
+        if (!sombre[y * w + x]) { x++; continue; }
+        var debut = x, trou = 0;
+        while (x < w && (sombre[y * w + x] || (trou < 2 && x + 1 < w && sombre[y * w + x + 1]))) { trou = sombre[y * w + x] ? 0 : trou + 1; x++; }
+        if (x - debut >= minH) for (var k = debut; k < x; k++) efface[y * w + k] = 1;
+      }
+    }
+    var touche = function (xx, yy) {
+      for (var dy = -3; dy <= 3; dy++) for (var dx = -2; dx <= 2; dx++) {
+        var a = xx + dx, b = yy + dy;
+        if (a >= 0 && a < w && b >= 0 && b < h && efface[b * w + a] === 1) return true;
+      }
+      return false;
+    };
+    var minV = Math.round(h * 0.008);
+    for (x = 0; x < w; x++) {
+      for (y = 0; y < h; ) {
+        if (!sombre[y * w + x]) { y++; continue; }
+        var haut = y;
+        while (y < h && sombre[y * w + x]) y++;
+        if (y - haut >= minV && touche(x, haut) && touche(x, y - 1)) for (var j = haut; j < y; j++) efface[j * w + x] = 2;
+      }
+    }
+    for (i = 0; i < w * h; i++) if (efface[i]) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255; }
+    cx.putImageData(img, 0, 0);
+  }
+
   function reconnait(image, z, ctl, quoi) {
     etat(z, ocr ? (quoi ? quoi + " — r" : "R") + "econnaissance du texte…" :
                   (quoi ? quoi + " — p" : "P") + "réparation de la reconnaissance de caractères (5 Mo au premier usage)…");
@@ -199,9 +239,9 @@ window.MiniLecteur = (function () {
     }, function (e) { suivi = null; throw e; });
   }
 
-  function lire(fichier, z, ctl, assez, ocrMax) {
+  function lire(fichier, z, ctl, assez, ocrMax, effacerCadres, pagesMax) {
     var pdf = fichier.type === "application/pdf" || /\.pdf$/i.test(fichier.name);
-    if (pdf) return lirePdf(fichier, z, ctl, assez, ocrMax || PAGES_OCR_MAX);
+    if (pdf) return lirePdf(fichier, z, ctl, assez, ocrMax || PAGES_OCR_MAX, effacerCadres, pagesMax);
     if (/^image\//.test(fichier.type)) {
       return reconnait(fichier, z, ctl, "").then(function (lignes) {
         return { pages: [{ lignes: lignes, ocr: true }], total: 1, reste: 0, scannees: 1, scanneesNonLues: 0, suffisant: false, arretPage: 0 };
@@ -232,7 +272,9 @@ window.MiniLecteur = (function () {
   // Lit un fichier. o : { etat: fonction qui reçoit l'avancement à afficher,
   //                        assez: fonction(doc partiel) -> true quand les données cherchées
   //                               sont trouvées : les pages scannées suivantes sont sautées,
-  //                        pagesOcrMax: plafond de pages scannées reconnues, PAGES_OCR_MAX par défaut }.
+  //                        pagesOcrMax: plafond de pages scannées reconnues, PAGES_OCR_MAX par défaut,
+  //                        effacerCadres: true pour effacer les traits des cadres d'un PDF scanné avant l'OCR,
+  //                        pagesMax: plafond de pages lues, PAGES_MAX par défaut }.
   // Rend une promesse de { nom, lignes, texte, ocr, total, reste, scannees, scanneesNonLues,
   // suffisant, arretPage } ; la promesse porte arreter(), qui interrompt la lecture et garde
   // les pages déjà lues (arretPage : première page non lue).
@@ -242,7 +284,7 @@ window.MiniLecteur = (function () {
     var ctl = { arrete: false };
     ctl.signal = new Promise(function (r) { ctl.declenche = r; });
     var assez = o.assez && function (lignes) { return o.assez({ lignes: lignes, texte: lignes.join("\n") }); };
-    var p = lire(fichier, o.etat, ctl, assez, o.pagesOcrMax).then(function (lu) {
+    var p = lire(fichier, o.etat, ctl, assez, o.pagesOcrMax, o.effacerCadres, o.pagesMax).then(function (lu) {
       var lignes = [], ocr = false;
       lu.pages.forEach(function (pg) { lignes = lignes.concat(pg.lignes); ocr = ocr || pg.ocr; });
       var doc = { nom: fichier.name, lignes: lignes, texte: lignes.join("\n"), ocr: ocr, total: lu.total, reste: lu.reste,

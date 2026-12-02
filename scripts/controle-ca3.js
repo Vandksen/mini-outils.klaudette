@@ -520,5 +520,43 @@ verifie("OCR : numéro de ligne du libellé laissé au libellé (lignes 19 à 20
 verifie("OCR : n° de formulaire 3519 non lu comme un montant", syn[0].v["26"], undefined);
 verifie("OCR : montant seul en fin de ligne", syn[0].v["28"], { m: 15109400 });
 
+// --- OCR d'une déclaration scannée (cadres autour des montants, codes mal lus) ---
+var scan = C.lire(["N° 3310-CA3", "Période déclarée : Mai 2025",
+  "a Achats de prestations de services réalisés auprès d'un assujetti non établi en France (art 283-2 du code général des 71",
+  "impôts) 40",
+  "El Exportations hors UE _ 5383", "E2 Autres opérations non imposables Le —_19479]",
+  "Importations n", "11 Taux normal 20 % 406 [- 81", "08 Taux normal 20% 1211729 242346"], "scan.pdf")[0];
+verifie("OCR : A3 retrouvé par son libellé, montant coupé par le retour à la ligne rejoint", scan.v.A3, { m: 714000 });
+verifie("OCR : « El » lu E1", scan.v.E1, { m: 538300 });
+verifie("OCR : signes du cadre collés au montant ignorés (—_19479])", scan.v.E2, { m: 1947900 });
+verifie("OCR : « 11 Taux normal 20 % » sous « Importations » lu I1", scan.v.I1, { base: 40600, taxe: 8100 });
+verifie("OCR : base et taxe collées (1211729 242346)", scan.v["08"], { base: 121172900, taxe: 24234600 });
+
+// --- OCR : numéro retrouvé par le libellé et la rubrique, cas généraux ---
+var gen = C.lire(["N° 3310-CA3", "Période déclarée : 2e trimestre 2025",
+  "OPÉRATIONS TAXÉES (HT)",
+  "x Acquisitions intracommunautaires 12 500",
+  "As Sorties de régime fiscal suspensif (autres que les produits pétroliers) et sorties de régime particulier douanier uniquement 3",
+  "lorsque des livraisons ont eu lieu en cours de régime 250",
+  "OPÉRATIONS NON TAXÉES",
+  "Fl Acquisitions intracommunautaires 4 000",
+  "E4 Importations (autres que les produits pétroliers) 900",
+  "B - DÉCOMPTE DE LA TVA À PAYER", "Opérations réalisées en France Métropolitaine",
+  "O8 Taux normal 20 % 100 000 20 000", "9B Taux réduit 10% 5 000 500",
+  "Produits pétroliers", "Pl Taux normal 20 % 1 000 200",
+  "T6 Opérations réalisées en France continentale au taux de 2,10 % 2 000 42",
+  "POUR INFORMATION, MONTANTS DE TVA CONNUS DE LA DGFIP",
+  "Opérations taxées Importations (autres que les produits pétroliers) Ligne A4 : 2 126",
+  "Taux normal 20 % Ligne I1 : 2 126", "page 2 sur 2"], "general.pdf")[0];
+verifie("OCR : période « 2e trimestre 2025 »", C.libellePeriode(gen.periode), "2e trimestre 2025");
+verifie("OCR : B2 (acquisitions, opérations taxées) sans numéro lisible", gen.v.B2, { m: 1250000 });
+verifie("OCR : A5 coupé par le retour à la ligne du libellé (3 / 250 = 3 250)", gen.v.A5, { m: 325000 });
+verifie("OCR : F1 (acquisitions, opérations non taxées)", gen.v.F1, { m: 400000 });
+verifie("OCR : E4 gardé (même libellé que A4, autre rubrique)", gen.v.E4, { m: 90000 });
+verifie("OCR : « O8 » lu 08", gen.v["08"], { base: 10000000, taxe: 2000000 });
+verifie("OCR : « Pl » sous « Produits pétroliers » lu P1", gen.v.P1, { base: 100000, taxe: 20000 });
+verifie("OCR : T6 par son libellé et son taux", gen.v.T6, { base: 200000, taxe: 4200 });
+verifie("Cadre « Pour information » de la DGFIP ignoré", [gen.v.A4, gen.v.I1, gen.ignorees.length], [undefined, undefined, 0]);
+
 console.log(echecs ? "\n" + echecs + " échec(s)" : "\nTous les contrôles passent.");
 process.exit(echecs ? 1 : 0);

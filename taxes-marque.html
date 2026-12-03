@@ -258,6 +258,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 <script src="nice-liste.js"></script>
 <script src="marques-moteur.js"></script>
 <script src="pdf.js"></script>
+<script src="pdf-tarifs-inpi.js"></script>
 <script>
 (function () {
   "use strict";
@@ -640,6 +641,12 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
       var b = T.BAREMES[o];
       return b.nom + " : " + b.source + ", vérifié le " + M.dateFr(M.lireDate(b.verifieLe)) + (b.confirme ? "." : " (à confirmer).");
     }).join("\n") + "\nClassification de Nice " + NICE.edition + ".");
+    // Tableau des tarifs des prestations de l'INPI, joint en dernières pages (pdf-tarifs-inpi.js).
+    var tarifs = window.MiniPdfAnnexes && window.MiniPdfAnnexes.tarifsInpi;
+    if (tarifs) {
+      f.texte("Le tableau des tarifs des prestations de l'INPI est joint en annexe, en dernières pages.");
+      tarifs.forEach(function (page) { f.annexe(page.titre, page); });
+    }
     return f;
   }
   $("pdf").addEventListener("click", function () {

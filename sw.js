@@ -21,7 +21,7 @@
    fichier du site demandé.
 
    Quand un outil est ajouté, ajouter sa page à FICHIERS et augmenter VERSION. */
-const VERSION = "mini-outils-v148";
+const VERSION = "mini-outils-v149";
 const FICHIERS = [
   "./",
   "index.html",
@@ -81,6 +81,7 @@ const FICHIERS = [
   "pdf.js",
   "pdf-bofip.js",
   "pdf-bofip-tvs.js",
+  "pdf-tarifs-inpi.js",
   "remuneration-moteur.js",
   "lecteur.js",
   "manifest.webmanifest",

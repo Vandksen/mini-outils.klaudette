@@ -83,7 +83,7 @@ tr.combinaison.retenue button { background: var(--blue); border-color: var(--blu
 
         <section class="panel">
           <p class="eyebrow">02 — Contenu du compte</p>
-          <p class="aide-bloc">Dans ACDCompta, ouvrez le détail du compte en mode grand livre, copiez son contenu avec Ctrl+C puis collez-le ici avec Ctrl+V (la ligne de titres peut être copiée ou non). Depuis Excel : colonnes date, journal, pièce, libellé, débit, crédit.</p>
+          <p class="aide-bloc">Dans ACDCompta ou Sage Génération Experts, ouvrez le détail du compte en mode grand livre, copiez son contenu avec Ctrl+C puis collez-le ici avec Ctrl+V (la ligne de titres peut être copiée ou non). Depuis Excel : colonnes date, journal, pièce, libellé, débit, crédit.</p>
           <textarea id="source" class="saisie" spellcheck="false" wrap="off" aria-label="Contenu du compte à coller"></textarea>
         </section>
       </div>
@@ -299,7 +299,7 @@ tr.combinaison.retenue button { background: var(--blue); border-color: var(--blu
 
     var blocage = "";
     if (!lues) blocage = "Collez le contenu du compte dans le cadre « Contenu du compte ».";
-    else if (!lignes.length) blocage = lettrees ? "Toutes les lignes lues sont déjà lettrées." : "Aucune ligne reconnue. Il faut des colonnes séparées par des tabulations (copie depuis ACDCompta ou Excel), avec une date jj/mm/aaaa et un montant au débit ou au crédit.";
+    else if (!lignes.length) blocage = lettrees ? "Toutes les lignes lues sont déjà lettrées." : "Aucune ligne reconnue. Il faut des colonnes séparées par des tabulations (copie depuis ACDCompta, Sage Génération Experts ou Excel), avec une date jj/mm/aaaa et un montant au débit ou au crédit.";
     else if ($("cible").value.trim() === "") blocage = "Saisissez le montant du règlement à retrouver.";
     else if (!cibleValide) blocage = "Le montant du règlement doit être un nombre positif, par exemple 4318,22.";
     else if (!tolValide || !maxValide) blocage = "Corrigez l'écart toléré ou le nombre de lignes par combinaison (entre 1 et 12).";

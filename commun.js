@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.62.0";
+  var VERSION = "1.62.1";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -1659,7 +1659,13 @@ window.MiniOutils = (function () {
     var outil = OUTILS.concat(ANALYSE, DASHBOARD, HORS_MENU).filter(function (o) { return o.fichier === page; })[0];
     var main = document.querySelector("main");
     if (!outil || !main) return;
-    if (outil.mobile) { document.body.classList.add("outil-mobile"); return; }
+    if (outil.mobile) {
+      document.body.classList.add("outil-mobile");
+      Array.prototype.forEach.call(document.querySelectorAll(".site-footer span"), function (s) {
+        if (/^Colonnes copiées/.test(s.textContent.trim())) s.classList.add("colonnes-copiees");
+      });
+      return;
+    }
     document.body.classList.add("page-outil");
     var intro = main.querySelectorAll(".conteneur > .lead"), apres = intro[intro.length - 1] || main.querySelector(".conteneur > h1");
     if (!apres) return;

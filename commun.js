@@ -1,4 +1,4 @@
-/* Mini-outils — fonctions communes : montants, dates, tableau d'écritures, copie pour ACDCompta.
+/* Mini-outils — fonctions communes : montants, dates, tableau d'écritures, copie pour ACDCompta ou Sage Génération Experts.
    Chaque page attend les éléments d'id : lignes, vide, copier, etat, alertes ; et, si elle
    affiche le bloc de contrôle, totDebit, totCredit, equilibre, nbLignes. */
 window.MiniOutils = (function () {
@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.60.1";
+  var VERSION = "1.61.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -605,14 +605,86 @@ window.MiniOutils = (function () {
     });
   }
 
-  // Colonnes séparées par des tabulations : date, pièce, compte, libellé, débit, crédit.
+  // ---------- Logiciel de destination ----------
+  // Colonnes séparées par des tabulations, comme une copie depuis un tableur.
+  // ACDCompta : 6 colonnes (date, pièce, compte, libellé, débit, crédit) ; le journal est choisi au collage.
+  // Sage Génération Experts (anciennement Sage Coala), Utilitaires > « Coller les lignes du presse-papier » :
+  // 8 colonnes (date, journal, compte, pièce, libellé, débit, crédit, devise « E ») ; le journal est
+  // donc porté par chaque ligne, et le numéro de pièce ne doit pas contenir de caractère spécial.
+  // Le choix est gardé sur le poste (localStorage) et vaut pour tous les outils et pour la pile.
+  var LOGICIELS = {
+    acd: { nom: "ACDCompta", court: "ACDCompta" },
+    sage: { nom: "Sage Génération Experts", court: "Sage GE" }
+  };
+  var CLE_LOGICIEL = "mini-outils-logiciel", CLE_JOURNAL = "mini-outils-journaux";
+  function logiciel() {
+    try { var l = localStorage.getItem(CLE_LOGICIEL); return LOGICIELS[l] ? l : "acd"; } catch (e) { return "acd"; }
+  }
+  function pageCourante() { return location.pathname.split("/").pop() || "index.html"; }
+  // Code journal Sage, retenu par outil : « OD » par défaut, ou celui que la page propose
+  // (attribut data-journal du bouton de copie, « BQ » pour l'import de relevé).
+  function codeJournal(txt) { return String(txt || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 3); }
+  function journauxRetenus() { try { return JSON.parse(localStorage.getItem(CLE_JOURNAL)) || {}; } catch (e) { return {}; } }
+  function journal() {
+    var b = $("copier"), retenu = journauxRetenus()[pageCourante()];
+    return codeJournal(retenu) || codeJournal(b && b.getAttribute("data-journal")) || "OD";
+  }
+  function libelleCopie() { return "Copier pour " + LOGICIELS[logiciel()].court; }
+  // Met à jour tout ce qui dépend du logiciel choisi : boutons de copie, sélecteurs, champ du journal.
+  function majLogiciel() {
+    var l = logiciel();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-copie-ecritures]"), function (b) { b.textContent = libelleCopie(); });
+    Array.prototype.forEach.call(document.querySelectorAll(".choix-logiciel"), function (z) {
+      Array.prototype.forEach.call(z.querySelectorAll("[data-logiciel]"), function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-logiciel") === l));
+      });
+      z.querySelector(".journal-sage").hidden = l !== "sage";
+    });
+  }
+  // Choix placé à gauche du bouton de copie d'un outil d'écritures : deux boutons accolés
+  // (style « segments ») et, pour Sage, le code journal.
+  function choixLogiciel() {
+    var zone = document.createElement("span");
+    zone.className = "choix-logiciel";
+    zone.innerHTML =
+      '<div class="segments" role="group" aria-label="Logiciel comptable de destination">' +
+      Object.keys(LOGICIELS).map(function (k) {
+        return '<button type="button" data-logiciel="' + k + '" title="Copier au format ' + LOGICIELS[k].nom + '">' + LOGICIELS[k].court + '</button>';
+      }).join("") +
+      '</div>' +
+      '<label class="journal-sage" title="Code du journal Sage dans lequel les écritures seront importées">Journal ' +
+      '<input type="text" maxlength="3" autocomplete="off" spellcheck="false"></label>';
+    var champ = zone.querySelector("input");
+    champ.value = journal();
+    Array.prototype.forEach.call(zone.querySelectorAll("[data-logiciel]"), function (b) {
+      b.addEventListener("click", function () {
+        try { localStorage.setItem(CLE_LOGICIEL, b.getAttribute("data-logiciel")); } catch (e) {}
+        $("etat").textContent = "";
+        majLogiciel();
+      });
+    });
+    champ.addEventListener("input", function () {
+      var propre = codeJournal(champ.value);
+      if (champ.value !== propre) champ.value = propre;
+      var j = journauxRetenus();
+      if (propre) j[pageCourante()] = propre; else delete j[pageCourante()];
+      try { localStorage.setItem(CLE_JOURNAL, JSON.stringify(j)); } catch (e) {}
+    });
+    champ.addEventListener("blur", function () { if (!champ.value) champ.value = journal(); });
+    return zone;
+  }
+  // Un changement fait dans un autre onglet est repris ici.
+  window.addEventListener("storage", function (e) { if (e.key === CLE_LOGICIEL) majLogiciel(); });
+
   function texteACopier() { return texteLignes(ecritures); }
   function texteLignes(liste) {
+    var sage = logiciel() === "sage", j = journal();
     return liste.map(function (e) {
-      return [e.date, e.piece, e.compte, e.libelle,
-              e.debit === null ? "" : brut(e.debit), e.credit === null ? "" : brut(e.credit)]
-        .map(function (c) { return String(c).replace(/[\t\r\n]+/g, " "); })
-        .join("\t");
+      var debit = e.debit === null ? "" : brut(e.debit), credit = e.credit === null ? "" : brut(e.credit);
+      var cols = sage
+        ? [e.date, e.journal || j, e.compte, String(e.piece || "").replace(/[^0-9A-Za-z]/g, ""), e.libelle, debit, credit, "E"]
+        : [e.date, e.piece, e.compte, e.libelle, debit, credit];
+      return cols.map(function (c) { return String(c).replace(/[\t\r\n]+/g, " "); }).join("\t");
     }).join("\r\n");
   }
 
@@ -719,6 +791,10 @@ window.MiniOutils = (function () {
       $(id).addEventListener("change", calcule);
     });
     $("copier").addEventListener("click", copie);
+    $("copier").setAttribute("data-copie-ecritures", "");
+    // Choix du logiciel de destination (et du journal pour Sage), juste avant le bouton de copie.
+    var choix = choixLogiciel();
+    $("copier").parentNode.insertBefore(choix, $("copier"));
     // « Empiler les écritures », à gauche du bouton de copie : met les écritures de côté
     // pour les copier plus tard avec celles d'autres outils, en un seul collage.
     var empiler = document.createElement("button");
@@ -727,8 +803,9 @@ window.MiniOutils = (function () {
     empiler.type = "button";
     empiler.title = "Garder ces écritures de côté pour les copier avec celles d'autres outils";
     empiler.innerHTML = ICONE_PILE + "Empiler les écritures";
-    $("copier").parentNode.insertBefore(empiler, $("copier"));
+    $("copier").parentNode.insertBefore(empiler, choix);
     empiler.addEventListener("click", empile);
+    majLogiciel();
     calcule();
   }
 
@@ -736,7 +813,8 @@ window.MiniOutils = (function () {
   // Les écritures empilées depuis les outils sont gardées le temps de la navigation, dans
   // l'onglet (sessionStorage) : { lots: [{ nom: outil d'origine, lignes: [écritures] }] }.
   // Le bloc du menu les regroupe,
-  // les copie en un seul collage pour ACDCompta, ou les vide.
+  // les copie en un seul collage pour le logiciel choisi, ou les vide. Chaque ligne garde le
+  // journal Sage de l'outil d'où elle vient.
   var CLE_PILE = "mini-outils-pile";
   function litPile() {
     try {
@@ -756,12 +834,12 @@ window.MiniOutils = (function () {
   function empile() {
     if (!ecritures.length) return;
     var p = litPile();
-    var page = location.pathname.split("/").pop();
+    var page = pageCourante(), j = journal();
     var outil = PRODUCTION.concat(REVISION, TAXES, ANALYSE, DASHBOARD).filter(function (o) { return o.fichier === page; })[0];
     p.lots.push({
       nom: outil ? outil.nom : document.title.split(" — ")[0],
       lignes: ecritures.map(function (e) {
-        return { date: e.date, piece: e.piece, compte: e.compte, libelle: e.libelle, debit: e.debit, credit: e.credit };
+        return { date: e.date, journal: j, piece: e.piece, compte: e.compte, libelle: e.libelle, debit: e.debit, credit: e.credit };
       })
     });
     if (!ecritPile(p)) { $("etat").textContent = "Empilage impossible dans ce navigateur"; return; }
@@ -788,7 +866,7 @@ window.MiniOutils = (function () {
       '<button type="button" class="pile-vider" title="Vider les écritures empilées" aria-label="Vider les écritures empilées">' + ICONE_BALAI + '</button></div>' +
       '<ul class="pile-lots"></ul><p class="pile-total"></p>' +
       '<button type="button" class="pile-voir">Voir les écritures</button>' +
-      '<button type="button" class="pile-copier">Copier pour ACDCompta</button>' +
+      '<button type="button" class="pile-copier" data-copie-ecritures>' + libelleCopie() + '</button>' +
       '<span class="pile-etat" role="status"></span>';
     var ul = bloc.querySelector(".pile-lots");
     p.lots.forEach(function (l) {
@@ -806,7 +884,7 @@ window.MiniOutils = (function () {
     bloc.querySelector(".pile-voir").addEventListener("click", listePile);
     bloc.querySelector(".pile-vider").addEventListener("click", function () {
       confirmer("Vider les écritures empilées ?",
-        "Les " + lignes.length + " lignes empilées seront retirées de la pile. Celles déjà collées dans ACDCompta ne sont pas touchées.",
+        "Les " + lignes.length + " lignes empilées seront retirées de la pile. Celles déjà collées dans votre logiciel comptable ne sont pas touchées.",
         "Vider la pile", function () {
           ecritPile({ lots: [] });
           majPile(false);
@@ -869,7 +947,7 @@ window.MiniOutils = (function () {
       dialogue.innerHTML =
         '<div class="barre"><p class="eyebrow" id="pile-titre">' + ICONE_PILE + 'Écritures empilées</p>' +
         '<div class="actions"><span class="etat" id="pile-etat-liste" role="status"></span>' +
-        '<button class="btn" type="button" id="pile-copier-liste">Copier pour ACDCompta</button>' +
+        '<button class="btn" type="button" id="pile-copier-liste" data-copie-ecritures>' + libelleCopie() + '</button>' +
         '<button class="pile-fermer" type="button" aria-label="Fermer" title="Fermer">' + ICONE_EFFACER + '</button></div></div>' +
         '<div class="cadre-table"><table><thead><tr><th>N°</th><th>Date</th><th>Pièce</th><th>Compte</th><th>Libellé</th>' +
         '<th class="droite">Débit</th><th class="droite">Crédit</th></tr></thead><tbody id="pile-lignes"></tbody>' +

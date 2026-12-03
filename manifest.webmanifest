@@ -1,7 +1,7 @@
 {
   "name": "Mini-outils",
   "short_name": "Mini-outils",
-  "description": "Générateurs d'écritures et calculs de révision pour ACDCompta : abonnements, rémunération de gérance, extournes, import de relevé, FNP, outils 2035.",
+  "description": "Générateurs d'écritures et calculs de révision pour ACDCompta et Sage Génération Experts : abonnements, rémunération de gérance, extournes, import de relevé, FNP, outils 2035.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "./fnp.html",

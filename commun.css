@@ -499,20 +499,21 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 .champ input.erreur:focus-visible { outline-color: var(--rouge); }
 .champ .msg-erreur { grid-column: 1 / -1; margin-top: -8px; font-size: 13px; line-height: 1.35; color: var(--rouge); text-align: right; }
 .champ input[type="checkbox"] { width: 20px; height: 20px; margin: 9px 0; accent-color: var(--blue); justify-self: start; }
-/* Interrupteur : une case à cocher (classe « bascule ») dessinée comme un bouton à glissière.
+/* Interrupteur : une case à cocher (classe « bascule ») dessinée comme un bouton à glissière,
+   dans un champ comme ailleurs (paramètres d'une société de Valorisation et transmission).
    Elle reste une vraie case : clavier, clic sur le libellé et « Réinitialiser » fonctionnent pareil. */
-.champ input[type="checkbox"].bascule {
+.champ input[type="checkbox"].bascule, input[type="checkbox"].bascule {
   -webkit-appearance: none; appearance: none; position: relative; width: 46px; height: 26px; margin: 6px 0; padding: 0;
   border-radius: 9999px; background: var(--chip); border: 1px solid var(--line); cursor: pointer;
   transition: background .18s ease, border-color .18s ease;
 }
-.champ input[type="checkbox"].bascule::before {
+.champ input[type="checkbox"].bascule::before, input[type="checkbox"].bascule::before {
   content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%;
   background: var(--paper); box-shadow: 0 1px 3px rgba(27, 36, 80, .28); transition: transform .18s ease;
 }
-.champ input[type="checkbox"].bascule:checked { background: var(--blue); border-color: var(--blue); }
-.champ input[type="checkbox"].bascule:checked::before { transform: translateX(20px); background: var(--on-blue); }
-.champ input[type="checkbox"].bascule:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.champ input[type="checkbox"].bascule:checked, input[type="checkbox"].bascule:checked { background: var(--blue); border-color: var(--blue); }
+.champ input[type="checkbox"].bascule:checked::before, input[type="checkbox"].bascule:checked::before { transform: translateX(20px); background: var(--on-blue); }
+.champ input[type="checkbox"].bascule:focus-visible, input[type="checkbox"].bascule:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 /* Sélecteur à segments : deux choix nommés (ou plus) côte à côte, le choix actif en bleu.
    Construit par commun.js à partir d'une liste déroulante de classe « segments ». */
 .champ.pleine { grid-template-columns: minmax(0, 1fr); gap: 6px; }

@@ -302,11 +302,21 @@
     r.ain = r.aib + S("28", "29");
     r.treso = S("50", "51", "52", "53", "54");
     var ac = S("3"), dettes = -S("16", "17"), soldes45 = [], tresoActif = 0;
+    // Détail du passif : emprunts (16, 17), comptes courants créditeurs (45, un par compte),
+    // fournisseurs (40), dettes fiscales et sociales (42 à 44), concours bancaires (5), autres.
+    var passif = { emprunts: -S("16", "17"), comptesCourants: [], fournisseurs: 0, fiscalesSociales: 0, banques: 0, autres: 0 };
     comptes.forEach(function (l) {
       var v = l[cle], k = l.compte;
       if (!nombre(v) || v === 0) return;
       if ((k[0] === "4" && k.indexOf("49") !== 0) || (k[0] === "5" && k.indexOf("59") !== 0)) {
         if (v > 0) ac += v; else dettes -= v;
+        if (v < 0) {
+          if (k.indexOf("45") === 0) passif.comptesCourants.push({ compte: k, intitule: l.intitule, montant: -v });
+          else if (k.indexOf("40") === 0) passif.fournisseurs -= v;
+          else if (/^4[234]/.test(k)) passif.fiscalesSociales -= v;
+          else if (k[0] === "5") passif.banques -= v;
+          else passif.autres -= v;
+        }
         if (k[0] === "5" && v > 0) tresoActif += v;
         if (k.indexOf("45") === 0 && v > 0) soldes45.push({ compte: k, intitule: l.intitule, montant: v });
       }
@@ -319,6 +329,7 @@
     r.participations = S("26") + S("296");
     r.autresImmo = r.ain - r.participations;
     r.comptesCourants = soldes45;
+    r.passif = passif;
     return r;
   }
 

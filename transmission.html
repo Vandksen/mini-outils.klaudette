@@ -92,8 +92,24 @@ table.saisie-table tr.titre-groupe td { padding-top: 10px; font-family: var(--mo
 .entete-societe .boutons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 760px) { .entete-societe { grid-template-columns: auto minmax(0, 1fr); } .entete-societe > div:not(.icone-societe) { grid-column: 1 / -1; } .entete-societe > div:nth-child(2) { grid-column: 2; } .entete-societe .boutons { justify-content: flex-start; } }
 .parametres { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 14px; margin: 14px 0 4px; }
-.parametres .case { display: flex; align-items: center; gap: 8px; font-size: 13px; padding-top: 18px; }
-.parametres .case input { width: 18px; height: 18px; flex: none; accent-color: var(--blue); }
+.parametres .case-bascule input.bascule { display: block; margin: 3px 0 0; }
+/* Encart de la décote retenue : quand l'appliquer, fondement, taux de référence, attention. */
+.encart-decote { margin: 16px 0 4px; padding: 16px 20px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); font-size: 13.5px; line-height: 1.5; }
+.encart-decote .eyebrow-encart { margin: 0 0 10px; font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--blue); }
+.encart-decote .champs-decote { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px 14px; max-width: 640px; align-items: end; }
+.encart-decote .champs-decote label { display: block; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); margin-bottom: 4px; }
+.encart-decote .champs-decote input { width: 100%; height: 32px; padding: 0 8px; font-family: var(--mono); font-size: 12.5px; color: var(--ink); background: var(--cream); border: 1px solid var(--line); border-radius: 6px; }
+.encart-decote .champs-decote input.droite { text-align: right; }
+.encart-decote .champs-decote input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.encart-decote .explication-decote { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.encart-decote .titre-encart { margin: 0 0 8px; font-weight: 600; color: var(--blue); }
+.encart-decote dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+.encart-decote dt { font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); padding-top: 3px; }
+.encart-decote dd { margin: 0; color: var(--ink); }
+.encart-decote dd ul { margin: 0; padding-left: 16px; }
+.encart-decote dd li + li { margin-top: 3px; }
+.encart-decote .source-encart { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+@media (max-width: 760px) { .encart-decote dl, .encart-decote .champs-decote { grid-template-columns: minmax(0, 1fr); } }
 .sous-titre { margin: 18px 0 6px; font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--blue); }
 /* Méthodes côte à côte : une carte par méthode, la méthode retenue en bleu. */
 .methodes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
@@ -108,6 +124,17 @@ table.saisie-table tr.titre-groupe td { padding-top: 10px; font-family: var(--mo
 .valeur-retenue { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; padding: 10px 14px; border-radius: 8px; background: rgba(17, 54, 219, .08); font-size: 14px; }
 .valeur-retenue strong { font-family: var(--mono); color: var(--blue); }
 .ajouts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+/* Actif et passif de la holding : mêmes colonnes dans les deux tableaux. */
+table.bilan-holding { table-layout: fixed; width: 100%; }
+table.bilan-holding col.col-libelle { width: auto; }
+table.bilan-holding col.col-montant { width: 34%; }
+table.bilan-holding col.col-action { width: 110px; }
+table.bilan-holding th.droite { text-align: right; padding-right: 16px; }
+/* Marge à gauche : le contour du champ actif n'est plus rogné par le cadre du tableau. */
+table.bilan-holding th:first-child, table.bilan-holding td:first-child { padding-left: 6px; }
+table.bilan-holding td.droite { text-align: right; padding-right: 16px; }
+table.saisie-table tr.total-passif td { padding-top: 10px; font-weight: 700; color: var(--blue); border-top: 1px solid var(--line); }
+table.saisie-table tr.total-passif td.droite { font-family: var(--mono); text-align: right; padding-right: 16px; }
 /* Tableaux de résultats. */
 table.resultats td { border-bottom: 1px solid var(--line); white-space: normal; }
 table.resultats td.lib { font-family: var(--sans); font-size: 14.5px; }
@@ -217,23 +244,41 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
           <p class="eyebrow">03 — Valorisation de la holding</p>
           <div class="actions"><button class="btn ghost" type="button" id="importHolding">Importer les comptes de la holding</button></div>
         </div>
-        <p class="aide-bloc">Les participations viennent du cadre 02 (valeur retenue × détention). Ajoutez les autres actifs de la holding ligne par ligne : comptes courants, créances, trésorerie, immobilisations hors participations.</p>
+        <p class="aide-bloc">Les participations viennent du cadre 02 (valeur retenue × détention). Ajoutez les autres actifs de la holding ligne par ligne : comptes courants, créances, trésorerie, immobilisations hors participations. Détaillez de même le passif : emprunts, comptes courants d'associés créditeurs, dettes fournisseurs, fiscales et sociales.</p>
         <div class="cadre-table">
-          <table class="saisie-table">
+          <table class="saisie-table bilan-holding">
+            <colgroup><col class="col-libelle"><col class="col-montant"><col class="col-action"></colgroup>
             <thead><tr><th>Actif</th><th class="droite">Montant</th><th></th></tr></thead>
             <tbody id="actifsHolding"></tbody>
+            <tfoot><tr class="total-passif"><td class="lib">Total des actifs</td><td class="droite" id="totalActif"></td><td></td></tr></tfoot>
           </table>
         </div>
         <div class="ajouts"><button class="btn ghost" type="button" id="ajoutActif">+ Autre actif</button></div>
-        <div class="deux-colonnes" style="margin-top:14px">
-          <div class="champ">
-            <label for="dettesHolding">Dettes de la holding</label>
-            <input id="dettesHolding" class="droite" type="text" inputmode="decimal" value="45000">
+        <div class="cadre-table" style="margin-top:18px">
+          <table class="saisie-table bilan-holding">
+            <colgroup><col class="col-libelle"><col class="col-montant"><col class="col-action"></colgroup>
+            <thead><tr><th>Passif</th><th class="droite">Montant</th><th></th></tr></thead>
+            <tbody id="passifsHolding"></tbody>
+            <tfoot><tr class="total-passif"><td class="lib">Total des dettes</td><td class="droite" id="totalPassif"></td><td></td></tr></tfoot>
+          </table>
+        </div>
+        <div class="ajouts"><button class="btn ghost" type="button" id="ajoutPassif">+ Autre passif</button></div>
+        <!-- Dettes d'un dossier enregistré avant le détail du passif : remises ici à l'ouverture, elles
+             deviennent une ligne « Dettes » (normalise). Le calcul ne lit ni n'écrit ce champ. -->
+        <input id="dettesHolding" type="hidden" value="">
+        <div class="encart-decote">
+          <p class="eyebrow-encart">Décote sur les titres de la holding</p>
+          <div class="deux-colonnes">
+            <div class="champ">
+              <label for="typeDecoteHolding">Type de décote<span class="aide">Propose un taux, modifiable</span></label>
+              <select id="typeDecoteHolding"></select>
+            </div>
+            <div class="champ">
+              <label for="decoteHolding">Décote (%)<span class="aide">Sur les titres de la holding</span></label>
+              <input id="decoteHolding" class="droite" type="text" inputmode="decimal" value="15">
+            </div>
           </div>
-          <div class="champ">
-            <label for="decoteHolding">Décote de non-liquidité<span class="aide">En %, sur les titres de la holding</span></label>
-            <input id="decoteHolding" class="droite" type="text" inputmode="decimal" value="15">
-          </div>
+          <div class="explication-decote" id="encartDecoteHolding"></div>
         </div>
         <div class="cadre-table" style="margin-top:12px">
           <table class="resultats"><tbody id="tHolding"></tbody></table>
@@ -306,6 +351,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
           <p class="eyebrow">06 — Points d'attention et synthèse</p>
           <div class="actions">
             <span class="etat" id="etat" role="status"></span>
+            <button class="btn ghost" id="pdf" type="button">Télécharger le dossier PDF</button>
             <button class="btn" id="copier" type="button">Copier la synthèse</button>
           </div>
         </div>
@@ -358,6 +404,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
 <script src="compte.js"></script>
 <script src="lecteur.js"></script>
 <script src="transmission-moteur.js"></script>
+<script src="pdf.js"></script>
 <script>
 (function () {
   "use strict";
@@ -470,10 +517,135 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     var o = ouvertures.get(s) || {};
     o[g] = ouvert; ouvertures.set(s, o);
   }
+  // Types de décote, d'après le guide de la DGFiP « L'évaluation des entreprises et des titres de
+  // sociétés » (partie 4, primes et décotes). Choisir un type propose son taux, qui reste modifiable ;
+  // taux null : le taux saisi est gardé. pour : "societe", "holding" ou les deux.
+  // Le guide rappelle qu'une décote n'est jamais mécanique, qu'elle s'apprécie globalement quand
+  // plusieurs motifs se cumulent, et qu'un même risque ne doit pas être compté deux fois.
+  // Chaque type : quand l'appliquer, son fondement (droit, jurisprudence, guide), le taux de
+  // référence et les points d'attention, affichés dans l'encart sous le taux.
+  var DECOTES = {
+    aucune: { nom: "Aucune décote", taux: 0, pour: ["societe", "holding"],
+      quand: "La valeur vient d'une combinaison de méthodes qui donne déjà la valeur vénale des titres.",
+      fondement: ["Valeur vénale : le prix qui résulterait du jeu normal de l'offre et de la demande à la date de la donation (Cass. com., 19 décembre 1989, n° 88-13519, Condemine ; CE, 20 juin 2012, n° 343033, Mallart).",
+                  "Un abattement ne se justifie pas quand la combinaison des méthodes aboutit à la valeur réelle de la société (guide DGFiP, partie 4-II)."],
+      reference: "0 %." },
+    holding: { nom: "Décote de holding (globale)", taux: 15, pour: ["holding"],
+      quand: "Holding : un seul taux couvre l'illiquidité de ses actifs, le coût de la structure, sa complexité, l'endettement, la fiscalité latente et la minorité du paquet transmis.",
+      fondement: ["Décote globale, qui exclut toute autre décote (guide DGFiP, partie 4-VI).",
+                  "Moindre ou nulle quand la valeur combine une approche par la rentabilité (Cass. com., 3 février 2015, n° 13-25.306).",
+                  "Limitée quand l'actif est surtout une filiale unique (CE, 20 juin 2012, n° 343033, Mallart)."],
+      reference: "Aucun taux fixé par les textes ; 15 % proposé, à justifier.",
+      attention: "Ne pas la faire porter sur la trésorerie. Dans une cascade de holdings, ne pas l'appliquer mécaniquement à chaque niveau." },
+    filialeUnique: { nom: "Holding à filiale unique", taux: 5, pour: ["holding"],
+      quand: "Holding dont l'actif est principalement sa participation dans une seule filiale.",
+      fondement: ["La décote de holding est alors limitée (CE, 20 juin 2012, n° 343033, Mallart ; guide DGFiP, partie 4-VI)."],
+      reference: "Aucun taux fixé ; 5 % proposé, à justifier.",
+      attention: "Si la filiale est déjà décotée, ne pas décoter une seconde fois au niveau de la holding." },
+    illiquidite: { nom: "Illiquidité", taux: 15, pour: ["societe", "holding"],
+      quand: "Titres non cotés, qui ne peuvent être cédés vite et sans perte. Surtout quand la valeur vient de la seule approche patrimoniale (actif net réévalué) ou de multiples boursiers.",
+      fondement: ["Abattement justifié dans ces deux cas, pas quand la combinaison des méthodes donne la valeur réelle (guide DGFiP, partie 4-II).",
+                  "SCI de gestion sans revenus, évaluée à sa seule valeur mathématique : abattement pour non-liquidité de 10 % « à titre indicatif » (guide DGFiP, fiche 4 ; Cass. com., 1er février 1982, n° 79-17155, Montrichard)."],
+      reference: "20 % dans les exemples du guide fondés sur des multiples boursiers ; 10 % indicatif pour une SCI ; 15 % proposé.",
+      attention: "Moindre si la société détient beaucoup de liquidités. Recoupe la taille et l'incessibilité." },
+    minorite: { nom: "Minorité", taux: 10, pour: ["societe", "holding"],
+      quand: "Paquet de titres qui ne donne pas le pouvoir de décision.",
+      fondement: ["En principe, l'administration préfère pondérer les méthodes selon que le paquet donne ou non le pouvoir de décision (guide DGFiP, partie 4-I).",
+                  "Pas de décote quand la méthode intègre déjà la minorité : valeur de rendement, multiples boursiers, DCF (même partie)."],
+      reference: "Aucun taux fixé ; 10 % proposé, à justifier.",
+      attention: "Ne pas cumuler avec l'illiquidité : la difficulté à céder un paquet minoritaire tient surtout à son illiquidité." },
+    agrement: { nom: "Clause d'agrément ou d'incessibilité", taux: 10, pour: ["societe", "holding"],
+      quand: "Statuts qui restreignent la libre cession des titres (agrément, préemption, incessibilité). Touche surtout un minoritaire.",
+      fondement: ["Décote de 10 %, appréciée en tenant compte des avantages comme des inconvénients de la clause (Cass., 1er avril 1997, n° 872 D, Marion).",
+                  "En cas de refus d'agrément, la société doit acquérir ou faire acquérir les titres : la clause ne fait que différer la cession (C. com., art. L. 223-14 pour la SARL, art. L. 228-24 pour les sociétés par actions ; guide DGFiP, partie 4-IV)."],
+      reference: "10 % (Cass., 1er avril 1997).",
+      attention: "Sans effet sur la valeur : la clause d'inaliénabilité de l'acte de donation, les engagements de conservation du pacte Dutreil, un pacte d'actionnaires qui comporte aussi des avantages." },
+    hommeCle: { nom: "Homme-clé", taux: 10, pour: ["societe"],
+      quand: "Forte dépendance de l'entreprise à son dirigeant ou à quelques personnes clés : leur départ ferait perdre du chiffre d'affaires ou de la rentabilité.",
+      fondement: ["Décote reconnue par la jurisprudence : 10 % retenus (CAA Bordeaux, 22 novembre 2016, n° 14BX03320 ; guide DGFiP, partie 4-V)."],
+      reference: "10 % (CAA Bordeaux, 2016).",
+      attention: "Moindre si la succession est préparée ou si une assurance homme-clé est souscrite. Déjà couverte si une prime de taille est prise dans le taux d'actualisation." },
+    taille: { nom: "Taille", taux: 10, pour: ["societe"],
+      quand: "Petite société : moindre diversification, accès plus difficile au crédit, dépendance au dirigeant.",
+      fondement: ["Ne saurait être mécanique ni résulter du seul usage de place ; doit être justifiée économiquement (guide DGFiP, partie 4-III)."],
+      reference: "Aucun taux fixé ; 10 % proposé, à justifier.",
+      attention: "Recoupe l'illiquidité et l'homme-clé : à ne retenir que si ces risques ne sont pas déjà comptés." },
+    fiscalite: { nom: "Fiscalité latente", taux: null, pour: ["societe"],
+      quand: "Bien réévalué dans l'actif net qui n'est pas nécessaire à l'exploitation et pourrait être cédé.",
+      fondement: ["On peut alors déduire les frais et l'impôt latent sur la plus-value ; jamais pour un bien nécessaire à l'exploitation (guide DGFiP, parties 3-F et 4-VII)."],
+      reference: "Pas de taux : impôt latent à calculer sur la plus-value du bien, puis à saisir en pourcentage.",
+      attention: "Ne vaut que pour les biens hors exploitation." },
+    autre: { nom: "Autre (taux libre)", taux: null, pour: ["societe", "holding"],
+      quand: "Motif propre au dossier, ou décote globale qui réunit plusieurs motifs.",
+      fondement: ["Quand plusieurs motifs se cumulent, la décote s'apprécie globalement ; chaque décote doit être expliquée et justifiée (guide DGFiP, partie 4)."],
+      reference: "Taux libre, à justifier dans le dossier.",
+      attention: "Ne pas compter deux fois le même risque." }
+  };
+  // Remplit l'encart d'une décote : titre (type et taux), puis les rubriques.
+  function encartDecote(zone, cle, taux) {
+    var d = DECOTES[cle] || DECOTES.autre;
+    zone.textContent = "";
+    zone.appendChild(el("p", "titre-encart", d.nom + (taux ? " — " + taux + " %" : "")));
+    var dl = el("dl");
+    var rubrique = function (titre, contenu) {
+      if (!contenu || !contenu.length) return;
+      dl.appendChild(el("dt", "", titre));
+      var dd = el("dd");
+      if (Array.isArray(contenu)) {
+        var ul = el("ul");
+        contenu.forEach(function (t) { ul.appendChild(el("li", "", t)); });
+        dd.appendChild(ul);
+      } else dd.textContent = contenu;
+      dl.appendChild(dd);
+    };
+    rubrique("Quand l'appliquer", d.quand);
+    rubrique("Fondement", d.fondement);
+    rubrique("Taux de référence", d.reference);
+    rubrique("Attention", d.attention);
+    zone.appendChild(dl);
+    zone.appendChild(el("p", "source-encart", "Source : guide de la DGFiP « L'évaluation des entreprises et des titres de sociétés », partie 4 (primes et décotes). Une décote n'est jamais mécanique : elle se justifie au regard du dossier."));
+  }
+  function optionsDecote(sel, pour, choisi) {
+    Object.keys(DECOTES).forEach(function (k) {
+      if (DECOTES[k].pour.indexOf(pour) === -1) return;
+      var o = new Option(DECOTES[k].nom, k); o.selected = k === choisi; sel.appendChild(o);
+    });
+  }
+  // Type d'une décote d'un ancien dossier (sans type) : aucune si le taux est nul, libre sinon.
+  function typeDecoteDeduit(taux) { return valeur(taux, 0) ? "autre" : "aucune"; }
   var etat = null;
 
   // Dernière clôture proposée pour une nouvelle société : le 31 décembre de l'année en cours.
   function derniereCloture() { return new Date().getFullYear() + "-12-31"; }
+  // Clôture décalée de n années (n négatif : avant), même jour et même mois ; un 29 février
+  // devient un 28 les années non bissextiles. null si la date n'est pas au format AAAA-MM-JJ.
+  function clotureDecalee(date, n) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date || "").trim());
+    if (!m) return null;
+    var a = +m[1] + n, mo = +m[2], j = +m[3];
+    if (mo < 1 || mo > 12 || j < 1 || j > 31) return null;
+    var fin = new Date(Date.UTC(a, mo, 0)).getUTCDate();
+    return a + "-" + m[2] + "-" + String(Math.min(j, fin)).padStart(2, "0");
+  }
+  // La dernière clôture renseignée propose les précédentes, un an plus tôt chacune. Une date
+  // modifiée à la main est gardée : seules changent les dates vides ou encore égales à la
+  // proposition faite à partir de l'ancienne dernière clôture.
+  // Dernière clôture complète de chaque société : une date en cours de frappe (« 2026-0 ») ne
+  // sert pas de référence.
+  var cloturesValides = new WeakMap();
+  function proposeClotures(s, bloc, ancienne) {
+    var der = NB_EX - 1, nouvelle = s.exercices[der].date;
+    if (cloturesValides.has(s)) ancienne = cloturesValides.get(s);
+    if (!clotureDecalee(nouvelle, 0)) { if (clotureDecalee(ancienne, 0)) cloturesValides.set(s, ancienne); return; }
+    cloturesValides.set(s, nouvelle);
+    for (var i = 0; i < der; i++) {
+      var x = s.exercices[i], avant = clotureDecalee(ancienne, i - der);
+      if (x.date && x.date !== avant) continue;
+      x.date = clotureDecalee(nouvelle, i - der);
+      var c = bloc.querySelector('[data-cle="ex.' + i + '.date"]');
+      if (c) c.value = x.date;
+    }
+  }
   function exercicesVides(dateFin) {
     var l = [], a = parseInt(dateFin.slice(0, 4), 10), md = dateFin.slice(4);
     for (var i = 0; i < NB_EX; i++) l.push({ date: (a - NB_EX + 1 + i) + md, poids: String(i + 1), v: {} });
@@ -482,8 +654,8 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
   function nouvelleSociete(type) {
     var s = { type: type, nom: type === "exploitation" ? "Société d'exploitation" : "Société immobilière", detention: "100",
               eligible: type === "exploitation", exercices: exercicesVides(derniereCloture()) };
-    if (type === "exploitation") { s.coefReel = "1,35"; s.coefNorm = "1,35"; s.mEbe = "3"; s.mRex = "3"; s.mCa = "1"; s.methode = "moyenne"; s.decote = "0"; }
-    else { s.valeurBrute = ""; s.loyer = ""; s.taux = "6"; s.expertise = ""; s.methode = "moyenne"; s.plancher = true; s.decote = "0"; }
+    if (type === "exploitation") { s.coefReel = "1,35"; s.coefNorm = "1,35"; s.mEbe = "3"; s.mRex = "3"; s.mCa = "1"; s.methode = "moyenne"; s.decote = "0"; s.typeDecote = "aucune"; }
+    else { s.valeurBrute = ""; s.loyer = ""; s.taux = "6"; s.expertise = ""; s.methode = "moyenne"; s.plancher = true; s.decote = "0"; s.typeDecote = "aucune"; }
     return s;
   }
   // Données d'exemple : un dossier fictif.
@@ -511,16 +683,23 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       actifs: [
         { libelle: "Compte courant SCI EXEMPLE MURS", montant: "60000", eligible: false },
         { libelle: "Trésorerie", montant: "85000", eligible: false }
+      ],
+      passifs: [
+        { libelle: "Emprunt bancaire", montant: "30000" },
+        { libelle: "Compte courant d'associé créditeur", montant: "15000" }
       ]
     };
   }
   function normalise(e) {
     if (!e || !Array.isArray(e.societes)) return exemple();
     e.actifs = Array.isArray(e.actifs) ? e.actifs : [];
+    // Dossier enregistré avant le détail du passif : ses dettes, remises dans le champ caché, font une ligne.
+    if (!Array.isArray(e.passifs)) e.passifs = String($("dettesHolding").value || "").trim() ? [{ libelle: "Dettes", montant: $("dettesHolding").value }] : [];
     e.societes.forEach(function (s) {
       if (!Array.isArray(s.exercices)) s.exercices = exercicesVides(derniereCloture());
       while (s.exercices.length < NB_EX) s.exercices.unshift({ date: "", poids: "", v: {} });
       s.exercices.forEach(function (x) { if (!x.v) x.v = {}; });
+      if (!DECOTES[s.typeDecote]) s.typeDecote = typeDecoteDeduit(s.decote);
     });
     return e;
   }
@@ -582,6 +761,29 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     d.appendChild(l); d.appendChild(i);
     parent.appendChild(d);
     return i;
+  }
+  // Encart de la décote d'une société : titre, type (menu) et taux côte à côte, puis l'explication
+  // du type retenu (remplie par encartDecote).
+  function encartSociete(s) {
+    var e = el("div", "encart-decote");
+    e.appendChild(el("p", "eyebrow-encart", "Décote"));
+    var champs = el("div", "champs-decote");
+    var d = el("div"), sel = el("select");
+    sel.setAttribute("data-cle", "typeDecote");
+    sel.setAttribute("aria-label", "Type de décote");
+    optionsDecote(sel, "societe", s.typeDecote);
+    var l = el("label", "", "Type de décote");
+    l.appendChild(el("span", "aide", " propose un taux, modifiable"));
+    l.lastChild.style.textTransform = "none";
+    d.appendChild(l);
+    d.appendChild(sel);
+    champs.appendChild(d);
+    champParam(champs, s, "decote", "Décote (%)", "sur la valeur retenue");
+    e.appendChild(champs);
+    var x = el("div", "explication-decote");
+    x.setAttribute("data-encart", "decote");
+    e.appendChild(x);
+    return e;
   }
   function carteMethode(parent, s, cle, nom, memoire) {
     var c = el(memoire ? "div" : "label", "methode" + (memoire ? " memoire" : ""));
@@ -712,17 +914,20 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       champParam(p, s, "mEbe", "Multiple de l'EBE");
       champParam(p, s, "mRex", "Multiple du REX");
       champParam(p, s, "mCa", "Multiple du CA");
-      champParam(p, s, "decote", "Décote (%)");
     } else {
       champParam(p, s, "loyer", "Loyer annuel net", "vide : dernier CA");
       champParam(p, s, "taux", "Taux de rendement (%)");
       champParam(p, s, "expertise", "Valeur d'expertise");
       champParam(p, s, "valeurBrute", "Valeur comptable brute", "vide : immobilisations");
-      var c = el("label", "case"), cb = el("input");
-      cb.type = "checkbox"; cb.checked = !!s.plancher; cb.setAttribute("data-cle", "plancher");
-      c.appendChild(cb); c.appendChild(document.createTextNode("Valeur nulle si l'actif net est négatif"));
+      // Interrupteur, comme « Engagement Dutreil » : libellé au-dessus, comme les autres paramètres.
+      var c = el("div", "case-bascule"), cb = el("input"), lc = el("label", "", "Plancher à zéro");
+      lc.appendChild(el("span", "aide", " si l'actif net est négatif"));
+      lc.lastChild.style.textTransform = "none";
+      cb.type = "checkbox"; cb.className = "bascule"; cb.setAttribute("role", "switch"); cb.checked = !!s.plancher; cb.setAttribute("data-cle", "plancher");
+      cb.setAttribute("aria-label", "Valeur nulle si l'actif net est négatif");
+      lc.addEventListener("click", function () { cb.click(); });
+      c.appendChild(lc); c.appendChild(cb);
       p.appendChild(c);
-      champParam(p, s, "decote", "Décote (%)");
     }
     bloc.appendChild(p);
     bloc.appendChild(el("p", "sous-titre", "Méthodes de valorisation — cochez celle que vous retenez"));
@@ -739,6 +944,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       carteMethode(ms, s, "moyenne", "Moyenne rendement et expertise");
     }
     bloc.appendChild(ms);
+    bloc.appendChild(encartSociete(s));
     var res = el("div", "valeur-retenue");
     res.setAttribute("data-sortie", "retenue");
     bloc.appendChild(res);
@@ -765,6 +971,19 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     });
   }
 
+  function dessinePassifs() {
+    var tb = $("passifsHolding");
+    tb.textContent = "";
+    etat.passifs.forEach(function (a, k) {
+      var tr = el("tr");
+      tr.setAttribute("data-passif", k);
+      var c1 = el("td"); c1.appendChild(saisie("libelle", a.libelle, "", "Libellé du passif")); tr.appendChild(c1);
+      var c2 = el("td"); c2.appendChild(saisie("montant", a.montant, "droite", "Montant du passif")); tr.appendChild(c2);
+      var c3 = el("td"); c3.appendChild(bouton("Retirer", function () { etat.passifs.splice(k, 1); dessine(); })); tr.appendChild(c3);
+      tb.appendChild(tr);
+    });
+  }
+
   function dessineDutreil() {
     var tb = $("tDutreil");
     tb.textContent = "";
@@ -787,6 +1006,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     z.textContent = "";
     etat.societes.forEach(function (s, k) { z.appendChild(dessineSociete(s, k)); });
     dessineActifs();
+    dessinePassifs();
     dessineDutreil();
     calcule();
   }
@@ -800,7 +1020,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
   }
   function surSaisie(e) {
     var c = e.target, cle = c.getAttribute("data-cle");
-    var bloc = c.closest("[data-societe]"), ligneActif = c.closest("[data-actif]");
+    var bloc = c.closest("[data-societe]"), ligneActif = c.closest("[data-actif]"), lignePassif = c.closest("[data-passif]");
     if (c.hasAttribute("data-eligible")) {
       var ref = c.getAttribute("data-eligible"), n = +ref.slice(1);
       if (ref[0] === "s") etat.societes[n].eligible = c.checked; else etat.actifs[n].eligible = c.checked;
@@ -821,9 +1041,18 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
         }
         return;
       }
+      var ancienneCloture = s.exercices[NB_EX - 1].date;
       if (c.type === "radio") { if (c.checked) s.methode = c.value; }
       else poseCle(s, cle, v);
+      if (cle === "ex." + (NB_EX - 1) + ".date") proposeClotures(s, bloc, ancienneCloture);
+      if (cle === "typeDecote" && DECOTES[v] && DECOTES[v].taux !== null) {
+        s.decote = String(DECOTES[v].taux);
+        var td = bloc.querySelector('[data-cle="decote"]');
+        if (td) td.value = s.decote;
+      }
       if (cle === "nom" || cle === "detention") { dessineActifs(); dessineDutreil(); }
+    } else if (lignePassif) {
+      etat.passifs[+lignePassif.getAttribute("data-passif")][cle] = v;
     } else if (ligneActif) {
       etat.actifs[+ligneActif.getAttribute("data-actif")][cle] = v;
       if (cle === "libelle") dessineDutreil();
@@ -833,6 +1062,8 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
   $("societes").addEventListener("input", surSaisie);
   $("societes").addEventListener("change", function (e) { if (e.target.tagName === "SELECT" || e.target.type === "checkbox" || e.target.type === "radio") surSaisie(e); });
   $("actifsHolding").addEventListener("input", surSaisie);
+  $("passifsHolding").addEventListener("input", surSaisie);
+  $("ajoutPassif").addEventListener("click", function () { etat.passifs.push({ libelle: "", montant: "" }); dessine(); });
   $("tDutreil").addEventListener("change", surSaisie);
   $("ajoutExploitation").addEventListener("click", function () { etat.societes.push(nouvelleSociete("exploitation")); dessine(); });
   $("ajoutImmo").addEventListener("click", function () { etat.societes.push(nouvelleSociete("immobiliere")); dessine(); });
@@ -846,7 +1077,12 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
   });
 
   // ---------- Calcul ----------
-  var ids = ["dossier", "holdingNom", "pctTransmis", "dateEval", "age", "enfants", "anterieurs", "anterieur", "dettesHolding", "decoteHolding",
+  optionsDecote($("typeDecoteHolding"), "holding", "holding");
+  $("typeDecoteHolding").addEventListener("change", function () {
+    var d = DECOTES[$("typeDecoteHolding").value];
+    if (d && d.taux !== null) $("decoteHolding").value = String(d.taux);
+  });
+  var ids = ["dossier", "holdingNom", "pctTransmis", "dateEval", "age", "enfants", "anterieurs", "anterieur", "decoteHolding", "typeDecoteHolding",
              "dutreil", "tauxDutreil", "animatrice", "justification", "emol1", "emol2", "emol3", "emol4", "remise"];
   var synthese = "";
 
@@ -899,6 +1135,10 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       t.querySelector(".vider").disabled = vide;
     });
     var nom = s.nom || "Société " + (k + 1);
+    var dec = DECOTES[s.typeDecote] || DECOTES.autre;
+    encartDecote(bloc.querySelector('[data-encart="decote"]'), s.typeDecote, valeur(s.decote, 0));
+    if (s.typeDecote === "minorite" && valeur(s.detention, 100) >= 50)
+      alertes.push(nom + " : décote de minorité alors que la holding détient " + s.detention + " % du capital. Elle ne vaut que pour un paquet de titres sans pouvoir de décision.");
     var carte = function (cle, montant, calcul) {
       var c = bloc.querySelector('[data-methode="' + cle + '"]');
       if (!c) return;
@@ -951,6 +1191,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     return r.valeur === null ? 0 : r.valeur * det;
   }
 
+  var dernier = null;   // dernier calcul complet, repris par le dossier PDF
   function calcule() {
     if (!etat) return;
     $("champAnterieur").hidden = !$("anterieurs").checked;
@@ -966,13 +1207,22 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     var actifs = participations.map(function (p, k) { return { libelle: "Participation : " + p.societe.nom, montant: p.montant, eligible: p.societe.eligible, ref: "s" + k }; })
       .concat(etat.actifs.map(function (a, k) { return { libelle: a.libelle || "Autre actif", montant: valeur(a.montant, 0), eligible: a.eligible, ref: "a" + k }; }));
     participations.forEach(function (p, k) { var e = document.querySelector('[data-sortie-participation="' + k + '"]'); if (e) e.textContent = euros(p.montant); });
-    var h = T.valoriseHolding({ actifs: actifs, dettes: valeur($("dettesHolding").value, 0), decote: fraction($("decoteHolding").value, 0), pctTransmis: fraction($("pctTransmis").value, 1) });
+    var totalPassif = etat.passifs.reduce(function (t, a) { return t + valeur(a.montant, 0); }, 0);
+    $("totalPassif").textContent = euros(totalPassif);
+    $("totalActif").textContent = euros(actifs.reduce(function (t, a) { return t + (a.montant || 0); }, 0));
+    var h = T.valoriseHolding({ actifs: actifs, dettes: totalPassif, decote: fraction($("decoteHolding").value, 0), pctTransmis: fraction($("pctTransmis").value, 1) });
     var nomH = $("holdingNom").value.trim() || "la holding";
+    var decH = DECOTES[$("typeDecoteHolding").value] || DECOTES.autre;
+    encartDecote($("encartDecoteHolding"), $("typeDecoteHolding").value, valeur($("decoteHolding").value, 0));
+    if ($("typeDecoteHolding").value === "minorite" && fraction($("pctTransmis").value, 1) >= 0.5)
+      alertes.push("Décote de minorité sur la holding alors que la part donnée atteint " + $("pctTransmis").value + " % du capital : elle ne vaut que pour un paquet sans pouvoir de décision.");
+    if ($("typeDecoteHolding").value === "holding" && participations.some(function (p) { return p.resultat.decote; }))
+      alertes.push("La décote de holding est globale : elle exclut les autres décotes, dont celles appliquées aux filiales.");
     var lignes = [
       ["Total des actifs", h.totalActifs, ""],
       ["Dettes", -h.dettes, ""],
       ["Valeur avant décote", h.avantDecote, "", "sous"],
-      ["Décote de non-liquidité", h.decote, pct(fraction($("decoteHolding").value, 0))],
+      ["Décote : " + decH.nom.charAt(0).toLowerCase() + decH.nom.slice(1), h.decote, pct(fraction($("decoteHolding").value, 0))],
       ["Valeur des titres de " + nomH, h.valeur, "", "total"],
       ["Quote-part donnée", h.quotePart, pct(fraction($("pctTransmis").value, 1), 2) + " du capital", "total"]
     ];
@@ -1063,15 +1313,17 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       var s = p.societe, r = p.resultat, m = s.methode;
       var nomM = s.type === "exploitation" ? { ebe: "capitaux propres + " + s.mEbe + " × EBE normatif", rex: "capitaux propres + " + s.mRex + " × REX normatif", moyenne: "moyenne des approches EBE et REX", ca: s.mCa + " × chiffre d'affaires moyen" }[m]
         : { rendement: "rendement", expertise: "expertise", moyenne: "moyenne rendement et expertise" }[m] + ", actif net réévalué" + (r.plancherApplique ? " ramené à zéro" : "");
-      note.push("• " + s.nom + " : " + euros(r.valeur) + " (" + nomM + (s.decote && valeur(s.decote) ? ", décote " + s.decote + " %" : "") + ") ; part de la holding " + s.detention + " % = " + euros(p.montant) + ".");
+      note.push("• " + s.nom + " : " + euros(r.valeur) + " (" + nomM + (s.decote && valeur(s.decote) ? ", décote " + s.decote + " % : " + (DECOTES[s.typeDecote] || DECOTES.autre).nom.toLowerCase() : "") + ") ; part de la holding " + s.detention + " % = " + euros(p.montant) + ".");
     });
-    note.push("• " + nomH + " : actifs " + euros(h.totalActifs) + " − dettes " + euros(h.dettes) + " = " + euros(h.avantDecote) + ", décote " + ($("decoteHolding").value || "0") + " % → " + euros(h.valeur) + ". Quote-part donnée (" + ($("pctTransmis").value || "100") + " %) : " + euros(h.quotePart) + ".");
+    note.push("• " + nomH + " : actifs " + euros(h.totalActifs) + " − dettes " + euros(h.dettes) + " = " + euros(h.avantDecote) + ", décote " + ($("decoteHolding").value || "0") + " % (" + decH.nom.toLowerCase() + ") → " + euros(h.valeur) + ". Quote-part donnée (" + ($("pctTransmis").value || "100") + " %) : " + euros(h.quotePart) + ".");
     if (dutreil) note.push("• Dutreil : ratio " + pct(h.ratioDutreil, 2) + " (" + ($("animatrice").checked ? "holding animatrice" : "holding non animatrice") + ") × " + ($("tauxDutreil").value || "75") + " %. " + $("justification").value.trim());
     note.push("• Donation en nue-propriété : droits " + euros(np.droits) + ", émoluments TTC " + euros(np.emoluments.ttc) + ", coût total " + euros(np.total) + ".");
     note.push("• Donation en pleine propriété : droits " + euros(pp.droits) + (pp.reduction790ParEnfant ? " après réduction de l'article 790" : "") + ", émoluments TTC " + euros(pp.emoluments.ttc) + ", coût total " + euros(pp.total) + ".");
     note.push("Les valorisations présentées constituent des approches fondées sur les informations communiquées et les hypothèses retenues à ce stade. Elles sont proposées sous réserve de validation par le dirigeant et demeurent soumises à l'appréciation du notaire rédacteur des actes.");
     $("note").textContent = note.join("\n");
     var rond = function (x) { return x === null || !isFinite(x) ? "" : String(Math.round(x)); };
+    dernier = { participations: participations, actifs: actifs, h: h, lignesHolding: lignes, decH: decH, np: np, pp: pp, rows: rows,
+                alertes: alertes, note: note, dutreil: dutreil, age: age, enfants: enfants, remise: remise, bareme: bareme };
     synthese = ["Rubrique" + TAB + "Nue-propriété" + TAB + "Pleine propriété"].concat(rows.filter(function (r) { return r[1] !== null; }).map(function (r) { return r[0] + TAB + rond(r[1]) + TAB + rond(r[2]); })).join("\n") + "\n\n" + note.join("\n");
   }
 
@@ -1108,6 +1360,125 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     c.dispatchEvent(new Event("input", { bubbles: true }));
   });
   $("copier").addEventListener("click", function () { M.copierTexte(synthese, "Synthèse copiée", 20); });
+
+  // ---------- Dossier PDF ----------
+  // Tout le dossier, cadre après cadre, au modèle des justificatifs des autres outils (pdf.js) :
+  // dossier et donation, chaque société (exercices, retraitements remplis, méthodes, décote et son
+  // fondement), holding (actif, passif, décote), Dutreil, donation, points d'attention et synthèse.
+  // Le PDF n'a pas le signe « − » : tiret simple.
+  // Caractères absents de la police du PDF : signe moins, puce et flèche.
+  function sansMoins(t) { return String(t === null || t === undefined ? "" : t).replace(/\u2212/g, "-").replace(/\u2022/g, "–").replace(/\u2192/g, "->"); }
+  function texteCellule(bloc, cle) { var e = bloc.querySelector('[data-sortie="' + cle + '"]'); return e ? sansMoins(e.textContent.trim()) : ""; }
+  function dossierPdf(d) {
+    var f = window.MiniPdf.fiche("Valorisation et transmission");
+    var oui = function (b) { return b ? "Oui" : "Non"; };
+    var date = $("dateEval").value ? M.dateFr(M.lireDate($("dateEval").value)) : "";
+
+    f.section("01 — Dossier et donation");
+    f.ligne("Dossier", $("dossier").value.trim())
+     .ligne("Société transmise", $("holdingNom").value.trim())
+     .ligne("Part des titres donnée", ($("pctTransmis").value || "100") + " % du capital")
+     .ligne("Date d'évaluation", date)
+     .ligne("Âge du donateur", d.age === null ? "" : d.age + " ans")
+     .ligne("Enfants donataires", String(d.enfants))
+     .ligne("Donations de moins de 15 ans", $("anterieurs").checked ? "Oui : " + euros(valeur($("anterieur").value, 0)) : "Non");
+
+    d.participations.forEach(function (p, k) {
+      var s = p.societe, r = p.resultat, bloc = document.querySelector('[data-societe="' + k + '"]');
+      f.section("02 — " + (s.nom || "Société " + (k + 1)) + " (" + NATURES[s.type].toLowerCase() + ", détenue à " + (s.detention || "0") + " %)");
+      // Exercices : rubriques renseignées, retraitements remplis, lignes calculées.
+      var colonnes = [{ nom: "Rubrique", largeur: 151, taille: 8 }].concat(s.exercices.map(function (x, i) {
+        return { nom: x.date || "Exercice " + (i + 1), largeur: 66, droite: true, taille: 8 };
+      })).concat([{ nom: "Moyenne", largeur: 84, droite: true, taille: 8 }]);
+      var lignes = [["Pondération"].concat(s.exercices.map(function (x) { return x.poids || ""; })).concat([""])];
+      var titre = null;
+      RUBRIQUES[s.type].forEach(function (rb) {
+        if (rb.groupe && groupeVide(s, rb.groupe)) return;
+        if (rb.titre) { titre = [rb.titre]; titre.gras = true; return; }
+        var vals = s.exercices.map(function (x, i) {
+          if (rb.calcule) return texteCellule(bloc, rb.cle + "." + i);
+          var v = valeur(x.v[rb.cle]);
+          return v === null ? "" : sansMoins(euros(v));
+        });
+        if (!vals.some(Boolean)) return;
+        if (titre) { lignes.push(titre); titre = null; }
+        var l = [(rb.sous ? "  " : "") + rb.nom + (rb.coef ? " (× " + (s[rb.coef] || "1") + ")" : "")].concat(vals).concat([texteCellule(bloc, "moy." + rb.cle)]);
+        l.gras = !!rb.normatif;
+        lignes.push(l);
+      });
+      f.tableau(colonnes, lignes);
+      // Méthodes, la retenue en gras.
+      var meth = Array.prototype.map.call(bloc.querySelectorAll("[data-methode]"), function (c) {
+        var cle = c.getAttribute("data-methode"), nom = c.querySelector(".nom") ? c.querySelector(".nom").textContent : cle;
+        var l = [(s.methode === cle ? "Retenue : " : "") + nom, sansMoins(c.querySelector(".calcul").textContent.replace(/\n/g, " ; ")), sansMoins(c.querySelector(".montant").textContent)];
+        l.gras = s.methode === cle;
+        return l;
+      });
+      if (s.type === "exploitation") f.ligne("Multiples", "EBE " + (s.mEbe || "0") + " ; REX " + (s.mRex || "0") + " ; CA " + (s.mCa || "0"));
+      else f.ligne("Paramètres", "loyer " + (s.loyer ? euros(valeur(s.loyer, 0)) : "dernier CA") + " ; rendement " + (s.taux || "") + " % ; expertise " + (s.expertise ? euros(valeur(s.expertise, 0)) : "non renseignée"));
+      f.tableau([{ nom: "Méthode", largeur: 190, taille: 8 }, { nom: "Calcul", largeur: 219, taille: 7.5 }, { nom: "Valeur", largeur: 90, droite: true }], meth);
+      decotePdf(f, s.typeDecote, valeur(s.decote, 0));
+      f.ligne("Valeur avant décote", sansMoins(euros(r.avantDecote)))
+       .ligne("Décote", sansMoins(euros(r.decote)));
+      f.total("Valeur retenue de " + (s.nom || "la société"), sansMoins(euros(r.valeur)));
+      f.ligne("Part de la holding (" + (s.detention || "0") + " %)", sansMoins(euros(p.montant)), { gras: true });
+    });
+
+    f.section("03 — Valorisation de " + ($("holdingNom").value.trim() || "la holding"));
+    var tActif = d.actifs.map(function (a) { return [a.libelle, sansMoins(euros(a.montant))]; });
+    var totA = ["Total des actifs", sansMoins(euros(d.h.totalActifs))]; totA.gras = true;
+    f.tableau([{ nom: "Actif", largeur: 389 }, { nom: "Montant", largeur: 110, droite: true }], tActif.concat([totA]));
+    var tPassif = etat.passifs.map(function (a) { return [a.libelle || "Dette", sansMoins(euros(valeur(a.montant, 0)))]; });
+    var totP = ["Total des dettes", sansMoins(euros(d.h.dettes))]; totP.gras = true;
+    f.tableau([{ nom: "Passif", largeur: 389 }, { nom: "Montant", largeur: 110, droite: true }], tPassif.concat([totP]));
+    decotePdf(f, $("typeDecoteHolding").value, valeur($("decoteHolding").value, 0));
+    d.lignesHolding.forEach(function (l) { if (l[3] !== "total") f.ligne(l[0] + (l[2] ? " (" + l[2] + ")" : ""), sansMoins(euros(l[1]))); });
+    f.total("Valeur des titres", sansMoins(euros(d.h.valeur)));
+    f.ligne("Quote-part donnée (" + ($("pctTransmis").value || "100") + " % du capital)", sansMoins(euros(d.h.quotePart)), { gras: true });
+
+    f.section("04 — Pacte Dutreil");
+    f.ligne("Engagement Dutreil (CGI, art. 787 B)", oui(d.dutreil));
+    if (d.dutreil) {
+      f.ligne("Holding animatrice", oui($("animatrice").checked))
+       .ligne("Exonération", ($("tauxDutreil").value || "75") + " %");
+      f.tableau([{ nom: "Éligible", largeur: 60 }, { nom: "Actif de la holding", largeur: 279 }, { nom: "Montant", largeur: 90, droite: true }, { nom: "Part", largeur: 70, droite: true }],
+        d.actifs.map(function (a) { return [a.eligible ? "Oui" : "Non", a.libelle, sansMoins(euros(a.montant)), d.h.totalActifs ? pct(a.montant / d.h.totalActifs, 1) : ""]; }));
+      f.ligne("Ratio retenu", pct(d.h.ratioDutreil, 2), { gras: true });
+      if ($("justification").value.trim()) f.texte("Justification du choix des actifs éligibles : " + $("justification").value.trim());
+    }
+
+    f.section("05 — Donation : nue-propriété et pleine propriété");
+    f.tableau([{ nom: "Rubrique", largeur: 239, taille: 8 }, { nom: "Nue-propriété", largeur: 130, droite: true }, { nom: "Pleine propriété", largeur: 130, droite: true }],
+      d.rows.map(function (r) {
+        var l = [(r[3] === "sous" ? "  " : "") + r[0], r[1] === null ? (r[5] ? r[4] : "") : sansMoins(euros(r[1])), r[2] === null ? (r[5] || r[4] || "") : sansMoins(euros(r[2]))];
+        l.gras = r[3] === "total";
+        return l;
+      }));
+    f.ligne("Barème des émoluments (tranches de 6 500, 17 000, 60 000 € et au-delà)", d.bareme.map(function (b) { return nb(b.taux * 100) + " %"; }).join(" ; ") + (d.remise ? " ; remise " + pct(d.remise) : ""));
+
+    f.section("06 — Points d'attention et synthèse");
+    d.alertes.forEach(function (a) { f.texte("– " + sansMoins(a)); });
+    f.texte(sansMoins(d.note.join("\n")));
+    return f;
+  }
+  // Décote dans le PDF : type, taux, puis quand l'appliquer, fondement, taux de référence, attention.
+  function decotePdf(f, cle, taux) {
+    var dc = DECOTES[cle] || DECOTES.autre;
+    f.ligne("Décote retenue", dc.nom + " — " + nb(taux) + " %", { gras: true });
+    f.texte("Quand l'appliquer : " + dc.quand);
+    dc.fondement.forEach(function (t) { f.texte("Fondement : " + t); });
+    f.texte("Taux de référence : " + dc.reference + (dc.attention ? " Attention : " + dc.attention : ""));
+  }
+  $("pdf").addEventListener("click", function () {
+    calcule();
+    if (!dernier) return;
+    var nom = window.MiniPdf.nomFichier(["Valorisation et transmission", $("dossier").value.trim()].filter(Boolean).join(" "));
+    dossierPdf(dernier).telecharger(nom + ".pdf");
+    $("etat").textContent = "Dossier PDF téléchargé";
+  });
+  window.dossierPdf = function () { calcule(); return dernier ? dossierPdf(dernier) : null; };   // pour les contrôles
+
+
 
   // ---------- Import d'une balance ou d'une liasse fiscale ----------
   // lu : { n, p (rubriques N et N-1, ou null), dates, codes (cases de la liasse par rubrique) }.
@@ -1194,7 +1565,17 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
       ligne("Trésorerie", n.tresoActif);
       ligne("Immobilisations hors participations", n.autresImmo);
       etat.actifs = actifs;
-      if (n.dettes !== null) $("dettesHolding").value = entier(n.dettes);
+      // Passif : détaillé depuis une balance, total seul depuis une liasse.
+      var passifs = [], dette = function (lib, v) { if (v !== null && v !== undefined && Math.round(v)) passifs.push({ libelle: lib, montant: entier(v) }); };
+      if (n.passif) {
+        dette("Emprunts et dettes financières", n.passif.emprunts);
+        n.passif.comptesCourants.forEach(function (c) { dette((c.intitule || "Compte courant") + " (" + c.compte + ")", c.montant); });
+        dette("Dettes fournisseurs", n.passif.fournisseurs);
+        dette("Dettes fiscales et sociales", n.passif.fiscalesSociales);
+        dette("Concours bancaires", n.passif.banques);
+        dette("Autres dettes", n.passif.autres);
+      } else dette("Dettes", n.dettes);
+      etat.passifs = passifs;
     } else {
       var s = etat.societes[cible], col = +$("importColonne").value;
       var remplit = function (ag, i, date) {

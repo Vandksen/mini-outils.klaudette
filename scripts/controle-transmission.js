@@ -38,6 +38,15 @@ verifie("Retraitements : EBE normatif = 100 000 + 6 000 + 12 000 + 3 000 − 4 0
 verifie("Retraitements : REX normatif = 80 000 + 6 000 + 3 000 + 3 000 − 4 000 − 1 000", ret.rexNormatifs[0], 87000);
 verifie("Retraitements : sans rémunération saisie, pas d'alerte sur les coefficients", T.valoriseExploitation({ exercices: [{ poids: 1, ebe: 1 }], coefReel: 1.3, coefNorm: 1.35, mEbe: 3, mRex: 3, mCa: 1, methode: "ebe" }).coefsDifferents, false);
 
+// Passif d'une holding lu dans la balance : le détail redonne le total des dettes.
+var balH = T.lireBalance([["164000", "Emprunt", "-30000,00"], ["455000", "CCA associé", "-15000,00"], ["455100", "CCA débiteur", "2000,00"],
+  ["401000", "Fournisseurs", "-2000,00"], ["431000", "URSSAF", "-800,00"], ["445510", "TVA", "-400,00"], ["512000", "Banque", "85000,00"],
+  ["512100", "Découvert", "-300,00"], ["467000", "Divers", "-100,00"]].map(function (l) { return l.join("\t"); }).join("\n"), "solde");
+var agH = T.agregats(balH.comptes, "n"), pa = agH.passif;
+verifie("Passif holding : total des dettes", agH.dettes, 48600);
+verifie("Passif holding : détail = total", pa.emprunts + pa.comptesCourants.reduce(function (t, c) { return t + c.montant; }, 0) + pa.fournisseurs + pa.fiscalesSociales + pa.banques + pa.autres, 48600);
+verifie("Passif holding : un compte courant créditeur", pa.comptesCourants.length, 1);
+
 // Société immobilière : le classeur faisait la moyenne du CA sur trois ans avec un exercice vide.
 var vide = { poids: [1, 1, 1], ca: [null, 30000, 32000] };
 verifie("Immobilière : CA moyen sur les seuls exercices renseignés (et non sur trois)", T.moyennePonderee(vide.ca, vide.poids).valeur, 31000);

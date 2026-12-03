@@ -195,8 +195,10 @@ window.MiniDossiers = (function () {
   }
 
   // ---------- Réservé aux comptes connectés ----------
-  // Les dossiers (enregistrer, ouvrir, importer, exporter, page Mes dossiers) demandent un compte
-  // connecté sur le poste. Leur contenu reste dans le navigateur : la connexion ne l'envoie pas.
+  // Les dossiers (ouvrir, enregistrer, enregistrer sous, page Mes dossiers) demandent un compte
+  // connecté sur le poste. Importer et exporter un fichier « .mo » restent ouverts à tous : sans
+  // compte, l'import remplit l'outil sans rien enregistrer dans les dossiers. Leur contenu reste
+  // dans le navigateur : la connexion ne l'envoie pas.
   // Un enregistrement fait avant reste sur le poste et réapparaît une fois connecté.
   var CLE_SESSION = "mini-outils-compte";
   function connecte() { return !!(M.compteConnecte && M.compteConnecte()); }
@@ -211,14 +213,14 @@ window.MiniDossiers = (function () {
     var r = $("rappel-dossier");
     if (!r) return;
     var ok = connecte();
-    ["ouvrir-dossier", "enregistrer-dossier", "enregistrer-sous-dossier", "importer-dossier", "exporter-dossier"].forEach(function (id) { if ($(id)) $(id).disabled = !ok; });
+    ["ouvrir-dossier", "enregistrer-dossier", "enregistrer-sous-dossier"].forEach(function (id) { if ($(id)) $(id).disabled = !ok; });
     r.textContent = "";
     if (!ok) {
       r.classList.add("sans-fiche");
       var lien = document.createElement("a");
       lien.href = adresseConnexion();
       lien.textContent = "Connectez-vous";
-      r.append(lien, " pour enregistrer et rouvrir vos dossiers");
+      r.append(lien, " pour enregistrer et rouvrir vos dossiers ; importer et exporter restent possibles");
       return;
     }
     r.classList.toggle("sans-fiche", !courante);
@@ -367,7 +369,6 @@ window.MiniDossiers = (function () {
   // poste. Si une fiche est ouverte, le fichier garde son identité (dossier, libellé) : importé,
   // il la met à jour au lieu d'en créer une autre.
   function exporteOutil() {
-    if (!connecte()) return;
     var r = releve(), maintenant = new Date().toISOString(), champ = $("dossier");
     var f = { id: courante ? courante.id : identifiant(), dossier: courante ? courante.dossier : (champ && champ.value.trim()) || "",
               outil: outil.fichier, nomOutil: outil.nom, libelle: courante ? (courante.libelle || "") : "",
@@ -379,11 +380,24 @@ window.MiniDossiers = (function () {
   // Importe un fichier « .mo » (ou un ancien « .json ») : ses enregistrements rejoignent les dossiers
   // du poste, et celui de cet outil est ouvert. S'il y en a plusieurs, la fenêtre « Ouvrir » les propose.
   function importeOutil(fichier) {
-    if (!connecte()) return;
     messageOutil("");
     fichier.text().then(function (t) {
       var contenu;
       try { contenu = JSON.parse(t); } catch (e) { throw new Error("fichier illisible"); }
+      // Sans compte : l'outil est rempli avec l'enregistrement le plus récent du fichier, rien
+      // n'est ajouté aux dossiers du poste.
+      if (!connecte()) {
+        if (!contenu || contenu.format !== FORMAT || !Array.isArray(contenu.fiches)) throw new Error("ce n'est pas un fichier exporté depuis Mini-outils");
+        var ici = contenu.fiches.filter(function (f) { return ficheValide(f) && f.outil === outil.fichier; }).sort(parDate);
+        if (!ici.length) { messageOutil("Ce fichier ne contient aucun enregistrement pour cet outil.", true); return; }
+        restaure(ici[0]);
+        courante = null;
+        majRappel();
+        messageOutil("Contenu importé" + (ici[0].dossier ? " (« " + titreFiche(ici[0]) + " »)" : "") +
+          (ici.length > 1 ? ", le plus récent des " + ici.length + " enregistrements du fichier" : "") +
+          ". Connectez-vous pour l'enregistrer dans vos dossiers.");
+        return;
+      }
       return importe(contenu).then(function (b) {
         var ici = contenu.fiches.filter(function (f) { return ficheValide(f) && f.outil === outil.fichier; });
         var total = b.ajoutees + b.remplacees + b.ignorees;

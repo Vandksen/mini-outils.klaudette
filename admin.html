@@ -38,15 +38,14 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
 #comptes td.centre, #tableComptes th.centre { text-align: center; }
 #comptes .date { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
 #comptes .role { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--blue); margin-left: 8px; }
-/* Bascule d'accès, hors d'un « .champ ». */
-#comptes input.bascule { appearance: none; -webkit-appearance: none; position: relative; width: 44px; height: 24px; margin: 0; border-radius: 999px;
-                         background: var(--chip); border: 1px solid var(--line); cursor: pointer; transition: background .15s; vertical-align: middle; }
-#comptes input.bascule::before { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); transition: transform .15s, background .15s; }
-#comptes input.bascule:checked { background: var(--blue); border-color: var(--blue); }
-#comptes input.bascule:checked::before { transform: translateX(20px); background: var(--on-blue); }
-#comptes input.bascule:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-#comptes input.bascule:disabled { opacity: .5; cursor: default; }
-#comptes input.bascule.blocage:checked { background: var(--rouge); border-color: var(--rouge); }
+/* Coche d'accès : cercle vide, ou cercle plein coché en bleu (rouge pour un compte bloqué). */
+#comptes input.coche { appearance: none; -webkit-appearance: none; width: 30px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+                       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Ccircle cx='128' cy='128' r='96' fill='none' stroke='%23B8B2A2' stroke-width='16'/%3E%3C/svg%3E") center / 100% no-repeat; cursor: pointer; vertical-align: middle; }
+#comptes input.coche:hover:not(:disabled):not(:checked) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Ccircle cx='128' cy='128' r='96' fill='none' stroke='%231136DB' stroke-width='16'/%3E%3C/svg%3E"); }
+#comptes input.coche:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%231136DB' d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E"); }
+#comptes input.coche.blocage:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%23C62828' d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E"); }
+#comptes input.coche:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+#comptes input.coche:disabled { opacity: .45; cursor: default; }
 #comptes tr.bloque td:first-child { color: var(--muted); text-decoration: line-through; }
 #comptes tr.bloque .role { display: inline-block; text-decoration: none; color: var(--rouge); }
 #comptes .supprimer { height: 28px; padding: 0 12px; font-size: 12px; color: var(--rouge); border-color: var(--rouge); }
@@ -81,7 +80,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
   <div class="conteneur prose">
     <p class="eyebrow">Administration</p>
     <h1>Accès <em>aux outils PRO.</em></h1>
-    <p class="lead"><strong>But de la page :</strong> inviter une personne, ouvrir ou fermer l'accès de chaque compte à chaque outil PRO, bloquer un compte ou le supprimer, et retrouver ces actions dans le journal en bas de page. Un compte apparaît ici dès sa première connexion ; une bascule activée lui ouvre l'outil aussitôt, à sa prochaine ouverture de la page. Un compte bloqué garde ses réglages mais n'ouvre plus aucun outil PRO.</p>
+    <p class="lead"><strong>But de la page :</strong> inviter une personne, ouvrir ou fermer l'accès de chaque compte à chaque outil PRO, bloquer un compte ou le supprimer, et retrouver ces actions dans le journal en bas de page. Un compte apparaît ici dès sa première connexion ; une coche lui ouvre l'outil aussitôt, à sa prochaine ouverture de la page. Un compte bloqué garde ses réglages mais n'ouvre plus aucun outil PRO.</p>
 
     <div id="zoneAdmin" hidden>
       <form class="invitation" id="formInvitation">
@@ -242,7 +241,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
       M.outilsPro.forEach(function (o) {
         var cell = document.createElement("td"), b = document.createElement("input");
         cell.className = "centre";
-        b.type = "checkbox"; b.className = "bascule"; b.setAttribute("role", "switch");
+        b.type = "checkbox"; b.className = "coche";
         b.checked = c.admin || c.outils.indexOf(o.cle) !== -1;
         b.disabled = c.admin;   // un administrateur a déjà tout
         b.setAttribute("aria-label", "Accès de " + c.email + " à " + o.nom);
@@ -265,7 +264,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
       // Blocage : le compte garde ses accès réglés, mais plus aucun outil PRO ne s'ouvre.
       var cb = document.createElement("td"), bb = document.createElement("input");
       cb.className = "centre";
-      bb.type = "checkbox"; bb.className = "bascule blocage"; bb.setAttribute("role", "switch");
+      bb.type = "checkbox"; bb.className = "coche blocage";
       bb.checked = !!c.bloque;
       bb.disabled = c.admin;   // un administrateur ne se bloque pas
       bb.setAttribute("aria-label", "Bloquer le compte " + c.email);

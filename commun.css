@@ -568,6 +568,17 @@ div.segments button:focus-visible { outline: 2px solid var(--blue); outline-offs
 .btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .btn:disabled { background: transparent; color: var(--muted); border-color: var(--line); cursor: not-allowed; }
 .etat { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+/* Choix du logiciel de destination, à gauche du bouton de copie (commun.js, choixLogiciel). */
+.choix-logiciel { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.choix-logiciel .segments { display: inline-flex; }
+.choix-logiciel .segments button { flex: none; padding: 4px 12px; }
+.journal-sage { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.journal-sage[hidden] { display: none; }
+.journal-sage input {
+  width: 58px; height: 38px; padding: 0 8px; border-radius: 9999px; border: 1px solid rgba(17, 54, 219, .35);
+  background: transparent; color: var(--blue); text-align: center; font-family: var(--mono); font-size: 14px; text-transform: uppercase;
+}
+.journal-sage input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
 .cadre-table { overflow-x: auto; }
 

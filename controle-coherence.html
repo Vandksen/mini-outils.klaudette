@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1136DB">
-<meta name="description" content="Contrôle de cohérence d'une balance comparative collée depuis ACDCompta : variations de plus de 30 %, variations significatives, comptes nouveaux ou soldés, soldes de sens inversé. Gratuit, sans envoi de données.">
+<meta name="description" content="Contrôle de cohérence d'une balance comparative collée depuis ACDCompta ou Sage Génération Experts : variations de plus de 30 %, variations significatives, comptes nouveaux ou soldés, soldes de sens inversé. Gratuit, sans envoi de données.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
 <title>Contrôle de cohérence — Mini-outils</title>
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Mini-outils">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Contrôle de cohérence — Mini-outils">
-<meta property="og:description" content="Contrôle de cohérence d'une balance comparative collée depuis ACDCompta : variations de plus de 30 %, variations significatives, comptes nouveaux ou soldés, soldes de sens inversé. Gratuit, sans envoi de données.">
+<meta property="og:description" content="Contrôle de cohérence d'une balance comparative collée depuis ACDCompta ou Sage Génération Experts : variations de plus de 30 %, variations significatives, comptes nouveaux ou soldés, soldes de sens inversé. Gratuit, sans envoi de données.">
 <meta property="og:url" content="https://mini-outils.fr/controle-coherence.html">
 <link rel="canonical" href="https://mini-outils.fr/controle-coherence.html">
 <meta property="og:image" content="https://mini-outils.fr/images/og-tempete.jpg">
@@ -53,7 +53,7 @@ td.constats { min-width: 150px; }
     <p class="eyebrow">Revue analytique — comparaison N / N-1</p>
     <h1>Contrôle de <em>cohérence.</em></h1>
     <p class="lead"><strong>But de la page :</strong> repérer, dans une balance comparative sur deux exercices, les comptes dont l'évolution demande une explication. Comme en revue analytique, la page met en avant deux choses : les variations fortes en pourcentage, comparées au solde N-1 du compte, et les variations fortes en valeur, comparées au total des soldes de l'exercice. Sur les comptes ainsi retenus, elle signale aussi les comptes nouveaux, les comptes soldés et les soldes de sens inversé.</p>
-    <p class="lead">Collez la balance copiée depuis ACDCompta. L'analyse est faite aussitôt ; elle désigne les points à regarder, elle ne les explique pas.</p>
+    <p class="lead">Collez la balance copiée depuis ACDCompta ou Sage Génération Experts. L'analyse est faite aussitôt ; elle désigne les points à regarder, elle ne les explique pas.</p>
 
     <div class="grille">
 
@@ -92,7 +92,7 @@ td.constats { min-width: 150px; }
 
         <section class="panel">
           <p class="eyebrow">02 — Balance comparative</p>
-          <p class="aide-bloc">Copiez les lignes dans ACDCompta, en-tête compris si possible, puis collez-les ici. Colonnes attendues : cycle, compte, intitulé, collaborateur, superviseur, solde N, solde N-1. Les sous-totaux sont reconnus et recalculés.</p>
+          <p class="aide-bloc">Copiez les lignes dans ACDCompta ou Sage Génération Experts, en-tête compris si possible, puis collez-les ici. Colonnes attendues : cycle, compte, intitulé, collaborateur, superviseur, solde N, solde N-1. Les sous-totaux sont reconnus et recalculés.</p>
           <textarea id="source" class="saisie" spellcheck="false" wrap="off" aria-label="Balance comparative à coller">Cyc&#9;N° de compte&#9;Intitulé&#9;Collab.&#9;Superv.&#9;Sld. 31/12/2025&#9;Solde N-1&#9;Variation N/N-1&#9;% var. N/N-1
 D&#9;606100&#9;Énergie&#9;&#9;&#9;2 480,00&#9;2 310,00&#9;170,00&#9;7,36
 D&#9;606400&#9;Fournitures administratives&#9;&#9;&#9;640,00&#9;1 250,00&#9;-610,00&#9;-48,80
@@ -294,7 +294,7 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
     $("ecartMin").classList.toggle("erreur", isNaN(min) || min < 0);
 
     var r = lire($("source").value);
-    if (!r.comptes.length) blocage = "Collez la balance comparative copiée depuis ACDCompta.";
+    if (!r.comptes.length) blocage = "Collez la balance comparative copiée depuis ACDCompta ou Sage Génération Experts.";
     else if (isNaN(sPct) || sPct < 0 || isNaN(sTotal) || sTotal < 0) blocage = "Un seuil n'est pas un nombre valide.";
     else if (isNaN(min) || min < 0) blocage = "L'écart minimal n'est pas un nombre valide.";
     if (r.rejets) alertes.push(r.rejets + (r.rejets > 1 ? " lignes ignorées : aucun compte ou aucun solde n'y a été reconnu."

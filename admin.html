@@ -29,6 +29,8 @@
 #comptes tr.nouveau td { background: rgba(17, 54, 219, .07); }
 .outils-admin .compteur { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 #comptes td { vertical-align: middle; }
+/* Adresse mail sur une seule ligne, avec ses étiquettes (Admin, Bloqué) : la colonne s'élargit. */
+#comptes td:first-child { white-space: nowrap; }
 #comptes td.centre, #tableComptes th.centre { text-align: center; }
 #comptes .date { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
 #comptes .role { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--blue); margin-left: 8px; }

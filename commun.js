@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.59.9";
+  var VERSION = "1.60.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -51,6 +51,7 @@ window.MiniOutils = (function () {
     { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail" },
     { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", type: "detail" },
     { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", pro: true },
+    { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true },
     { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul" }
   ];
   // Catégorie « Taxes » du menu : calcul et déclaration des taxes annuelles.
@@ -62,9 +63,8 @@ window.MiniOutils = (function () {
   var OUTILS = PRODUCTION.concat(REVISION, TAXES);
   // Outils retirés du site mais gardés pour un usage en local : absents du menu et de l'accueil,
   // ils gardent l'encadré « Menu » des dossiers (outilPage).
-  var HORS_MENU = [
-    { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul" }
-  ];
+  // Pour en retirer un : sa ligne de OUTILS vient ici. Vide pour l'instant.
+  var HORS_MENU = [];
   // Catégorie « Analyse » du menu : contrôles et revues à partir de données collées.
   // Pour y ajouter une page : une ligne ici, de la même forme que dans OUTILS.
   var ANALYSE = [

@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1136DB">
-<meta name="description" content="Suivi des versions de Mini-outils : les évolutions des générateurs d'écritures comptables, version après version.">
+<meta name="description" content="Nouveautés de Mini-outils : les nouveaux outils et les évolutions des générateurs d'écritures comptables, mois par mois.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-m-180.png">
-<title>Suivi des versions — Mini-outils</title>
+<title>Nouveautés — Mini-outils</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mini-outils">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Suivi des versions — Mini-outils">
-<meta property="og:description" content="Suivi des versions de Mini-outils : les évolutions des générateurs d'écritures comptables, version après version.">
+<meta property="og:title" content="Nouveautés — Mini-outils">
+<meta property="og:description" content="Nouveautés de Mini-outils : les nouveaux outils et les évolutions des générateurs d'écritures comptables, mois par mois.">
 <meta property="og:url" content="https://mini-outils.fr/versions.html">
 <link rel="canonical" href="https://mini-outils.fr/versions.html">
 <meta property="og:image" content="https://mini-outils.fr/images/og-tempete.jpg">
@@ -39,1678 +39,168 @@
 <main>
   <div class="conteneur prose">
     <p class="eyebrow">Journal des évolutions</p>
-    <h1>Suivi des <em>versions.</em></h1>
-    <p class="lead"><strong>But de la page :</strong> garder la trace de ce qui change d'une version à l'autre. Le numéro de la version installée figure en bas du menu ; la plus récente est en tête de cette page.</p>
+    <h1><em>Nouveautés.</em></h1>
+    <p class="lead"><strong>But de la page :</strong> présenter les évolutions de Mini-outils, mois par mois. Le numéro de la version installée figure en bas du menu ; la plus récente est en tête de cette page.</p>
 
-    <!-- À chaque publication : ajouter un bloc en tête, avec le même numéro que VERSION dans commun.js. -->
-    <section class="version-bloc">
-      <h2><span class="numero">1.62.1</span> 3 décembre 2026</h2>
-      <ul>
-        <li>Sur téléphone, les outils de calcul n'affichent plus l'encart des écritures : seuls les paramètres, le résultat, la note de calcul et le justificatif restent. Les écritures se copient depuis un ordinateur.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.62.0</span> 3 décembre 2026</h2>
-      <ul>
-        <li>Sur téléphone, les outils de calcul s'utilisent en entier : Indemnités kilométriques, Calcul de FNP, Avantage en nature, TVA avantages en nature, Décomposition immeuble, Plafond véhicule, Médecins secteur 1, Rémunération du dirigeant, Pénalités de retard et Taxes de dépôt de marque.</li>
-        <li>Sur ces outils, chaque écriture tient en deux lignes (date, compte et montant, puis libellé) au lieu d'un tableau à faire défiler ; le bouton « Empiler les écritures » n'est pas affiché sur téléphone.</li>
-        <li>Les autres outils (données à coller, écritures à coller dans le logiciel comptable) gardent leur seule présentation sur téléphone, avec un mot qui renvoie vers l'ordinateur. L'avis d'arrivée sur téléphone et l'accueil sont mis à jour.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.61.1</span> 3 décembre 2026</h2>
-      <ul>
-        <li>Administration des accès PRO : les interrupteurs deviennent des coches rondes, plus compactes. Coche bleue pour un accès ouvert, cercle vide pour un accès fermé, coche rouge pour un compte bloqué.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.61.0</span> 3 décembre 2026</h2>
-      <ul>
-        <li>Les écritures se collent aussi dans Sage Génération Experts (anciennement Sage Coala). À gauche du bouton de copie de chaque outil d'écritures, un choix « ACDCompta » ou « Sage Génération Experts » règle le format copié ; il est gardé sur le poste et vaut pour tous les outils et pour la pile.</li>
-        <li>Pour Sage, la copie suit le collage « Utilitaires &gt; Coller les lignes du presse-papier » : 8 colonnes (date, journal, compte, pièce, libellé, débit, crédit, E). Le code journal se saisit à côté du choix (OD par défaut, BQ pour l'import de relevé) et il est retenu par outil.</li>
-        <li>La page « Logiciels compatibles » décrit les deux formats et la marche à suivre dans Sage ; les mentions légales citent Sage.</li>
-        <li>Les outils qui lisent un détail de compte ou une balance indiquent qu'ils acceptent aussi une copie depuis Sage Génération Experts, dont la présentation est la même que celle d'ACDCompta.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.60.1</span> 3 décembre 2026</h2>
-      <ul>
-        <li>« Taxes de dépôt de marque » devient un outil PRO : réservé aux comptes qui y ont accès, avec sa coche dans l'administration des accès.</li>
-        <li>Administration des accès PRO : la colonne de contenu est élargie pour le tableau des comptes.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.60.0</span> 3 décembre 2026</h2>
-      <ul>
-        <li>« Valorisation et transmission » revient comme outil PRO (catégorie Outils de révision). Il valorise une holding et ses filiales depuis la balance ou la liasse, avec les retraitements de l'EBE et du REX (rémunération du dirigeant, loyer, crédit-bail, éléments non récurrents, participation, autres) et des décotes justifiées en droit et en jurisprudence. Il chiffre ensuite la donation en nue-propriété et en pleine propriété, et produit un dossier PDF.</li>
-        <li>Administration des accès PRO : les adresses mail tiennent sur une ligne.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.59.9</span> 3 décembre 2026</h2>
-      <ul>
-        <li>« Taxes de dépôt de marque » : le tableau des tarifs des prestations de l'INPI (applicables au 2 juillet 2026) est joint en annexe, en dernières pages du justificatif PDF.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.59.8</span> 3 décembre 2026</h2>
-      <ul>
-        <li>« Taxes de dépôt de marque » : bouton « Copier le calendrier » dans le cadre 07. Il copie les échéances en texte (la marque et son dépôt, puis une ligne par échéance dans l'ordre des dates), à coller dans des notes ou un mail.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.59.7</span> 3 décembre 2026</h2>
-      <ul>
-        <li>Sur tous les outils, « Importer » et « Exporter » fonctionnent sans connexion : sans compte, l'import remplit l'outil sans rien enregistrer dans les dossiers. Ouvrir et enregistrer restent réservés aux comptes connectés.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.59.6</span> 2 décembre 2026</h2>
-      <ul>
-        <li>« Taxes de dépôt de marque » : justificatif PDF à télécharger depuis le panneau Facture. Il reprend le dépôt (client, marque, date, numéro, offices), les produits et services désignés classe par classe, le détail des taxes INPI et EUIPO, les débours, la marge et sa TVA, les échéances de renouvellement et les barèmes appliqués avec leur source.</li>
-        <li>« Taxes de dépôt de marque » : quand on rédige une nouvelle activité, les classes de l'exemple (29, 30, 43) disparaissent des classes retenues ; celles choisies soi-même ou rouvertes avec un dossier restent.</li>
-        <li>« Taxes de dépôt de marque » : « Boulangerie » propose la classe 30 en tête : le principal mot courant d'activité compte en entier, même quand la liste officielle ne l'emploie pas. Marge intérieure ajoutée au message « Aucune classe retenue ».</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.59.5</span> 2 décembre 2026</h2>
-      <ul>
-        <li>Tous les outils : à l'enregistrement, le nom du dossier proposé est celui du client renseigné dans l'outil (champ « Dossier » ou « Client »), y compris pour « Enregistrer sous ». Rien n'est proposé si le champ garde l'exemple affiché par défaut.</li>
-        <li>« Taxes de dépôt de marque » : le menu de recherche des classes ne s'ouvre plus au simple clic dans le champ, mais quand on tape (ou avec la flèche bas pour parcourir les 45 classes) ; il se referme quand la saisie est effacée.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.59.4</span> 2 décembre 2026</h2>
-      <ul>
-        <li>« Taxes de dépôt de marque » : une classe retenue se supprime avec l'icône carré barré, en bleu.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.59.3</span> 2 décembre 2026</h2>
-      <ul>
-        <li>« Taxes de dépôt de marque » : classes proposées, recherche et classes retenues ont chacune leur encadré. Le bouton « Copier la liste des produits et services » devient « Copier le libellé », et les messages (classe supprimée, liste vidée, « Annuler ») s'affichent sous le titre des classes retenues.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.59.2</span> 2 décembre 2026</h2>
-      <ul>
-        <li>Cache hors ligne renouvelé : « Taxes de dépôt de marque » charge la version à jour de son moteur de calcul, où les taxes EUIPO sont validées (plus de mention « à confirmer »).</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.59.1</span> 2 décembre 2026</h2>
-      <ul>
-        <li>« Taxes de dépôt de marque » : les taxes EUIPO ne portent plus la mention « à confirmer ». Elles ont été vérifiées dans les directives d'examen de l'EUIPO en vigueur (édition 2026, version du 1er juillet 2026) : dépôt électronique 850 €, 50 € pour la 2e classe, 150 € pour chacune des suivantes ; même barème au renouvellement en ligne ; surtaxe de retard de 25 %, plafonnée à 1 500 €. La source citée sur la page renvoie désormais à ces directives.</li>
-        <li>« Taxes de dépôt de marque » : chaque classe retenue se supprime d'un clic sur « × », avec ses produits et services ; « Vider la liste » retire toutes les classes retenues d'un coup, et « Annuler » les rétablit.</li>
-        <li>« Taxes de dépôt de marque » : la recherche « Ajouter une classe, un produit ou un service » est séparée des classes proposées, dans un cadre à part.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.59.0</span> 2 décembre 2026</h2>
-      <ul>
-        <li>Nouvel outil « Taxes de dépôt de marque », dans la catégorie Taxes : taxes de dépôt d'une marque française (INPI : 190 € pour une classe, 40 € par classe supplémentaire) et d'une marque de l'Union européenne (EUIPO : 850 €, 50 € pour la 2e classe, 150 € pour chacune des suivantes), d'après le nombre de classes de Nice retenues.</li>
-        <li>Classes de Nice proposées à partir d'une description courte de l'activité du client, chacune avec les mots reconnus ; elles s'ajoutent une à une ou toutes ensemble, et un menu de recherche parmi les 45 classes, par numéro ou par mot, complète la sélection. Intitulés et notes explicatives de la classification NCL (13-2026), d'après la liste publiée par l'INPI.</li>
-        <li>Liste alphabétique complète des produits et services de Nice (10 123 indications, OMPI) : chaque classe proposée vient avec ses indications les plus proches, à retenir d'un clic ; le menu de recherche les parcourt aussi. Les produits et services retenus s'affichent sous leur classe, et « Copier la liste des produits et services » donne le libellé du dépôt, une ligne par classe.</li>
-        <li>La ligne « Débours, taxes de dépôt » se copie pour la facture ; une marge par dépôt peut s'y ajouter, comptée en honoraires avec sa TVA.</li>
-        <li>Fichier calendrier (.ics) à importer dans Outlook, Google Agenda ou Calendrier : relances 6 mois et 3 mois avant la fin de validité, fin de validité, et, en option, fin du délai de priorité. Chaque événement rappelle la période de renouvellement, la taxe et le délai de grâce.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.58.0</span> 2 décembre 2026</h2>
-      <ul>
-        <li>« Récapitulatif des CA3 » : la lecture des déclarations scannées est généralisée à toutes les lignes de la 3310-CA3. Un numéro de ligne mal reconnu ou illisible est retrouvé par le libellé imprimé, et, quand ce libellé est commun à plusieurs lignes, par la rubrique (opérations taxées ou non, France, produits pétroliers, importations, DOM, Corse) et par le taux.</li>
-        <li>Un montant coupé par le retour à la ligne d'un libellé sur deux lignes est rejoint, quelle que soit la ligne.</li>
-        <li>Le cadre « Pour information, montants de TVA connus de la DGFIP » des synthèses d'impots.gouv.fr est ignoré : il ne produit plus d'alerte « lignes non rattachées ».</li>
-        <li>Un fichier peut compter jusqu'à 300 pages (une année de déclarations avec leurs accusés de réception).</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.57.11</span> 2 décembre 2026</h2>
-      <ul>
-        <li>« Récapitulatif des CA3 » : lecture plus fiable des déclarations scannées. Les traits des cadres autour des montants sont effacés avant la reconnaissance de caractères, et la page est lue à plus haute résolution.</li>
-        <li>Codes de ligne mal reconnus retrouvés : « El » pour E1, « 11 » ou « M » pour I1 sous « Importations », A3 d'après son libellé. Les signes laissés par les cadres (« [ », « — ») sont ignorés, et un montant coupé par le retour à la ligne du libellé de A3 est rejoint.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.57.10</span> 2 décembre 2026</h2>
-      <ul>
-        <li>« Récapitulatif des CA3 » lit les synthèses imprimées depuis impots.gouv.fr (« Synthèse de la déclaration ») : période écrite en toutes lettres (« Période déclarée : Juillet 2025 »), texte en gras qui était lu en double (« AA11 »), et pages dont le contenu est dessiné, lues par reconnaissance de caractères comme un scan.</li>
-        <li>Reconnaissance de caractères : les montants sont séparés du libellé, et la base et la taxe d'une ligne de TVA sont départagées par le taux de la ligne. Jusqu'à 60 pages scannées sont lues par fichier, au lieu de 10 ; les pages non lues sont signalées.</li>
-        <li>Un accusé de réception suivi de la déclaration du mois suivant n'est plus fondu avec elle, et le SIREN est lu après le numéro d'adhérent imprimé sur la même ligne.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.57.9</span> 2 décembre 2026</h2>
-      <ul>
-        <li>Sur téléphone, les outils sont de nouveau accessibles depuis le menu et les cartes de l'accueil. Leur page n'affiche que le titre et le texte d'introduction : l'outil lui-même reste réservé à l'ordinateur.</li>
-        <li>Accueil : « Vingt-trois outils », depuis le retrait de « Revenu brut social ».</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.57.8</span> 2 décembre 2026</h2>
-      <ul>
-        <li>« Revenu brut social » est retiré du site : il quitte le menu, l'accueil, la page des logiciels compatibles et le plan du site. La page est gardée dans les anciens outils pour être reprise plus tard.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.57.7</span> 2 décembre 2026</h2>
-      <ul>
-        <li>« Récapitulatif des CA3 » : la colonne « Intraco. » reprend les acquisitions intracommunautaires (ligne B2), retirées de la base du taux auquel elles sont autoliquidées (lu sur la ligne 17, 20 % en général : la colonne 20 % devient ligne 08 − B2). Les livraisons intracommunautaires (F2 ; 04 de la CA12) passent dans « Non impo. ». Le total HT ne change pas, et la TVA théorique de la ligne « TVA » est comparée à la TVA déclarée hors TVA autoliquidée.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.57.6</span> 2 décembre 2026</h2>
-      <ul>
-        <li>« Récapitulatif des CA3 » : les points de lecture à vérifier tiennent dans un bloc compact, sous un titre qui en donne le nombre : une ligne par point, la période en tête, le nom du fichier une seule fois au-dessus de ses points. Cinq lignes au plus sont visibles, les autres défilent ; un clic sur une ligne l'affiche en entier, un clic sur le titre replie le bloc.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.57.5</span> 2 décembre 2026</h2>
-      <ul>
-        <li>« Récapitulatif des CA3 » : un PDF qui réunit plusieurs déclarations déposées sur impots.gouv.fr (EFI) est découpé en autant de déclarations, qu'elles viennent de l'export du site (« Période déclarée : 01/01/2024 au 31/01/2024 ») ou de la page de la déclaration enregistrée en PDF depuis le navigateur (« Déclaration pour la période : Octobre 2024 »). Chaque déclaration garde ses lignes d'en-tête (dénomination, SIREN, période), même imprimées avant le titre du formulaire.</li>
-        <li>Une déclaration qui n'imprime pas la société reprend celle des autres déclarations du même fichier, quand elles désignent toutes la même ; le tableau le signale.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.57.4</span> 2 décembre 2026</h2>
-      <ul>
-        <li>« Récapitulatif des CA3 » : sur le formulaire 3310-CA3 imprimé par le logiciel, le numéro de la ligne libre des DOM (« 12 », sans montant) n'est plus lu comme une base de 12 € à 2,1 % sur la ligne 11.</li>
-        <li>La mention « 3310-CA3G » (déclaration récapitulative de groupe) du bas du formulaire ne coupe plus la déclaration en deux. Le montant de la ligne 28 (TVA nette due), imprimé à côté de la ligne AA, revient à la ligne 28 au lieu d'être lu comme un crédit transféré à la tête de groupe.</li>
-        <li>Un crédit de TVA collé au libellé de la ligne TD (« 76 TD TVA due… ») est lu sur la ligne 25, et le code de période et de régime de l'en-tête (« EM 01032611 ») n'est plus signalé comme un montant non rattaché.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.57.3</span> 2 décembre 2026</h2>
-      <ul>
-        <li>Récapitulatif des CA3 : ligne de totaux en bas du détail (06), comprise dans sa copie.</li>
-        <li>Le récapitulatif (05) n'a plus de colonne « Observations » : une déclaration à vérifier a son libellé en rouge, le détail est dans les contrôles. La copie pour le tableau de contrôle prend les colonnes A à R.</li>
-        <li>La colonne Mois porte l'année sur deux chiffres : « janvier 26 », « 1er trimestre 26 », « année 25 ».</li>
-        <li>Grand écran du récapitulatif, lignes retenues en largeur, traits verticaux marqués.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.57.2</span> 2 décembre 2026</h2>
-      <ul>
-        <li>Sur tous les outils, les listes déroulantes deviennent des menus à recherche, comme l'énergie (P.3) des taxes véhicules : on tape pour filtrer, les choix s'affichent dessous, au clavier comme à la souris. Sont concernés les taxes véhicules, les indemnités kilométriques, l'import banque et les médecins du secteur 1.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.57.1</span> 2 décembre 2026</h2>
-      <ul>
-        <li>« Mini-scanner » est retiré du menu et de l'accueil.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.57.0</span> 2 décembre 2026</h2>
-      <ul>
-        <li>Nouvel outil « Récapitulatif des CA3 » (catégorie Taxes) : déposez les déclarations de TVA CA3, mensuelles ou trimestrielles, ou la déclaration annuelle CA12 (3517-S), en PDF. La page lit la déclaration déposée sur impots.gouv.fr (EFI) comme celle imprimée par le logiciel comptable après télétransmission (EDI), ligne par ligne, d'après le numéro de la ligne ou le code de la case.</li>
-        <li>Le récapitulatif reprend les colonnes de l'onglet CTRL du tableau de contrôle de TVA (assiettes par taux, non imposable, intracommunautaire, TVA brute, TVA à récupérer, TVA nette, crédit, report, remboursement) et se copie pour être collé en A7.</li>
-        <li>Contrôles de chaque déclaration : totaux des lignes 16 et 23, TVA due ou crédit, crédit à reporter, TVA nette, total à payer, taxe égale à la base multipliée par le taux ; périodes manquantes ou en double signalées.</li>
-        <li>Détail à part : une ligne par déclaration, la date de fin de période en première colonne, puis une colonne par ligne de la déclaration.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.56.4</span> 2 décembre 2026</h2>
-      <ul>
-        <li>Sur tous les outils, l'encadré des dossiers prend le titre « Menu ». Une fois l'outil enregistré ou rouvert, « Enregistrer » écrit dans le même dossier, sans fenêtre. Le nouveau bouton « Enregistrer sous » enregistre le contenu dans un nouveau dossier, qui devient le dossier ouvert.</li>
-        <li>« Valorisation et transmission » est retiré du menu et de l'accueil.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.56.3</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Valorisation et transmission » : l'aide sur les flèches du clavier est retirée de « Part des titres donnée » et de « Détenue à (%) » ; les flèches y fonctionnent toujours.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.56.2</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Valorisation et transmission » : dans « Part des titres donnée » et « Détenue à (%) », la flèche du haut ajoute 1 point et celle du bas en retire 1 (10 points avec Maj), entre 0 et 100 %.</li>
-        <li>« Valorisation et transmission » : une icône indique la nature de chaque société, une usine pour une société d'exploitation et une maison pour une société immobilière. Elle figure en tête de l'encadré de la société, sur les boutons d'ajout et devant les participations de la holding et du tableau Dutreil.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.56.1</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Valorisation et transmission » : le retraitement de la rémunération du dirigeant forme un bloc à part dans le tableau des exercices, expliqué en une phrase. Chaque rémunération est suivie de son montant charges comprises, avec son coefficient sur la même ligne ; l'écart ajouté à l'EBE et au REX est affiché exercice par exercice, en bleu s'il les augmente et en rouge s'il les diminue, au-dessus de l'EBE et du REX normatifs.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.56.0</span> 1er décembre 2026</h2>
-      <ul>
-        <li>Nouvel outil PRO « Valorisation et transmission » : valorisation d'une holding et de ses filiales (société d'exploitation, sociétés immobilières), puis coût de la donation de ses titres, en nue-propriété et en pleine propriété côte à côte.</li>
-        <li>Les méthodes de valorisation sont affichées côte à côte ; le collaborateur coche celle qu'il retient. Pour une société immobilière, la valeur comptable brute est donnée pour mémoire et n'entre plus dans la moyenne, qui ne réunit que des valeurs de marché (rendement, expertise).</li>
-        <li>Les moyennes pondérées ne comptent que les exercices renseignés : une case vide n'est pas un zéro, et le diviseur est la somme des pondérations des exercices remplis.</li>
-        <li>Pacte Dutreil : actifs éligibles cochés ligne à ligne, statut de holding animatrice, ratio affiché avec son calcul et justification écrite du choix.</li>
-        <li>Donation : rappel fiscal des donations de moins de 15 ans, réduction de 50 % de l'article 790 (pleine propriété, Dutreil, donateur de moins de 70 ans) et émoluments du notaire au barème de l'article A444-67, TVA comprise, au lieu d'un forfait de 1,2 %.</li>
-        <li>Import des comptes de chaque société : balance collée (balance comparative, solde seul ou débit et crédit) ou liasse fiscale, en PDF ou en texte collé, au régime réel normal (2050 à 2053) ou simplifié (2033-A et 2033-B). Les montants N et N-1 sont lus à côté des codes des cases ; l'aperçu indique les cases utilisées pour chaque rubrique et signale un bilan déséquilibré ou des cases manquantes. L'EBE est recalculé à partir du résultat d'exploitation.</li>
-        <li>Le contenu se garde dans un dossier et s'exporte en « .mo ».</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.55.1</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Taxes véhicules de tourisme (ex-TVS) » : dans le calcul du véhicule, les lignes de calcul (tarif annuel CO₂, abattement E85, taxe CO₂ due, taxe polluants due) sont en bleu.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.55.0</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Taxes véhicules de tourisme (ex-TVS) » : chaque taxe de chaque véhicule est arrondie à l'euro le plus proche, 0,50 € comptant pour 1 (CIBS, art. L. 131-1 ; BOFiP BOI-AIS-MOB-10-30-10 § 150) ; le calcul affiche le montant exact puis l'arrondi.</li>
-        <li>Le justificatif PDF se termine par la carte grise chargée pour chaque véhicule (première page du PDF ou photo).</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.54.3</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Taxes véhicules de tourisme (ex-TVS) » : sous la taxe polluants due, le calcul est détaillé (tarif × jours d'affectation de chaque période, sur les jours de l'année, puis coefficient des kilomètres pour un véhicule de salarié).</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.54.2</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Taxes véhicules de tourisme (ex-TVS) » : sous le tarif annuel de la taxe CO₂, le calcul est détaillé (grammes ou chevaux de chaque tranche × tarif marginal, puis total).</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.54.1</span> 1er décembre 2026</h2>
-      <ul>
-        <li>Mini-scanner : le tableau des données lues ne montre plus la colonne « Lu dans le document », pour gagner de la place.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.54.0</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Taxes véhicules de tourisme (ex-TVS) » : quand un champ de la fiche du véhicule nécessaire au calcul est vide (première immatriculation, CO₂, puissance fiscale ou énergie), il passe sur fond rouge et une note en tête du calcul du véhicule dit lequel renseigner.</li>
-        <li>Un véhicule électrique ou à hydrogène n'a plus besoin de ses émissions de CO₂ pour être calculé : il est exonéré de la taxe CO₂.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.53.1</span> 1er décembre 2026</h2>
-      <ul>
-        <li>Manifeste : l'encart du bas n'a plus d'image, la tempête restant en tête de page.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.53.0</span> 1er décembre 2026</h2>
-      <ul>
-        <li>Manifeste : la tempête occupe tout l'écran à l'ouverture, avec le titre et l'introduction, et défile plus lentement que la page (effet de parallaxe) ; l'encart du bas glisse doucement dans son cadre. Aucun mouvement si l'ordinateur demande de réduire les animations.</li>
-        <li>Manifeste : « Aucun compte à créer » devient « Aucun compte pour les outils gratuits ».</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.52.0</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Taxes véhicules de tourisme (ex-TVS) » : l'énergie (P.3) se choisit dans une liste filtrée par recherche, par code ou par nom, plusieurs mots dans n'importe quel ordre (« hybride gazole », « GL »), au clavier ou à la souris.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.51.0</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Taxes véhicules de tourisme (ex-TVS) » : le titulaire de la carte grise (rubrique C.1) est lu et proposé comme nom du dossier ; il le remplace d'office si le champ est vide ou garde l'exemple.</li>
-        <li>L'encart « Carte grise » passe en haut à droite, à côté de la configuration ; sur un écran étroit, il reste entre la configuration et la fiche du véhicule.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.50.1</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Taxes véhicules de tourisme (ex-TVS) » : le tableau des données lues sur la carte grise ne montre plus la colonne « Lu dans le document », pour gagner de la place.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.50.0</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Taxes véhicules de tourisme (ex-TVS) » : règles vérifiées sur le CIBS (versions 2025, 2026 et 2027), le BOFiP et les notices 2026, dont les copies sont rangées dans le dossier des sources.</li>
-        <li>Superéthanol E85 : abattement de 2 CV au barème de la puissance administrative (jusqu'à 12 CV), et abattement appliqué d'office pour tous les codes énergie au superéthanol (FE, FG, FN, FL, FH, FR, FQ, FM, FP).</li>
-        <li>Choix du barème : WLTP et NEDC aussi pour les camionnettes et pick-up taxables, et nouvelle case « Affecté avant 2006 », qui fait passer un véhicule NEDC au barème de la puissance administrative.</li>
-        <li>Véhicules des salariés : les jours de prise en charge comptent, puis le coefficient des kilomètres s'applique (auparavant, l'année entière était retenue).</li>
-        <li>Véhicules de tourisme : camionnettes d'au moins trois rangs de places, camions hors route de 5 places immatriculés depuis 2026, exclusion des « DERIV VP » ; nouvelle exonération des organismes d'intérêt général.</li>
-        <li>Déclaration : numéros de ligne et de case (117 et 118 de l'annexe 3310-A, 70B et 70C de la CA12) et nombres de véhicules à reporter ; les pages du BOFiP qui portent les barèmes sont jointes en fin de justificatif.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.49.1</span> 1er décembre 2026</h2>
-      <ul>
-        <li>Recherche du menu : la touche « Entrée » de la note sous les résultats a une bordure simple.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.49.0</span> 1er décembre 2026</h2>
-      <ul>
-        <li>Menu de gauche réductible sur ordinateur : le bouton à droite de la recherche le réduit à un petit rectangle en haut à gauche, avec le « M » du logo (retour à l'accueil) et le même bouton pour le rouvrir. Le choix est gardé sur le poste ; Ctrl+F (⌘F) rouvre aussi le menu.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.48.1</span> 1er décembre 2026</h2>
-      <ul>
-        <li>Recherche du menu : une note sous les résultats rappelle que la touche Entrée ouvre le premier résultat, et donne son nom.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.48.0</span> 1er décembre 2026</h2>
-      <ul>
-        <li>Nouvelle catégorie « Taxes » et nouvel outil « Taxes véhicules de tourisme (ex-TVS) » : lecture de la carte grise en PDF ou en photo, taxe annuelle sur les émissions de CO₂ (barèmes WLTP, NEDC et puissance administrative 2025 à 2027) et taxe annuelle sur les polluants atmosphériques (tarifs relevés au 1er mars 2026).</li>
-        <li>Parc de plusieurs véhicules, périodes de location, véhicules des salariés remboursés en indemnités kilométriques, exonérations, déclaration selon le régime de TVA, note de calcul, justificatif PDF et écriture de charge à payer.</li>
-        <li>Chaque rubrique de la carte grise et chaque notion des taxes est expliquée, au survol des champs et dans un lexique consultable en bas de page.</li>
-        <li>Mini-scanner : la carte grise lue préremplit aussi le nouvel outil ; la lecture reconnaît en plus la catégorie (J), les carrosseries (J.2, J.3), la réception (K), la puissance fiscale (P.6), les places assises (S.1) et la norme Euro (V.9).</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.47.1</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Décomposition d'un immeuble » : l'extrait du BOFiP est aussi joint en dernière page du justificatif en mode « Personnalisé ».</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.47.0</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Décomposition d'un immeuble » : quand un type de bien est choisi, l'extrait du BOFiP (BOI-ANNX-000115-20141013) est joint en dernière page du justificatif PDF.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.46.0</span> 1er décembre 2026</h2>
-      <ul>
-        <li>Les dossiers (ouvrir, enregistrer, importer, exporter, page « Mes dossiers ») sont réservés aux comptes connectés. Leur contenu reste dans le navigateur ; les enregistrements déjà faits sur le poste réapparaissent une fois connecté.</li>
-        <li>Administration : nouvelle colonne « Dernière activité », le dernier jour où chaque compte a utilisé le site.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.45.0</span> 1er décembre 2026</h2>
-      <ul>
-        <li>Administration : chaque connexion d'un utilisateur est inscrite au journal des actions, avec un filtre « Tout », « Administration » ou « Connexions ».</li>
-        <li>Les connexions sont effacées du journal au bout d'un an ; les mentions légales le précisent.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.44.0</span> 1er décembre 2026</h2>
-      <ul>
-        <li>« Décomposition d'un immeuble » : nouveau choix du type de bien (locaux d'activité, centres commerciaux, logements, bureaux) qui applique la décomposition moyenne du BOFiP (BOI-ANNX-000115-20141013) aux composants.</li>
-        <li>Les fourchettes du BOFiP et les valeurs retenues sont affichées sous le choix, et reprises dans la note et le justificatif PDF.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.43.1</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : chaque note de calcul nomme les montants qu'elle reprend, d'après la ligne du tableau ou la saisie d'où ils viennent.</li>
-        <li>Impôt sur les sociétés : bénéfice imposable calculé, puis taux réduit et taux normal détaillés.</li>
-        <li>Prélèvements sociaux en SARL : seuil de 10 % calculé, et partage du dividende entre la part qui supporte les prélèvements sociaux et celle qui supporte les cotisations.</li>
-      </ul>
-    </section>
-    <section class="version-bloc">
-      <h2><span class="numero">1.43.0</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : avec un revenu net visé, ce qui reste dans la société est évalué net d'impôt et de prélèvements une fois distribué, et c'est sur cette valeur que les scénarios et les deux formes sont classés.</li>
-        <li>Deux scénarios qui retiennent la même répartition gardent chacun leur nom.</li>
-        <li>Nouvelle option SARL : cotisations sur les dividendes au-delà de 10 % payées par la société ou par le gérant.</li>
-        <li>Nouvelle option SAS : prévoyance des cadres ; CSG sur cette contribution et contribution au dialogue social ajoutées.</li>
-        <li>Un optimum qui ne rapporte pas 100 € de plus qu'une répartition simple est remplacé par celle-ci, et un scénario moins bon sur tous les plans est signalé à écarter.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.15</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : la note de l'indemnité journalière du gérant précise le plafond de la sécurité sociale (PASS) et explique la division par 730.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.14</span> 30 novembre 2026</h2>
-      <ul>
-        <li>Le menu de gauche ne se replie plus sur ordinateur : il reste toujours affiché.</li>
-        <li>Sur téléphone, l'entrée « Mes dossiers » n'apparaît plus dans le menu.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.13</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : le panneau de la courbe est retiré ; les cotisations du gérant, le bulletin du président et la note remontent d'un rang.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.12</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : les bulles d'info prennent l'aspect des notes de calcul, sur fond clair, avec leur titre en gras.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.11</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : la bulle de « Jusqu'au plafond » dit à quel montant le plafond se compare (salaire brut en SAS, revenu cotisé en SARL) et donne le coût et le net correspondants.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.10</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : la note de calcul d'un montant prend un nouvel aspect, sur fond clair, avec son numéro en bleu, le libellé et le montant en gras, puis le calcul.</li>
-        <li>La note reste affichée tant que la souris est sur le montant ou sur la note elle-même : on peut y sélectionner du texte.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.9</span> 30 novembre 2026</h2>
-      <ul>
-        <li>Menu de gauche replié : la bande garde le « M » du logo, qui mène à l'accueil, au-dessus du bouton qui rouvre le menu. Ce « M » a un centre en « V ».</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.8</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : chaque calcul de montant porte un numéro de note, formé du numéro de la colonne et de celui de la ligne (101, 102… 201…), affiché au survol et repris dans la copie.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.7</span> 30 novembre 2026</h2>
-      <ul>
-        <li>Sur ordinateur, un bouton à droite de la recherche du menu de gauche le replie en une bande étroite, pour laisser toute la largeur à la page ; le même bouton le rouvre. Le choix est gardé sur le poste, d'une page à l'autre. La recherche du menu (Ctrl+F ou ⌘F) rouvre un menu replié.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.6</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : « Prélevé » et le poids des cotisations sont arrondis au pour cent, comme les parts.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.5</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : les parts en rémunération et en bénéfice sont arrondies au pour cent.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.4</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : deux lignes donnent le poids des cotisations sociales, en % de la rémunération nette et en % du dividende brut.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.3</span> 30 novembre 2026</h2>
-      <ul>
-        <li>Sur les outils, l'encadré « Dossier » (Ouvrir, Enregistrer, Importer, Exporter, Réinitialiser) passe sur fond bleu.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.2</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : une bulle d'info sur le titre de chaque colonne explique à quoi sert le scénario, dont « Jusqu'au plafond ».</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.1</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : les lignes du tableau des scénarios sont moins hautes, le tableau tient sur moins d'écran.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.42.0</span> 30 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » ne dit plus seulement ce qu'il reste : il dit quoi faire et pourquoi, par une recommandation rédigée, reprise en tête de la note et du justificatif PDF.</li>
-        <li>Nouvelle question « Revenu net visé » : la page part du besoin mensuel du dirigeant, cherche la répartition qui le fournit au moindre coût et montre ce qui reste dans la société.</li>
-        <li>Trois scénarios par forme de société : maximum de net (ou moindre coût), quatre trimestres validés, rémunération jusqu'au plafond de la sécurité sociale.</li>
-        <li>Les droits acquis sont chiffrés en face des cotisations : trimestres validés, points de retraite complémentaire, pension annuelle estimée, indemnité journalière de maladie.</li>
-        <li>Une courbe montre le résultat selon la part versée en rémunération, avec les seuils qui la cassent.</li>
-        <li>Réglage « Forme de la société » : SARL, SAS ou les deux, pour n'afficher que les colonnes utiles.</li>
-        <li>Impôt sur le revenu : la décote et le plafonnement du quotient familial sont calculés.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.41.1</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Sur téléphone, le menu est revu : logo dans la barre du haut, croix pour le refermer, catégories toujours dépliées, entrées plus faciles à toucher.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.41.0</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Administration : un journal des actions, en bas de la page, garde la trace de chaque compte créé, invité, bloqué ou supprimé et de chaque accès ouvert ou fermé, avec la date, l'heure et l'auteur.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.40.3</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Partout sur le site, un tiret remplace le point médian entre deux informations : colonnes copiées, résultats des outils, écritures empilées, dossiers, pied des justificatifs PDF.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.40.2</span> 29 novembre 2026</h2>
-      <ul>
-        <li>En bas du menu, un tiret remplace le point médian : « Calcul local — rien n'est envoyé », « Connecté — v1.40.2 ».</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.40.1</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Sur chaque outil, deux nouveaux boutons : « Exporter » enregistre le contenu affiché dans un fichier « .mo », « Importer » rouvre un tel fichier directement dans l'outil.</li>
-        <li>Les fichiers « .mo » ont leur icône, visible quand l'application est installée (selon le système).</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.40.0</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Comptes : l'administrateur peut inviter une personne depuis la page d'administration. Elle reçoit le mail de connexion et son compte est créé aussitôt, prêt à recevoir ses accès.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.39.2</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Les dossiers s'exportent dans un fichier « .mo » (comme Mini-Outils). L'import accepte les « .mo » et toujours les anciens « .json ».</li>
-        <li>Avec l'application installée sur ordinateur (Chrome ou Edge), un double-clic sur un fichier « .mo » ouvre « Mes dossiers » et propose de l'importer.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.39.1</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Fin du retrait de « Cutter » : sa carte quitte l'accueil et sa ligne la page « Logiciels compatibles ».</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.39.0</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Comptes : un compte peut être bloqué (il n'ouvre plus aucun outil PRO, et le voit sur sa page de compte) ou supprimé depuis la page d'administration.</li>
-        <li>L'outil « Cutter » et sa catégorie « Dashboard » sont retirés du site, le temps d'être repris.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.38.7</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Sur chaque outil, « Ouvrir », « Enregistrer » et « Réinitialiser » sont réunis dans un encadré à part, au-dessus des cadres, avec le rappel du dossier ouvert.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.38.6</span> 29 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » devient un outil PRO, réservé aux comptes qui y ont accès.</li>
-        <li>Dans l'encadré du calcul d'un montant, une icône signale la copie, remplacée par une coche une fois le calcul copié.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.38.5</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Sur chaque outil, les boutons « Ouvrir », « Enregistrer » et « Réinitialiser » portent une icône.</li>
-        <li>En bas du menu, « Connecté » rejoint la ligne du numéro de version : il n'y a plus qu'un seul bloc, sans trait.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.38.4</span> 29 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : un clic sur un montant du tableau copie son calcul, précédé de la ligne et de la colonne.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.38.3</span> 29 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération du dirigeant » : une note à copier et un justificatif PDF de deux pages (hypothèses, comparaison, détail des cotisations du gérant et bulletin du président).</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.38.2</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Nouvelle accroche du site : « Les gestes répétitifs du cabinet, en quelques clics ».</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.38.1</span> 29 novembre 2026</h2>
-      <ul>
-        <li>En bas du menu, le mot « Connecté » remplace l'adresse du compte, qui apparaît au survol.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.38.0</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Nouvel outil « Rémunération du dirigeant » (Outils de révision), qui remplace « Rémunération ou dividendes » : pour une même somme consacrée au dirigeant, il compare la rémunération de gérant majoritaire de SARL, le salaire de président de SAS et les dividendes, et cherche le meilleur mélange de chaque forme.</li>
-        <li>Les cotisations sont calculées au barème 2026, tranche par tranche, et non plus avec des taux moyens ; le tableau indique aussi les cotisations de retraite et celles liées aux dividendes.</li>
-        <li>Le calcul exact de chaque montant s'affiche en passant la souris dessus, et le tableau peut s'ouvrir en plein écran.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.37.3</span> 29 novembre 2026</h2>
-      <ul>
-        <li>En bas du menu, il ne reste que l'adresse du compte connecté : la déconnexion se fait depuis la page du compte, que l'adresse ouvre.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.37.2</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Dans le menu, les catégories sont un peu plus resserrées.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.37.1</span> 29 novembre 2026</h2>
-      <ul>
-        <li>En bas du menu, un trait sépare l'adresse du compte connecté du bouton d'installation.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.37.0</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Dossiers enregistrés sur le poste : chaque outil a maintenant deux boutons, « Enregistrer » et « Ouvrir », à côté de « Réinitialiser ». Le contenu saisi est gardé dans un dossier, dans votre navigateur, et se rouvre tel quel plus tard. Rien n'est envoyé.</li>
-        <li>Nouvelle page « Mes dossiers » (menu) : retrouver ses enregistrements dossier par dossier, les rouvrir, renommer ou supprimer un dossier, et tout exporter dans un fichier pour le conserver ou l'importer sur un autre poste.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.36.3</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Le bas du menu indique, sur toutes les pages, l'adresse du compte connecté, avec un lien « Se déconnecter ».</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.36.2</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Sur téléphone, la page bleue d'arrivée ne s'affiche plus qu'une seule fois par appareil, au lieu d'une fois par visite. Son bouton mène à la page d'accueil.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.36.1</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Sur téléphone, une page bleue s'affiche à l'arrivée sur le site : elle prévient que Mini-outils s'utilise surtout sur ordinateur, et le bouton « J'ai compris, accéder au site » donne accès aux pages. Elle ne s'affiche qu'une fois par visite.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.36.0</span> 29 novembre 2026</h2>
-      <ul>
-        <li>Comptes et outils PRO : une entrée « Connexion » du menu permet de se connecter sans mot de passe, par un lien reçu par mail. Les outils PRO portent une pastille « PRO » et s'ouvrent aux comptes qui y ont accès.</li>
-        <li>« Ventes immobilières » devient le premier outil PRO : l'accès par compte remplace le code.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.35.0</span> 28 novembre 2026</h2>
-      <ul>
-        <li>Nouvel outil « Pénalités de retard » (Outils de révision) : à partir du montant en litige et de la date d'échéance, il calcule les intérêts de retard semestre par semestre, à 3 fois le taux d'intérêt légal entre professionnels ou au taux légal simple face à un client particulier, ajoute l'indemnité forfaitaire de 40 € et fournit une note et un justificatif PDF. Un encart rappelle les taux légaux publiés.</li>
-        <li>Nouvelle page « Taux de l'intérêt légal » (Référentiel) : les deux taux de chaque semestre depuis 2015, selon que le créancier est un particulier ou un professionnel, le minimum des pénalités de retard entre professionnels et un justificatif PDF par semestre. Ces taux sont vérifiés chaque mois.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.34.0</span> 26 novembre 2026</h2>
-      <ul>
-        <li>Nouvel outil « Rémunération ou dividendes » (Outils de révision) : il compare ce qu'il reste au dirigeant entre rémunération, dividendes ou un mélange des deux, en gérant majoritaire de SARL et en président de SAS, après cotisations, impôt sur les sociétés, prélèvements sociaux et impôt sur le revenu, et désigne la répartition la plus favorable. Il remplace l'outil « Affectation du résultat », retiré.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.33.0</span> 26 novembre 2026</h2>
-      <ul>
-        <li>Nouvel outil « Chercheur de combinaisons » (Outils de révision) : à partir du détail collé d'un compte de tiers et du montant d'un règlement, il retrouve les factures et avoirs dont le total donne ce montant, des combinaisons les plus courtes aux plus longues, et rédige la note de lettrage.</li>
-        <li>Nouvel outil « Affectation du résultat » (Outils de révision) : écritures d'affectation et de paiement des dividendes, dotation à la réserve légale, prélèvements à verser avec la déclaration 2777 et part des dividendes soumise aux cotisations du gérant majoritaire, avec la note de calcul, le texte de la résolution et le justificatif PDF.</li>
-        <li>Recherche du menu : la touche Échap vide la recherche, puis quitte le champ.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.32.0</span> 26 novembre 2026</h2>
-      <ul>
-        <li>Outils : sur un écran de portable (1280 ou 1366 px de large), la saisie et le résultat restent côte à côte ; le passage en une colonne ne se fait plus qu'en dessous de 1100 px.</li>
-        <li>Un champ en erreur est désormais signalé en rouge, avec un court message juste en dessous qui dit ce qui est attendu.</li>
-        <li>Accueil : un seul bandeau d'ouverture, et les outils sont rangés par rubrique, dans le même ordre et avec les mêmes numéros que dans le menu.</li>
-        <li>Accueil : l'étiquette du type d'outil sur chaque carte retrouve sa petite taille.</li>
-        <li>Le site est nommé mini-outils.fr partout (accueil, manifeste, encart du menu).</li>
-        <li>Ventes immobilières : chaque choix du filtre « Nature du bien » (tous, maison, appartement, local, terrain) est précédé d'une icône.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.31.1</span> 26 novembre 2026</h2>
-      <ul>
-        <li>Le bandeau « Mesure d'audience » occupe toute la largeur de la page, menu compris, et reste en haut de l'écran pendant le défilement jusqu'à ce qu'un choix soit fait. Le menu se place juste en dessous.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.31.0</span> 26 novembre 2026</h2>
-      <ul>
-        <li>Nouvelle adresse du site : mini-outils.fr. Les liens, le plan du site, les PDF produits et les goodies (stickers, planche A4, fonds d'écran) l'indiquent désormais. L'ancienne adresse renvoie vers la nouvelle.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.30.9</span> 25 novembre 2026</h2>
-      <ul>
-        <li>Accueil : l'image du bandeau est demandée dès l'ouverture de la page, en même temps que les styles, et s'affiche plus tôt.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.30.8</span> 25 novembre 2026</h2>
-      <ul>
-        <li>Installation de l'application plus légère : environ 140 Ko de polices rarement utiles ne sont plus téléchargés à la première visite.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.30.7</span> 25 novembre 2026</h2>
-      <ul>
-        <li>Les pages déjà ouvertes une fois s'affichent plus vite : styles, scripts et polices sont repris directement de l'application, puis mis à jour en arrière-plan. Une nouvelle version est toujours détectée à l'ouverture d'une page et installée automatiquement, comme avant.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.30.6</span> 25 novembre 2026</h2>
-      <ul>
-        <li>Loyer du bureau à domicile et Ventes immobilières s'ouvrent plus vite : la liste des communes n'est plus téléchargée à l'ouverture (environ 400 Ko et 280 Ko), mais au premier clic dans le champ commune. L'exemple prérempli du loyer du bureau (Nantes) s'affiche toujours immédiatement.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.30.5</span> 25 novembre 2026</h2>
-      <ul>
-        <li>Menu : ouvrir une catégorie referme les autres, une seule reste dépliée à la fois (sauf pendant une recherche, qui garde ouvertes toutes les catégories ayant un résultat).</li>
-        <li>Écritures empilées : la ligne « lignes · équilibre OK » n'apparaît plus dans l'encadré du menu ; seul un écart entre débit et crédit y est signalé.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.30.4</span> 23 novembre 2026</h2>
-      <ul>
-        <li>Ctrl+F (⌘F sur Mac) place le curseur dans la recherche du menu, à la place de Ctrl+K : le raccourci remplace la recherche dans la page du navigateur. L'invite du champ indique « Chercher un outil en cliquant ⌘F » (ou Ctrl+F).</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.30.3</span> 23 novembre 2026</h2>
-      <ul>
-        <li>Menu : quand des écritures sont empilées, les lignes « Calcul dans votre navigateur » et « Rien n'est envoyé · version » disparaissent du bas du menu ; seul le bouton d'installation reste, s'il est affiché.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.30.2</span> 23 novembre 2026</h2>
-      <ul>
-        <li>« Mini-scanner » ne lit plus que la carte grise : l'avis d'échéance et le bail sont retirés. La page préremplit toujours « Plafond véhicule » et « Avantage en nature ».</li>
-        <li>Le tableau des données lues passe à la ligne au lieu de déborder du cadre.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.30.1</span> 23 novembre 2026</h2>
-      <ul>
-        <li>« Mini-scanner » lit désormais un PDF texte en entier (jusqu'à 100 pages), au lieu des 6 premières pages : la clause d'indexation d'un long bail est trouvée.</li>
-        <li>PDF scanné : jusqu'à 10 pages reconnues au lieu de 3, et la lecture s'arrête dès que les données du type choisi sont trouvées (pour un bail : indice, trimestre et indice de base).</li>
-        <li>L'avancement s'affiche page par page (« Page 4 sur 18 (page scannée 2 sur 10 au plus) — reconnaissance du texte : 45 % ») et un bouton « Arrêter la lecture » interrompt la lecture en gardant les pages déjà lues.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.30.0</span> 23 novembre 2026</h2>
-      <ul>
-        <li>Nouvel outil « Mini-scanner » : on choisit carte grise, avis d'échéance ou bail, on dépose le PDF, le scan ou la photo, et la page affiche les données lues avec la ligne du document d'où vient chacune. Le document est lu dans le navigateur (pdf.js, et reconnaissance de caractères Tesseract pour les scans et photos) : rien n'est envoyé.</li>
-        <li>Un bouton ouvre ensuite l'outil concerné, prérempli : « Plafond véhicule » et « Avantage en nature » pour la carte grise, « Cutter » pour l'avis d'échéance, « Revalorisation de loyer » et « Loyer du bureau à domicile » pour le bail. Les champs repris y sont surlignés jusqu'à leur modification.</li>
-        <li>Menu : avec des écritures empilées dans une fenêtre peu haute, le bas du menu (installation, version) reste visible ; c'est le bloc de la pile qui se réduit et défile.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.29.2</span> 23 novembre 2026</h2>
-      <ul>
-        <li>Vider les écritures empilées demande confirmation dans une fenêtre au style du site, à la place de celle du navigateur.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.29.1</span> 23 novembre 2026</h2>
-      <ul>
-        <li>« Extournes » et « Import banque » copient désormais au format à 6 colonnes, comme les autres outils (date, pièce, compte, libellé, débit, crédit) : toutes les écritures peuvent être empilées ensemble.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.29.0</span> 23 novembre 2026</h2>
-      <ul>
-        <li>Nouveau bouton « Empiler les écritures » à côté de « Copier pour ACDCompta » : les écritures sont mises de côté le temps de la navigation, pour être copiées avec celles d'autres outils en un seul collage.</li>
-        <li>Le menu regroupe les écritures empilées dans un bloc au-dessus de « Installer l'application » : outils d'origine, nombre de lignes, équilibre, copie pour ACDCompta et balai pour vider la pile.</li>
-        <li>« Voir les écritures » ouvre le listing des écritures empilées, numérotées à la suite, avec leurs totaux ; chaque lot peut en être retiré.</li>
-        <li>Le bouton « Installer l'application » disparaît quand l'application est déjà installée.</li>
-        <li>Menu : seule la catégorie de la page ouverte est dépliée ; les autres sont repliées, « Outils de production » compris.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.28.4</span> 23 novembre 2026</h2>
-      <ul>
-        <li>« Taux maximal des intérêts déductibles » : la recherche par date de clôture est regroupée dans un encart « 01 — Recherche ».</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.28.3</span> 23 novembre 2026</h2>
-      <ul>
-        <li>« Ventes immobilières » : la recherche est regroupée dans un encart « 01 — Recherche ».</li>
-        <li>« Ventes immobilières » : page protégée par un code ; tant qu'elle est verrouillée, son contenu reste visible en flou. Un cadenas la signale dans le menu.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.28.2</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Taux maximal des intérêts déductibles » : le champ « Dossier » est retiré de la page et du justificatif PDF.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.28.1</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Ventes immobilières » : liste élargie, chaque vente tient sur une ligne.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.28.0</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Nouvelle page du référentiel, « Ventes immobilières » : les ventes d'une commune d'après les Demandes de valeurs foncières de la DGFiP (fichier le plus récent : premier semestre 2026, 591 214 ventes), avec leur prix, filtrées par nature du bien (maison, appartement, local, terrain), surface bâtie, nombre de pièces et adresse ; prix médian et prix médian au m2. Les données sont exclues des moteurs de recherche, comme l'exigent leurs conditions d'utilisation, et mises à jour à chaque publication de la DGFiP par la tâche de mise à jour des données.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.27.1</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Nouvelle page du référentiel, « Taux d'intérêts déductibles » : le taux maximal des intérêts déductibles sur comptes courants d'associés (CGI, art. 39-1-3°) pour chaque période de clôture d'un exercice de 12 mois, la recherche du taux d'une date de clôture et un justificatif PDF par période (taux, base légale, source et date de vérification). Les taux sont ceux de service-public.fr, vérifiés chaque mois par la tâche de mise à jour des données.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.27.0</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Analyse des achats » devient « Analyse des achats et ventes » : un choix Achats / Ventes en tête de la configuration. Pour un compte de ventes, les montants se lisent au crédit et la page parle de clients et de ventes ponctuelles ; un exemple de compte d'honoraires remplace celui des achats.</li>
-        <li>Pour les ventes, nouveau contrôle de la numérotation des factures : numéros manquants, numéros en double et factures datées avant le numéro précédent, série par série (colonne Facture, ou à défaut Pièce). Le résultat figure dans la synthèse, la note et le justificatif PDF.</li>
-        <li>Le nom du fournisseur ou du client se lit aussi quand le libellé commence par un numéro de facture (« FA2026-012 Restaurant MIRABELLE »).</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.26.2</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Bas du menu sur deux lignes au lieu de trois : « Calcul dans votre navigateur », puis « Rien n'est envoyé · v1.26.2 ». La mention bêta reste sur la pastille du logo.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.26.1</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Loyer du bureau à domicile » : « m2 » s'écrit avec un 2 ordinaire, à l'écran, dans la note et dans le justificatif PDF, où le 2 en exposant s'affichait « ? ». Les justificatifs PDF remplacent désormais tout chiffre en exposant ou en indice par un chiffre ordinaire.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.26.0</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Nouvel outil de production, « Loyer du bureau à domicile » : pour un dirigeant dont la société prend en charge le loyer d'une pièce de son logement consacrée à l'activité. Le loyer mensuel se calcule sur la surface du bureau et le loyer au m2 de la commune, tiré de la « Carte des loyers » officielle du ministère de la Transition écologique (34 900 communes, appartement ou maison) ; un pourcentage de charges s'y ajoute en 614. La page prépare les écritures des 12 mois, la note, le justificatif PDF et l'aide à la déclaration des revenus fonciers du dirigeant (case 4BE en micro-foncier).</li>
-        <li>Notes de calcul : les calculs en €/m2 et en m2 sont aussi mis en bleu gras.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.25.3</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Chaque outil porte une étiquette qui dit sur quoi il travaille : « Calcul » (des paramètres saisis), « Balance » (une balance collée) ou « Détail d'un compte » (le détail collé d'un compte, d'un relevé ou d'écritures). Elle figure sur la page de l'outil et sur sa carte de l'accueil.</li>
-        <li>« Analyse des fournisseurs » devient « Analyse des achats » ; l'ancienne adresse renvoie vers la nouvelle.</li>
-        <li>L'accueil annonce le bon nombre d'outils : dix-neuf.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.25.2</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Justificatifs PDF : le pied de page se raccourcit, « Document établi le … à … » à gauche et « Calcul à contrôler » à droite.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.25.1</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Analyse des fournisseurs » : l'explication de la loi de Benford s'ouvre et se ferme avec une flèche bleue, qui se retourne quand le bloc est ouvert.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.25.0</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Nouvel outil d'analyse, « Analyse des fournisseurs » : à partir du contenu collé d'un compte d'achat, il reconnaît le fournisseur au début de chaque libellé, regroupe les fournisseurs récurrents, met en avant les achats ponctuels au-dessus d'un seuil (100 € par défaut), confronte les montants à la loi de Benford et signale les doublons possibles. Note, liste à copier et justificatif PDF. Une explication pas à pas de la loi de Benford, avec la lecture du résultat du compte en clair, s'ouvre sous le graphique.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.35</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Chargement plus rapide : la vérification des mises à jour lit un petit fichier version.json au lieu de retélécharger tout le script commun à chaque page ; l'image de la tempête passe en WebP (40 Ko au lieu de 140 Ko) ; la page « Goodies » montre un aperçu léger du fond d'écran tempête (21 Ko au lieu de 468 Ko) ; les polices principales sont demandées dès l'en-tête des pages.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.34</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Plus de trait sous le dernier champ d'un cadre (« 01 — Configuration » et les autres).</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.33</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Revalorisation de loyer » : le bouton « Voir les indices publiés » prend toute la largeur du cadre de configuration.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.32</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Notes de calcul : les calculs passent en gras franc, toujours en bleu.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.31</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Libellés des champs plus foncés sur tous les outils, et leur texte d'aide (« Facultatif… », « Vide : … ») plus lisible.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.30</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Notes de calcul : les calculs (« 7.200,00 Euros x 50 % = 3.600,00 Euros », « (8.000 km x 0,357) + 1.395 = 4.251,00 Euros »…) s'affichent en bleu gras.</li>
-        <li>Notes de calcul : les milliers sont séparés par un point, à l'écran comme dans la note copiée. Les autres montants des pages gardent l'espace.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.29</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Notes de calcul de tous les outils : une phrase par ligne, et les énumérations (composants, déductions, écritures du week-end…) un élément par ligne, à l'écran comme dans la note copiée.</li>
-        <li>« Décomposition d'un immeuble » : le contrôle des 100 % passe en rouge tant que les composants ne font pas 100 %.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.28</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Décomposition d'un immeuble » : le terrain (compte et part en % de la valeur d'origine) passe en tête du tableau « 02 — Composants », et une ligne de contrôle sous le tableau vérifie à chaque saisie que les composants font 100 %, en indiquant ce qui manque ou dépasse.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.27</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Revalorisation de loyer » : un bouton « Voir les indices publiés » ouvre une fenêtre avec la série de l'ILC, de l'ILAT ou de l'ICC depuis 2018, trimestre par trimestre ; le trimestre de référence et les indices retenus par le calcul y sont mis en avant, avec le lien vers la série sur insee.fr.</li>
-        <li>Les indices passent dans les données mensuelles du site, vérifiées chaque mois auprès de l'Insee comme le taux maximal des intérêts déductibles.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.26</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Justificatif PDF des « Indemnités kilométriques » : l'icône « M » cliquable remplace la mention MINI-OUTILS en haut à gauche, et l'heure de production s'ajoute à la date en bas à gauche, comme sur les autres justificatifs.</li>
-        <li>« Revalorisation de loyer » et « TVA de l'année » : une case cochée dans le tableau s'affiche en carré bleu plein, la coche en creux.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.25</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Import banque » : le virement client de l'exemple vient de Catherine MAITRE.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.24</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Les titres des cadres des outils (« 01 — Configuration », « 03 — Écritures »…) passent en gras.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.23</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Les exemples de départ des outils prennent des noms génériques : le dossier société devient « Restaurant MIRABELLE », le dossier d'entreprise individuelle « Cabinet MARCHAL », et les personnes Henri, Arthur et Cécile MARCHAL (gérant, bailleur, bénéficiaire, conducteur, client).</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.22</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Rémunération gérance » : la mention « Non provisionnées » des charges sociales s'affiche en texte courant, au lieu de la taille d'un montant.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.21</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Mesure d'audience avec Google Analytics, seulement avec votre accord : un bandeau « Refuser » / « Accepter » s'affiche à la première visite, et rien n'est chargé ni déposé avant d'accepter. Le choix est gardé 6 mois.</li>
-        <li>Un bouton « Gérer les cookies », en pied de page et dans les mentions légales, rouvre le bandeau pour changer d'avis.</li>
-        <li>Mentions légales et page d'accueil mises à jour : la mesure porte sur les pages visitées, jamais sur ce que vous saisissez dans les outils.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.20</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Questions aux clients » : la colonne de recherche et de filtres se replie, comme sur « Plan de comptes ». Repliée, la recherche passe au-dessus de la liste, avec le nombre de questions, le bouton « Filtres » et le rappel du cycle resté choisi.</li>
-        <li>Sur les deux pages, le bouton qui replie la colonne et le bouton « Filtres » qui la rouvre portent un chevron simple.</li>
-        <li>L'entrée « Accueil » du menu prend une icône de maison pleine.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.19</span> 21 novembre 2026</h2>
-      <ul>
-        <li>L'entrée « Manifeste » du menu prend l'icône d'une bulle de texte.</li>
-        <li>« Abonnement mensuel » : le choix s'intitule simplement « Charge » ou « Produit », sans (6x) ni (7x).</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.18</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Plan de comptes » : la colonne de recherche et de filtres est affichée à chaque visite ; elle se masque toujours avec le bouton «. Repliée, la recherche du haut de page a un fond blanc et un champ plus grand.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.17</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Tous les cadres des outils portent le liseré bleu, jusqu'ici réservé aux cadres de saisie comme « 01 — Configuration ».</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.16</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Plan de comptes » : sur ordinateur, la colonne de recherche et de filtres se replie avec le bouton « en haut à droite. La recherche passe alors sous le texte d'introduction, avec le nombre de comptes, un bouton « Filtres » pour rouvrir la colonne et le rappel d'une catégorie restée active. Le choix est gardé pour la visite suivante.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.15</span> 21 novembre 2026</h2>
-      <ul>
-        <li>L'entrée « Manifeste » du menu prend l'icône d'un article.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.14</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Plan de comptes » et « Questions aux clients » : la recherche prend la même croix ronde que celle du menu, en bleu. Elle apparaît dès qu'un texte est tapé et vide le champ, comme Échap.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.13</span> 21 novembre 2026</h2>
-      <ul>
-        <li>L'entrée « Manifeste » du menu prend l'icône d'un livre avec son marque-page.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.12</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Sur tous les outils, « Réinitialiser » remet les données de départ (paramètres et exemple collé) au lieu de vider les champs. Les lignes ou journaux cochés dans les tableaux de « Revalorisation de loyer » et « TVA de l'année » reviennent aussi à leur choix de départ.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.11</span> 21 novembre 2026</h2>
-      <ul>
-        <li>L'entrée « Goodies » du menu prend l'icône Images.</li>
-        <li>Intérêts courus : les cases de la liasse fiscale (247 du 2033-B, SU du 2058-A) sont rappelées sous la ligne « Intérêts non déductibles », au lieu de deux lignes à part.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.10</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Intérêts courus, compte courant d'associé : la page indique où reporter les intérêts non déductibles dans la liasse fiscale, case 247 du 2033-B (comprise dans la ligne 330) au régime simplifié, case SU du 2058-A (comprise dans la ligne WQ) au régime normal. Les cases figurent aussi dans la note de calcul et le justificatif PDF.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.9</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Quand la recherche du menu ne trouve aucune page, un petit fantôme crème accompagne le message « Aucune page trouvée ».</li>
-        <li>Le texte d'invite de la recherche du menu s'affiche en entier, jusqu'au raccourci ⌘K (ou Ctrl+K).</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.8</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Intérêts courus : l'exemple de départ suit la nature du compte. Choisir « Compte à terme » affichait 0,00 € parce que l'exemple, un compte courant d'associé, était lu dans le mauvais sens ; il est désormais remplacé par un exemple de compte à terme (même résultat, 2 480,00 €), sans toucher à un contenu collé.</li>
-        <li>Intérêts courus : une ligne datée du premier jour du calcul, comme le report à nouveau, compte dans le solde d'ouverture, qui n'affiche plus 0,00.</li>
-        <li>Intérêts courus : les intérêts de chaque période sont arrondis au centime et le total est leur somme, pour que le tableau et le justificatif tombent juste.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.7</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Dans les justificatifs PDF, l'icône « M » du site remplace la mention MINI-OUTILS en haut à gauche ; un clic dessus ouvre la page d'accueil du site.</li>
-        <li>Le texte d'invite de la recherche du menu est centré dans le champ ; ce que l'on tape reste aligné à gauche.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.6</span> 21 novembre 2026</h2>
-      <ul>
-        <li>La croix qui annule la recherche du menu devient ronde, comme le champ.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.5</span> 21 novembre 2026</h2>
-      <ul>
-        <li>« Intérêts courus » calcule toujours sur une base de 365 jours : le choix 365 / 360 jours est retiré.</li>
-        <li>« Intérêts courus » : la partie « 06 — Écriture de clôture » ne montre plus le bloc de contrôle (totaux, équilibre, lignes générées) ; un écart éventuel reste signalé dans les alertes.</li>
-        <li>Le champ de recherche du menu indique « Chercher un outil en cliquant Ctrl+K », ou ⌘K sur Mac.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.4</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Une croix crème, au bout du champ de recherche du menu, annule la recherche.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.3</span> 21 novembre 2026</h2>
-      <ul>
-        <li>La pastille « Bêta » du logo prend une bordure bleue, pour se détacher du logo blanc.</li>
-        <li>Le champ de recherche du menu rappelle son raccourci clavier : « Rechercher un outil (Ctrl+K) », ou (⌘K) sur Mac.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.2</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Le site et ses outils sont signalés en version bêta : petite pastille « Bêta » en haut à droite du logo du menu et après le nom dans la barre mobile, numéro de version suivi de « (bêta) », note sur l'accueil et mention dans les limites et responsabilité des mentions légales (mise en ligne avec la version 1.24.1).</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.1</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Ctrl+K (⌘K sur Mac) place le curseur dans la recherche du menu.</li>
-        <li>L'adresse du site quitte le bas du menu et rejoint la phrase « Mini-outils — générateurs d'écritures pour ACDCompta » en pied de page.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.24.0</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Nouvel outil de révision, « Intérêts courus » : à partir du contenu d'un compte courant d'associé ou d'un compte à terme copié depuis le grand livre ACD, la page reconstitue les soldes successifs et calcule les intérêts au taux saisi, au prorata des jours (base 365 ou 360), jusqu'à la date de clôture, puis propose l'écriture de clôture.</li>
-        <li>Pour un compte courant d'associé, la page rappelle le taux maximal des intérêts déductibles selon la date de clôture et chiffre la part à réintégrer quand le taux appliqué le dépasse. Ces taux sont mis à jour chaque mois.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.23.1</span> 21 novembre 2026</h2>
-      <ul>
-        <li>L'entrée « Goodies » du menu prend l'icône Panorama, de la même famille que les autres icônes du menu.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.23.0</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Nouvelle page « Goodies », dans la rubrique À propos : deux stickers à imprimer (crème et bleu, planche A4 de 10 stickers de 9 cm ou PNG seuls) et deux fonds d'écran pour ordinateur et téléphone, la tempête avec le slogan et le logo sur fond bleu.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.22.1</span> 21 novembre 2026</h2>
-      <ul>
-        <li>Une recherche en haut du menu filtre les pages à la frappe.</li>
-        <li>À l'ouverture, seule la catégorie « Outils de production » est dépliée, avec celle de la page affichée.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.22.0</span> 20 novembre 2026</h2>
-      <ul>
-        <li>Nouvel outil de révision, « Revalorisation de loyer » : à partir du détail du compte de loyer copié depuis le grand livre ACD, on coche la ligne du premier loyer à réviser et on choisit l'indice du bail (ILC, ILAT ou ICC) et son trimestre de référence. L'outil retient les indices publiés par l'Insee, calcule le loyer révisé et le complément de chaque mois comptabilisé à l'ancien montant, puis propose l'écriture de provision à la fin du mois de la dernière ligne, avec la TVA, côté locataire ou bailleur.</li>
-        <li>« Ventilation CSG-CRDS » et « Forfait blanchisserie » sont retirés du menu et de l'accueil.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.17</span> 20 novembre 2026</h2>
-      <ul>
-        <li>« Contrôle de cohérence » : les valeurs proposées par défaut passent à 20 % pour la variation en valeur et à 1 000 € pour l'écart minimal.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.13</span> 20 novembre 2026</h2>
-      <ul>
-        <li>« Contrôle de cohérence » : le champ « Écart minimal » revient, prérempli à 100 € ; une variation plus petite n'est pas mise en avant, ce qui écarte les petites lignes à fort pourcentage.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.12</span> 20 novembre 2026</h2>
-      <ul>
-        <li>« Contrôle de cohérence » : deux règles mettent un compte en avant, sa variation en % (comparée à son solde N-1) et sa variation en valeur (comparée au total des soldes N). Le seuil « Poids dans le total N » devient « Variation en valeur » ; le champ « Écart minimal » est supprimé.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.11</span> 20 novembre 2026</h2>
-      <ul>
-        <li>« Contrôle de cohérence » : un compte est listé dès que sa variation dépasse l'un ou l'autre seuil, le pourcentage ou le poids dans le total. Seuls les comptes sous les deux seuils sont masqués, et la note de contrôle suit la même règle.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.10</span> 20 novembre 2026</h2>
-      <ul>
-        <li>« Contrôle de cohérence » : la variation et son pourcentage sont donnés en valeur absolue, sans signe ; une baisse et une hausse de même montant donnent le même chiffre.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.9</span> 20 novembre 2026</h2>
-      <ul>
-        <li>« Contrôle de cohérence » : les seuils proposés par défaut passent à 30 % pour la variation du compte et à 10 % pour le poids dans le total.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.8</span> 20 novembre 2026</h2>
-      <ul>
-        <li>« TVA de l'année » : les cases des journaux à retenir sont dessinées comme un carré aux coins arrondis, gris quand le journal est écarté, bleu avec sa coche quand il est retenu.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.7</span> 20 novembre 2026</h2>
-      <ul>
-        <li>« Contrôle de cohérence » : une note de contrôle prête à copier s'affiche sous l'analyse ; elle liste d'abord les comptes dont la variation dépasse le seuil de poids.</li>
-        <li>« Contrôle de cohérence » : la variation compare les soldes en valeur absolue, pour qu'un solde créditeur qui grossit compte comme une hausse.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.6</span> 20 novembre 2026</h2>
-      <ul>
-        <li>Zones de collage (balance, grand livre, relevé, écritures) : un clic dans la zone sélectionne tout son contenu, pour qu'un nouveau collage remplace l'ancien.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.5</span> 20 novembre 2026</h2>
-      <ul>
-        <li>« Contrôle de cohérence » : les comptes dont la variation ne dépasse pas le seuil de poids, en euros, ne sont plus listés. Un interrupteur permet de les réafficher.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.3</span> 20 novembre 2026</h2>
-      <ul>
-        <li>« Contrôle de cohérence » : l'impression de l'analyse est remplacée par un justificatif PDF à télécharger, comme pour les autres outils, avec un champ facultatif « Dossier ». Il reprend les seuils, la synthèse, l'analyse par poste et les comptes présentés ; les points prioritaires y sont en gras et les charges créditrices en capitales.</li>
-        <li>Un justificatif PDF trop long pour une page continue sur les pages suivantes, numérotées, avec les titres de colonnes répétés.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.2</span> 20 novembre 2026</h2>
-      <ul>
-        <li>« Contrôle de cohérence » : une ligne n'a plus de pastille que si sa variation dépasse le seuil en pourcentage ou le seuil de poids dans le total, au moins égale à l'écart minimal. Sous les seuils, ni sens inversé ni charge créditrice ne sont signalés.</li>
-        <li>« Charge créditrice » s'affiche toujours en pastille pleine.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.1</span> 20 novembre 2026</h2>
-      <ul>
-        <li>Deuxième outil de la catégorie « Analyse », « Dates de week-end » : à partir du détail d'un compte copié depuis le grand livre ACD, il liste les écritures datées d'un samedi ou d'un dimanche, les totalise, montre la répartition par jour de la semaine et rédige la question à poser au client, avec un justificatif PDF.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.21.0</span> 20 novembre 2026</h2>
-      <ul>
-        <li>Nouvelle catégorie « Analyse » dans le menu, avec un premier outil, « Contrôle de cohérence » : à partir d'une balance comparative collée depuis ACDCompta, il signale les comptes dont la variation dépasse 10 %, ceux dont la variation pèse plus de 5 % du total des soldes, les comptes nouveaux ou soldés et les soldes de sens inversé.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.20.6</span> 19 novembre 2026</h2>
-      <ul>
-        <li>« TVA de l'année » : le texte d'aide du contenu du compte ne décrit plus que la copie depuis le grand livre ACD.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.20.5</span> 19 novembre 2026</h2>
-      <ul>
-        <li>« TVA de l'année » explique comment remplir le contenu du compte : ouvrir dans ACD le détail du compte en mode grand livre, copier avec Ctrl+C, coller avec Ctrl+V.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.20.4</span> 19 novembre 2026</h2>
-      <ul>
-        <li>« TVA de l'année » coche d'office le seul journal AC pour la TVA déductible et le seul journal VE pour la TVA collectée. Changer de nature remet les cases à cet état ; les autres journaux, OD compris, se cochent à la main.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.20.3</span> 19 novembre 2026</h2>
-      <ul>
-        <li>« TVA de l'année » affiche le résultat arrondi à l'euro le plus proche, sans décimales. La note de calcul donne le montant exact puis l'arrondi ; le justificatif PDF reprend l'arrondi en total.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.20.2</span> 19 novembre 2026</h2>
-      <ul>
-        <li>« TVA de l'année » lit directement la consultation de compte copiée dans ACD (Date, Jnl, Pièce, Facture, Libellé, Débit, Lettrage, Crédit…), avec ou sans la ligne de titres. Quand la ligne de titres est collée, chaque colonne est retrouvée par son nom.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.20.1</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Les icônes de l'application installée prennent le « M » du logo : les fichiers d'icône changent de nom pour que les postes et téléphones où l'application est déjà installée remplacent l'ancienne clé.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.20.0</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Nouvel outil « TVA de l'année » : on colle le contenu d'un compte de TVA (date, journal, compte, pièce, libellé, débit, crédit) et l'outil donne la TVA déductible (débits moins crédits) ou collectée (crédits moins débits) pour les journaux cochés, avec le total par journal, la note de calcul et le justificatif PDF.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.19.4</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Les années proposées à l'ouverture des outils sont calées sur 2026.</li>
-        <li>La page Logiciels compatibles cite le Cutter ; « Rémunération gérance » porte le même nom partout.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.19.3</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Le pied de page des justificatifs PDF indique l'heure en plus de la date.</li>
-      </ul>
-    </section>
+    <!-- À chaque publication : ajouter une ligne au bloc de la version en cours (même numéro mineur que
+         VERSION dans commun.js), ou un nouveau bloc en tête du mois pour une nouvelle version mineure.
+         Ne retenir que ce qui compte pour l'utilisateur : nouveaux outils, fonctions, corrections notables. -->
 
+    <h2 class="mois-versions">Décembre 2026</h2>
     <section class="version-bloc">
-      <h2><span class="numero">1.19.2</span> 19 novembre 2026</h2>
+      <h2><span class="numero">1.63</span> 3 décembre 2026</h2>
       <ul>
-        <li>Les icônes de l'application et de l'onglet montrent le « M » du logo à la place de la clé.</li>
+        <li>Nouvelles pages : <a href="a-propos.html">Qui sommes-nous</a>, <a href="securite.html">Sécurité et confidentialité</a>, <a href="aide.html">Aide et questions fréquentes</a> et <a href="cgu.html">Conditions générales d'utilisation</a>, accessibles depuis le menu et le pied de page.</li>
+        <li>Le journal des évolutions devient « Nouveautés », regroupé par mois.</li>
+        <li>Copie des écritures : la confirmation tient dans le message à côté du bouton, qui change un instant de teinte.</li>
+        <li>Les visuels à imprimer et les fonds d'écran sont réunis dans <a href="ressources.html">Ressources de communication</a>.</li>
       </ul>
     </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.19.1</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Le logo du menu est le nom du site seul, agrandi ; la clé reste sur les icônes de l'application.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.19.0</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Quatre outils de révision pour les déclarations 2035, tirés du guide fiscal 2035 de 2026 :</li>
-        <li>« Ventilation CSG-CRDS » sépare, dans les cotisations Urssaf d'un indépendant, la CSG déductible, la CSG-CRDS non déductible, la CFP et la CURPS, passe l'écriture de régularisation et indique les lignes de la 2035.</li>
-        <li>« Plafond véhicule » applique le plafond de 9 900 €, 18 300 €, 20 300 € ou 30 000 € selon le CO₂ et l'année d'acquisition, isole la part privée, chiffre le montant à réintégrer ligne 36 année par année et calcule la plus-value en cas de vente ; il traite aussi la location.</li>
-        <li>« Médecins secteur 1 » calcule l'abattement de 2 %, la déduction de 3 % et le forfait du groupe III (cases DF, DG et DH), avec le prorata en cas d'installation ou d'activité salariée, et reclasse les frais couverts par les 2 %.</li>
-        <li>« Revenu brut social » remplit le cadre 8 de l'annexe 2035-B (cases DE, DB, DD ou DC) et estime l'assiette des cotisations après l'abattement de 26 %.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.18.2</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Les outils du menu retrouvent leurs noms habituels.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.18.1</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Le menu range les outils en deux catégories : « Outils de production » (Extournes, Abonnement mensuel, Rémunération gérance, Indemnités kilométriques, Import banque) et « Outils de révision » (Calcul de FNP, Avantage en nature, TVA avantages en nature, Forfait blanchisserie, Décomposition immeuble).</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.18.0</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Le justificatif en PDF est disponible aussi pour « Avantage en nature », « TVA sur avantages en nature », « Forfait blanchisserie » et « Décomposition d'un immeuble », avec un champ facultatif « Dossier ».</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.17.0</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Indemnités kilométriques : un bouton télécharge un justificatif en PDF qui détaille le calcul (véhicule, kilomètres, barème appliqué, écriture). Deux champs facultatifs, « Dossier » et « Conducteur », y figurent.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.16.0</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Avantage en nature : l'outil évalue désormais au forfait l'avantage d'un véhicule mis à disposition, selon le mode de détention (achat, LLD, crédit-bail), l'âge du véhicule et la prise en charge du carburant, avec l'abattement des véhicules 100 % électriques.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.15.0</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Nouvel outil « Avantage en nature » : applique un taux aux dépenses réelles de l'année collées depuis la balance, rédige la note de calcul et passe l'écriture.</li>
-        <li>Nouvel outil « TVA sur avantages en nature » : calcule la TVA sur les avantages en nature nourriture d'un restaurant, répartis entre 5,5 % et 20 %, avec la note de calcul et l'écriture.</li>
-        <li>Nouvel outil « Forfait blanchisserie » : chiffre les lavages de l'année par élément et rédige la note de calcul.</li>
-        <li>Nouvel outil « Décomposition d'un immeuble » : ventile un bien entre terrain et composants, avec les durées d'amortissement et l'écriture d'acquisition.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.14.0</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Nouvelle page « Questions aux clients », dans la catégorie « Référentiel » : 34 questions types à coller dans les notes de compte (compte courant, fournisseurs, ventes, social, attente), avec une recherche, un filtre par cycle et un bouton qui copie chaque question.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.13.4</span> 19 novembre 2026</h2>
-      <ul>
-        <li>Correction : juste après une mise à jour, une page pouvait rester avec d'anciennes données (plan de comptes sans les derniers comptes). La mise à jour automatique attend désormais une minute avant de recharger la page.</li>
-      </ul>
-    </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.13.1</span> 19 novembre 2026</h2>
+      <h2><span class="numero">1.62</span> 2 décembre 2026</h2>
       <ul>
-        <li>Plan de comptes : les comptes 4486 et 4487 (État, charges à payer et produits à recevoir) sont rattachés à l'ancien plan, et leurs remplaçants 4481 et 4482 du PCG 2025 sont ajoutés.</li>
-        <li>Plan de comptes : les compteurs des filtres « Catégories » et « Réforme PCG 2025 » tiennent compte l'un de l'autre, et les choix sans résultat sont estompés.</li>
+        <li>Sur téléphone, les outils de calcul s'utilisent en entier : Indemnités kilométriques, Calcul de FNP, Avantage en nature, TVA avantages en nature, Décomposition immeuble, Plafond véhicule, Médecins secteur 1, Rémunération du dirigeant, Pénalités de retard et Taxes de dépôt de marque. Les écritures, à coller depuis un ordinateur, n'y sont pas affichées.</li>
+        <li>Les autres outils montrent leur présentation sur téléphone et renvoient vers l'ordinateur.</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.13.0</span> 19 novembre 2026</h2>
+      <h2><span class="numero">1.61</span> 1er décembre 2026</h2>
       <ul>
-        <li>Nouvel outil « Indemnités kilométriques » : calcule l'indemnité annuelle d'un véhicule d'après le barème kilométrique, rédige la note de calcul et passe l'écriture du compte 625110 vers le compte courant du conducteur.</li>
+        <li>Les écritures se collent aussi dans Sage Génération Experts (anciennement Sage Coala) : choix du logiciel à côté du bouton de copie, format à 8 colonnes du collage « Utilitaires &gt; Coller les lignes du presse-papier », code journal retenu par outil.</li>
+        <li>Les outils d'analyse acceptent le grand livre et la balance copiés depuis Sage Génération Experts.</li>
       </ul>
     </section>
 
+    <h2 class="mois-versions">Novembre 2026</h2>
     <section class="version-bloc">
-      <h2><span class="numero">1.12.0</span> 19 novembre 2026</h2>
+      <h2><span class="numero">1.59 et 1.60</span> 27 novembre 2026</h2>
       <ul>
-        <li>Plan de comptes : une pastille signale les comptes du nouveau plan (réforme PCG 2025) et ceux de l'ancien, avec un filtre pour n'afficher que les uns ou les autres.</li>
+        <li>Nouvel outil PRO « Taxes de dépôt de marque » : taxes INPI et EUIPO, classes de Nice proposées d'après l'activité du client, ligne de débours pour la facture, calendrier des échéances à importer dans l'agenda et justificatif PDF avec les tarifs de l'INPI.</li>
+        <li>Nouvel outil PRO « Valorisation et transmission » : valorisation d'une holding et de ses filiales, retraitements de l'EBE et du résultat d'exploitation, décotes, pacte Dutreil et chiffrage de la donation, avec un dossier PDF.</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.11.0</span> 19 novembre 2026</h2>
+      <h2><span class="numero">1.56 à 1.58</span> 24 novembre 2026</h2>
       <ul>
-        <li>À la copie des écritures, le temps approximativement gagné s'affiche.</li>
+        <li>Nouvel outil « Récapitulatif des CA3 » : on dépose les déclarations de TVA (PDF de l'espace professionnel, formulaires imprimés ou scannés) et l'outil en reprend les montants dans les colonnes du tableau de contrôle de TVA, avec les contrôles de chaque déclaration.</li>
+        <li>Sur tous les outils, les listes déroulantes deviennent des menus à recherche.</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.10.0</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.48 à 1.55</span> 20 novembre 2026</h2>
       <ul>
-        <li>Nouvel outil « Cutter », dans la catégorie « Dashboard » : répartit une charge ou un produit sur plusieurs mois, avec les comptes 4886 et 4887 tenus par cycle et un code pour lettrer l'étalement.</li>
-        <li>Une carte « Plan de comptes » sur la page d'accueil.</li>
-        <li>Le nom du site figure en bas du menu.</li>
+        <li>Nouvelle catégorie « Taxes » et nouvel outil « Taxes véhicules de tourisme (ex-TVS) » : lecture de la carte grise, taxe CO₂ et taxe polluants par véhicule, parc complet, véhicules des salariés, règles vérifiées sur le CIBS 2025 à 2027, lignes de déclaration et justificatif PDF avec les cartes grises.</li>
+        <li>La recherche du menu rappelle que la touche Entrée ouvre le premier résultat.</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.9.0</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.44 à 1.47</span> 17 novembre 2026</h2>
       <ul>
-        <li>Nouvelle catégorie « Référentiel » dans le menu, avec la page « Plan de comptes » : 463 comptes aux libellés intelligibles, recherche par numéro ou par libellé et filtre par catégorie dans un second menu, regroupement par racine, copie de chaque libellé d'un clic.</li>
-        <li>Nouvelles icônes du menu pour l'accueil, le manifeste et les logiciels compatibles.</li>
+        <li>« Décomposition d'un immeuble » : choix du type de bien, fourchettes du BOFiP affichées et extrait du BOFiP joint au justificatif.</li>
+        <li>« Rémunération du dirigeant » : scénarios par forme de société à partir du revenu net visé, droits à la retraite chiffrés, impôt sur les sociétés et prélèvements sociaux détaillés, note de calcul pour chaque montant.</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.8.0</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.36 à 1.43</span> 13 novembre 2026</h2>
       <ul>
-        <li>Nouvelle page « Manifeste » : pourquoi le site existe et à quoi il s'engage.</li>
+        <li>Comptes sans mot de passe, par lien de connexion, et premiers outils PRO.</li>
+        <li>Nouvel outil PRO « Rémunération du dirigeant » : comparaison rémunération et dividendes en SARL et en SAS, cotisations au barème 2026, note et justificatif PDF.</li>
+        <li>Dossiers : chaque outil s'enregistre et se rouvre, s'exporte et s'importe dans un fichier « .mo » ; nouvelle page « Mes dossiers ».</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.7.0</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.33 à 1.35</span> 10 novembre 2026</h2>
       <ul>
-        <li>Nouvelle page « Logiciels compatibles » : logiciel de destination et format des écritures copiées.</li>
-        <li>Le menu de gauche reste toujours déplié : le bouton pour le réduire est retiré.</li>
+        <li>Nouvel outil « Chercheur de combinaisons » : retrouve les factures et avoirs d'un compte de tiers dont le total donne un règlement, pour les lettrer.</li>
+        <li>Nouvel outil « Pénalités de retard » : intérêts de retard semestre par semestre et indemnité forfaitaire de recouvrement.</li>
+        <li>Nouvelle page du référentiel « Taux de l'intérêt légal », depuis 2015.</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.6.0</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.29 à 1.32</span> 6 novembre 2026</h2>
       <ul>
-        <li>Sur téléphone, le site présente l'application (accueil, suivi des versions, mentions légales) ; les outils s'utilisent sur ordinateur.</li>
+        <li>« Empiler les écritures » : les écritures de plusieurs outils se mettent de côté et se copient en un seul collage.</li>
+        <li>Le site s'installe à sa nouvelle adresse, mini-outils.fr.</li>
+        <li>Champs en erreur signalés en rouge, avec un message qui dit quoi corriger ; saisie et résultat côte à côte sur les écrans de portable.</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.5.1</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.25 à 1.28</span> 3 novembre 2026</h2>
       <ul>
-        <li>Les polices sont hébergées dans le site : plus aucun échange avec un service tiers à l'ouverture des pages.</li>
+        <li>Nouvel outil « Analyse des achats et ventes » : fournisseurs et clients récurrents, opérations ponctuelles, loi de Benford, doublons possibles et contrôle de la numérotation des factures.</li>
+        <li>Nouvel outil « Loyer du bureau à domicile » : loyer d'après le loyer au m² officiel de la commune, charges et douze mois d'écritures.</li>
+        <li>Nouvelles pages du référentiel : « Taux d'intérêts déductibles » et « Ventes immobilières » (outil PRO).</li>
+        <li>Chaque outil porte une étiquette qui dit sur quoi il travaille : Calcul, Balance, Détail d'un compte ou Document.</li>
       </ul>
     </section>
 
+    <h2 class="mois-versions">Octobre 2026</h2>
     <section class="version-bloc">
-      <h2><span class="numero">1.5.0</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.24</span> 27 octobre 2026</h2>
       <ul>
-        <li>Nouvelle page d'accueil : ce que fait l'application, le temps gagné et la façon de l'installer.</li>
+        <li>Nouvel outil « Intérêts courus » : intérêts d'un compte courant d'associé ou d'un compte à terme, taux maximal déductible et cases de la liasse fiscale.</li>
+        <li>Mesure d'audience avec votre accord seulement, et bouton « Gérer les cookies ».</li>
+        <li>Notes de calcul harmonisées sur tous les outils : une phrase par ligne, calculs mis en valeur.</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.4.1</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.21 et 1.22</span> 20 octobre 2026</h2>
       <ul>
-        <li>Le logiciel de destination est désigné par son nom, ACDCompta (ACD Groupe), dans les boutons de copie, les textes et les mentions légales.</li>
-        <li>Menu : nouvelle entrée « Suivi des versions ».</li>
-        <li>Import banque : le sens du relevé se choisit entre « Débit = sortie » (par défaut) et « Crédit = sortie ».</li>
+        <li>Nouvelle catégorie « Analyse » : « Contrôle de cohérence » d'une balance comparative et « Dates de week-end » d'un compte.</li>
+        <li>Nouvel outil « Revalorisation de loyer » : indices ILC, ILAT et ICC, complément des mois déjà comptabilisés et écriture de provision.</li>
+        <li>Recherche en haut du menu, avec son raccourci clavier.</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.4.0</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.19 et 1.20</span> 13 octobre 2026</h2>
       <ul>
-        <li>Nouvelle page « Suivi des versions », accessible depuis le numéro de version du menu et le pied de page.</li>
+        <li>Outils de révision pour les déclarations 2035 : « Plafond véhicule » et « Médecins secteur 1 ».</li>
+        <li>Nouvel outil « TVA de l'année » : solde d'un compte de TVA par journal, à partir du grand livre collé.</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.2.5</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.13 à 1.18</span> 6 octobre 2026</h2>
       <ul>
-        <li>Le bouton « Installer l'application » reste affiché en permanence et explique la situation quand l'installation n'est pas proposée.</li>
+        <li>Nouvel outil « Indemnités kilométriques », d'après le barème de l'administration fiscale.</li>
+        <li>Nouveaux outils « Avantage en nature », « TVA sur avantages en nature » et « Décomposition d'un immeuble ».</li>
+        <li>Justificatif PDF à télécharger, qui détaille le calcul et ses sources.</li>
+        <li>Nouvelle page du référentiel « Questions aux clients ».</li>
       </ul>
     </section>
 
+    <h2 class="mois-versions">Septembre 2026</h2>
     <section class="version-bloc">
-      <h2><span class="numero">1.2.3</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.9 à 1.12</span> 29 septembre 2026</h2>
       <ul>
-        <li>Logo redessiné sur une grille de 24 × 24.</li>
+        <li>Nouvelle catégorie « Référentiel » avec le « Plan de comptes » : comptes aux libellés lisibles, repérage des comptes de la réforme du PCG 2025.</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.2.2</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.7 et 1.8</span> 22 septembre 2026</h2>
       <ul>
-        <li>Ligne en haut de la page pour la détacher de la barre de titre.</li>
+        <li>Nouvelles pages « Logiciels compatibles » et « Manifeste ».</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.2.1</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.4 à 1.6</span> 15 septembre 2026</h2>
       <ul>
-        <li>Correction : lors d'une mise à jour, les styles et le script sont rechargés ensemble (le bouton d'installation pouvait apparaître sans mise en forme).</li>
+        <li>Nouvelle page d'accueil : ce que fait l'application, le temps gagné et l'installation.</li>
+        <li>Mises à jour automatiques : une page ouverte se recharge quand une nouvelle version est en ligne.</li>
+        <li>Polices hébergées avec le site : aucun échange avec un service tiers à l'ouverture des pages.</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.2.0</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.1 à 1.3</span> 8 septembre 2026</h2>
       <ul>
+        <li>Nouvel outil « Import banque » : un relevé de banque ou de caisse devient des écritures.</li>
         <li>Bouton « Installer l'application » en bas du menu.</li>
       </ul>
     </section>
-
     <section class="version-bloc">
-      <h2><span class="numero">1.1.1</span> 18 novembre 2026</h2>
+      <h2><span class="numero">1.0</span> 1er septembre 2026</h2>
       <ul>
-        <li>Mise à jour automatique de l'application : une page ouverte se recharge seule quand une nouvelle version est en ligne, ou propose la mise à jour si une saisie est en cours.</li>
-        <li>Import banque : exemple de départ sur 4 colonnes.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.1.0</span> 18 novembre 2026</h2>
-      <ul>
-        <li>Nouvel outil « Import banque ».</li>
-        <li>Numéro de version affiché en bas du menu.</li>
-      </ul>
-    </section>
-
-    <section class="version-bloc">
-      <h2><span class="numero">1.0.0</span> 18 novembre 2026</h2>
-      <ul>
-        <li>Mise en ligne avec quatre outils : calcul de FNP, abonnement mensuel, rémunération gérance 64x, extournes.</li>
-        <li>Application installable et utilisable hors ligne.</li>
-        <li>Menu repliable, calendrier, bouton « Réinitialiser », copie pour ACDCompta.</li>
+        <li>Mise en ligne de Mini-outils avec quatre outils : Calcul de FNP, Abonnement mensuel, Rémunération gérance et Extournes.</li>
+        <li>Application installable et utilisable hors ligne ; écritures prêtes à coller dans ACDCompta.</li>
       </ul>
     </section>
   </div>

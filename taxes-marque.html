@@ -216,6 +216,8 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
           <div class="barre">
             <p class="eyebrow">07 — Calendrier</p>
             <div class="actions">
+              <span class="etat" id="etatCalendrier" role="status"></span>
+              <button class="btn ghost" id="copierCalendrier" type="button" title="Copier les échéances en texte, à coller dans des notes ou un mail">Copier le calendrier</button>
               <button class="btn" id="ics" type="button">Télécharger le calendrier (.ics)</button>
             </div>
           </div>
@@ -570,6 +572,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
       });
     }
     $("ics").disabled = !depots.length;
+    $("copierCalendrier").disabled = !depots.length;
     $("pdf").disabled = !debours;
 
     var ul = $("alertes");
@@ -676,6 +679,23 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
     if (dernier && dernier.debours) M.copierTexte("Débours, taxes de dépôt : " + euros(dernier.debours), "Ligne copiée");
   });
   $("ics").addEventListener("click", telecharge);
+
+  // Calendrier en texte, à coller dans des notes ou un mail : la marque et son dépôt, puis une
+  // ligne par échéance, dans l'ordre des dates, avec l'office.
+  function texteCalendrier() {
+    if (!dernier || !dernier.depots.length) return "";
+    var d = dernier.depots[0], cle = function (fr) { return fr.split("/").reverse().join(""); };
+    var tete = "Marque " + d.marque + (d.client ? " (" + d.client + ")" : "") + " — dépôt" + (d.numero ? " n° " + d.numero : "") + " du " + M.dateFr(d.dateDepot) +
+               " — " + dernier.depots.map(function (x) { return T.BAREMES[x.office].office; }).join(" et ");
+    var lignes = dernier.echeances.slice().sort(function (a, b) { return cle(a[2]) < cle(b[2]) ? -1 : cle(a[2]) > cle(b[2]) ? 1 : 0; })
+      .map(function (e) { return e[2] + " — " + e[0] + (dernier.depots.length > 1 ? " (" + e[1] + ")" : ""); });
+    return [tete, ""].concat(lignes).join("\n");
+  }
+  $("copierCalendrier").addEventListener("click", function () {
+    var etat = $("etatCalendrier"), b = $("copierCalendrier");
+    M.pressePapiers(texteCalendrier(), function () { etat.textContent = "Calendrier copié"; M.fete(b); },
+                    function () { etat.textContent = "Copie impossible dans ce navigateur"; });
+  });
   calcule();
 })();
 </script>

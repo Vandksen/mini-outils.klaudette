@@ -717,11 +717,21 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     section("Comment répondre");
     y += 8;
     var emploi = "Vous trouverez ci-dessous, compte par compte, les pièces restées ouvertes dans votre comptabilité au " + dateA + ". " +
-      (clients ? "Colonne Débit : vos factures de vente ; colonne Crédit : les encaissements reçus et les avoirs accordés. "
-               : "Colonne Crédit : les factures de vos fournisseurs ; colonne Débit : vos paiements et les avoirs reçus. ") +
-      "Pour chaque compte, répondez dans le cadre « Votre réponse » et cochez les cases utiles : directement dans ce PDF (Chrome, Edge, Acrobat Reader ou un autre lecteur), puis enregistrez-le ; ou imprimez-le et complétez-le à la main." +
-      (retour ? " Merci de nous le retourner complété avant le " + M.dateFr(retour) + "." : "");
+      (clients ? "Colonne Débit : vos factures de vente ; colonne Crédit : les encaissements reçus et les avoirs accordés."
+               : "Colonne Crédit : les factures de vos fournisseurs ; colonne Débit : vos paiements et les avoirs reçus.");
     y = doc.paragraphe(G, y, W, emploi, { taille: 9, couleur: "encre" }) - 4;
+    // Étapes numérotées : enregistrer avant de remplir, sinon les réponses saisies à l'écran
+    // se perdent à la fermeture du lecteur PDF.
+    var etapes = [
+      "Avant de commencer, enregistrez ce fichier sur votre ordinateur (Fichier > Enregistrer sous).",
+      "Pour chaque compte, répondez dans le cadre « Votre réponse » et cochez les cases utiles : directement dans ce PDF (Chrome, Edge, Acrobat Reader ou un autre lecteur), ou après l'avoir imprimé, à la main.",
+      "Enregistrez, puis renvoyez-nous ce fichier par e-mail" + (retour ? ", avant le " + M.dateFr(retour) : "") + "."
+    ];
+    etapes.forEach(function (t, k) {
+      y += 6;
+      doc.texte(G, y + 10, (k + 1) + ".", { taille: 9, gras: true, couleur: "bleu" });
+      y = doc.paragraphe(G + 14, y + 10, W - 14, t, { taille: 9, couleur: "encre", gras: k === 0 }) - 4;
+    });
 
     section("Récapitulatif");
     y += 6;
@@ -815,6 +825,17 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       y += 58;
     });
 
+    // Rappel juste après le dernier champ : enregistrer, puis renvoyer.
+    var cabinet = $("cabinet").value.trim();
+    var rappel = "Vous avez terminé ? Enregistrez maintenant (Ctrl+S), puis renvoyez le fichier à " + (cabinet || "votre cabinet") + ".";
+    place(40);
+    y += 16;
+    var hr = P.couper(rappel, W - 24, 10, true).length * 13 + 14;
+    doc.rectangle(G, y, W, hr, "fond");
+    doc.rectangle(G, y, 3, hr, "bleu");
+    doc.paragraphe(G + 14, y + 17, W - 24, rappel, { taille: 10, gras: true, couleur: "bleu", interligne: 13 });
+    y += hr;
+
     // Comptes sans question : une ligne chacun.
     var ok = compteOk();
     if (ok.length) {
@@ -834,7 +855,10 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     for (var i = 0; i < n; i++) {
       doc.allerPage(i);
       doc.trait(G, 806, D, 806);
-      doc.texte(G, 818, ajuste(titre + (client ? " — " + client : ""), W - 80, 8), { taille: 8, couleur: "gris" });
+      // « Enregistrez maintenant » sur chaque page, au milieu du pied, à l'écran comme à l'impression.
+      var mention = "Enregistrez maintenant (Ctrl+S)";
+      doc.texte(G, 818, ajuste(titre + (client ? " — " + client : ""), W / 2 - P.largeur(mention, 8, true) / 2 - 12, 8), { taille: 8, couleur: "gris" });
+      doc.texte(G + W / 2 - P.largeur(mention, 8, true) / 2, 818, mention, { taille: 8, gras: true, couleur: "bleu" });
       doc.texte(D, 818, "Page " + (i + 1) + " / " + n, { taille: 8, couleur: "gris", align: "droite" });
     }
     return doc;

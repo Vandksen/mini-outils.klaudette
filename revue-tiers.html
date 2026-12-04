@@ -88,7 +88,12 @@ main { padding-bottom: 110px; }
 /* Le navigateur ne dessine que les fiches proches de l'écran. */
 .fiche-tiers { content-visibility: auto; contain-intrinsic-size: auto 420px; }
 .fiche-tiers[hidden], .comptes-ok li[hidden] { display: none; }
-.fiche-tiers header .masquer, .comptes-ok .masquer { padding: 3px 10px; font-size: 12px; }
+.fiche-tiers header .masquer, .comptes-ok .masquer, .fiche-tiers header .valider-fiche { padding: 3px 10px; font-size: 12px; }
+.fiche-tiers header .solde + .valider-fiche { margin-left: 4px; }
+/* Fiche relue et validée : fond vert clair. */
+.fiche-tiers.validee { background: #EAF6EC; border-color: #8FC79B; }
+.fiche-tiers.validee header { background: #D7EEDC; border-bottom-color: #A9D5B3; }
+.fiche-tiers.validee header .btn.valider-fiche, .fiche-tiers.validee header .btn.valider-fiche:hover { background: #1E6B3A; border-color: #1E6B3A; color: #fff; }
 .comptes-ok .masquer { margin-left: 10px; }
 .btn.remplacer { font-size: 12.5px; padding: 6px 12px; }
 .puce.interrompue { background: #FDE7C8; color: #7A4300; }
@@ -99,10 +104,16 @@ details.masques li { display: flex; align-items: center; gap: 10px; padding: 4px
 details.masques .numero { font-family: var(--mono); color: var(--blue); }
 details.masques .btn { padding: 3px 10px; font-size: 12px; }
 /* Index alphabétique à droite, façon carnet d'adresses : visible quand la revue est à l'écran. */
-.index-alpha { position: fixed; z-index: 40; right: 6px; top: calc(var(--bandeau, 0px) + 90px); bottom: 104px; width: 24px; display: flex; align-items: center; pointer-events: none; }
+/* Placée dans une colonne réservée à droite du cadre de la revue (avec-index), jamais sur les
+   fiches ; elle s'étire sur la hauteur de l'écran, de A à Z. */
+.panel.avec-index { padding-right: 62px; }
+.index-alpha { position: fixed; z-index: 40; left: 0; top: calc(var(--bandeau, 0px) + 80px); bottom: 100px; width: 26px; display: flex; pointer-events: none; }
 .index-alpha[hidden] { display: none; }
-.index-alpha ol { list-style: none; margin: 0; padding: 6px 0; width: 24px; background: #D9D9D9; border-radius: 999px; display: flex; flex-direction: column; align-items: center; pointer-events: auto; touch-action: none; user-select: none; }
-.index-alpha button { display: block; width: 24px; height: 17px; padding: 0; border: 0; background: none; font: 700 11px/17px var(--mono); color: var(--blue); cursor: pointer; border-radius: 6px; }
+.index-alpha ol { list-style: none; margin: 0; padding: 10px 0; width: 26px; height: 100%; max-height: 640px; align-self: center; background: #D9D9D9; border-radius: 999px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; pointer-events: auto; touch-action: none; user-select: none; }
+.index-alpha li { display: flex; }
+.index-alpha button { display: block; width: 22px; height: 18px; padding: 0; border: 0; background: none; font: 700 11.5px/18px var(--mono); color: var(--blue); cursor: pointer; border-radius: 6px; }
+.index-alpha button:disabled { color: #8C93AE; font-weight: 400; cursor: default; }
 .index-alpha button.point { font-size: 9px; }
 .index-alpha button.actif { background: var(--blue); color: var(--on-blue); }
 .index-alpha button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
@@ -346,8 +357,10 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
           <button type="button" data-filtre="litiges" aria-pressed="false">Litiges</button>
           <button type="button" data-filtre="od" aria-pressed="false">OD</button>
           <button type="button" data-filtre="modifiees" aria-pressed="false">Modifiées / supprimées</button>
+          <button type="button" data-filtre="a-valider" aria-pressed="false">Fiches à valider</button>
+          <button type="button" data-filtre="validees" aria-pressed="false">Fiches validées</button>
         </div>
-        <p class="aide-filtre">Le filtre ne change que l'affichage : le PDF reprend tous les comptes, sauf ceux masqués (« Ne pas traiter »).</p>
+        <p class="aide-filtre">Le filtre ne change que l'affichage : le PDF reprend tous les comptes, sauf les fiches validées et les comptes masqués (« Ne pas traiter »).</p>
       </div>
       <div id="revue"></div>
       <ul class="comptes-ok" id="comptesOk" hidden></ul>
@@ -388,14 +401,15 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // autres champs du dossier : { type: "tableau", nom, lignes } ou { type: "edition", nom, texte }.
   // valides : type validé par journal (la validation tombe si le type choisi change) ;
   // masques : comptes à ne pas traiter, hors revue et hors PDF.
-  function choixVides() { return { journaux: {}, valides: {}, decisions: {}, modifs: {}, masques: {}, referentiel: null }; }
+  // revues : fiches marquées « Validée » par le collaborateur (fond vert clair).
+  function choixVides() { return { journaux: {}, valides: {}, decisions: {}, modifs: {}, masques: {}, revues: {}, referentiel: null }; }
   var choix = choixVides();
   var lecture = null, resultat = null, reglages = null, signatureJournaux = "", toutesPropositions = [];
   M.etatDossier({
     lit: function () { return choix; },
     ecrit: function (e) {
       choix = { journaux: (e && e.journaux) || {}, decisions: (e && e.decisions) || {}, modifs: (e && e.modifs) || {}, referentiel: (e && e.referentiel) || null,
-                masques: (e && e.masques) || {},
+                masques: (e && e.masques) || {}, revues: (e && e.revues) || {},
                 // Dossier de la 1.65.3 (sans « valides ») : un type choisi y valait validation.
                 valides: (e && e.valides) || JSON.parse(JSON.stringify((e && e.journaux) || {})) };
       signatureJournaux = "";
@@ -666,6 +680,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (sits.indexOf(6) !== -1) tags.push("anciennes");
     if (sits.indexOf(7) !== -1 || f.blocs.litige || f.blocs.douteuse) tags.push("litiges");
     if (f.od) tags.push("od");
+    tags.push(choix.revues[f.numero] ? "validees" : "a-valider");
     if (modif(f).question !== undefined || supprimee(f)) tags.push("modifiees");
     elt.dataset.tags = " " + tags.join(" ") + " ";
     elt.dataset.lettre = lettreCompte(f);
@@ -710,16 +725,26 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   function elementsAffiches() {
     return Array.prototype.filter.call(document.querySelectorAll("#revue .fiche-tiers, #comptesOk li"), function (e) { return !e.hidden && !e.closest("[hidden]"); });
   }
+  var ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split("");
+  // Colonne de l'index : dans la marge droite réservée du cadre de la revue.
+  var cadreRevue = $("revue").closest(".panel");
+  function placeIndex() {
+    var r = cadreRevue.getBoundingClientRect();
+    index.style.left = Math.round(r.right - 44) + "px";
+  }
   function majIndex() {
     premiers = {};
     elementsAffiches().forEach(function (e) { if (!premiers[e.dataset.lettre]) premiers[e.dataset.lettre] = e; });
-    var lettres = Object.keys(premiers).sort(function (a, b) { return a === "#" ? 1 : b === "#" ? -1 : a < b ? -1 : 1; });
+    var presentes = Object.keys(premiers);
+    cadreRevue.classList.toggle("avec-index", presentes.length > 0);
     listeIndex.textContent = "";
-    var place = Math.max(3, Math.floor((index.clientHeight || window.innerHeight - 220) / 17) - 1);
+    var place = Math.floor(((index.clientHeight || window.innerHeight - 220) - 20) / 15);
+    // Toutes les lettres de A à Z (et #) quand la hauteur le permet, grisées sans compte ;
+    // sinon les seules lettres présentes, avec des points pour les groupes masqués.
+    var lettres = place >= ALPHABET.length ? ALPHABET : ALPHABET.filter(function (l) { return premiers[l]; });
     var montrees = lettres;
     if (lettres.length > place) {
-      // Une lettre sur deux (ou plus) reste visible ; un point mène au groupe masqué qui la suit.
-      var pas = Math.ceil(lettres.length / Math.ceil(place / 2)), garde = [];
+      var pas = Math.ceil(lettres.length / Math.max(2, Math.ceil(place / 2))), garde = [];
       lettres.forEach(function (l, i) { if (i % pas === 0 || i === lettres.length - 1) garde.push(l); });
       montrees = [];
       garde.forEach(function (l, i) {
@@ -734,7 +759,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       if (typeof m === "string") {
         b.textContent = m;
         b.dataset.lettre = m;
-        b.setAttribute("aria-label", m === "#" ? "Aller aux comptes commençant par un chiffre" : "Aller aux comptes commençant par " + m);
+        b.disabled = !premiers[m];
+        b.setAttribute("aria-label", (m === "#" ? "Aller aux comptes commençant par un chiffre" : "Aller aux comptes commençant par " + m) + (premiers[m] ? "" : " (aucun)"));
       } else {
         b.textContent = "•";
         b.className = "point";
@@ -745,17 +771,19 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       li.appendChild(b);
       listeIndex.appendChild(li);
     });
-    index.hidden = !revueVisible || !lettres.length;
+    index.hidden = !revueVisible || !presentes.length;
+    placeIndex();
     lettreEnCours();
   }
   function allerA(lettre) {
-    var e = premiers[lettre];
+    var i = ALPHABET.indexOf(lettre), e = premiers[lettre];
+    while (!e && i >= 0 && ++i < ALPHABET.length) e = premiers[ALPHABET[i]];
     if (e) e.scrollIntoView({ block: "start" });
   }
   listeIndex.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) allerA(b.dataset.lettre); });
   listeIndex.addEventListener("keydown", function (e) {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-    var bs = Array.prototype.slice.call(listeIndex.querySelectorAll("button")), i = bs.indexOf(document.activeElement);
+    var bs = Array.prototype.slice.call(listeIndex.querySelectorAll("button:not(:disabled)")), i = bs.indexOf(document.activeElement);
     if (i === -1) return;
     e.preventDefault();
     var n = bs[Math.max(0, Math.min(bs.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))];
@@ -799,9 +827,11 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   function modif(f) { return choix.modifs[f.numero] || {}; }
   function questionDe(f) { var m = modif(f); return m.question !== undefined ? m.question : f.question; }
   function supprimee(f) { return !!modif(f).supprimee; }
-  function avecQuestion() { return resultat ? resultat.fiches.filter(function (f) { return !masque(f) && !f.ok && !supprimee(f) && questionDe(f).trim(); }) : []; }
+  function avecQuestion() { return resultat ? resultat.fiches.filter(function (f) { return !horsPdf(f) && !f.ok && !supprimee(f) && questionDe(f).trim(); }) : []; }
+  // Hors PDF : comptes masqués (« Ne pas traiter ») et fiches validées par le collaborateur.
   function masque(f) { return !!choix.masques[f.numero]; }
-  function compteOk() { return resultat ? resultat.fiches.filter(function (f) { return !masque(f) && (f.ok || supprimee(f) || !questionDe(f).trim()); }) : []; }
+  function horsPdf(f) { return masque(f) || !!choix.revues[f.numero]; }
+  function compteOk() { return resultat ? resultat.fiches.filter(function (f) { return !horsPdf(f) && (f.ok || supprimee(f) || !questionDe(f).trim()); }) : []; }
   // Montant en question : les lignes visées par les questions, sans compter deux fois le
   // règlement d'un rapprochement proposé et les factures qu'il solde.
   function montantQuestion() {
@@ -922,6 +952,17 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     h.appendChild(el("span", "numero", f.numero || "—"));
     h.appendChild(el("span", "nom", f.nom));
     h.appendChild(el("span", "solde", "Solde au " + M.dateFr(reglages.dateAnalyse) + " : " + soldeTexte(f)));
+    var revue = !!choix.revues[f.numero];
+    if (revue) a.classList.add("validee");
+    var bRevue = el("button", "btn ghost valider-fiche", revue ? "✓ Validée" : "Valider la fiche");
+    bRevue.type = "button";
+    bRevue.setAttribute("aria-pressed", String(revue));
+    bRevue.title = revue ? "Fiche validée : elle n'est pas reprise dans le PDF. Cliquer pour annuler" : "Valider la fiche : relue et traitée, elle ne sera pas reprise dans le PDF";
+    bRevue.addEventListener("click", function () {
+      if (choix.revues[f.numero]) delete choix.revues[f.numero]; else choix.revues[f.numero] = true;
+      rafraichitFiche(f);
+    });
+    h.appendChild(bRevue);
     h.appendChild(boutonMasquer(f));
     a.appendChild(h);
     var puces = el("div", "puces");

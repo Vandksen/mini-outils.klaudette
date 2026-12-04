@@ -25,6 +25,13 @@
 .cadre-dossier .message-dossier.erreur { color: #FFD2CC; font-weight: 500; }
 .cadre-dossier .rappel-dossier a { color: var(--on-blue); text-decoration: underline; text-underline-offset: 2px; }
 @media print { .cadre-dossier { display: none; } }
+/* Menu figé (outil avec data-menu-fige) : collé en haut pendant le défilement ; une fois collé,
+   seuls les boutons restent. */
+.repere-menu-fige { height: 1px; margin-bottom: -1px; }
+.cadre-dossier.menu-fige { position: sticky; top: var(--bandeau, 0px); z-index: 30; }
+.cadre-dossier.menu-fige.fige { padding: 8px 20px; border-top-left-radius: 0; border-top-right-radius: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); }
+.cadre-dossier.menu-fige.fige .tete-dossier { display: none; }
+.cadre-dossier.menu-fige.fige .actions-dossier { margin-left: auto; }
 
 /* Fenêtres « Enregistrer » et « Ouvrir ». */
 dialog.fenetre-dossier { width: min(460px, calc(100vw - 32px)); }

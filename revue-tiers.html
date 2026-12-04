@@ -109,15 +109,16 @@ main { padding-bottom: 110px; }
 .comptes-ok .masquer { margin-left: 10px; }
 .btn.remplacer { font-size: 12.5px; padding: 6px 12px; }
 .puce.interrompue { background: #FDE7C8; color: #7A4300; }
-/* Compte « Non traité » : une ligne fine grisée à la place de sa fiche, hors PDF. */
-.ligne-masquee { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; padding: 7px 14px; border: 1px dashed #B8AF98; border-radius: 10px;
-  background: #EFEDE7; color: #4A5068; font-size: 13px; scroll-margin-top: calc(var(--bandeau, 0px) + var(--haut-filtre, 140px) + 24px); }
+/* Compte « Non traité » : une ligne fine sur fond rouge clair à la place de sa fiche, hors PDF. */
+.ligne-masquee { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; padding: 7px 14px; border: 1px dashed #D98C85; border-radius: 10px;
+  background: #FBE5E3; color: #5C1F1A; font-size: 13px; scroll-margin-top: calc(var(--bandeau, 0px) + var(--haut-filtre, 140px) + 24px); }
 .ligne-masquee[hidden] { display: none; }
-.ligne-masquee .numero { font-family: var(--mono); font-weight: 700; color: #4A5068; }
+.ligne-masquee .numero { font-family: var(--mono); font-weight: 700; color: #5C1F1A; }
 .ligne-masquee .solde { margin-left: auto; font-family: var(--mono); font-size: 12px; }
-.ligne-masquee .mention { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #5A5F72; background: #DEDBD2; border-radius: 999px; padding: 2px 8px; }
+.ligne-masquee .mention { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #fff; background: var(--rouge); border-radius: 999px; padding: 2px 8px; }
+.ligne-masquee .btn.ghost { background: #FFF6F5; border-color: #D98C85; }
 .ligne-masquee .btn { padding: 3px 10px; font-size: 12px; }
-.comptes-ok li.ligne-masquee { padding: 7px 14px; border-bottom: 1px dashed #B8AF98; }
+.comptes-ok li.ligne-masquee { padding: 7px 14px; background: #FBE5E3; border: 1px dashed #D98C85; }
 /* Index alphabétique à droite, façon carnet d'adresses : visible quand la revue est à l'écran. */
 /* Placée dans une colonne réservée à droite du cadre de la revue (avec-index), jamais sur les
    fiches ; elle s'étire sur la hauteur de l'écran, de A à Z. */
@@ -940,7 +941,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   function boutonMasquer(f) {
     var b = el("button", "btn ghost masquer", "Ne pas traiter");
     b.type = "button";
-    b.title = "Ne pas traiter ce compte : il reste en ligne grisée, hors PDF";
+    b.title = "Ne pas traiter ce compte : il reste en ligne rouge, hors PDF";
     b.setAttribute("aria-label", "Ne pas traiter le compte " + (f.numero || "sans numéro") + " : le masquer");
     b.addEventListener("click", function () { choix.masques[f.numero] = true; if (f.ok) { afficheRevue(); afficheRecap(); } else rafraichitFiche(f); });
     return b;

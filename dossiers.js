@@ -153,6 +153,10 @@ window.MiniDossiers = (function () {
   function pose(c, v) { if (estCase(c)) c.checked = !!v; else c.value = String(v); }
   function differe(c, v) { return estCase(c) ? c.checked !== !!v : c.value !== String(v); }
   var enRestauration = false;
+  // Évènement « mini-outils-enregistre » sur document : le contenu de l'outil vient d'être
+  // enregistré, exporté ou rouvert (detail.type : "enregistre", "exporte" ou "ouvert"). Une page
+  // peut s'en servir pour savoir s'il reste des modifications non enregistrées.
+  function signale(type) { document.dispatchEvent(new CustomEvent("mini-outils-enregistre", { detail: { type: type } })); }
   // Remet les champs d'une fiche, en trois temps : les valeurs d'abord, sans évènement ; puis les
   // évènements, comme une saisie ; enfin, les champs qu'un automatisme de la page a réécrits au
   // passage (un taux proposé au changement d'une liste, par exemple) sont reposés.
@@ -177,6 +181,7 @@ window.MiniDossiers = (function () {
         if (champs[0]) champs[0].dispatchEvent(new Event("input", { bubbles: true }));   // relance le calcul avec cet état
       }
     } finally { enRestauration = false; }
+    signale("ouvert");
   }
 
   // ---------- Fenêtres ----------
@@ -242,6 +247,7 @@ window.MiniDossiers = (function () {
                  outil: outil.fichier, nomOutil: outil.nom, champs: r.champs, etat: r.etat })
       .then(function (f) {
               courante = f; majRappel();
+              signale("enregistre");
               // Sans fenêtre, l'heure du rappel peut ne pas changer : une confirmation, effacée après 3 s.
               var texte = "Enregistré dans « " + titreFiche(f) + " ».";
               messageOutil(texte);
@@ -284,7 +290,7 @@ window.MiniDossiers = (function () {
         var r = releve();
         var pose = function (id, creeLe) {
           return enregistre({ id: id, creeLe: creeLe, dossier: nom, libelle: libelle, outil: outil.fichier, nomOutil: outil.nom, champs: r.champs, etat: r.etat })
-            .then(function (f) { courante = f; majRappel(); messageOutil(""); fenetreEnregistrer.close(); });
+            .then(function (f) { courante = f; majRappel(); messageOutil(""); fenetreEnregistrer.close(); signale("enregistre"); });
         };
         var echec = function (e) { $("dossier-message").textContent = "L'enregistrement a échoué (" + (e && e.message || "erreur") + ")."; };
         // Nouvelle fiche : si ce dossier a déjà une fiche du même libellé pour cet outil, on propose de la remplacer.
@@ -376,6 +382,7 @@ window.MiniDossiers = (function () {
     var nom = nomExport(f.dossier, "mini-outils-" + outil.fichier.replace(/\.html$/, ""));
     telecharge({ format: FORMAT, version: 1, exporteLe: maintenant, fiches: [f] }, nom);
     messageOutil("Contenu exporté dans « " + nom + " ».");
+    signale("exporte");
   }
   // Importe un fichier « .mo » (ou un ancien « .json ») : ses enregistrements rejoignent les dossiers
   // du poste, et celui de cet outil est ouvert. S'il y en a plusieurs, la fenêtre « Ouvrir » les propose.
@@ -470,6 +477,20 @@ window.MiniDossiers = (function () {
     cadre.appendChild(choix);
     cadre.appendChild(info);
     repere.parentNode.insertBefore(cadre, repere);
+    // Menu figé en haut de l'écran pendant le défilement, sur les outils qui le demandent
+    // (attribut data-menu-fige sur #contenu) : une fois collé en haut, il ne garde que ses boutons.
+    var contenu = $("contenu");
+    if (contenu && contenu.hasAttribute("data-menu-fige")) {
+      var repereHaut = document.createElement("div");
+      repereHaut.className = "repere-menu-fige";
+      cadre.parentNode.insertBefore(repereHaut, cadre);
+      cadre.classList.add("menu-fige");
+      // Collé dès que le repère juste au-dessus passe sous le haut de l'écran (ou sous le bandeau de consentement).
+      var fige = function () { cadre.classList.toggle("fige", repereHaut.getBoundingClientRect().top < cadre.getBoundingClientRect().top - 2); };
+      window.addEventListener("scroll", fige, { passive: true });
+      window.addEventListener("resize", fige);
+      fige();
+    }
     majRappel();
     surCompte(majRappel);
     // « Réinitialiser » revient aux données de départ : plus de fiche ouverte.

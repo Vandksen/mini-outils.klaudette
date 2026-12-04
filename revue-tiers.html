@@ -36,6 +36,18 @@
 .journaux td:first-child { font-family: var(--mono); color: var(--blue); width: 70px; }
 .journaux td.nb { color: var(--muted); font-size: 13px; width: 70px; }
 .journaux .a-confirmer { color: var(--rouge); font-size: 12px; }
+/* Listes des journaux et du remplacement de question : même champ que les réglages. */
+.journaux .menu-liste input, .zone-question .tete .menu-liste input {
+  height: 34px; padding: 0 30px 0 12px; font-family: var(--mono); font-size: 12.5px; color: var(--ink);
+  background: var(--cream); border: 1px solid var(--line); border-radius: 8px;
+}
+.journaux .menu-liste input:focus, .zone-question .tete .menu-liste input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.journaux td:nth-child(3) { min-width: 190px; }
+.zone-question .tete .menu-liste { min-width: 320px; }
+/* 02, 03 et 04 côte à côte, sous la configuration et le résultat. */
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start; margin-top: 32px; }
+@media (max-width: 1300px) { .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .trio { grid-template-columns: minmax(0, 1fr); } }
 /* Revue : une fiche par compte. */
 .revue-barre { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .revue-barre label { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; }
@@ -92,7 +104,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
 <nav id="menu" aria-label="Outils"></nav>
 <div id="fond"></div>
-<div id="contenu">
+<div id="contenu" data-menu-fige>
 <div id="barre-mobile">
   <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
   <span>MINI-OUTILS</span>
@@ -148,51 +160,6 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
           <ul class="alertes" id="alertes"></ul>
         </section>
 
-        <section class="panel">
-          <p class="eyebrow">02 — Grand livre</p>
-          <p class="aide-bloc">Déposez le grand livre des comptes fournisseurs ou clients : un classeur Excel (.xlsx) exporté du logiciel, une ligne par écriture avec au moins les colonnes Compte, Date, Débit et Crédit (et si possible Libellé, N° pièce, Code journal, Type, Lettrage) ; ou l'édition PDF du grand livre d'ACD (« Edition des grands livres »). Le fichier est lu dans votre navigateur, rien n'est envoyé.</p>
-          <div class="depot" id="depot">
-            <button class="btn" type="button" id="choisirFichier">Choisir le grand livre</button>
-            <input type="file" id="fichier" accept=".xlsx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
-            <span class="depot-texte">ou déposez le fichier ici</span>
-            <span class="etat" id="etatLecture" role="status"></span>
-          </div>
-          <textarea id="source" hidden aria-hidden="true" tabindex="-1"></textarea>
-          <details class="ecartees" id="ecartees" hidden>
-            <summary id="resumeEcartees"></summary>
-            <ol id="listeEcartees"></ol>
-          </details>
-        </section>
-
-        <section class="panel">
-          <p class="eyebrow">03 — Journaux</p>
-          <p class="aide-bloc">Le type de chaque journal dit ce que portent ses lignes : factures et avoirs (achats, ventes), paiements (banque), ou opérations diverses, signalées sur chaque compte. Corrigez les types devinés, en particulier les journaux numérotés.</p>
-          <div class="depot-referentiel">
-            <button class="btn ghost" type="button" id="choisirReferentiel">Charger le référentiel des journaux</button>
-            <input type="file" id="fichierReferentiel" accept=".pdf,application/pdf,image/*" hidden>
-            <button class="btn ghost" type="button" id="retirerReferentiel" hidden>Retirer le référentiel</button>
-            <span class="etat" id="etatReferentiel" role="status"></span>
-          </div>
-          <p class="aide-bloc">Le référentiel, c'est la « Liste des codes journaux » du dossier (PDF ou capture d'écran) : il fait le lien entre le numéro du journal (« 012 ») et son code et son libellé (« CM — Crédit Mutuel »), et en déduit le type.</p>
-          <table class="journaux"><tbody id="journaux"></tbody></table>
-          <p class="aide-bloc" id="aucunJournal">Les journaux s'afficheront une fois le grand livre déposé.</p>
-        </section>
-
-        <section class="panel">
-          <p class="eyebrow">04 — Lettrage automatique</p>
-          <div class="champ">
-            <label for="maxPieces">Pièces par paiement<span class="aide">Au plus, entre 1 et 12</span></label>
-            <input id="maxPieces" class="droite" type="text" inputmode="numeric" value="6">
-          </div>
-          <div class="champ">
-            <label for="tolerance">Écart toléré<span class="aide">0 si vide : montant exact</span></label>
-            <input id="tolerance" class="droite" type="text" inputmode="decimal" placeholder="0,00" value="">
-          </div>
-          <div class="champ">
-            <label for="autresComptes">Chercher dans les autres comptes<span class="aide">Un paiement seul sur un autre compte, du montant d'une facture</span></label>
-            <input id="autresComptes" type="checkbox" class="bascule" role="switch">
-          </div>
-        </section>
       </div>
 
       <div class="colonne">
@@ -223,6 +190,54 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         </section>
       </div>
 
+    </div>
+
+    <div class="trio">
+      <section class="panel">
+        <p class="eyebrow">02 — Grand livre</p>
+        <p class="aide-bloc">Déposez le grand livre des comptes fournisseurs ou clients : un classeur Excel (.xlsx) exporté du logiciel, une ligne par écriture avec au moins les colonnes Compte, Date, Débit et Crédit (et si possible Libellé, N° pièce, Code journal, Type, Lettrage) ; ou l'édition PDF du grand livre d'ACD (« Edition des grands livres »). Le fichier est lu dans votre navigateur, rien n'est envoyé.</p>
+        <div class="depot" id="depot">
+          <button class="btn" type="button" id="choisirFichier">Choisir le grand livre</button>
+          <input type="file" id="fichier" accept=".xlsx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+          <span class="depot-texte">ou déposez le fichier ici</span>
+          <span class="etat" id="etatLecture" role="status"></span>
+        </div>
+        <textarea id="source" hidden aria-hidden="true" tabindex="-1"></textarea>
+        <details class="ecartees" id="ecartees" hidden>
+          <summary id="resumeEcartees"></summary>
+          <ol id="listeEcartees"></ol>
+        </details>
+      </section>
+
+      <section class="panel">
+        <p class="eyebrow">03 — Journaux</p>
+        <p class="aide-bloc">Le type de chaque journal dit ce que portent ses lignes : factures et avoirs (achats, ventes), paiements (banque), ou opérations diverses, signalées sur chaque compte. Corrigez les types devinés, en particulier les journaux numérotés.</p>
+        <div class="depot-referentiel">
+          <button class="btn ghost" type="button" id="choisirReferentiel">Charger le référentiel des journaux</button>
+          <input type="file" id="fichierReferentiel" accept=".pdf,application/pdf,image/*" hidden>
+          <button class="btn ghost" type="button" id="retirerReferentiel" hidden>Retirer le référentiel</button>
+          <span class="etat" id="etatReferentiel" role="status"></span>
+        </div>
+        <p class="aide-bloc">Le référentiel, c'est la « Liste des codes journaux » du dossier (PDF ou capture d'écran) : il fait le lien entre le numéro du journal (« 012 ») et son code et son libellé (« CM — Crédit Mutuel »), et en déduit le type.</p>
+        <table class="journaux"><tbody id="journaux"></tbody></table>
+        <p class="aide-bloc" id="aucunJournal">Les journaux s'afficheront une fois le grand livre déposé.</p>
+      </section>
+
+      <section class="panel">
+        <p class="eyebrow">04 — Lettrage automatique</p>
+        <div class="champ">
+          <label for="maxPieces">Pièces par paiement<span class="aide">Au plus, entre 1 et 12</span></label>
+          <input id="maxPieces" class="droite" type="text" inputmode="numeric" value="6">
+        </div>
+        <div class="champ">
+          <label for="tolerance">Écart toléré<span class="aide">0 si vide : montant exact</span></label>
+          <input id="tolerance" class="droite" type="text" inputmode="decimal" placeholder="0,00" value="">
+        </div>
+        <div class="champ">
+          <label for="autresComptes">Chercher dans les autres comptes<span class="aide">Un paiement seul sur un autre compte, du montant d'une facture</span></label>
+          <input id="autresComptes" type="checkbox" class="bascule" role="switch">
+        </div>
+      </section>
     </div>
 
     <section class="panel" style="margin-top: 32px">
@@ -970,6 +985,29 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   $("afficherOk").addEventListener("change", function () { $("comptesOk").hidden = !$("afficherOk").checked || !$("comptesOk").children.length; });
   $("limiteTexte").textContent = String(LIMITE);
   calcule();
+
+  // ---------- Alerte avant de quitter ----------
+  // Rien n'est gardé dans le navigateur : un rafraîchissement ou une fermeture perd le grand livre
+  // et la revue. Si l'état de la page (champs, choix de la revue) diffère de celui du dernier
+  // enregistrement, export ou réouverture (évènement de dossiers.js), de la réinitialisation ou
+  // du chargement, le navigateur demande confirmation (texte imposé par le navigateur).
+  function etatPage() {
+    var champs = {};
+    Array.prototype.forEach.call(document.querySelectorAll("#contenu input[id], #contenu select[id], #contenu textarea[id]"), function (c) {
+      if (c.type !== "file") champs[c.id] = c.type === "checkbox" || c.type === "radio" ? c.checked : c.value;
+    });
+    return JSON.stringify([champs, choix]);
+  }
+  var etatSur = null;
+  function memoriseEtat() { setTimeout(function () { etatSur = etatPage(); }, 0); }
+  memoriseEtat();
+  document.addEventListener("mini-outils-enregistre", memoriseEtat);
+  document.addEventListener("mini-outils-reinitialise", memoriseEtat);
+  window.addEventListener("beforeunload", function (e) {
+    if (etatSur === null || etatPage() === etatSur) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
 })();
 </script>
 </body>

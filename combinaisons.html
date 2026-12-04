@@ -142,6 +142,7 @@ tr.combinaison.retenue button { background: var(--blue); border-color: var(--blu
 </div>
 
 <script src="commun.js"></script>
+<script src="lettrage.js"></script>
 <script>
 (function () {
   "use strict";
@@ -176,28 +177,8 @@ tr.combinaison.retenue button { background: var(--blue); border-color: var(--blu
     return l.concat([M.affiche(cumul).replace(/\s/g, "")]);
   })).map(function (l) { return l.join(TAB); }).join(SAUT);
 
-  // Place des colonnes (à partir de 0) ; -1 : colonne absente.
-  // Format court : date, journal, pièce, libellé, débit, crédit (une colonne « compte » en plus : sept colonnes).
-  var SIX_COLONNES = { date: 0, journal: 1, piece: 2, libelle: 3, debit: 4, credit: 5, lettrage: -1 };
-  var SEPT_COLONNES = { date: 0, journal: 1, piece: 3, libelle: 4, debit: 5, credit: 6, lettrage: -1 };
-  // Consultation de compte ACD : Date>, Jnl, Pièce, Facture, Libellé, Débit, Lettrage, Crédit, Solde cumulé…
-  var CONSULTATION_ACD = { date: 0, journal: 1, piece: 2, libelle: 4, debit: 5, credit: 7, lettrage: 6 };
-
-  // Lit une ligne de titres et repère chaque colonne par son nom, quel que soit l'ordre.
-  function lireTitres(c) {
-    var p = { date: -1, journal: -1, piece: -1, libelle: -1, debit: -1, credit: -1, lettrage: -1 };
-    c.forEach(function (t, k) {
-      var n = t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z ]/g, "").trim();
-      if (p.date === -1 && /^date/.test(n)) p.date = k;
-      else if (p.journal === -1 && /^(jnl|journal|code journal|jal)$/.test(n)) p.journal = k;
-      else if (p.piece === -1 && /^(piece|n piece|numero de piece)$/.test(n)) p.piece = k;
-      else if (p.libelle === -1 && /^libelle/.test(n)) p.libelle = k;
-      else if (p.debit === -1 && n === "debit") p.debit = k;
-      else if (p.credit === -1 && n === "credit") p.credit = k;
-      else if (p.lettrage === -1 && /^(lettrage|lettre|let)$/.test(n)) p.lettrage = k;
-    });
-    return p;
-  }
+  // Lecture des colonnes et recherche des combinaisons : lettrage.js, partagé avec la Revue des tiers.
+  var L = window.Lettrage;
   function rang(d) { return d.a * 10000 + d.m * 100 + d.j; }
   function pluriel(n, mot) { return n + " " + mot + (n > 1 ? "s" : ""); }
   function cellule(tr, texte, classe) {
@@ -208,53 +189,8 @@ tr.combinaison.retenue button { background: var(--blue); border-color: var(--blu
     return td;
   }
 
-  // Cherche les ensembles de lignes dont la somme (débit moins crédit) vaut l'une des cibles, à la
-  // tolérance près. Les lignes sont triées par montant décroissant : pour « r lignes encore à
-  // prendre », la plus grande somme possible est celle des r suivantes et la plus petite celle
-  // des r dernières, ce qui écarte tôt les branches sans issue. Les combinaisons les plus
-  // courtes sont cherchées d'abord.
   function cherche(lignes, cibles, tolerance, maxK) {
-    var t = lignes.slice().sort(function (a, b) { return b.v - a.v; });
-    var n = t.length, cumulV = [0];
-    t.forEach(function (l, i) { cumulV.push(cumulV[i] + l.v); });
-    var trouvees = [], essais = 0, arret = false, pris = [];
-    var bas = Math.min.apply(null, cibles) - tolerance, haut = Math.max.apply(null, cibles) + tolerance;
-    var bonne = function (s) { return cibles.some(function (c) { return Math.abs(s - c) <= tolerance; }); };
-    var descend = function (i, r, s) {
-      if (arret) return;
-      if (r === 0) {
-        if (bonne(s)) {
-          trouvees.push({ lignes: pris.slice(), somme: s });
-          if (trouvees.length >= MAX_SOLUTIONS) arret = "solutions";
-        }
-        return;
-      }
-      if (r === 1) {
-        // Dernière ligne : les montants sont triés, elle se trouve par dichotomie, sans tout essayer.
-        var g = i, d = n;
-        while (g < d) { var m = (g + d) >> 1; if (t[m].v > haut - s) g = m + 1; else d = m; }
-        for (; g < n && t[g].v >= bas - s; g++) {
-          if (++essais > MAX_ESSAIS) { arret = "essais"; return; }
-          if (!bonne(s + t[g].v)) continue;
-          trouvees.push({ lignes: pris.concat([t[g]]), somme: s + t[g].v });
-          if (trouvees.length >= MAX_SOLUTIONS) { arret = "solutions"; return; }
-        }
-        return;
-      }
-      for (var k = i; k <= n - r; k++) {
-        if (++essais > MAX_ESSAIS) { arret = "essais"; return; }
-        // Avec la ligne k et les r - 1 suivantes (les plus grandes) on reste sous la cible : les suivantes, plus petites, aussi.
-        if (s + cumulV[k + r] - cumulV[k] < bas) return;
-        // Avec la ligne k et les r - 1 dernières (les plus petites) on dépasse encore : essayer une ligne plus petite.
-        if (s + t[k].v + cumulV[n] - cumulV[n - r + 1] > haut) continue;
-        pris.push(t[k]);
-        descend(k + 1, r - 1, s + t[k].v);
-        pris.pop();
-        if (arret) return;
-      }
-    };
-    for (var taille = 1; taille <= Math.min(maxK, n) && !arret; taille++) descend(0, taille, 0);
-    return { trouvees: trouvees, arret: arret };
+    return L.cherche(lignes, cibles, tolerance, maxK, { maxSolutions: MAX_SOLUTIONS, maxEssais: MAX_ESSAIS });
   }
 
   function calcule() {
@@ -273,10 +209,10 @@ tr.combinaison.retenue button { background: var(--blue); border-color: var(--blu
     $("source").value.split(/\r?\n/).forEach(function (ligne, i) {
       if (!ligne.trim()) return;
       var c = ligne.split(TAB).map(function (x) { return x.trim(); });
-      if (/^date\b/i.test(c[0])) { titres = lireTitres(c); return; }
+      if (/^date\b/i.test(c[0])) { titres = L.lireTitres(c); return; }
       if (/^(total|report|solde|cumul)/i.test(c[0])) return;
       lues++;
-      var p = titres || (c.length >= 8 ? CONSULTATION_ACD : (c.length === 7 ? SEPT_COLONNES : SIX_COLONNES));
+      var p = titres || L.formatParDefaut(c);
       var date = M.lireDate(c[p.date] || "");
       var debit = p.debit === -1 || !c[p.debit] ? 0 : M.centimes(c[p.debit]);
       var credit = p.credit === -1 || !c[p.credit] ? 0 : M.centimes(c[p.credit]);

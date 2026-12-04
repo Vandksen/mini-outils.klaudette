@@ -1,0 +1,209 @@
+// Contrôles du moteur de la Revue assistée des tiers (revue-tiers-moteur.js) et du lettrage
+// partagé (lettrage.js). À lancer depuis la racine du dépôt : node scripts/controle-revue-tiers.js
+// Les grands livres ci-dessous sont fictifs : un compte par situation du cahier des charges.
+"use strict";
+var R = require("../revue-tiers-moteur.js");
+var L = require("../lettrage.js");
+var echecs = 0;
+function verifie(nom, obtenu, attendu) {
+  var bon = JSON.stringify(obtenu) === JSON.stringify(attendu);
+  if (!bon) echecs++;
+  console.log((bon ? "ok    " : "ÉCHEC ") + nom + (bon ? "" : " : obtenu " + JSON.stringify(obtenu) + ", attendu " + JSON.stringify(attendu)));
+}
+var T = "\t";
+function gl(lignes) { return lignes.map(function (l) { return Array.isArray(l) ? l.join(T) : l; }).join("\n"); }
+
+// --- Montants et dates ---
+verifie("montant 1 234,56", R.centimes("1 234,56"), 123456);
+verifie("montant 1.234,56", R.centimes("1.234,56"), 123456);
+verifie("montant 1234.56", R.centimes("1234.56"), 123456);
+verifie("montant (12,00)", R.centimes("(12,00)"), -1200);
+verifie("montant 12,00-", R.centimes("12,00-"), -1200);
+verifie("date 15/10/26", R.lireDate("15/10/26"), { a: 2026, m: 10, j: 15 });
+verifie("date FEC 20261015", R.lireDate("20261015"), { a: 2026, m: 10, j: 15 });
+verifie("3 mois avant le 31/12/2026", R.moisAvant({ a: 2026, m: 12, j: 31 }, 3), { a: 2026, m: 9, j: 30 });
+verifie("6 mois avant le 31/08/2026", R.moisAvant({ a: 2026, m: 8, j: 31 }, 6), { a: 2026, m: 2, j: 28 });
+
+// --- Lettrage partagé ---
+var lignes = [100, 250, 400, 650].map(function (v, k) { return { v: v * 100, ordre: k }; });
+var r = L.cherche(lignes, [65000], 0, 3);
+verifie("combinaisons de 650 €", r.trouvees.map(function (t) { return t.lignes.map(function (l) { return l.v / 100; }).sort(); }), [[650], [250, 400]]);
+
+// --- Journaux ---
+verifie("AC = achats", R.devineJournal("AC").type, "achats");
+verifie("VTE = ventes", R.devineJournal("VTE").type, "ventes");
+verifie("CIC = banque", R.devineJournal("CIC").type, "banque");
+verifie("BQ2 = banque", R.devineJournal("BQ2").type, "banque");
+verifie("OD = od", R.devineJournal("OD"), { type: "od", devine: true });
+verifie("245 à mapper", R.devineJournal("245"), { type: "od", devine: false });
+
+// --- Lecture d'un grand livre de plusieurs comptes, avec en-têtes et pieds de page ---
+var TITRES = ["Date", "Jnl", "Pièce", "Facture", "Libellé", "Débit", "Lettrage", "Crédit", "Solde"];
+var texte = gl([
+  "Grand livre des fournisseurs", "Période du 01/01/2026 au 31/12/2026", TITRES,
+  ["401ALPHA", "Alpha SARL"],
+  ["15/11/2026", "AC", "101", "F-1", "Facture novembre", "", "", "1200,00", ""],
+  ["02/12/2026", "AC", "102", "F-2", "Facture décembre", "", "", "300,00", ""],
+  ["Total 401ALPHA", "", "", "", "", "", "", "1500,00", ""],
+  "Page 1/3",
+  ["401BETA - Beta SAS"],
+  ["10/05/2026", "AC", "201", "F-9", "Facture mai", "", "", "800,00", ""],
+  ["01/02/2026", "AC", "200", "F-8", "Facture février", "", "A", "500,00", ""],
+  ["15/03/2026", "BQ", "900", "", "Virement Beta", "500,00", "A", "", ""],
+  ["Compte : 401GAMMA Gamma"],
+  ["20/12/2026", "BQ", "901", "", "Virement Gamma", "640,00", "", "", ""]
+]);
+var lu = R.lire(texte);
+verifie("comptes lus", lu.comptes.map(function (c) { return c.numero + " " + c.nom + " (" + c.lignes.length + ")"; }),
+        ["401ALPHA Alpha SARL (2)", "401BETA Beta SAS (3)", "401GAMMA Gamma (1)"]);
+verifie("lignes écartées", lu.ecartees.map(function (e) { return e.motif; }),
+        ["en-tête ou pied de page", "en-tête ou pied de page", "total, report ou solde", "numéro de page"]);
+verifie("journaux trouvés", R.journaux(lu).map(function (j) { return j.code + ":" + j.type; }), ["AC:achats", "BQ:banque"]);
+
+// --- Situations côté fournisseurs, au 31/12/2026 ---
+var reglages = { sens: "fournisseurs", dateAnalyse: { a: 2026, m: 12, j: 31 }, delai: 3, seuilLitige: 6 };
+function analyse(lignesGl, autres) {
+  var o = {};
+  for (var k in reglages) o[k] = reglages[k];
+  for (k in autres || {}) o[k] = autres[k];
+  return R.analyser(R.lire(gl([TITRES].concat(lignesGl))), o);
+}
+function resume(f) { return { numero: f.numero, situations: f.situations.map(function (s) { return s.numero; }), codes: f.codes, ok: f.ok, motifOk: f.motifOk, okPartiel: f.okPartiel }; }
+
+var a = analyse([
+  ["401OK", "Factures récentes"],
+  ["15/10/2026", "AC", "1", "", "Facture", "", "", "100,00", ""],
+  ["20/11/2026", "AC", "2", "", "Facture", "", "", "200,00", ""],
+  ["401SOLDE", "Tout lettré"],
+  ["15/10/2026", "AC", "3", "", "Facture", "", "AB", "100,00", ""],
+  ["20/11/2026", "BQ", "4", "", "Virement", "100,00", "AB", "", ""],
+  ["401AVOIR", "Facture et avoir"],
+  ["15/11/2026", "AC", "5", "", "Facture", "", "", "100,00", ""],
+  ["20/11/2026", "AC", "6", "", "Avoir sur facture", "30,00", "", "", ""],
+  ["401MIXTE", "Factures et paiements sans correspondance"],
+  ["15/11/2026", "AC", "7", "", "Facture", "", "", "100,00", ""],
+  ["20/12/2026", "BQ", "8", "", "Virement", "70,00", "", "", ""],
+  ["401RAPPRO", "Paiement qui solde deux factures"],
+  ["15/11/2026", "AC", "9", "", "Facture", "", "", "100,00", ""],
+  ["16/11/2026", "AC", "10", "", "Facture", "", "", "250,00", ""],
+  ["20/12/2026", "BQ", "11", "", "Virement", "350,00", "", "", ""],
+  ["401PAIEMENTS", "Uniquement des paiements"],
+  ["20/12/2026", "BQ", "12", "", "Virement", "40,00", "", "", ""],
+  ["21/12/2026", "BQ", "13", "", "Virement", "45,00", "", "", ""],
+  ["401VIEUX", "Factures anciennes et récentes"],
+  ["15/04/2026", "AC", "14", "", "Facture", "", "", "100,00", ""],
+  ["15/08/2026", "AC", "15", "", "Facture", "", "", "100,00", ""],
+  ["10/12/2026", "AC", "16", "", "Facture", "", "", "100,00", ""]
+]);
+var parNumero = {};
+a.fiches.forEach(function (f) { parNumero[f.numero] = resume(f); });
+verifie("31 compte OK", parNumero["401OK"], { numero: "401OK", situations: [31], codes: [], ok: true, motifOk: "OK : 2 factures, la plus ancienne du 15/10/2026", okPartiel: "" });
+verifie("compte soldé absent", parNumero["401SOLDE"], undefined);
+verifie("32 avoir ouvert", parNumero["401AVOIR"].codes, ["C1"]);
+verifie("32 facture récente citée en OK", parNumero["401AVOIR"].okPartiel, "OK : 1 facture du 15/11/2026 de moins de 3 mois");
+verifie("33 mixte", [parNumero["401MIXTE"].situations, parNumero["401MIXTE"].codes], [[33], ["C6"]]);
+verifie("34 rapprochement proposé", [parNumero["401RAPPRO"].situations, parNumero["401RAPPRO"].codes], [[34], ["C14"]]);
+var fr = a.fiches.filter(function (f) { return f.numero === "401RAPPRO"; })[0];
+verifie("34 question remplie", fr.question.indexOf("Le règlement de 350,00 Euros du 20.12.2026 semble correspondre"), 0);
+verifie("35 uniquement des paiements", [parNumero["401PAIEMENTS"].situations, parNumero["401PAIEMENTS"].codes], [[35], ["C11"]]);
+verifie("36 et 37 factures anciennes", [parNumero["401VIEUX"].situations, parNumero["401VIEUX"].codes], [[36, 37], ["C5"]]);
+verifie("37 litige sur la facture d'avril", a.fiches.filter(function (f) { return f.numero === "401VIEUX"; })[0].blocs.litige.lignes.map(function (l) { return l.piece; }), ["14"]);
+verifie("36 facture récente citée en OK", parNumero["401VIEUX"].okPartiel, "OK : 1 facture du 10/12/2026 de moins de 3 mois");
+verifie("récapitulatif", [a.recap.comptes, a.recap.soldes, a.recap.ok, a.recap.questions], [7, 1, 1, 5]);
+
+// Rapprochement rejeté par le collaborateur : retour à la situation 33.
+var cle = fr.rapprochements[0].cle;
+var b = analyse([
+  ["401RAPPRO", "Paiement qui solde deux factures"],
+  ["15/11/2026", "AC", "9", "", "Facture", "", "", "100,00", ""],
+  ["16/11/2026", "AC", "10", "", "Facture", "", "", "250,00", ""],
+  ["20/12/2026", "BQ", "11", "", "Virement", "350,00", "", "", ""]
+], { rejets: (function () { var o = {}; o[cle] = true; return o; })() });
+verifie("rapprochement rejeté -> 33", resume(b.fiches[0]).codes, ["C13"]);
+
+// Deux combinaisons possibles : aucune proposition.
+var c = analyse([
+  ["401DOUBLE", ""],
+  ["15/11/2026", "AC", "1", "", "Facture", "", "", "100,00", ""],
+  ["16/11/2026", "AC", "2", "", "Facture", "", "", "100,00", ""],
+  ["20/12/2026", "BQ", "3", "", "Virement", "100,00", "", "", ""]
+]);
+verifie("combinaison ambiguë -> 33", resume(c.fiches[0]).situations, [33]);
+
+// Écritures après la date d'analyse : facture lettrée en janvier avec un règlement postérieur,
+// et règlement postérieur non lettré qui solde une facture.
+var d = analyse([
+  ["401APRES", ""],
+  ["15/11/2026", "AC", "1", "", "Facture", "", "C", "100,00", ""],
+  ["10/01/2027", "BQ", "2", "", "Virement", "100,00", "C", "", ""],
+  ["20/11/2026", "AC", "3", "", "Facture", "", "", "80,00", ""],
+  ["12/01/2027", "BQ", "4", "", "Virement", "80,00", "", "", ""]
+]);
+verifie("réglées après la clôture : compte OK", [resume(d.fiches[0]).ok, d.fiches[0].motifOk], [true, "OK : 2 pièces réglées après le 31/12/2026"]);
+verifie("solde à la date d'analyse", d.fiches[0].solde, -18000);
+
+// Lettrage partiel (minuscules) et écriture d'OD.
+var e = analyse([
+  ["401PARTIEL", ""],
+  ["15/11/2026", "AC", "1", "", "Facture", "", "a", "100,00", ""],
+  ["20/11/2026", "OD", "2", "", "Compensation", "40,00", "a", "", ""]
+]);
+verifie("lettrage partiel repéré", [e.fiches[0].partiel, e.fiches[0].od], [true, true]);
+verifie("OD au débit = paiement", e.fiches[0].ouvertes.map(function (l) { return l.nature; }), ["facture", "reglement"]);
+
+// Avoir reconnu à sa mention, hors journal d'achats.
+var g = analyse([
+  ["401AV", ""],
+  ["15/11/2026", "OD", "AV-12", "", "Remise", "30,00", "", "", ""],
+  ["16/11/2026", "OD", "13", "", "Avoir commercial", "20,00", "", "", ""],
+  ["17/11/2026", "OD", "14", "", "Régularisation", "10,00", "", "", ""]
+]);
+verifie("avoir à la mention AV ou avoir", g.fiches[0].ouvertes.map(function (l) { return l.nature; }), ["avoir", "avoir", "reglement"]);
+
+// Journal numéroté mappé à la main en banque.
+var h = analyse([
+  ["401NUM", ""],
+  ["15/11/2026", "AC", "1", "", "Facture", "", "", "100,00", ""],
+  ["20/12/2026", "245", "2", "", "Virement", "100,00", "", "", ""]
+], { journaux: { "245": "banque" } });
+verifie("journal 245 en banque : rapprochement", resume(h.fiches[0]).situations, [34]);
+
+// Recherche dans les autres comptes.
+var k = analyse([
+  ["401FACT", ""],
+  ["15/11/2026", "AC", "1", "", "Facture", "", "", "123,45", ""],
+  ["401DOUBLON", ""],
+  ["20/12/2026", "BQ", "2", "", "Virement", "123,45", "", "", ""]
+], { autresComptes: true });
+verifie("autre compte : rapprochement proposé", [resume(k.fiches[0]).situations, k.fiches[0].rapprochements[0].autreCompte.numero], [[34], "401DOUBLON"]);
+verifie("autre compte : paiement rapproché ailleurs", [k.fiches[1].ok, k.fiches[1].motifOk], [true, "OK : paiement rapproché d'une facture du compte 401FACT"]);
+
+// --- Côté clients ---
+var cl = R.analyser(R.lire(gl([TITRES,
+  ["411VIEUX", "Client ancien"],
+  ["15/06/2026", "VT", "1", "", "Facture", "200,00", "", "", ""],
+  ["411ENC", "Encaissement seul"],
+  ["20/12/2026", "BQ", "2", "", "Remise de chèque", "", "", "90,00", ""],
+  ["411MIX", "Mixte"],
+  ["15/11/2026", "VT", "3", "", "Facture", "150,00", "", "", ""],
+  ["16/11/2026", "VT", "4", "", "Facture", "60,00", "", "", ""],
+  ["20/12/2026", "BQ", "5", "", "Virement", "", "", "100,00", ""]
+])), { sens: "clients", dateAnalyse: { a: 2026, m: 12, j: 31 } });
+verifie("46 client ancien + créance douteuse", [resume(cl.fiches[0]).situations, resume(cl.fiches[0]).codes, !!cl.fiches[0].blocs.douteuse], [[46], ["E7"], true]);
+verifie("45 encaissement seul", resume(cl.fiches[1]).codes, ["E5"]);
+verifie("43 mixte clients", resume(cl.fiches[2]).codes, ["E12"]);
+
+// --- FEC ---
+var fec = gl([
+  ["JournalCode", "JournalLib", "EcritureNum", "EcritureDate", "CompteNum", "CompteLib", "CompAuxNum", "CompAuxLib", "PieceRef", "PieceDate", "EcritureLib", "Debit", "Credit", "EcritureLet", "DateLet", "ValidDate", "Montantdevise", "Idevise"],
+  ["AC", "Achats", "1", "20261210", "40100000", "Fournisseurs", "FDUPONT", "Dupont", "F12", "20260801", "Facture Dupont", "0,00", "500,00", "", "", "", "", ""],
+  ["AC", "Achats", "1", "20261210", "60100000", "Achats", "", "", "F12", "20260801", "Facture Dupont", "500,00", "0,00", "", "", "", "", ""]
+]);
+var lf = R.lire(fec);
+verifie("FEC : compte auxiliaire", lf.comptes.map(function (c) { return c.numero + " " + c.nom; }), ["FDUPONT Dupont"]);
+verifie("FEC : charge écartée", lf.ecartees.length, 1);
+var af = R.analyser(lf, reglages);
+verifie("FEC : ancienneté sur la date de facture", resume(af.fiches[0]).situations, [36]);
+
+console.log(echecs ? echecs + " contrôle(s) en échec" : "Tous les contrôles sont bons.");
+process.exit(echecs ? 1 : 0);

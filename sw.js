@@ -93,6 +93,7 @@ const FICHIERS = [
   "pdf-tarifs-inpi.js",
   "remuneration-moteur.js",
   "lecteur.js",
+  "tableur.js",
   "manifest.webmanifest",
   "icones/icone-m-192.png",
   "icones/icone-m-512.png",

@@ -101,12 +101,15 @@ main { padding-bottom: 110px; }
 .comptes-ok .masquer { margin-left: 10px; }
 .btn.remplacer { font-size: 12.5px; padding: 6px 12px; }
 .puce.interrompue { background: #FDE7C8; color: #7A4300; }
-details.masques { margin-top: 16px; font-size: 13.5px; }
-details.masques summary { cursor: pointer; color: var(--blue); }
-details.masques ul { list-style: none; margin: 8px 0 0; padding: 0; }
-details.masques li { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
-details.masques .numero { font-family: var(--mono); color: var(--blue); }
-details.masques .btn { padding: 3px 10px; font-size: 12px; }
+/* Compte « Non traité » : une ligne fine grisée à la place de sa fiche, hors PDF. */
+.ligne-masquee { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; padding: 7px 14px; border: 1px dashed #B8AF98; border-radius: 10px;
+  background: #EFEDE7; color: #4A5068; font-size: 13px; scroll-margin-top: calc(var(--bandeau, 0px) + var(--haut-filtre, 140px) + 24px); }
+.ligne-masquee[hidden] { display: none; }
+.ligne-masquee .numero { font-family: var(--mono); font-weight: 700; color: #4A5068; }
+.ligne-masquee .solde { margin-left: auto; font-family: var(--mono); font-size: 12px; }
+.ligne-masquee .mention { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #5A5F72; background: #DEDBD2; border-radius: 999px; padding: 2px 8px; }
+.ligne-masquee .btn { padding: 3px 10px; font-size: 12px; }
+.comptes-ok li.ligne-masquee { padding: 7px 14px; border-bottom: 1px dashed #B8AF98; }
 /* Index alphabétique à droite, façon carnet d'adresses : visible quand la revue est à l'écran. */
 /* Placée dans une colonne réservée à droite du cadre de la revue (avec-index), jamais sur les
    fiches ; elle s'étire sur la hauteur de l'écran, de A à Z. */
@@ -163,7 +166,10 @@ details.masques .btn { padding: 3px 10px; font-size: 12px; }
 .compteur { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .compteur.trop { color: var(--rouge); font-weight: 700; }
 .comptes-ok { margin: 16px 0 0; padding: 0; list-style: none; font-size: 14px; }
-.comptes-ok li { padding: 7px 0; border-bottom: 1px solid var(--line); }
+/* Comptes OK : traités, en vert comme les fiches validées. */
+.comptes-ok li { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 8px; padding: 8px 14px; background: #EAF6EC; border: 1px solid #8FC79B; border-radius: 10px; color: var(--ink); }
+.comptes-ok li .repere-ok { font: 600 11.5px var(--sans); color: #fff; background: #1E6B3A; border-radius: 999px; padding: 2px 9px; }
+.comptes-ok li .texte-ok { flex: 1 1 auto; min-width: 0; }
 .comptes-ok li .numero { font-family: var(--mono); color: var(--blue); margin-right: 6px; }
 details.ecartees { margin-top: 12px; font-size: 13px; }
 .depot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px; border: 1.5px dashed var(--line); border-radius: 10px; }
@@ -364,14 +370,10 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
           <button type="button" data-filtre="a-valider" aria-pressed="false">Fiches à valider</button>
           <button type="button" data-filtre="validees" aria-pressed="false">Fiches validées</button>
         </div>
-        <p class="aide-filtre">Le filtre ne change que l'affichage : le PDF reprend tous les comptes, sauf les fiches validées et les comptes masqués (« Ne pas traiter »).</p>
+        <p class="aide-filtre">Le filtre ne change que l'affichage : le PDF reprend tous les comptes, sauf les fiches validées et les comptes non traités.</p>
       </div>
       <div id="revue"></div>
       <ul class="comptes-ok" id="comptesOk" hidden></ul>
-      <details class="masques" id="masques" hidden>
-        <summary id="resumeMasques"></summary>
-        <ul id="listeMasques"></ul>
-      </details>
     </section>
   </div>
 </main>
@@ -727,7 +729,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   document.body.appendChild(bulleIndex);
   var revueVisible = false, premiers = {};
   function elementsAffiches() {
-    return Array.prototype.filter.call(document.querySelectorAll("#revue .fiche-tiers, #comptesOk li"), function (e) { return !e.hidden && !e.closest("[hidden]"); });
+    return Array.prototype.filter.call(document.querySelectorAll("#revue .fiche-tiers, #revue .ligne-masquee, #comptesOk li"), function (e) { return !e.hidden && !e.closest("[hidden]"); });
   }
   var ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#".split("");
   // Colonne de l'index : dans la marge droite réservée du cadre de la revue.
@@ -879,20 +881,22 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     zone.textContent = "";
     okUl.textContent = "";
     fichesEcran = {};
-    if (!resultat) { okUl.hidden = true; afficheMasques(); appliqueFiltre(); return; }
+    if (!resultat) { okUl.hidden = true; appliqueFiltre(); return; }
     // Les comptes avec une question proposée restent à l'écran, même si elle est vidée ou supprimée.
-    var aRevoir = resultat.fiches.filter(function (f) { return !f.ok && !masque(f); });
+    // Compte « Non traité » : une ligne grisée à sa place, dans l'ordre du grand livre.
+    var aRevoir = resultat.fiches.filter(function (f) { return !f.ok; });
     aRevoir.forEach(function (f) { var a = ficheEcran(f); fichesEcran[f.numero] = a; zone.appendChild(a); });
     if (!aRevoir.length) zone.appendChild(el("p", "aide-bloc", resultat.fiches.length ? "Aucun compte n'appelle de question." : "Tous les comptes sont soldés à la date d'analyse."));
-    resultat.fiches.filter(function (f) { return f.ok && !masque(f); }).forEach(function (f) {
+    resultat.fiches.filter(function (f) { return f.ok; }).forEach(function (f) {
+      if (masque(f)) { okUl.appendChild(ligneMasquee(f, "li")); return; }
       var li = el("li");
+      li.appendChild(el("span", "repere-ok", "✓ OK"));
       li.appendChild(el("span", "numero", f.numero || "—"));
-      li.appendChild(document.createTextNode((f.nom ? f.nom + " : " : "") + motifOk(f) + (f.od ? " — dont une écriture d'opérations diverses" : "")));
+      li.appendChild(el("span", "texte-ok", (f.nom ? f.nom + " : " : "") + motifOk(f) + (f.od ? " — dont une écriture d'opérations diverses" : "")));
       li.appendChild(boutonMasquer(f));
       reperes(li, f);
       okUl.appendChild(li);
     });
-    afficheMasques();
     appliqueFiltre();
   }
   // Une fiche refaite après une décision (valider, supprimer la question…), sans toucher aux autres.
@@ -928,29 +932,30 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   function boutonMasquer(f) {
     var b = el("button", "btn ghost masquer", "Ne pas traiter");
     b.type = "button";
-    b.title = "Masquer ce compte : il sort de la revue et du PDF";
+    b.title = "Ne pas traiter ce compte : il reste en ligne grisée, hors PDF";
     b.setAttribute("aria-label", "Ne pas traiter le compte " + (f.numero || "sans numéro") + " : le masquer");
-    b.addEventListener("click", function () { choix.masques[f.numero] = true; afficheRevue(); afficheRecap(); });
+    b.addEventListener("click", function () { choix.masques[f.numero] = true; if (f.ok) { afficheRevue(); afficheRecap(); } else rafraichitFiche(f); });
     return b;
   }
-  function afficheMasques() {
-    var liste = resultat ? resultat.fiches.filter(masque) : [], ul = $("listeMasques");
-    $("masques").hidden = !liste.length;
-    $("resumeMasques").textContent = liste.length + (liste.length > 1 ? " comptes masqués, ni dans la revue ni dans le PDF" : " compte masqué, ni dans la revue ni dans le PDF");
-    ul.textContent = "";
-    liste.forEach(function (f) {
-      var li = el("li");
-      li.appendChild(el("span", "numero", f.numero || "—"));
-      li.appendChild(document.createTextNode(f.nom || ""));
-      var b = el("button", "btn ghost", "Réafficher");
-      b.type = "button";
-      b.addEventListener("click", function () { delete choix.masques[f.numero]; afficheRevue(); afficheRecap(); });
-      li.appendChild(b);
-      ul.appendChild(li);
-    });
-  }
 
+  // Ligne fine d'un compte non traité : numéro, nom, solde, mention et « Réafficher ».
+  function ligneMasquee(f, balise) {
+    var d = el(balise || "div", "ligne-masquee");
+    d.appendChild(el("span", "numero", f.numero || "—"));
+    d.appendChild(el("span", "nom", f.nom || ""));
+    d.appendChild(el("span", "mention", "Non traité"));
+    d.appendChild(el("span", "solde", "Solde au " + M.dateFr(reglages.dateAnalyse) + " : " + soldeTexte(f)));
+    var b = el("button", "btn ghost", "Réafficher");
+    b.type = "button";
+    b.setAttribute("aria-label", "Réafficher le compte " + (f.numero || "sans numéro") + " et le traiter");
+    b.addEventListener("click", function () { delete choix.masques[f.numero]; if (f.ok) { afficheRevue(); afficheRecap(); } else rafraichitFiche(f); });
+    d.appendChild(b);
+    reperes(d, f);
+    d.dataset.tags = " masque ";
+    return d;
+  }
   function ficheEcran(f) {
+    if (masque(f)) return ligneMasquee(f);
     var a = el("article", "fiche-tiers");
     var h = el("header");
     h.appendChild(el("span", "numero", f.numero || "—"));

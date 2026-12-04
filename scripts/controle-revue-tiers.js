@@ -325,5 +325,16 @@ verifie("édition sans début de compte", [milieu.comptes[0].lignes.length, mili
   verifie("charge : recherche interrompue signalée", a.fiches.some(function (f) { return f.rechercheInterrompue; }), true);
 })();
 
+// --- Une seule pièce visée : la question la désigne ---
+var unique = analyse([
+  ["401UNE", "Une facture ancienne"],
+  ["02/04/2026", "AC", "D24040014", "", "FAC 40444Z044966 CAFES", "", "", "656,23", ""],
+  ["401REG", "Un seul paiement"],
+  ["20/12/2026", "BQ", "V1", "", "Virement", "40,00", "", "", ""]
+]);
+verifie("facture unique désignée", unique.fiches[0].question.split("\n")[0], "Merci de m'indiquer quand et comment la facture 40444Z044966 du 02.04.2026 de 656,23 Euros sera réglée (colonne crédit).");
+verifie("règlement unique désigné", unique.fiches[1].question, "Merci de me transmettre la facture relative au règlement du 20.12.2026 de 40,00 Euros (colonne Débit).");
+verifie("référence : pièce sans mention FAC", R.referenceFacture({ libelle: "Facture mai", facture: "", piece: "201" }), "201");
+
 console.log(echecs ? echecs + " contrôle(s) en échec" : "Tous les contrôles sont bons.");
 process.exit(echecs ? 1 : 0);

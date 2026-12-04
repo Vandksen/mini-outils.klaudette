@@ -422,6 +422,22 @@
     if (type === "achats" || type === "ventes" || estAvoirMentionne(l)) return "avoir";
     return "reglement";
   }
+  // Une seule pièce visée : « cette facture » devient « la facture 40444Z044966 du 02.04.2024 de
+  // 656,23 Euros », « ce règlement » devient « le règlement du … de … Euros ». Le numéro de facture
+  // est pris dans le libellé (« FAC 40444Z044966 »), sinon dans la colonne facture, sinon la pièce.
+  function referenceFacture(l) {
+    var m = /\b(?:FAC|FACT|FACTURE|FA|FC)\b\.?\s*(?:N[°O]\.?\s*)?([A-Z0-9][A-Z0-9\/._-]*\d[A-Z0-9\/._-]*)/i.exec(l.libelle || "");
+    return m ? m[1] : (l.facture || l.piece || "");
+  }
+  function precise(texte, l) {
+    var montant = affiche(Math.abs(l.v)) + " Euros";
+    if (/cette facture/i.test(texte)) {
+      var ref = referenceFacture(l);
+      return texte.replace(/cette facture/i, "la facture " + (ref ? ref + " " : "") + "du " + datePoints(l.dateRef || l.date) + " de " + montant);
+    }
+    if (/ce règlement/i.test(texte)) return texte.replace(/à ce règlement/i, "au règlement").replace(/ce règlement/i, "le règlement").replace(/(au|le) règlement/i, "$1 règlement du " + datePoints(l.date) + " de " + montant);
+    return texte;
+  }
   // Clé stable d'un rapprochement (pour garder la décision du collaborateur) : compte, date,
   // pièce et montant du règlement.
   function cleRapprochement(compte, p) { return [compte, rang(p.date), p.piece, p.v].join("|"); }
@@ -442,7 +458,7 @@
       teste: function (f, s) { return s.P.length > 0 && s.F.length === 0; },
       applique: function (f, x, s) {
         var code = x.clients ? (s.P.length > 1 ? "E6" : "E5") : (s.P.length > 1 ? "C11" : "C10");
-        f.parties.push({ code: code, texte: question(code) });
+        f.parties.push({ code: code, texte: s.P.length === 1 ? precise(question(code), s.P[0]) : question(code) });
         s.P.forEach(function (l) { l.visee = true; });
       } },
     { numero: { fournisseurs: 33, clients: 43 }, nom: "Factures et paiements sans correspondance",
@@ -466,7 +482,7 @@
         // Avec des paiements, la question « Mixte » demande déjà quand les factures seront réglées.
         if (!s.P.length) {
           var code = x.clients ? (s.anciennes.length > 1 ? "E8" : "E7") : (s.anciennes.length > 1 ? "C5" : "C4");
-          f.parties.push({ code: code, texte: question(code) });
+          f.parties.push({ code: code, texte: s.anciennes.length === 1 ? precise(question(code), s.anciennes[0]) : question(code) });
         }
         s.anciennes.forEach(function (l) { l.visee = true; });
         if (x.clients) f.blocs.douteuse = true;
@@ -649,7 +665,7 @@
 
   var api = { centimes: centimes, affiche: affiche, lireDate: lireDate, dateFr: dateFr, datePoints: datePoints, moisAvant: moisAvant, rang: rang,
               lire: lire, lireEdition: lireEdition, lireTableau: lireTableau, lireJournaux: lireJournaux, journaux: journaux, devineJournal: devineJournal, TYPES_JOURNAL: TYPES_JOURNAL,
-              analyser: analyser, question: question, referentiel: referentiel, SITUATIONS: SITUATIONS, cleRapprochement: cleRapprochement };
+              analyser: analyser, question: question, referenceFacture: referenceFacture, referentiel: referentiel, SITUATIONS: SITUATIONS, cleRapprochement: cleRapprochement };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.MoteurRevueTiers = api;
 })(typeof window !== "undefined" ? window : this);

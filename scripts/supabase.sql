@@ -10,7 +10,7 @@
 --     ou supprimer un compte (page admin.html du site) ; les autres ne voient que leur propre
 --     compte et leurs accès ;
 --   * « journal » garde la trace de chaque action (compte créé, accès ouvert ou fermé, blocage,
---     suppression, invitation) et de chaque connexion ; seul un administrateur peut le lire.
+--     suppression, invitation, annonce d'un outil) et de chaque connexion ; seul un administrateur peut le lire.
 -- Les règles ci-dessous (RLS) sont appliquées par la base elle-même : la clé publique du site
 -- ne permet rien de plus.
 
@@ -157,7 +157,7 @@ grant execute on function public.bloque_compte(uuid, boolean), public.supprime_c
 -- reste lisible après la suppression du compte. Seul un administrateur peut le lire ; personne
 -- ne peut le modifier depuis le site.
 --   action : compte_cree, compte_supprime, compte_bloque, compte_debloque, acces_ouvert,
---            acces_ferme, invitation.
+--            acces_ferme, invitation, annonce (outil PRO présenté par mail).
 -- ---------------------------------------------------------------------------------------------
 create table if not exists public.journal (
   id bigint generated always as identity primary key,
@@ -330,6 +330,32 @@ $$;
 
 revoke execute on function public.note_activite() from public, anon;
 grant execute on function public.note_activite() to authenticated;
+
+-- Annonces d'outils PRO (version 1.67.0) : admin.html prépare un mail qui présente un outil à
+-- ceux qui y ont accès ; le mail part de la messagerie de l'administrateur, sans passer par la
+-- base. La page note ici les comptes prévenus (action « annonce »), pour ne pas les prévenir deux
+-- fois du même outil.
+-- ---------------------------------------------------------------------------------------------
+create or replace function public.note_annonce(adresses text[], p_outil text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  adresse text;
+begin
+  if not public.est_admin() then
+    raise exception 'Réservé à l''administrateur' using errcode = '42501';
+  end if;
+  foreach adresse in array coalesce(adresses, '{}') loop
+    perform public.note_journal('annonce', lower(trim(adresse)), p_outil);
+  end loop;
+end;
+$$;
+
+revoke execute on function public.note_annonce(text[], text) from public, anon;
+grant execute on function public.note_annonce(text[], text) to authenticated;
 
 -- ---------------------------------------------------------------------------------------------
 -- Nommer l'administrateur : à lancer à part, APRÈS s'être connecté une première fois sur le site

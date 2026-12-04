@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1136DB">
-<meta name="description" content="Revue des comptes fournisseurs ou clients : on colle le grand livre, l'outil classe chaque compte selon ses pièces non lettrées, propose une question au client et produit un PDF à remplir à l'écran ou à la main. Gratuit, sans envoi de données.">
+<meta name="description" content="Revue des comptes fournisseurs ou clients : on dépose le grand livre (Excel ou PDF d'ACD), l'outil classe chaque compte selon ses pièces non lettrées, propose une question au client et produit un PDF à remplir à l'écran ou à la main. Gratuit, sans envoi de données.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-m-180.png">
 <title>Revue assistée des tiers — Mini-outils</title>
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Mini-outils">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Revue assistée des tiers — Mini-outils">
-<meta property="og:description" content="Revue des comptes fournisseurs ou clients : on colle le grand livre, l'outil classe chaque compte selon ses pièces non lettrées, propose une question au client et produit un PDF à remplir à l'écran ou à la main.">
+<meta property="og:description" content="Revue des comptes fournisseurs ou clients : on dépose le grand livre (Excel ou PDF d'ACD), l'outil classe chaque compte selon ses pièces non lettrées, propose une question au client et produit un PDF à remplir à l'écran ou à la main.">
 <meta property="og:url" content="https://mini-outils.fr/revue-tiers.html">
 <link rel="canonical" href="https://mini-outils.fr/revue-tiers.html">
 <meta property="og:image" content="https://mini-outils.fr/images/og-tempete.jpg">
@@ -74,6 +74,12 @@
 .comptes-ok li { padding: 7px 0; border-bottom: 1px solid var(--line); }
 .comptes-ok li .numero { font-family: var(--mono); color: var(--blue); margin-right: 6px; }
 details.ecartees { margin-top: 12px; font-size: 13px; }
+.depot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px; border: 1.5px dashed var(--line); border-radius: 10px; }
+.depot.survol { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 6%, transparent); }
+.depot .depot-texte { font-size: 13px; color: var(--muted); }
+.depot .etat { flex-basis: 100%; }
+.depot-referentiel { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 8px; }
+table.journaux .libelle-journal { display: block; font-size: 11px; color: var(--muted); }
 details.ecartees summary { cursor: pointer; color: var(--blue); }
 details.ecartees ol { margin: 8px 0 0; padding-left: 20px; max-height: 240px; overflow: auto; }
 details.ecartees li { margin: 2px 0; }
@@ -96,7 +102,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   <div class="conteneur">
     <p class="eyebrow">Grand livre des tiers — revue de clôture</p>
     <h1>Revue assistée <em>des tiers.</em></h1>
-    <p class="lead"><strong>But de la page :</strong> passer en revue les comptes fournisseurs ou clients avant la clôture. Vous collez le grand livre ; la page examine, compte par compte, les pièces non lettrées à la date d'analyse, tente le lettrage des paiements, et propose la question à poser au client. Vous relisez les questions, puis vous téléchargez un PDF que le client complète à l'écran ou à la main.</p>
+    <p class="lead"><strong>But de la page :</strong> passer en revue les comptes fournisseurs ou clients avant la clôture. Vous déposez le grand livre ; la page examine, compte par compte, les pièces non lettrées à la date d'analyse, tente le lettrage des paiements, et propose la question à poser au client. Vous relisez les questions, puis vous téléchargez un PDF que le client complète à l'écran ou à la main.</p>
     <p class="note-beta">Outil en bêta : gratuit pendant la bêta, il passera ensuite dans l'offre PRO. Les situations détectées suivent des règles fixes, sans intelligence artificielle ; le grand livre reste dans votre navigateur.</p>
 
     <div class="grille">
@@ -144,8 +150,14 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
         <section class="panel">
           <p class="eyebrow">02 — Grand livre</p>
-          <p class="aide-bloc">Copiez le grand livre des comptes fournisseurs ou clients depuis ACDCompta, Sage Génération Experts ou Excel (Ctrl+C), et collez-le ici (Ctrl+V), tous les comptes en une fois. Les lignes de titre de chaque compte (« 401DUPONT Dupont SARL ») séparent les comptes ; les en-têtes, totaux et numéros de page sont écartés. Un FEC limité aux comptes de tiers est aussi accepté.</p>
-          <textarea id="source" class="saisie" spellcheck="false" wrap="off" aria-label="Grand livre à coller"></textarea>
+          <p class="aide-bloc">Déposez le grand livre des comptes fournisseurs ou clients : un classeur Excel (.xlsx) exporté du logiciel, une ligne par écriture avec au moins les colonnes Compte, Date, Débit et Crédit (et si possible Libellé, N° pièce, Code journal, Type, Lettrage) ; ou l'édition PDF du grand livre d'ACD (« Edition des grands livres »). Le fichier est lu dans votre navigateur, rien n'est envoyé.</p>
+          <div class="depot" id="depot">
+            <button class="btn" type="button" id="choisirFichier">Choisir le grand livre</button>
+            <input type="file" id="fichier" accept=".xlsx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+            <span class="depot-texte">ou déposez le fichier ici</span>
+            <span class="etat" id="etatLecture" role="status"></span>
+          </div>
+          <textarea id="source" hidden aria-hidden="true" tabindex="-1"></textarea>
           <details class="ecartees" id="ecartees" hidden>
             <summary id="resumeEcartees"></summary>
             <ol id="listeEcartees"></ol>
@@ -155,8 +167,15 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         <section class="panel">
           <p class="eyebrow">03 — Journaux</p>
           <p class="aide-bloc">Le type de chaque journal dit ce que portent ses lignes : factures et avoirs (achats, ventes), paiements (banque), ou opérations diverses, signalées sur chaque compte. Corrigez les types devinés, en particulier les journaux numérotés.</p>
+          <div class="depot-referentiel">
+            <button class="btn ghost" type="button" id="choisirReferentiel">Charger le référentiel des journaux</button>
+            <input type="file" id="fichierReferentiel" accept=".pdf,application/pdf,image/*" hidden>
+            <button class="btn ghost" type="button" id="retirerReferentiel" hidden>Retirer le référentiel</button>
+            <span class="etat" id="etatReferentiel" role="status"></span>
+          </div>
+          <p class="aide-bloc">Le référentiel, c'est la « Liste des codes journaux » du dossier (PDF ou capture d'écran) : il fait le lien entre le numéro du journal (« 012 ») et son code et son libellé (« CM — Crédit Mutuel »), et en déduit le type.</p>
           <table class="journaux"><tbody id="journaux"></tbody></table>
-          <p class="aide-bloc" id="aucunJournal">Les journaux s'afficheront une fois le grand livre collé.</p>
+          <p class="aide-bloc" id="aucunJournal">Les journaux s'afficheront une fois le grand livre déposé.</p>
         </section>
 
         <section class="panel">
@@ -231,6 +250,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 <script src="questions-donnees.js"></script>
 <script src="revue-tiers-moteur.js"></script>
 <script src="pdf.js"></script>
+<script src="lecteur.js"></script>
+<script src="tableur.js"></script>
 <script>
 (function () {
   "use strict";
@@ -239,31 +260,33 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   var LIMITE = 500;          // caractères au plus par question, pour tenir dans son cadre du PDF
   // Choix gardés hors des champs, enregistrés avec le dossier :
   //   journaux : type choisi pour un code journal ; decisions : « valide » ou « rejete » par
-  //   rapprochement ; modifs : par compte, question réécrite ou supprimée.
-  var choix = { journaux: {}, decisions: {}, modifs: {} };
+  //   rapprochement ; modifs : par compte, question réécrite ou supprimée ; referentiel : codes
+  //   journaux du dossier (R.lireJournaux), avec le nom du fichier lu.
+  // Le grand livre déposé est gardé dans le champ caché « source » (JSON), enregistré avec les
+  // autres champs du dossier : { type: "tableau", nom, lignes } ou { type: "edition", nom, texte }.
+  var choix = { journaux: {}, decisions: {}, modifs: {}, referentiel: null };
   var lecture = null, resultat = null, reglages = null, signatureJournaux = "";
   M.etatDossier({
     lit: function () { return choix; },
     ecrit: function (e) {
-      choix = { journaux: (e && e.journaux) || {}, decisions: (e && e.decisions) || {}, modifs: (e && e.modifs) || {} };
+      choix = { journaux: (e && e.journaux) || {}, decisions: (e && e.decisions) || {}, modifs: (e && e.modifs) || {}, referentiel: (e && e.referentiel) || null };
       signatureJournaux = "";
     }
   });
-  document.addEventListener("mini-outils-reinitialise", function () { choix = { journaux: {}, decisions: {}, modifs: {} }; signatureJournaux = ""; });
+  document.addEventListener("mini-outils-reinitialise", function () { choix = { journaux: {}, decisions: {}, modifs: {}, referentiel: null }; signatureJournaux = ""; });
 
   // ---------- Exemple fictif de départ ----------
-  // Grand livre fournisseurs copié avec ses en-têtes, totaux et numéro de page ; un compte par
+  // Grand livre fournisseurs en tableau, comme un classeur Excel exporté ; un compte par
   // situation : OK, factures anciennes, paiement qui solde deux factures, avoir, paiement seul,
   // facture et paiement sans correspondance, compte soldé.
-  var TITRES = ["Date", "Jnl", "Pièce", "Facture", "Libellé", "Débit", "Lettrage", "Crédit", "Solde cumulé"];
+  var TITRES = ["Compte", "Intitulé", "Date", "Code Journal", "N° Pièce", "N° Facture", "Libellé", "Débit", "Lettrage", "Crédit"];
   function exemple() {
-    var l = function (date, jnl, piece, fac, lib, debit, lettre, credit) { return [date, jnl, piece, fac, lib, debit, lettre, credit, ""]; };
-    return [
-      ["RESTAURANT MIRABELLE — Grand livre des comptes fournisseurs"], ["Période du 01/01/2026 au 31/12/2026"], TITRES,
+    var l = function (date, jnl, piece, fac, lib, debit, lettre, credit) { return [date, jnl, piece, fac, lib, debit, lettre, credit]; };
+    var compte = null, lignes = [TITRES];
+    [
       ["401ALPHA", "Alpha Matériaux"],
       l("14/10/2026", "AC", "2611", "FA-8812", "Alpha Matériaux - fournitures", "", "", "418,20"),
       l("18/11/2026", "AC", "2702", "FA-8890", "Alpha Matériaux - fournitures", "", "", "236,40"),
-      ["Total 401ALPHA", "", "", "", "", "", "", "654,60", ""],
       ["401BATI", "Bati Services"],
       l("15/04/2026", "AC", "2204", "B-104", "Bati Services - réparation chambre froide", "", "", "1 380,00"),
       l("12/08/2026", "AC", "2433", "B-131", "Bati Services - entretien hotte", "", "", "540,00"),
@@ -273,7 +296,6 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       l("20/10/2026", "AC", "2618", "CE-322", "Clim Express - pièces", "", "", "640,15"),
       l("23/11/2026", "AC", "2711", "CE-340", "Clim Express - maintenance", "", "", "980,00"),
       l("18/12/2026", "BQ", "4118", "", "VIR CLIM EXPRESS", "1 890,55", "", ""),
-      ["Page 1/2"],
       ["401DECO", "Déco Plus"],
       l("02/11/2026", "AC", "2650", "DP-77", "Déco Plus - vaisselle", "", "", "980,00"),
       l("16/11/2026", "AC", "2689", "AV-12", "Déco Plus - avoir casse", "120,00", "", ""),
@@ -286,7 +308,11 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       ["401GAZ", "Gaz Service"],
       l("02/09/2026", "AC", "2488", "GS-9", "Gaz Service - contrat", "", "A", "312,00"),
       l("30/09/2026", "BQ", "4011", "", "PRLV GAZ SERVICE", "312,00", "A", "")
-    ].map(function (c) { return c.join(TAB); }).join(SAUT);
+    ].forEach(function (c) {
+      if (c.length === 2) compte = c;
+      else if (c.length === 8) lignes.push(compte.concat(c));
+    });
+    return JSON.stringify({ type: "tableau", nom: "", lignes: lignes });
   }
   $("source").value = exemple();
 
@@ -323,21 +349,27 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var clients = $("sens").value === "clients";
     $("ligneSeuil").hidden = clients;
     reglages = lireReglages();
-    lecture = R.lire($("source").value);
-    afficheJournaux(R.journaux(lecture));
+    reglages.referentiel = choix.referentiel ? choix.referentiel.journaux : null;
+    var src = source();
+    lecture = !src ? { comptes: [], ecartees: [] } : src.type === "edition" ? R.lire(src.texte) : R.lireTableau(src.lignes);
+    afficheSource(src);
+    afficheReferentiel();
+    var listeJournaux = R.journaux(lecture, reglages.referentiel);
+    afficheJournaux(listeJournaux);
     afficheEcartees(lecture.ecartees);
     var alertes = reglages.erreurs.slice(), blocage = "";
     var nbLignes = lecture.comptes.reduce(function (t, c) { return t + c.lignes.length; }, 0);
-    if (!$("source").value.trim()) blocage = "Collez le grand livre dans le cadre « Grand livre ».";
-    else if (!nbLignes) blocage = "Aucune écriture reconnue. Il faut des colonnes séparées par des tabulations (copie depuis ACDCompta, Sage Génération Experts ou Excel), avec une date jj/mm/aaaa et un montant au débit ou au crédit.";
+    if (!src) blocage = "Déposez le grand livre (classeur Excel ou édition PDF d'ACD) dans le cadre « Grand livre ».";
+    else if (lecture.titresManquants) blocage = "Colonnes introuvables dans le classeur : il faut une ligne de titres avec au moins « Compte », « Date », « Débit » et « Crédit ».";
+    else if (!nbLignes) blocage = "Aucune écriture reconnue dans « " + (src.nom || "le fichier") + " » : il faut une date et un montant au débit ou au crédit sur chaque ligne.";
     else if (!reglages.dateAnalyse) blocage = "Saisissez la date d'analyse.";
     // Comptes qui ne ressemblent pas au type de grand livre choisi.
     var numeros = lecture.comptes.map(function (c) { return c.numero; }).filter(Boolean);
     var autreSens = numeros.filter(function (n) { return clients ? /^40/.test(n) : /^41/.test(n); });
     if (numeros.length && autreSens.length === numeros.length) alertes.push("Les comptes lus ressemblent à des comptes " + (clients ? "fournisseurs (40…)" : "clients (41…)") + " : vérifiez le choix « Fournisseurs » ou « Clients ».");
-    var aMapper = R.journaux(lecture).filter(function (j) { return !j.devine && !choix.journaux[j.code]; });
+    var aMapper = listeJournaux.filter(function (j) { return !j.devine && !choix.journaux[j.code]; });
     if (aMapper.length) alertes.push("Type à confirmer pour " + (aMapper.length > 1 ? "les journaux " : "le journal ") + aMapper.map(function (j) { return j.code || "sans code"; }).join(", ") +
-                                     " (03 — Journaux) : en attendant, ses lignes sont traitées comme des opérations diverses.");
+                                     " (03 — Journaux) : chargez le référentiel des journaux ou choisissez le type ; en attendant, le type proposé s'applique.");
     if (lecture.comptes.length === 1 && !lecture.comptes[0].numero && nbLignes) alertes.push("Aucune ligne de titre de compte reconnue : tout le grand livre est lu comme un seul compte.");
     resultat = blocage ? null : R.analyser(lecture, reglages);
     afficheAlertes($("alertes"), alertes);
@@ -368,7 +400,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
   // Une ligne par code journal, avec un menu du type (menu à recherche du site).
   function afficheJournaux(liste) {
-    var signature = liste.map(function (j) { return j.code + ":" + j.lignes; }).join("|");
+    var signature = liste.map(function (j) { return j.code + ":" + j.lignes + ":" + j.type + ":" + j.devine + ":" + j.libelle; }).join("|");
     $("aucunJournal").hidden = liste.length > 0;
     if (signature === signatureJournaux) return;
     signatureJournaux = signature;
@@ -378,6 +410,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       var tr = document.createElement("tr");
       var td = document.createElement("td");
       td.textContent = j.code || "—";
+      var detail = j.libelle || (j.source === "colonne Type" ? "type proposé d'après la colonne Type" : "");
+      if (detail) { var sp = document.createElement("span"); sp.className = "libelle-journal"; sp.textContent = detail; td.appendChild(sp); }
       tr.appendChild(td);
       var nb = document.createElement("td");
       nb.className = "nb";
@@ -683,11 +717,21 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     section("Comment répondre");
     y += 8;
     var emploi = "Vous trouverez ci-dessous, compte par compte, les pièces restées ouvertes dans votre comptabilité au " + dateA + ". " +
-      (clients ? "Colonne Débit : vos factures de vente ; colonne Crédit : les encaissements reçus et les avoirs accordés. "
-               : "Colonne Crédit : les factures de vos fournisseurs ; colonne Débit : vos paiements et les avoirs reçus. ") +
-      "Pour chaque compte, répondez dans le cadre « Votre réponse » et cochez les cases utiles : directement dans ce PDF (Chrome, Edge, Acrobat Reader ou un autre lecteur), puis enregistrez-le ; ou imprimez-le et complétez-le à la main." +
-      (retour ? " Merci de nous le retourner complété avant le " + M.dateFr(retour) + "." : "");
+      (clients ? "Colonne Débit : vos factures de vente ; colonne Crédit : les encaissements reçus et les avoirs accordés."
+               : "Colonne Crédit : les factures de vos fournisseurs ; colonne Débit : vos paiements et les avoirs reçus.");
     y = doc.paragraphe(G, y, W, emploi, { taille: 9, couleur: "encre" }) - 4;
+    // Étapes numérotées : enregistrer avant de remplir, sinon les réponses saisies à l'écran
+    // se perdent à la fermeture du lecteur PDF.
+    var etapes = [
+      "Avant de commencer, enregistrez ce fichier sur votre ordinateur (Fichier > Enregistrer sous).",
+      "Pour chaque compte, répondez dans le cadre « Votre réponse » et cochez les cases utiles : directement dans ce PDF (Chrome, Edge, Acrobat Reader ou un autre lecteur), ou après l'avoir imprimé, à la main.",
+      "Enregistrez, puis renvoyez-nous ce fichier par e-mail" + (retour ? ", avant le " + M.dateFr(retour) : "") + "."
+    ];
+    etapes.forEach(function (t, k) {
+      y += 6;
+      doc.texte(G, y + 10, (k + 1) + ".", { taille: 9, gras: true, couleur: "bleu" });
+      y = doc.paragraphe(G + 14, y + 10, W - 14, t, { taille: 9, couleur: "encre", gras: k === 0 }) - 4;
+    });
 
     section("Récapitulatif");
     y += 6;
@@ -781,6 +825,17 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       y += 58;
     });
 
+    // Rappel juste après le dernier champ : enregistrer, puis renvoyer.
+    var cabinet = $("cabinet").value.trim();
+    var rappel = "Vous avez terminé ? Enregistrez maintenant (Ctrl+S), puis renvoyez le fichier à " + (cabinet || "votre cabinet") + ".";
+    place(40);
+    y += 16;
+    var hr = P.couper(rappel, W - 24, 10, true).length * 13 + 14;
+    doc.rectangle(G, y, W, hr, "fond");
+    doc.rectangle(G, y, 3, hr, "bleu");
+    doc.paragraphe(G + 14, y + 17, W - 24, rappel, { taille: 10, gras: true, couleur: "bleu", interligne: 13 });
+    y += hr;
+
     // Comptes sans question : une ligne chacun.
     var ok = compteOk();
     if (ok.length) {
@@ -800,7 +855,10 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     for (var i = 0; i < n; i++) {
       doc.allerPage(i);
       doc.trait(G, 806, D, 806);
-      doc.texte(G, 818, ajuste(titre + (client ? " — " + client : ""), W - 80, 8), { taille: 8, couleur: "gris" });
+      // « Enregistrez maintenant » sur chaque page, au milieu du pied, à l'écran comme à l'impression.
+      var mention = "Enregistrez maintenant (Ctrl+S)";
+      doc.texte(G, 818, ajuste(titre + (client ? " — " + client : ""), W / 2 - P.largeur(mention, 8, true) / 2 - 12, 8), { taille: 8, couleur: "gris" });
+      doc.texte(G + W / 2 - P.largeur(mention, 8, true) / 2, 818, mention, { taille: 8, gras: true, couleur: "bleu" });
       doc.texte(D, 818, "Page " + (i + 1) + " / " + n, { taille: 8, couleur: "gris", align: "droite" });
     }
     return doc;
@@ -815,9 +873,82 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   window.revueTiersPdf = function () { return resultat ? { octets: documentPdf().octets(), nom: nomPdf() } : null; };   // pour les contrôles
 
   // ---------- Branchements ----------
-  var minuterie = null;
-  $("source").addEventListener("input", function () { clearTimeout(minuterie); minuterie = setTimeout(calcule, 250); });
-  ["sens", "dateAnalyse", "delai", "seuil", "maxPieces", "tolerance", "autresComptes"].forEach(function (id) {
+  // ---------- Grand livre déposé ----------
+  function source() {
+    try { var o = JSON.parse($("source").value || "null"); return o && (o.lignes || o.texte) ? o : null; } catch (e) { return null; }
+  }
+  function milliers(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function afficheSource(src) {
+    if ($("etatLecture").dataset.occupe) return;
+    var nb = lecture ? lecture.comptes.reduce(function (t, c) { return t + c.lignes.length; }, 0) : 0;
+    $("etatLecture").textContent = !src ? "" : (src.nom ? "« " + src.nom + " »" : "Exemple fictif") + " : " +
+      milliers(lecture.comptes.length) + (lecture.comptes.length > 1 ? " comptes, " : " compte, ") + milliers(nb) + (nb > 1 ? " écritures." : " écriture.");
+  }
+  // Classeur Excel (tableur.js) ou édition PDF d'ACD (lecteur.js), lus dans le navigateur.
+  function lireFichier(f) {
+    if (!f) return;
+    var etat = $("etatLecture"), fin = function (txt) { delete etat.dataset.occupe; etat.textContent = txt || ""; };
+    var excel = /\.xlsx$/i.test(f.name), pdf = /\.pdf$/i.test(f.name) || f.type === "application/pdf";
+    if (/\.(xls|xlsm|xlsb|ods|csv)$/i.test(f.name)) { etat.textContent = "Format non pris en charge : enregistrez le grand livre au format Excel .xlsx, ou déposez l'édition PDF."; return; }
+    if (!excel && !pdf) { etat.textContent = "Déposez un classeur Excel (.xlsx) ou l'édition PDF du grand livre."; return; }
+    etat.dataset.occupe = "1";
+    etat.textContent = "Lecture de « " + f.name + " »…";
+    var lu = excel ? f.arrayBuffer().then(window.Tableur.lireXlsx).then(function (x) {
+      // Première feuille qui porte des titres reconnus, sinon la première.
+      var feuille = x.feuilles.filter(function (fe) { return !R.lireTableau(fe.lignes.slice(0, 30)).titresManquants; })[0] || x.feuilles[0];
+      return { type: "tableau", nom: f.name, lignes: feuille ? feuille.lignes : [] };
+    }) : window.MiniLecteur.lireDocument(f, { etat: function (txt) { etat.textContent = txt; }, pagesMax: 1000 }).then(function (doc) {
+      return { type: "edition", nom: f.name, texte: doc.texte };
+    });
+    lu.then(function (src) {
+      $("source").value = JSON.stringify(src);
+      fin();
+      calcule();
+    }, function (e) { fin("Lecture impossible : " + (e && e.message || "erreur") + "."); });
+  }
+  $("choisirFichier").addEventListener("click", function () { $("fichier").click(); });
+  $("fichier").addEventListener("change", function () { var f = $("fichier").files && $("fichier").files[0]; $("fichier").value = ""; lireFichier(f); });
+  function zoneDepot(zone, lire) {
+    ["dragenter", "dragover"].forEach(function (t) {
+      zone.addEventListener(t, function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, "Files") !== -1) { e.preventDefault(); zone.classList.add("survol"); } });
+    });
+    zone.addEventListener("dragleave", function (e) { if (!zone.contains(e.relatedTarget)) zone.classList.remove("survol"); });
+    zone.addEventListener("drop", function (e) {
+      zone.classList.remove("survol");
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!f) return;
+      e.preventDefault();
+      lire(f);
+    });
+  }
+  zoneDepot($("depot"), lireFichier);
+
+  // ---------- Référentiel des codes journaux ----------
+  function afficheReferentiel() {
+    var r = choix.referentiel;
+    $("retirerReferentiel").hidden = !r;
+    if ($("etatReferentiel").dataset.occupe) return;
+    $("etatReferentiel").textContent = r ? "« " + r.nom + " » : " + r.journaux.length + (r.journaux.length > 1 ? " journaux" : " journal") : "";
+  }
+  function lireReferentiel(f) {
+    if (!f) return;
+    var etat = $("etatReferentiel");
+    etat.dataset.occupe = "1";
+    etat.textContent = "Lecture de « " + f.name + " »…";
+    window.MiniLecteur.lireDocument(f, { etat: function (txt) { etat.textContent = txt; } }).then(function (doc) {
+      delete etat.dataset.occupe;
+      var liste = R.lireJournaux(doc.texte);
+      if (!liste.length) { etat.textContent = "Aucun journal reconnu dans « " + f.name + " » : il faut la liste des codes journaux (N°, code, libellé)."; return; }
+      choix.referentiel = { nom: f.name, journaux: liste };
+      signatureJournaux = "";
+      calcule();
+    }, function (e) { delete etat.dataset.occupe; etat.textContent = "Lecture impossible : " + (e && e.message || "erreur") + "."; });
+  }
+  $("choisirReferentiel").addEventListener("click", function () { $("fichierReferentiel").click(); });
+  $("fichierReferentiel").addEventListener("change", function () { var f = $("fichierReferentiel").files && $("fichierReferentiel").files[0]; $("fichierReferentiel").value = ""; lireReferentiel(f); });
+  $("retirerReferentiel").addEventListener("click", function () { choix.referentiel = null; signatureJournaux = ""; calcule(); });
+  // Champ caché du grand livre : réécrit à l'ouverture d'un dossier ou à la réinitialisation.
+  ["source", "sens", "dateAnalyse", "delai", "seuil", "maxPieces", "tolerance", "autresComptes"].forEach(function (id) {
     $(id).addEventListener("input", calcule);
     $(id).addEventListener("change", calcule);
   });

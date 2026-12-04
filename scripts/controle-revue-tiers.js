@@ -10,8 +10,19 @@ function verifie(nom, obtenu, attendu) {
   if (!bon) echecs++;
   console.log((bon ? "ok    " : "ÉCHEC ") + nom + (bon ? "" : " : obtenu " + JSON.stringify(obtenu) + ", attendu " + JSON.stringify(attendu)));
 }
-var T = "\t";
-function gl(lignes) { return lignes.map(function (l) { return Array.isArray(l) ? l.join(T) : l; }).join("\n"); }
+// Grand livre en tableau, comme une feuille Excel : les cas sont écrits compte par compte, une
+// ligne de titre ["401ALPHA", "Alpha"] puis les écritures [date, jnl, pièce, facture, libellé,
+// débit, lettrage, crédit, solde], et mis à plat avec une colonne « Compte ».
+var TITRES = ["Compte", "Intitulé", "Date", "Code Journal", "N° Pièce", "N° Facture", "Libellé", "Débit", "Lettrage", "Crédit"];
+function aPlat(lignesGl) {
+  var compte = ["", ""], lignes = [TITRES];
+  lignesGl.forEach(function (l) {
+    if (l.length <= 2) compte = [l[0], l[1] || ""];
+    else lignes.push(compte.concat(l.slice(0, 8)));
+  });
+  return lignes;
+}
+function tab(lignesGl) { return R.lireTableau(aPlat(lignesGl)); }
 
 // --- Montants et dates ---
 verifie("montant 1 234,56", R.centimes("1 234,56"), 123456);
@@ -20,7 +31,7 @@ verifie("montant 1234.56", R.centimes("1234.56"), 123456);
 verifie("montant (12,00)", R.centimes("(12,00)"), -1200);
 verifie("montant 12,00-", R.centimes("12,00-"), -1200);
 verifie("date 15/10/26", R.lireDate("15/10/26"), { a: 2026, m: 10, j: 15 });
-verifie("date FEC 20261015", R.lireDate("20261015"), { a: 2026, m: 10, j: 15 });
+verifie("date 20261015", R.lireDate("20261015"), { a: 2026, m: 10, j: 15 });
 verifie("3 mois avant le 31/12/2026", R.moisAvant({ a: 2026, m: 12, j: 31 }, 3), { a: 2026, m: 9, j: 30 });
 verifie("6 mois avant le 31/08/2026", R.moisAvant({ a: 2026, m: 8, j: 31 }, 6), { a: 2026, m: 2, j: 28 });
 
@@ -37,28 +48,49 @@ verifie("BQ2 = banque", R.devineJournal("BQ2").type, "banque");
 verifie("OD = od", R.devineJournal("OD"), { type: "od", devine: true });
 verifie("245 à mapper", R.devineJournal("245"), { type: "od", devine: false });
 
-// --- Lecture d'un grand livre de plusieurs comptes, avec en-têtes et pieds de page ---
-var TITRES = ["Date", "Jnl", "Pièce", "Facture", "Libellé", "Débit", "Lettrage", "Crédit", "Solde"];
-var texte = gl([
-  "Grand livre des fournisseurs", "Période du 01/01/2026 au 31/12/2026", TITRES,
-  ["401ALPHA", "Alpha SARL"],
-  ["15/11/2026", "AC", "101", "F-1", "Facture novembre", "", "", "1200,00", ""],
-  ["02/12/2026", "AC", "102", "F-2", "Facture décembre", "", "", "300,00", ""],
-  ["Total 401ALPHA", "", "", "", "", "", "", "1500,00", ""],
-  "Page 1/3",
-  ["401BETA - Beta SAS"],
-  ["10/05/2026", "AC", "201", "F-9", "Facture mai", "", "", "800,00", ""],
-  ["01/02/2026", "AC", "200", "F-8", "Facture février", "", "A", "500,00", ""],
-  ["15/03/2026", "BQ", "900", "", "Virement Beta", "500,00", "A", "", ""],
-  ["Compte : 401GAMMA Gamma"],
-  ["20/12/2026", "BQ", "901", "", "Virement Gamma", "640,00", "", "", ""]
-]);
-var lu = R.lire(texte);
-verifie("comptes lus", lu.comptes.map(function (c) { return c.numero + " " + c.nom + " (" + c.lignes.length + ")"; }),
-        ["401ALPHA Alpha SARL (2)", "401BETA Beta SAS (3)", "401GAMMA Gamma (1)"]);
-verifie("lignes écartées", lu.ecartees.map(function (e) { return e.motif; }),
-        ["en-tête ou pied de page", "en-tête ou pied de page", "total, report ou solde", "numéro de page"]);
-verifie("journaux trouvés", R.journaux(lu).map(function (j) { return j.code + ":" + j.type; }), ["AC:achats", "BQ:banque"]);
+// --- Lecture d'un grand livre en tableau (classeur Excel), données fictives ---
+// Titres d'un export de logiciel : lettrage provisoire et définitif, type de pièce, journaux
+// numérotés ; montants en nombres ou en texte, dates en texte ou en n° de série Excel.
+var XL = [
+  ["Grand livre fournisseurs au 31/12/2026"],
+  [],
+  ["Compte", "Débit", "Crédit", "Date", "Contre Partie", "Libellé", "N° Piece", "Type", "Lettr. Provisoire", "Lettr. Définitf", "Code Journal", "Echeance"],
+  ["FALPHA", 0, 1200, "15/11/2026", "601000", "FAC 101 ALPHA", "D26110001", "FF", "01A", "A", "001", "15/12/2026"],
+  ["FALPHA", 1200, 0, 46371, "512000", "VIR ALPHA", "VI0001", "RF", "01A", "A", "010", null],
+  ["FALPHA", 0, "300,00", "02/12/2026", null, "FAC 102 ALPHA", "D26120002", "FF", "01B", null, "001", null],
+  ["FALPHA", "300,00", 0, "20/12/2026", null, "VIR ALPHA", "VI0002", "RF", "01B", null, "010", null],
+  ["FBETA", 0, 800, "10/05/2026", null, "FAC BETA", "D26050003", "FF", null, null, "001", null],
+  ["FBETA", 50, 0, "12/05/2026", null, "AVOIR BETA", "D26050004", "FF", null, null, "001", null],
+  ["FBETA", 100, 0, "20/12/2026", null, "PRLV BETA", "0000000", null, null, null, "012", null],
+  [null, 1650, 2300, null, null, "Total", null, null, null, null, null, null],
+  ["", 0, 0, "31/12/2026", null, "Ligne vide", null, null, null, null, "004", null]
+];
+var lu = R.lireTableau(XL);
+verifie("tableau : comptes lus", lu.comptes.map(function (c) { return c.numero + " (" + c.lignes.length + ")"; }), ["FALPHA (4)", "FBETA (3)"]);
+verifie("tableau : date en n° de série", R.dateFr(lu.comptes[0].lignes[1].date), "15/12/2026");
+verifie("tableau : montants en nombre et en texte", lu.comptes[0].lignes.map(function (l) { return l.debit - l.credit; }), [-120000, 120000, -30000, 30000]);
+verifie("tableau : lettrage définitif seul (clé provisoire)", lu.comptes[0].lignes.map(function (l) { return l.lettrage; }), ["01A", "01A", "", ""]);
+verifie("tableau : lignes écartées", lu.ecartees.map(function (e) { return e.motif; }), ["total, report ou solde", "ligne sans montant"]);
+verifie("tableau : titres introuvables", R.lireTableau([["Date", "Montant"]]).titresManquants, true);
+verifie("journaux d'après la colonne Type", R.journaux(lu).map(function (j) { return j.code + ":" + j.type + (j.devine ? "" : "?"); }), ["001:achats?", "010:banque?", "012:od?"]);
+var REF = R.lireJournaux([
+  "                Liste des Codes Journaux                  02/06/2014",
+  "      N°         Code        Type            compte                          Libelle",
+  "1           AC                                         ACHATS",
+  "4           OD           CL                            OPERATIONS DIVERSES",
+  "5           AN           AN                            A NOUVEAU",
+  "8           CC                                         FACT POUR CPT SU",
+  "10          BQ                      512100             BANQUE DU NORD",
+  "12          CX                      512300             BANQUE DU SUD",
+  "Nombre de lignes :      6"
+].join("\n"));
+verifie("référentiel des journaux", REF.map(function (r) { return r.numero + " " + r.code + " " + r.type + " " + r.libelle; }),
+        ["1 AC achats ACHATS", "4 OD od OPERATIONS DIVERSES", "5 AN od A NOUVEAU", "8 CC null FACT POUR CPT SU", "10 BQ banque BANQUE DU NORD", "12 CX banque BANQUE DU SUD"]);
+verifie("journaux d'après le référentiel", R.journaux(lu, REF).map(function (j) { return j.code + ":" + j.type + (j.devine ? "" : "?") + ":" + j.libelle; }),
+        ["001:achats:AC — ACHATS", "010:banque:BQ — BANQUE DU NORD", "012:banque:CX — BANQUE DU SUD"]);
+var ax = R.analyser(lu, { sens: "fournisseurs", dateAnalyse: { a: 2026, m: 12, j: 31 } });
+verifie("tableau : avoir FF au débit, règlement sans type en banque", ax.fiches[1].ouvertes.map(function (l) { return l.nature; }), ["facture", "avoir", "reglement"]);
+verifie("tableau : lettrage provisoire laissé ouvert", ax.fiches[0].ouvertes.map(function (l) { return l.piece; }), ["D26120002", "VI0002"]);
 
 // --- Situations côté fournisseurs, au 31/12/2026 ---
 var reglages = { sens: "fournisseurs", dateAnalyse: { a: 2026, m: 12, j: 31 }, delai: 3, seuilLitige: 6 };
@@ -66,7 +98,7 @@ function analyse(lignesGl, autres) {
   var o = {};
   for (var k in reglages) o[k] = reglages[k];
   for (k in autres || {}) o[k] = autres[k];
-  return R.analyser(R.lire(gl([TITRES].concat(lignesGl))), o);
+  return R.analyser(tab(lignesGl), o);
 }
 function resume(f) { return { numero: f.numero, situations: f.situations.map(function (s) { return s.numero; }), codes: f.codes, ok: f.ok, motifOk: f.motifOk, okPartiel: f.okPartiel }; }
 
@@ -179,7 +211,7 @@ verifie("autre compte : rapprochement proposé", [resume(k.fiches[0]).situations
 verifie("autre compte : paiement rapproché ailleurs", [k.fiches[1].ok, k.fiches[1].motifOk], [true, "OK : paiement rapproché d'une facture du compte 401FACT"]);
 
 // --- Côté clients ---
-var cl = R.analyser(R.lire(gl([TITRES,
+var cl = R.analyser(tab([
   ["411VIEUX", "Client ancien"],
   ["15/06/2026", "VT", "1", "", "Facture", "200,00", "", "", ""],
   ["411ENC", "Encaissement seul"],
@@ -188,22 +220,94 @@ var cl = R.analyser(R.lire(gl([TITRES,
   ["15/11/2026", "VT", "3", "", "Facture", "150,00", "", "", ""],
   ["16/11/2026", "VT", "4", "", "Facture", "60,00", "", "", ""],
   ["20/12/2026", "BQ", "5", "", "Virement", "", "", "100,00", ""]
-])), { sens: "clients", dateAnalyse: { a: 2026, m: 12, j: 31 } });
+]), { sens: "clients", dateAnalyse: { a: 2026, m: 12, j: 31 } });
 verifie("46 client ancien + créance douteuse", [resume(cl.fiches[0]).situations, resume(cl.fiches[0]).codes, !!cl.fiches[0].blocs.douteuse], [[46], ["E7"], true]);
 verifie("45 encaissement seul", resume(cl.fiches[1]).codes, ["E5"]);
 verifie("43 mixte clients", resume(cl.fiches[2]).codes, ["E12"]);
 
-// --- FEC ---
-var fec = gl([
-  ["JournalCode", "JournalLib", "EcritureNum", "EcritureDate", "CompteNum", "CompteLib", "CompAuxNum", "CompAuxLib", "PieceRef", "PieceDate", "EcritureLib", "Debit", "Credit", "EcritureLet", "DateLet", "ValidDate", "Montantdevise", "Idevise"],
-  ["AC", "Achats", "1", "20261210", "40100000", "Fournisseurs", "FDUPONT", "Dupont", "F12", "20260801", "Facture Dupont", "0,00", "500,00", "", "", "", "", ""],
-  ["AC", "Achats", "1", "20261210", "60100000", "Achats", "", "", "F12", "20260801", "Facture Dupont", "500,00", "0,00", "", "", "", "", ""]
-]);
-var lf = R.lire(fec);
-verifie("FEC : compte auxiliaire", lf.comptes.map(function (c) { return c.numero + " " + c.nom; }), ["FDUPONT Dupont"]);
-verifie("FEC : charge écartée", lf.ecartees.length, 1);
-var af = R.analyser(lf, reglages);
-verifie("FEC : ancienneté sur la date de facture", resume(af.fiches[0]).situations, [36]);
+// --- Ancienneté sur la date de facture, quand le tableau la donne ---
+var df = R.lireTableau([["Compte", "Date", "Date facture", "Code journal", "Libellé", "Débit", "Crédit"],
+                        ["FDUPONT", "10/12/2026", "01/08/2026", "AC", "Facture Dupont", "", "500,00"]]);
+verifie("ancienneté sur la date de facture", resume(R.analyser(df, reglages).fiches[0]).situations, [36]);
 
+// --- Édition PDF ACD (« Edition des grands livres »), données fictives ---
+// Même structure que le texte d'un PDF ACD : en mise en page (pdftotext -layout, ou lecteur.js)
+// puis en copie brute, où les montants passent après la suite du libellé et où l'en-tête de
+// page se mélange.
+var MISE_EN_PAGE = [
+  "  99999 - SARL EXEMPLE",
+  "                     Grands-livres des comptes fournisseurs",
+  "Edition provisoire          Du 01/01/2026 au 31/12/2026          Exprimé en euros",
+  "Date        Pièce             Jnl   Libellé com pte                     Débit       Let.        Crédit         Solde",
+  "",
+  "Com pte FALPHA                  ALPHA FOURNITURES",
+  "01/01/2026 FA100              RAN   15/12/2025 -AC- ALPHA FOURNITURES             A               1 200,00     -1 200,00",
+  "16/01/2026 000123 00045 00    AC    ALPHA - Lampe décorativ e                     A                 300,12     -1 500,12",
+  "30/01/2026 0ABCD12            BQ    PRLV SEPA ALPHA FOURNITURES 0270    1 500,12 A                                     0,00",
+  "                                    TEC",
+  "17/02/2026 T100 AB12-26/      AC    ALPHA - Bouilloire él ectrique                                              45,00        -45,00",
+  "                                         Total                         1 500,12                  1 545,12        -45,00",
+  "Com pte FBOIS NORD            BOIS NORD",
+  "10/03/2026 BD1                AC    BOIS NORD MARTIN SA                                           20,00        -20,00",
+  "",
+  " CABINET FICTIF                                                         04/12/2026 - 11:06      Page - 1",
+  "  99999 - SARL EXEMPLE",
+  "                     Grands-livres des comptes fournisseurs",
+  "Edition provisoire          Du 01/01/2026 au 31/12/2026          Exprimé en euros",
+  "Date        Pièce             Jnl   Libellé com pte                     Débit       Let.        Crédit         Solde",
+  "Com pte FBOIS NORD            BOIS NORD                                                                     (Suite)",
+  "12/03/2026 BD2                AC    BOIS NORD MARTIN SA                                           30,00        -50,00",
+  "20/03/2026                    BQ    CB RELEVE CB                     40,00                                 -10,00",
+  "25/03/2026 ZXY98KQ            BQ    VIR INST ANNUL DONT FRAIS 0,00        10,00 B                                 0,00",
+  "                                    33,",
+  "                                         Total                            50,00                     50,00          0,00",
+  "",
+  "                                         Total des Mouvem ents         1 550,12                  1 595,12        -45,00",
+  "                                         Total du Grand-Livre          1 550,12                  1 595,12        -45,00",
+  " CABINET FICTIF                                                         04/12/2026 - 11:06      Page - 2"
+].join("\n");
+var BRUT = [
+  "Grands-livres des comptes fournisseurs", "Du 01/01/2026 au 31/12/2026 Exprimé en euros", "Date Crédit Solde", "Libellé compte",
+  "Edition provisoire", "99999 - SARL EXEMPLE", "Débit Let.", "Pièce Jnl",
+  "Compte FALPHA ALPHA FOURNITURES",
+  "01/01/2026 FA100 RAN 15/12/2025 -AC- ALPHA FOURNITURES A 1 200,00 -1 200,00",
+  "16/01/2026 000123 00045 00 AC ALPHA - Lampe décorative A 300,12 -1 500,12",
+  "30/01/2026 0ABCD12 BQ PRLV SEPA ALPHA FOURNITURES 0270", "TEC", "1 500,12 A 0,00",
+  "17/02/2026 T100 AB12-26/ AC ALPHA - Bouilloire électrique 45,00 -45,00",
+  "Total 1 545,12", "1 500,12 -45,00",
+  "Compte FBOIS NORD BOIS NORD",
+  "10/03/2026 BD1 AC BOIS NORD MARTIN SA 20,00 -20,00",
+  "CABINET FICTIF 04/12/2026 - 11:06 Page - 1",
+  "Grands-livres des comptes fournisseurs", "Du 01/01/2026 au 31/12/2026 Exprimé en euros", "Date Crédit Solde", "Libellé compte",
+  "Edition provisoire", "99999 - SARL EXEMPLE", "Débit Let.", "(Suite)", "BOIS NORD", "Compte FBOIS NORD", "Pièce Jnl",
+  "12/03/2026 BD2 AC BOIS NORD MARTIN SA 30,00 -50,00",
+  "20/03/2026 BQ CB RELEVE CB 40,00 -10,00",
+  "25/03/2026 ZXY98KQ BQ VIR INST ANNUL DONT FRAIS 0,00", "33,", "10,00 B 0,00",
+  "Total 50,00", "50,00 0,00",
+  "Total des Mouvements 1 550,12", "1 595,12", "-45,00", "Total du Grand-Livre 1 550,12", "1 595,12", "-45,00",
+  "CABINET FICTIF 04/12/2026 - 11:06 Page - 2"
+].join("\n");
+function ecritures(lecture) {
+  return lecture.comptes.map(function (c) {
+    return c.numero + " " + c.nom + " : " + c.lignes.map(function (l) {
+      return [R.dateFr(l.date).slice(0, 5), l.piece, l.journal, l.debit ? "D" + l.debit / 100 : "C" + l.credit / 100, l.lettrage].join("/");
+    }).join(" ; ");
+  });
+}
+var ATTENDU = ["FALPHA ALPHA FOURNITURES : 01/01/FA100/RAN/C1200/A ; 16/01/000123 00045 00/AC/C300.12/A ; 30/01/0ABCD12/BQ/D1500.12/A ; 17/02/T100 AB12-26//AC/C45/",
+               "FBOIS NORD BOIS NORD : 10/03/BD1/AC/C20/ ; 12/03/BD2/AC/C30/ ; 20/03//BQ/D40/ ; 25/03/ZXY98KQ/BQ/D10/"];
+var ed = R.lire(MISE_EN_PAGE), br = R.lire(BRUT);
+verifie("édition PDF reconnue", [ed.format, br.format], ["edition", "edition"]);
+verifie("édition en mise en page : écritures", ecritures(ed), ATTENDU);
+verifie("édition en copie brute : écritures", ecritures(br), ATTENDU);
+verifie("édition : libellé sur deux lignes", ed.comptes[0].lignes[2].libelle, "PRLV SEPA ALPHA FOURNITURES 0270 TEC");
+verifie("édition : nombre dans le libellé", [ed.comptes[1].lignes[3].libelle, br.comptes[1].lignes[3].libelle],
+        ["VIR INST ANNUL DONT FRAIS 0,00 B 33,", "VIR INST ANNUL DONT FRAIS 0,00 33, B"]);
+verifie("édition : B seul n'est pas un lettrage", ed.comptes[1].lignes[3].lettrage, "");
+verifie("édition : journaux", R.journaux(ed).map(function (j) { return j.code + ":" + j.lignes; }), ["RAN:1", "AC:4", "BQ:3"]);
+verifie("édition : rien d'utile écarté", ed.ecartees.concat(br.ecartees).filter(function (e) { return !/en-tête|page|total/.test(e.motif); }), []);
+// Copie qui commence au milieu d'un compte : la première écriture, sans solde de départ, est signalée.
+var milieu = R.lire("12/03/2026 BD2 AC BOIS 30,00 -50,00\n20/03/2026 X BQ CB 40,00 -10,00");
+verifie("édition sans début de compte", [milieu.comptes[0].lignes.length, milieu.ecartees[0].motif], [1, "solde précédent inconnu : copier le compte depuis son début"]);
 console.log(echecs ? echecs + " contrôle(s) en échec" : "Tous les contrôles sont bons.");
 process.exit(echecs ? 1 : 0);

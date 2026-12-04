@@ -156,7 +156,12 @@ main { padding-bottom: 110px; }
 .fiche-tiers tr.hors td { color: #434A68; }
 .fiche-tiers tr.partiel td { color: var(--rouge); }
 .fiche-tiers tr.od td:nth-child(2) { font-weight: 700; color: #7A4300; }
-.fiche-tiers .ok-partiel { margin: 10px 0 0; font-size: 13px; color: #2E3658; }
+.fiche-tiers .ok-partiel { display: inline-block; margin: 10px 0 0; padding: 5px 12px; font-size: 13px; font-weight: 500; color: #14532D; background: #EAF6EC; border: 1px solid #8FC79B; border-radius: 999px; }
+.fiche-tiers .ok-partiel::before { content: "✓ "; font-weight: 700; }
+/* Lignes OK de la fiche (facture récente, réglée après la date d'analyse) : surlignées en vert. */
+.fiche-tiers tr.ok-ligne td { background: #EAF6EC; color: #14532D; }
+.fiche-tiers tr.ok-ligne td:first-child { box-shadow: inset 3px 0 0 #1E6B3A; }
+.fiche-tiers .repere-ligne-ok { margin-left: 10px; padding: 1px 8px; font: 600 11px var(--sans); color: #fff; background: #1E6B3A; border-radius: 999px; white-space: nowrap; }
 .rappro { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--cream); font-size: 14px; }
 .rappro.valide { box-shadow: inset 3px 0 0 var(--blue); }
 .rappro.rejete { opacity: .7; }
@@ -993,9 +998,14 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var cadre = el("div", "cadre-table"), table = el("table"), corps = el("tbody");
     table.innerHTML = "<thead><tr><th>Date</th><th>Jnl</th><th>Pièce</th><th>Libellé</th><th class=\"droite\">Débit</th><th class=\"droite\">Crédit</th></tr></thead>";
     f.ouvertes.forEach(function (l) {
-      var tr = el("tr", [l.visee ? "" : "hors", l.partiel ? "partiel" : "", l.type === "od" ? "od" : ""].join(" ").trim());
+      // Ligne que la question ne vise pas : la raison est dite sur la ligne (facture récente,
+      // réglée après la date d'analyse), surlignée en vert.
+      var raison = l.visee || l.partiel ? "" : l.regleApres ? "✓ OK · réglée le " + M.dateFr(l.regleApres) : l.nature === "facture" && !l.ancienne ? "✓ OK · moins de " + reglages.delai + " mois" : "";
+      var tr = el("tr", [l.visee ? "" : "hors", raison ? "ok-ligne" : "", l.partiel ? "partiel" : "", l.type === "od" ? "od" : ""].join(" ").trim());
       [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
-        tr.appendChild(el("td", k >= 4 ? "droite" : (k === 3 ? "lib" : ""), t));
+        var td = el("td", k >= 4 ? "droite" : (k === 3 ? "lib" : ""), t);
+        if (k === 3 && raison) td.appendChild(el("span", "repere-ligne-ok", raison));
+        tr.appendChild(td);
       });
       corps.appendChild(tr);
     });

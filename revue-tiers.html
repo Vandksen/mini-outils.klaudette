@@ -98,6 +98,14 @@ main { padding-bottom: 110px; }
 .fiche-tiers.validee { background: #EAF6EC; border-color: #8FC79B; }
 .fiche-tiers.validee header { background: #D7EEDC; border-bottom-color: #A9D5B3; }
 .fiche-tiers.validee header .btn.valider-fiche, .fiche-tiers.validee header .btn.valider-fiche:hover { background: #1E6B3A; border-color: #1E6B3A; color: #fff; }
+/* Tous les fonds de la fiche validée en vert : repères, rapprochements, question, menu. Les repères
+   OD, lettrage partiel et recherche interrompue gardent leur couleur. */
+.fiche-tiers.validee .puce:not(.od):not(.partiel):not(.interrompue) { background: #CDE8D3; }
+.fiche-tiers.validee .rappro { background: #D7EEDC; }
+.fiche-tiers.validee .zone-question textarea { background: #DDF0E1; border-color: #A9D5B3; }
+.fiche-tiers.validee .zone-question .menu-liste input { background: #DDF0E1; border-color: #A9D5B3; }
+.fiche-tiers.validee .btn.ghost:not(.valider-fiche) { background: #F1F9F2; border-color: #8FC79B; }
+.fiche-tiers.validee table th, .fiche-tiers.validee table td { border-color: #BFDDC6; }
 .comptes-ok .masquer { margin-left: 10px; }
 .btn.remplacer { font-size: 12.5px; padding: 6px 12px; }
 .puce.interrompue { background: #FDE7C8; color: #7A4300; }

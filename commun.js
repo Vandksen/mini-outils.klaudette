@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.62.0";
+  var VERSION = "1.64.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -53,6 +53,7 @@ window.MiniOutils = (function () {
     { fichier: "medecins-secteur1.html", nom: "Médecins secteur 1", type: "calcul", mobile: true },
     { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail" },
     { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", type: "detail" },
+    { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", type: "detail", beta: true },
     { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", pro: true, mobile: true },
     { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true },
     { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul", mobile: true }
@@ -204,15 +205,20 @@ window.MiniOutils = (function () {
   var ICONE_MENU = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14"/></svg>';
   var ICONE_FERMER = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
 
-  // Icône de l'entrée « Suivi des versions » du menu (petit robot), fournie par Simon.
+  // Icône de l'entrée « Nouveautés » du menu (petit robot), fournie par Simon.
   var ICONE_VERSIONS = '<svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M25 6H17V2C17 1.73478 16.8946 1.48043 16.7071 1.29289C16.5196 1.10536 16.2652 1 16 1C15.7348 1 15.4804 1.10536 15.2929 1.29289C15.1054 1.48043 15 1.73478 15 2V6H7C5.93913 6 4.92172 6.42143 4.17157 7.17157C3.42143 7.92172 3 8.93913 3 10V24C3 25.0609 3.42143 26.0783 4.17157 26.8284C4.92172 27.5786 5.93913 28 7 28H25C26.0609 28 27.0783 27.5786 27.8284 26.8284C28.5786 26.0783 29 25.0609 29 24V10C29 8.93913 28.5786 7.92172 27.8284 7.17157C27.0783 6.42143 26.0609 6 25 6ZM27 24C27 24.5304 26.7893 25.0391 26.4142 25.4142C26.0391 25.7893 25.5304 26 25 26H7C6.46957 26 5.96086 25.7893 5.58579 25.4142C5.21071 25.0391 5 24.5304 5 24V10C5 9.46957 5.21071 8.96086 5.58579 8.58579C5.96086 8.21071 6.46957 8 7 8H25C25.5304 8 26.0391 8.21071 26.4142 8.58579C26.7893 8.96086 27 9.46957 27 10V24ZM20.5 17H11.5C10.5717 17 9.6815 17.3687 9.02513 18.0251C8.36875 18.6815 8 19.5717 8 20.5C8 21.4283 8.36875 22.3185 9.02513 22.9749C9.6815 23.6313 10.5717 24 11.5 24H20.5C21.4283 24 22.3185 23.6313 22.9749 22.9749C23.6313 22.3185 24 21.4283 24 20.5C24 19.5717 23.6313 18.6815 22.9749 18.0251C22.3185 17.3687 21.4283 17 20.5 17ZM17.5 19V22H14.5V19H17.5ZM10 20.5C10 20.1022 10.158 19.7206 10.4393 19.4393C10.7206 19.158 11.1022 19 11.5 19H12.5V22H11.5C11.1022 22 10.7206 21.842 10.4393 21.5607C10.158 21.2794 10 20.8978 10 20.5ZM20.5 22H19.5V19H20.5C20.8978 19 21.2794 19.158 21.5607 19.4393C21.842 19.7206 22 20.1022 22 20.5C22 20.8978 21.842 21.2794 21.5607 21.5607C21.2794 21.842 20.8978 22 20.5 22ZM9 13.5C9 13.2033 9.08797 12.9133 9.2528 12.6666C9.41762 12.42 9.65189 12.2277 9.92597 12.1142C10.2001 12.0006 10.5017 11.9709 10.7926 12.0288C11.0836 12.0867 11.3509 12.2296 11.5607 12.4393C11.7704 12.6491 11.9133 12.9164 11.9712 13.2074C12.0291 13.4983 11.9994 13.7999 11.8858 14.074C11.7723 14.3481 11.58 14.5824 11.3334 14.7472C11.0867 14.912 10.7967 15 10.5 15C10.1022 15 9.72064 14.842 9.43934 14.5607C9.15804 14.2794 9 13.8978 9 13.5ZM20 13.5C20 13.2033 20.088 12.9133 20.2528 12.6666C20.4176 12.42 20.6519 12.2277 20.926 12.1142C21.2001 12.0006 21.5017 11.9709 21.7926 12.0288C22.0836 12.0867 22.3509 12.2296 22.5607 12.4393C22.7704 12.6491 22.9133 12.9164 22.9712 13.2074C23.0291 13.4983 22.9993 13.7999 22.8858 14.074C22.7723 14.3481 22.58 14.5824 22.3334 14.7472C22.0867 14.912 21.7967 15 21.5 15C21.1022 15 20.7206 14.842 20.4393 14.5607C20.158 14.2794 20 13.8978 20 13.5Z"></path></svg>';
 
   var ICONE_LOGICIELS = '<svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M22.5 18H20V14H22.5C23.39 14 24.26 13.7361 25.0001 13.2416C25.7401 12.7471 26.3169 12.0443 26.6575 11.2221C26.9981 10.3998 27.0872 9.49501 26.9135 8.6221C26.7399 7.74918 26.3113 6.94736 25.682 6.31802C25.0526 5.68868 24.2508 5.2601 23.3779 5.08647C22.505 4.91283 21.6002 5.00195 20.7779 5.34254C19.9557 5.68314 19.2529 6.25991 18.7584 6.99994C18.2639 7.73996 18 8.60999 18 9.5V12H14V9.5C14 8.60999 13.7361 7.73996 13.2416 6.99994C12.7471 6.25991 12.0443 5.68314 11.2221 5.34254C10.3998 5.00195 9.49501 4.91283 8.6221 5.08647C7.74918 5.2601 6.94736 5.68868 6.31802 6.31802C5.68868 6.94736 5.2601 7.74918 5.08647 8.6221C4.91283 9.49501 5.00195 10.3998 5.34254 11.2221C5.68314 12.0443 6.25991 12.7471 6.99994 13.2416C7.73996 13.7361 8.60999 14 9.5 14H12V18H9.5C8.60999 18 7.73996 18.2639 6.99994 18.7584C6.25991 19.2529 5.68314 19.9557 5.34254 20.7779C5.00195 21.6002 4.91283 22.505 5.08647 23.3779C5.2601 24.2508 5.68868 25.0526 6.31802 25.682C6.94736 26.3113 7.74918 26.7399 8.6221 26.9135C9.49501 27.0872 10.3998 26.9981 11.2221 26.6575C12.0443 26.3169 12.7471 25.7401 13.2416 25.0001C13.7361 24.26 14 23.39 14 22.5V20H18V22.5C18 23.39 18.2639 24.26 18.7584 25.0001C19.2529 25.7401 19.9557 26.3169 20.7779 26.6575C21.6002 26.9981 22.505 27.0872 23.3779 26.9135C24.2508 26.7399 25.0526 26.3113 25.682 25.682C26.3113 25.0526 26.7399 24.2508 26.9135 23.3779C27.0872 22.505 26.9981 21.6002 26.6575 20.7779C26.3169 19.9557 25.7401 19.2529 25.0001 18.7584C24.26 18.2639 23.39 18 22.5 18ZM20 9.5C20 9.00555 20.1466 8.5222 20.4213 8.11108C20.696 7.69995 21.0865 7.37952 21.5433 7.1903C22.0001 7.00108 22.5028 6.95158 22.9877 7.04804C23.4727 7.1445 23.9181 7.3826 24.2678 7.73223C24.6174 8.08187 24.8555 8.52732 24.952 9.01228C25.0484 9.49723 24.9989 9.9999 24.8097 10.4567C24.6205 10.9135 24.3001 11.304 23.8889 11.5787C23.4778 11.8534 22.9945 12 22.5 12H20V9.5ZM7 9.5C7 8.83696 7.26339 8.20108 7.73223 7.73223C8.20108 7.26339 8.83696 7 9.5 7C10.163 7 10.7989 7.26339 11.2678 7.73223C11.7366 8.20108 12 8.83696 12 9.5V12H9.5C8.83696 12 8.20108 11.7366 7.73223 11.2678C7.26339 10.7989 7 10.163 7 9.5ZM12 22.5C12 22.9945 11.8534 23.4778 11.5787 23.8889C11.304 24.3001 10.9135 24.6205 10.4567 24.8097C9.9999 24.9989 9.49723 25.0484 9.01228 24.952C8.52732 24.8555 8.08187 24.6174 7.73223 24.2678C7.3826 23.9181 7.1445 23.4727 7.04804 22.9877C6.95158 22.5028 7.00108 22.0001 7.1903 21.5433C7.37952 21.0865 7.69995 20.696 8.11108 20.4213C8.5222 20.1466 9.00555 20 9.5 20H12V22.5ZM14 14H18V18H14V14ZM22.5 25C21.837 25 21.2011 24.7366 20.7322 24.2678C20.2634 23.7989 20 23.163 20 22.5V20H22.5C23.163 20 23.7989 20.2634 24.2678 20.7322C24.7366 21.2011 25 21.837 25 22.5C25 23.163 24.7366 23.7989 24.2678 24.2678C23.7989 24.7366 23.163 25 22.5 25Z"/></svg>';
   // Icône de l'entrée « Manifeste » du menu : Chat Teardrop Text (Phosphor, graisse Fill).
   var ICONE_MANIFESTE = '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M132,24A100.11,100.11,0,0,0,32,124v84a16,16,0,0,0,16,16h84a100,100,0,0,0,0-200Zm32,128H96a8,8,0,0,1,0-16h68a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h68a8,8,0,0,1,0,16Z"/></svg>';
   // Icônes du menu : bibliothèque Phosphor, graisse Regular (fichier Figma de Simon :
-  // https://www.figma.com/design/nO8Hxc4PzMOU5bTxXDJFJW). « Goodies » : Images, graisse Fill.
+  // https://www.figma.com/design/nO8Hxc4PzMOU5bTxXDJFJW). « Ressources de communication » : Images, graisse Fill.
   var ICONE_GOODIES = '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM172,72a12,12,0,1,1-12,12A12,12,0,0,1,172,72Zm12,128H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V120.69l30.34-30.35a8,8,0,0,1,11.32,0L163.31,140,189,114.34a8,8,0,0,1,11.31,0L216,130.07V168Z"/></svg>';
+  // Icônes des pages « À propos », « Sécurité et confidentialité » et « Aide », dessinées au trait.
+  var TRAIT = '<svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var ICONE_APROPOS = TRAIT + '<circle cx="128" cy="128" r="100"/><path d="M128 120v60"/><circle cx="128" cy="80" r="4" fill="currentColor"/></svg>';
+  var ICONE_SECURITE = TRAIT + '<path d="M128 26l88 32v62c0 58-38 94-88 110-50-16-88-52-88-110V58z"/><path d="M92 128l26 26 46-50"/></svg>';
+  var ICONE_AIDE = TRAIT + '<circle cx="128" cy="128" r="100"/><path d="M98 100a30 30 0 1 1 42 28c-8 4-12 10-12 18v6"/><circle cx="128" cy="186" r="4" fill="currentColor"/></svg>';
   // Croix dans un rond plein (Phosphor X Circle, graisse Fill), pour annuler la recherche du menu :
   // arrondie comme le champ en pilule.
   var ICONE_EFFACER = '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>';
@@ -223,6 +229,8 @@ window.MiniOutils = (function () {
   var ICONE_LIEN = '<svg width="18" height="18" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M30.0002 11.0287C29.9501 12.7695 29.2342 14.4248 28.0002 15.6537L23.6565 19.9999C23.0238 20.636 22.2713 21.1403 21.4424 21.4837C20.6136 21.827 19.7249 22.0024 18.8277 21.9999H18.8215C17.909 21.9993 17.0059 21.8158 16.1656 21.4603C15.3253 21.1048 14.5647 20.5844 13.9288 19.93C13.2929 19.2756 12.7947 18.5004 12.4634 17.6502C12.1322 16.8 11.9747 15.892 12.0002 14.9799C12.0077 14.7147 12.1202 14.4633 12.313 14.2811C12.5058 14.0988 12.7631 14.0006 13.0283 14.0081C13.2936 14.0155 13.545 14.128 13.7272 14.3209C13.9095 14.5137 14.0077 14.771 14.0002 15.0362C13.982 15.6811 14.0933 16.3231 14.3274 16.9243C14.5615 17.5255 14.9138 18.0736 15.3633 18.5364C15.8129 18.9991 16.3507 19.367 16.9448 19.6184C17.539 19.8698 18.1776 19.9995 18.8227 19.9999C19.4569 20.0016 20.0852 19.8775 20.6711 19.6348C21.2571 19.3921 21.7891 19.0357 22.2365 18.5862L26.5802 14.2424C27.4764 13.335 27.9772 12.1098 27.9732 10.8343C27.9692 9.55891 27.4608 8.33686 26.5589 7.435C25.6571 6.53313 24.435 6.0247 23.1596 6.02071C21.8842 6.01672 20.659 6.51749 19.7515 7.41369L18.3765 8.78869C18.1874 8.96831 17.9357 9.06697 17.6749 9.06363C17.4141 9.0603 17.165 8.95522 16.9806 8.77082C16.7962 8.58642 16.6911 8.33728 16.6878 8.07652C16.6844 7.81576 16.7831 7.56401 16.9627 7.37494L18.3377 5.99994C18.9721 5.36536 19.7253 4.86196 20.5542 4.51851C21.3832 4.17506 22.2717 3.99829 23.169 3.99829C24.0663 3.99829 24.9548 4.17506 25.7837 4.51851C26.6127 4.86196 27.3659 5.36536 28.0002 5.99994C28.6573 6.65864 29.1735 7.44416 29.5173 8.30868C29.8611 9.1732 30.0254 10.0986 30.0002 11.0287ZM13.6252 23.2074L12.2502 24.5824C11.8018 25.0339 11.268 25.3917 10.68 25.635C10.0921 25.8784 9.46157 26.0024 8.82522 25.9999C7.8706 25.9992 6.93763 25.7155 6.14418 25.1847C5.35073 24.6539 4.73242 23.8998 4.36737 23.0177C4.00232 22.1357 3.9069 21.1652 4.09319 20.2289C4.27947 19.2926 4.73909 18.4326 5.41398 17.7574L9.75023 13.4137C10.4332 12.7271 11.3069 12.2617 12.2577 12.0781C13.2086 11.8944 14.1927 12.0008 15.0823 12.3836C15.9718 12.7664 16.7258 13.4078 17.2461 14.2246C17.7665 15.0413 18.0292 15.9957 18.0002 16.9637C17.9928 17.2289 18.091 17.4862 18.2732 17.679C18.4555 17.8719 18.7069 17.9844 18.9721 17.9918C19.2373 17.9993 19.4946 17.9011 19.6874 17.7188C19.8803 17.5366 19.9928 17.2852 20.0002 17.0199C20.0242 16.0914 19.8593 15.1676 19.5155 14.3046C19.1717 13.4417 18.6562 12.6576 18.0002 11.9999C16.7192 10.7195 14.9821 10.0002 13.1708 10.0002C11.3596 10.0002 9.6225 10.7195 8.34148 11.9999L4.00023 16.3437C3.04551 17.298 2.39512 18.5139 2.13124 19.8378C1.86736 21.1616 2.00183 22.534 2.51766 23.7814C3.0335 25.0289 3.90754 26.0954 5.02934 26.8463C6.15113 27.5971 7.47033 27.9986 8.82022 27.9999C9.71756 28.0025 10.6065 27.8271 11.4356 27.4838C12.2647 27.1405 13.0174 26.6361 13.6502 25.9999L15.0252 24.6249C15.1871 24.4343 15.2716 24.19 15.2622 23.9401C15.2528 23.6902 15.1501 23.453 14.9744 23.275C14.7987 23.0971 14.5627 22.9915 14.3129 22.979C14.0632 22.9665 13.8178 23.048 13.6252 23.2074Z"/></svg>';
   // Pastille des outils PRO : au bout de leur entrée du menu, sur leur carte et sur leur page.
   var PASTILLE_PRO = '<span class="pastille-pro" title="Outil PRO : réservé aux comptes qui y ont accès">PRO</span>';
+  // Outil en bêta (beta: true) : gratuit pendant la bêta, il passera ensuite dans l'offre PRO.
+  var PASTILLE_BETA = '<span class="pastille-pro pastille-beta" title="Outil en bêta : gratuit pendant la bêta, il passera ensuite dans l\u2019offre PRO">BÊTA</span>';
   // Compte (Phosphor User Circle, graisse Fill) : entrée « Connexion » du menu, page de connexion, verrou des outils PRO.
   var TRACE_COMPTE = "M172,120a44,44,0,1,1-44-44A44.05,44.05,0,0,1,172,120Zm60,8A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88.09,88.09,0,0,0-91.47-87.93C77.43,41.89,39.87,81.12,40,128.25a87.65,87.65,0,0,0,22.24,58.16A79.71,79.71,0,0,1,84,165.1a4,4,0,0,1,4.83.32,59.83,59.83,0,0,0,78.28,0,4,4,0,0,1,4.83-.32,79.71,79.71,0,0,1,21.79,21.31A87.62,87.62,0,0,0,216,128Z";
   var ICONE_COMPTE = '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + TRACE_COMPTE + '"/></svg>';
@@ -247,8 +255,6 @@ window.MiniOutils = (function () {
   var ICONE_ACCUEIL = '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg>';
 
   // Remplit <nav id="menu"> et branche l'ouverture du menu sur petit écran.
-  // Le site et les outils sont en bêta : étiquette sur le logo du menu et dans la barre mobile.
-  var BETA = '<span class="beta">Bêta</span>';
   // Raccourci de la recherche du menu, écrit comme sur le clavier du poste : ⌘K sur Mac, Ctrl+K ailleurs.
   var RACCOURCI = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘F" : "Ctrl+F";
   // Bouton qui réduit ou rouvre le menu de gauche sur ordinateur : Square Half (Phosphor, graisse Fill).
@@ -259,8 +265,8 @@ window.MiniOutils = (function () {
     if (!nav) return;
     var barre = document.querySelector("#barre-mobile > span");
     // Barre du haut sur petit écran : le nom du site dessiné comme dans le menu, lien vers l'accueil.
-    if (barre && !barre.querySelector(".beta")) {
-      barre.innerHTML = '<a class="logo-barre" href="index.html" title="Accueil" aria-label="Mini-outils, version bêta, accueil">' + MOT_LOGO_BLEU + '</a>' + BETA;
+    if (barre && !barre.querySelector(".logo-barre")) {
+      barre.innerHTML = '<a class="logo-barre" href="index.html" title="Accueil" aria-label="Mini-outils, accueil">' + MOT_LOGO_BLEU + '</a>';
     }
     var page = location.pathname.split("/").pop() || "index.html";
     // Chaque catégorie du menu est un accordéon : son titre est un bouton qui déplie ses
@@ -280,7 +286,7 @@ window.MiniOutils = (function () {
       '<button type="button" id="fermer-menu" aria-label="Fermer le menu" title="Fermer le menu">' + ICONE_FERMER + '</button>' +
       // Ordinateur : bouton qui réduit le menu à un petit rectangle (le « M » du logo et ce bouton, pour le rouvrir).
       '<button type="button" id="replier-menu" aria-controls="menu">' + ICONE_REPLIER + '</button>' +
-      '<a class="logo" href="index.html" title="Accueil" aria-label="Mini-outils, version bêta, accueil"><span class="logo-mot">' + MOT_LOGO + LETTRE_LOGO + BETA + '</span></a>' +
+      '<a class="logo" href="index.html" title="Accueil" aria-label="Mini-outils, accueil"><span class="logo-mot">' + MOT_LOGO + LETTRE_LOGO + '</span></a>' +
       '<div class="recherche-menu"><input id="recherche-menu" type="search" autocomplete="off" spellcheck="false" ' +
       'placeholder="Chercher un outil en cliquant ' + RACCOURCI + '" aria-label="Rechercher un outil dans le menu" aria-keyshortcuts="Control+F Meta+F" title="Ctrl+F ou ⌘F">' +
       '<button type="button" id="effacer-recherche" class="effacer-recherche" aria-label="Annuler la recherche" title="Annuler la recherche" hidden>' +
@@ -319,16 +325,19 @@ window.MiniOutils = (function () {
                ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span>' +
                '</a>';
       }).join("")) +
-      rubrique("a-propos", "À propos",
-      '<a class="entree" href="logiciels-compatibles.html"' + (page === "logiciels-compatibles.html" ? ' aria-current="page"' : '') +
-      ' title="Logiciels compatibles"><span class="num">' + ICONE_LOGICIELS + '</span>' +
-      '<span class="lib">Logiciels compatibles</span></a>' +
-      '<a class="entree" href="versions.html"' + (page === "versions.html" ? ' aria-current="page"' : '') +
-      ' title="Suivi des versions"><span class="num">' + ICONE_VERSIONS + '</span>' +
-      '<span class="lib">Suivi des versions</span></a>' +
-      '<a class="entree" href="goodies.html"' + (page === "goodies.html" ? ' aria-current="page"' : '') +
-      ' title="Goodies"><span class="num">' + ICONE_GOODIES + '</span>' +
-      '<span class="lib">Goodies</span></a>') +
+      rubrique("a-propos", "À propos", [
+        ["a-propos.html", "Qui sommes-nous", ICONE_APROPOS],
+        ["logiciels-compatibles.html", "Logiciels compatibles", ICONE_LOGICIELS],
+        ["securite.html", "Sécurité et confidentialité", ICONE_SECURITE],
+        ["aide.html", "Aide", ICONE_AIDE],
+        ["versions.html", "Nouveautés", ICONE_VERSIONS]
+      ].map(function (e) {
+        return '<a class="entree" href="' + e[0] + '"' + (page === e[0] ? ' aria-current="page"' : '') +
+               ' title="' + e[1] + '"><span class="num">' + e[2] + '</span><span class="lib">' + e[1] + '</span></a>';
+      }).join("") +
+      '<a class="entree" href="ressources.html"' + (page === "ressources.html" ? ' aria-current="page"' : '') +
+      ' title="Ressources de communication"><span class="num">' + ICONE_GOODIES + '</span>' +
+      '<span class="lib">Ressources de communication</span></a>') +
       '<span class="entree-vide" id="menu-aucun" hidden>' + ICONE_FANTOME + 'Erreur 471, aucun outil trouvé</span>' +
       // Sous les résultats d'une recherche : ce que la touche Entrée ouvre.
       '<p class="astuce-entree" id="menu-entree" role="status" hidden></p>' +
@@ -343,16 +352,16 @@ window.MiniOutils = (function () {
       '<div class="pied">' +
       '<button id="installer" type="button">Installer l’application</button>' +
       '<span id="installer-info" role="status" hidden></span>' +
-      // Deux lignes pour gagner de la place : « bêta » reste sur la pastille du logo.
+      // Deux lignes pour gagner de la place.
       // Compte connecté sur ce poste (voir majCompte) : la première ligne dit tout en plus court et
       // la seconde commence par « Connecté », qui mène à la page du compte et donne l'adresse au survol.
       '<span id="pied-calcul"></span>' +
       '<span><a class="compte-email" id="compte-email" href="connexion.html" hidden>Connecté</a>' +
-      '<span id="pied-envoi">Rien n\'est envoyé</span> — <a class="version" href="versions.html" title="Version ' + VERSION + ' (bêta) : suivi des versions">v' + VERSION + '</a></span></div>';
+      '<span id="pied-envoi">Rien n\'est envoyé</span> — <a class="version" href="versions.html" title="Version ' + VERSION + ' : nouveautés">v' + VERSION + '</a></span></div>';
     // Pastille PRO au bout de l'entrée de chaque outil PRO, et libellé de l'entrée du compte.
     OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).forEach(function (o) {
-      var a = o.pro && nav.querySelector('a.entree[href="' + o.fichier + '"]');
-      if (a) a.insertAdjacentHTML("beforeend", PASTILLE_PRO);
+      var a = (o.pro || o.beta) && nav.querySelector('a.entree[href="' + o.fichier + '"]');
+      if (a) a.insertAdjacentHTML("beforeend", o.pro ? PASTILLE_PRO : PASTILLE_BETA);
     });
     var majCompte = function () {
       var c = compteConnecte(), a = $("entree-compte");
@@ -711,55 +720,16 @@ window.MiniOutils = (function () {
     return { titre: "Bravo ! Vous venez de gagner approximativement " + duree(lignes * SECONDES_PAR_LIGNE) + "." };
   }
 
-  // Copie réussie : petit jet de confettis depuis le bouton et message de félicitations.
-  // « message » vient de tempsGagne() ; sans lui, le message reste général.
-  var bravo = null, bravoFin = null;
-  function fete(bouton, message) {
-    if (!bravo) {
-      bravo = document.createElement("div");
-      bravo.className = "bravo";
-      bravo.setAttribute("role", "status");
-      document.body.appendChild(bravo);
-    }
-    bravo.textContent = "";
-    var titre = document.createElement("strong");
-    titre.textContent = message ? message.titre : "Bravo ! Vous venez de gagner du temps !";
-    bravo.appendChild(titre);
-    if (message && message.detail) {
-      var detail = document.createElement("small");
-      detail.textContent = message.detail;
-      bravo.appendChild(detail);
-    }
-    bravo.classList.remove("visible");
-    void bravo.offsetWidth; // relance l'animation d'apparition à chaque copie
-    bravo.classList.add("visible");
-    clearTimeout(bravoFin);
-    bravoFin = setTimeout(function () { bravo.classList.remove("visible"); }, 4500);
-
-    // Les confettis partent même si le système demande moins d'animations : ils sont
-    // brefs et demandés expressément, et ce réglage est souvent actif sous Windows.
-    if (!bouton || !bouton.animate) return;
-    var r = bouton.getBoundingClientRect();
-    var x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
-    var couleurs = ["#1136DB", "#1B2450", "#9bb0ff", "#c7d2fa", "#1136DB"];
-    for (var i = 0; i < 36; i++) {
-      var c = document.createElement("span");
-      c.className = "confetti";
-      var taille = 5 + Math.round(Math.random() * 5);
-      c.style.width = taille + "px";
-      c.style.height = (Math.random() < 0.4 ? taille * 2 : taille) + "px";
-      c.style.left = (x0 - taille / 2) + "px";
-      c.style.top = (y0 - taille / 2) + "px";
-      c.style.background = couleurs[i % couleurs.length];
-      document.body.appendChild(c);
-      var dx = (Math.random() - 0.5) * 320, haut = 70 + Math.random() * 110, tour = (Math.random() - 0.5) * 900;
-      var anim = c.animate([
-        { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
-        { transform: "translate(" + dx * 0.6 + "px, " + -haut + "px) rotate(" + tour * 0.5 + "deg)", opacity: 1, offset: 0.35 },
-        { transform: "translate(" + dx + "px, " + (haut * 0.8 + 60) + "px) rotate(" + tour + "deg)", opacity: 0 }
-      ], { duration: 900 + Math.random() * 600, easing: "cubic-bezier(.2, .6, .4, 1)" });
-      anim.onfinish = (function (el) { return function () { el.remove(); }; })(c);
-    }
+  // Copie réussie : le texte d'état voisin (« 36 lignes copiées ») suffit ; le bouton prend
+  // un instant la teinte foncée pour confirmer le clic. Le second argument (temps gagné,
+  // tempsGagne()) est accepté pour compatibilité mais n'est plus affiché.
+  function fete(bouton) {
+    if (!bouton) return;
+    bouton.classList.remove("copie-faite");
+    void bouton.offsetWidth;
+    bouton.classList.add("copie-faite");
+    clearTimeout(bouton.finCopie);
+    bouton.finCopie = setTimeout(function () { bouton.classList.remove("copie-faite"); }, 1400);
   }
 
   // Met un texte dans le presse-papiers et affiche le message dans #etat.
@@ -1257,6 +1227,12 @@ window.MiniOutils = (function () {
         nom.insertAdjacentHTML("beforeend", " " + PASTILLE_PRO);
       });
     });
+    tous.filter(function (o) { return o.beta && !o.pro; }).forEach(function (o) {
+      if (o.fichier === page && surtitre) surtitre.insertAdjacentHTML("beforeend", PASTILLE_BETA);
+      Array.prototype.forEach.call(document.querySelectorAll('a.carte[href="' + o.fichier + '"] strong'), function (nom) {
+        nom.insertAdjacentHTML("beforeend", " " + PASTILLE_BETA);
+      });
+    });
   }
 
   // Ajoute « Réinitialiser » en tête du premier panneau de saisie : tous les champs
@@ -1623,10 +1599,13 @@ window.MiniOutils = (function () {
     bloc.innerHTML =
       '<nav class="legal" aria-label="Liens légaux">' +
       '<a href="mentions-legales.html">Mentions légales</a>' +
+      '<a href="cgu.html">Conditions d\'utilisation</a>' +
       '<a href="mentions-legales.html#donnees">Données personnelles</a>' +
       '<button type="button" class="lien-cookies" data-gerer-cookies>Gérer les cookies</button>' +
+      '<a href="securite.html">Sécurité</a>' +
+      '<a href="aide.html">Aide</a>' +
       '<a href="logiciels-compatibles.html">Logiciels compatibles</a>' +
-      '<a href="versions.html">Suivi des versions</a></nav>' +
+      '<a href="versions.html">Nouveautés</a></nav>' +
       '<span class="projet">Un projet <a href="https://structurre.fr" target="_blank" rel="noopener">' +
       '<img src="icones/structurre.svg" alt="" width="20" height="20">STRUCTURRE</a></span>';
     c.appendChild(bloc);
@@ -1659,7 +1638,13 @@ window.MiniOutils = (function () {
     var outil = OUTILS.concat(ANALYSE, DASHBOARD, HORS_MENU).filter(function (o) { return o.fichier === page; })[0];
     var main = document.querySelector("main");
     if (!outil || !main) return;
-    if (outil.mobile) { document.body.classList.add("outil-mobile"); return; }
+    if (outil.mobile) {
+      document.body.classList.add("outil-mobile");
+      Array.prototype.forEach.call(document.querySelectorAll(".site-footer span"), function (s) {
+        if (/^Colonnes copiées/.test(s.textContent.trim())) s.classList.add("colonnes-copiees");
+      });
+      return;
+    }
     document.body.classList.add("page-outil");
     var intro = main.querySelectorAll(".conteneur > .lead"), apres = intro[intro.length - 1] || main.querySelector(".conteneur > h1");
     if (!apres) return;

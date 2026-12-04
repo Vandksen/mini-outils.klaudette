@@ -94,27 +94,17 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   body.menu-replie #menu > :not(#replier-menu):not(.logo) { display: none !important; }
   body.menu-replie #replier-menu { position: static; order: 2; }
   body.menu-replie .logo { padding: 0; }
-  body.menu-replie .logo svg.mot:not(.lettre-m), body.menu-replie .logo .beta { display: none; }
+  body.menu-replie .logo svg.mot:not(.lettre-m) { display: none; }
   body.menu-replie .logo svg.lettre-m { display: block; height: 32px; }
 }
 .logo {
   display: flex; align-items: center; justify-content: center; gap: 10px; padding: 26px 26px 23px;
   color: var(--on-blue); font-size: 20px; font-weight: 500; letter-spacing: 0.06em; text-decoration: none;
 }
-/* Étiquette « Bêta » : petite pastille accrochée en haut à droite du logo du menu,
-   et après le nom dans la barre mobile. */
 .logo-mot { position: relative; display: inline-flex; }
-.beta {
-  display: inline-block; padding: 2px 6px 1px; border-radius: 999px; background: var(--on-blue); color: var(--blue);
-  font-family: var(--mono); font-size: 9px; font-weight: 500; line-height: 1.3; letter-spacing: .14em; text-transform: uppercase; vertical-align: middle;
-}
-.logo .beta { position: absolute; top: -9px; right: -11px; padding: 1px 4px 0; font-size: 7px; letter-spacing: .1em; }
-/* Bordure bleue : la pastille blanche se détache du logo blanc qu'elle chevauche. */
-.beta { border: 2px solid var(--blue); }
-/* Note « version bêta » de l'accueil. */
-.note-beta { max-width: 760px; margin: 18px 0 0; padding: 12px 16px; border-radius: 8px; background: var(--chip); font-size: 15px; }
-.note-beta strong { color: var(--blue); font-weight: 500; }
-.note-beta a { color: var(--blue); text-underline-offset: 3px; }
+/* Rappel de responsabilité de l'accueil (contrôle des résultats, conditions d'utilisation). */
+.note-controle { max-width: 760px; margin: 18px 0 0; font-size: 14px; color: var(--muted); }
+.note-controle a { color: var(--blue); text-underline-offset: 3px; }
 /* Le nom du site seul, sans la clé (réservée aux icônes) : une case vaut 3 px. */
 .logo svg { flex: none; }
 .logo svg.mot { width: auto; height: 24px; }
@@ -191,6 +181,9 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .entree .pastille-pro { background: var(--cream); color: var(--blue); }
 .entree[aria-current="page"] .pastille-pro { background: var(--blue); color: var(--on-blue); }
 .eyebrow .pastille-pro { margin-left: 8px; }
+/* Pastille des outils en bêta : même forme, au trait. */
+.pastille-beta, .entree .pastille-beta { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+.entree[aria-current="page"] .pastille-beta { background: transparent; color: var(--blue); }
 /* Outil PRO verrouillé (compte.js, verrouPro) : l'outil reste visible, flouté et hors d'atteinte,
    derrière le cadre de connexion. */
 .zone-pro { position: relative; }
@@ -427,19 +420,8 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 .aide-bloc { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
 .aide-bloc strong { font-weight: 500; color: var(--ink); }
 .champ input:focus, .champ select:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
-/* ---------- Copie réussie : confettis et message ---------- */
-.confetti { position: fixed; z-index: 60; pointer-events: none; }
-.bravo {
-  position: fixed; z-index: 55; left: 50%; bottom: 32px; max-width: calc(100vw - 32px);
-  padding: 12px 28px; border-radius: 9999px; background: var(--blue); color: var(--on-blue);
-  font-size: 16px; font-weight: 500; text-align: center;
-  box-shadow: 0 18px 40px -12px rgba(17, 54, 219, .55);
-  opacity: 0; transform: translate(-50%, 16px); pointer-events: none;
-  transition: opacity .25s ease, transform .25s ease;
-}
-.bravo strong { display: block; font-weight: 500; }
-.bravo small { display: block; margin-top: 2px; font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--on-blue-muted); }
-.bravo.visible { opacity: 1; transform: translate(-50%, 0); }
+/* ---------- Copie réussie : le bouton prend un instant la teinte foncée ---------- */
+.btn.copie-faite, .pile-copier.copie-faite { background: var(--ink); border-color: var(--ink); color: var(--on-blue); transition: none; }
 
 /* ---------- Bandeau « nouvelle version disponible » ---------- */
 .maj {
@@ -742,7 +724,7 @@ a.carte:hover { box-shadow: 0 24px 44px -24px rgba(17, 54, 219, .45), 0 2px 6px 
 .final .info-installer { color: var(--on-blue); }
 /* L'encart ouvre l'accueil et ferme le manifeste. */
 .accueil > .final:first-child { margin: 0; }
-.accueil > .final + .note-beta { max-width: none; margin-top: 16px; font-size: 14px; }
+.accueil > .final + .note-controle { max-width: none; margin-top: 16px; }
 .manifeste > .final { margin-top: 48px; }
 /* Manifeste : en-tête illustré par la tempête, en parallaxe (script de manifeste.html). L'image
    dépasse du cadre en haut, de quoi descendre sans laisser de vide ; le voile bleu à gauche garde
@@ -784,6 +766,7 @@ a.carte:hover { box-shadow: 0 24px 44px -24px rgba(17, 54, 219, .45), 0 2px 6px 
 /* Les liens du texte sont bleus ; pas les boutons, qui gardent leur propre couleur de texte. */
 .prose a:not(.btn) { color: var(--blue); text-underline-offset: 3px; }
 .version-bloc { padding: 4px 0 14px; border-bottom: 1px solid var(--line); }
+.prose h2.mois-versions { margin-top: 48px; }
 .version-bloc h2 { display: flex; align-items: center; gap: 12px; margin: 22px 0 8px; font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .version-bloc .numero { background: var(--blue); color: var(--on-blue); padding: 2px 12px; border-radius: 9999px; font-size: 13px; font-weight: 500; letter-spacing: 0; }
 .version-bloc ul { margin: 0; padding-left: 20px; }
@@ -796,6 +779,15 @@ a.carte:hover { box-shadow: 0 24px 44px -24px rgba(17, 54, 219, .45), 0 2px 6px 
 .manifeste li { margin: 0 0 6px; }
 .manifeste .signature { margin-top: 32px; font-family: var(--serif); font-style: italic; font-size: calc(24px * var(--serif-echelle)); letter-spacing: var(--serif-approche); color: var(--blue); }
 .prose .donnee { font-family: var(--mono); font-size: 14px; }
+/* Aide : questions dépliables (balises details / summary). */
+.faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.faq details:first-child { border-top: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; font-weight: 500; color: var(--ink); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; font-family: var(--mono); color: var(--blue); }
+.faq details[open] summary::after { content: "–"; }
+.faq summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.faq details p { margin: 10px 0 0; }
 /* Page Goodies : aperçus des stickers et des fonds d'écran. */
 .goodies-stickers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 28px; margin: 18px 0 22px; max-width: 900px; }
 .goodies-fonds { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 28px; margin: 18px 0 18px; }
@@ -990,12 +982,13 @@ body.filtres-replies #filtres { display: none; }
 
   /* Téléphone : une page d'outil n'affiche que sa présentation (surtitre, titre et texte
      d'introduction, voir mobile() dans commun.js) et un mot qui renvoie vers l'ordinateur ;
-     l'outil lui-même est masqué. Les outils de calcul (« outil-mobile ») restent entiers. */
+     l'outil lui-même est masqué. Les outils de calcul (« outil-mobile ») restent affichés, sans leurs écritures. */
   #installer, #installer-info, [data-installer], .info-installer, .pile-zone { display: none !important; }
   body.page-outil main > .conteneur > :not(.eyebrow:first-child, h1, .lead, .avis-ordinateur) { display: none !important; }
   .avis-ordinateur { margin-top: 20px; padding: 14px 16px; border-radius: 10px; background: var(--chip); font-size: 15px; }
-  /* La pile d'écritures n'existe pas sur téléphone : pas de bouton pour empiler. */
-  .bouton-empiler { display: none !important; }
+  /* Outil de calcul sur téléphone : le résultat suffit ; l'encart des écritures (à coller dans le
+     logiciel comptable, sur ordinateur) et la ligne du pied de page sur les colonnes copiées sont masqués. */
+  body.outil-mobile .panel:has(#lignes), body.outil-mobile .colonnes-copiees { display: none !important; }
   body.page-outil main > .conteneur ~ *, body.page-outil #filtres, body.page-outil #ouvrir-filtres { display: none !important; }
   body.page-outil .site-footer .conteneur > span { display: none; }
   .mobile-seul { display: block; }
@@ -1061,22 +1054,6 @@ body.filtres-replies #filtres { display: none; }
 .champ.prerempli { background: rgba(17, 54, 219, .07); box-shadow: inset 3px 0 0 var(--blue); border-radius: 6px; margin: 0 -10px; padding-left: 10px; padding-right: 10px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-/* Téléphone, outil de calcul : chaque écriture tient en deux lignes au lieu d'un tableau à
-   faire défiler. 1re ligne : date, compte, montant (suivi de D ou C) ; 2e ligne : libellé. */
-@media (max-width: 560px) {
-  body.outil-mobile table:has(> #lignes) thead { display: none; }
-  body.outil-mobile table:has(> #lignes) { min-width: 0; width: 100%; }
-  body.outil-mobile #lignes tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-  body.outil-mobile #lignes td { padding: 0; border: 0; white-space: normal; }
-  body.outil-mobile #lignes td.num, body.outil-mobile #lignes td:nth-child(3) { display: none; }
-  body.outil-mobile #lignes td:nth-child(2) { grid-column: 1; grid-row: 1; font-family: var(--mono); font-size: 12px; }
-  body.outil-mobile #lignes td.compte { grid-column: 2; grid-row: 1; overflow-wrap: anywhere; }
-  body.outil-mobile #lignes td.droite { grid-column: 3; grid-row: 1; text-align: right; }
-  body.outil-mobile #lignes td.droite:empty { display: none; }
-  body.outil-mobile #lignes td:nth-child(6):not(:empty)::after { content: " D"; color: var(--muted); font-size: 11px; }
-  body.outil-mobile #lignes td:nth-child(7):not(:empty)::after { content: " C"; color: var(--muted); font-size: 11px; }
-  body.outil-mobile #lignes td.lib { grid-column: 1 / -1; grid-row: 2; font-size: 13px; color: var(--muted); }
-}
 @media print {
   body { display: block; }
   #avis-mobile { display: none !important; }

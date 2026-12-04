@@ -1,0 +1,437 @@
+// Moteur de la « Revue assistée des tiers » : lecture du grand livre collé des comptes
+// fournisseurs ou clients (ou d'un FEC limité à ces comptes), type des journaux, puis, compte par
+// compte, situation des pièces non lettrées et question proposée au client.
+//
+// Étapes :
+//   lire(texte)                 -> comptes et lignes, lignes écartées avec leur motif ;
+//   journaux(lecture)           -> codes journaux trouvés, avec le type deviné ;
+//   analyser(lecture, reglages) -> une fiche par compte : situations, lignes utiles, question.
+//
+// Règles de détection (cahier des charges, sections 30 et 40) : seules les lignes non lettrées
+// à la date d'analyse sont examinées. Côté fournisseurs, les factures sont au crédit et les
+// paiements au débit ; côté clients, l'inverse. Les règles sont appliquées dans l'ordre de
+// SITUATIONS (plus bas), qu'on peut faire évoluer sans toucher au reste.
+//
+// Montants en centimes ; dates { a, m, j }. Le fichier ne touche pas à la page : il sert au
+// navigateur (window.MoteurRevueTiers) comme aux contrôles lancés avec node
+// (scripts/controle-revue-tiers.js). Il s'appuie sur lettrage.js et questions-donnees.js.
+(function (racine) {
+  "use strict";
+
+  var L = typeof module !== "undefined" && module.exports ? require("./lettrage.js") : racine.Lettrage;
+  var TAB = "\t";
+
+  // ---------- Montants et dates ----------
+  function deux(n) { return (n < 10 ? "0" : "") + n; }
+  // "1 234,56", "1.234,56", "1234.56", "(1 234,56)", "1 234,56-" -> centimes ; vide -> 0 ; sinon NaN.
+  function centimes(txt) {
+    var s = String(txt === undefined || txt === null ? "" : txt).replace(/[\s  €]/g, "");
+    if (s === "") return 0;
+    var negatif = false;
+    if (/^\(.*\)$/.test(s)) { negatif = true; s = s.slice(1, -1); }
+    if (/-$/.test(s)) { negatif = true; s = s.slice(0, -1); }
+    if (s.indexOf(",") !== -1) s = s.replace(/\./g, "").replace(",", ".");
+    if (!/^-?\d*\.?\d*$/.test(s) || s === "." || s === "-" || s === "") return NaN;
+    var c = Math.round(parseFloat(s) * 100);
+    return negatif ? -c : c;
+  }
+  // Affichage "1 234,56", comme le reste du site.
+  function affiche(c) {
+    var a = Math.abs(c), e = String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    return (c < 0 ? "-" : "") + e + "," + deux(a % 100);
+  }
+  // "15/10/2026", "15.10.26", "15-10-2026", "2026-10-15", "20261015" (FEC) -> { a, m, j } ou null.
+  function lireDate(txt) {
+    txt = String(txt || "").trim();
+    var d, r = null;
+    if ((d = /^(\d{4})-(\d{2})-(\d{2})/.exec(txt))) r = { a: +d[1], m: +d[2], j: +d[3] };
+    else if ((d = /^(\d{4})(\d{2})(\d{2})$/.exec(txt))) r = { a: +d[1], m: +d[2], j: +d[3] };
+    else if ((d = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/.exec(txt))) r = { a: d[3].length === 2 ? 2000 + +d[3] : +d[3], m: +d[2], j: +d[1] };
+    if (!r || r.m < 1 || r.m > 12 || r.j < 1 || r.j > new Date(r.a, r.m, 0).getDate()) return null;
+    return r;
+  }
+  function rang(d) { return d.a * 10000 + d.m * 100 + d.j; }
+  function dateFr(d) { return deux(d.j) + "/" + deux(d.m) + "/" + d.a; }
+  function datePoints(d) { return deux(d.j) + "." + deux(d.m) + "." + d.a; }
+  // n mois avant la date d, au même jour (ramené à la fin du mois si besoin).
+  function moisAvant(d, n) {
+    var t = (d.m - 1) - n, an = d.a + Math.floor(t / 12), mo = ((t % 12) + 12) % 12;
+    return { a: an, m: mo + 1, j: Math.min(d.j, new Date(an, mo + 1, 0).getDate()) };
+  }
+  function pluriel(n, mot, mots) { return n + " " + (n > 1 ? (mots || mot + "s") : mot); }
+
+  // ---------- Lecture du grand livre ----------
+  // Ligne qui ouvre un compte : « 401DUPONT  Dupont SARL », « Compte : 411MARTIN Martin »,
+  // « 401000 Fournisseurs divers »… (comptes de tiers, classe 40 ou 41).
+  var ENTETE_COMPTE = /^(?:compte\s*(?:n[°o]\s*)?:?\s*)?(4[01][0-9A-Z]*)(?:\s*[-:]\s*|\s+|$)(.*)$/i;
+  // Motifs des lignes écartées les plus courantes, pour la liste de contrôle.
+  function motifEcart(texte) {
+    var t = String(texte).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    if (/^(total|sous total|cumul|solde|report|a reporter|reporte|totaux)/.test(t)) return "total, report ou solde";
+    if (/(grand livre|edite le|edition|periode du|du \d|dossier|exercice|acd|logiciel|imprime)/.test(t)) return "en-tête ou pied de page";
+    if (/^page\s*\d|\bpage\s*\d+(\s*\/\s*\d+)?\s*$|^\d+\s*\/\s*\d+$/.test(t)) return "numéro de page";
+    return "ligne sans date d'écriture";
+  }
+
+  // Colonnes d'un FEC (article A47 A-1 du LPF), repérées par leur nom.
+  var COLONNES_FEC = ["JournalCode", "JournalLib", "EcritureNum", "EcritureDate", "CompteNum", "CompteLib", "CompAuxNum",
+                      "CompAuxLib", "PieceRef", "PieceDate", "EcritureLib", "Debit", "Credit", "EcritureLet"];
+  function lireFec(lignesTexte, separateur, titres) {
+    var place = {};
+    titres.forEach(function (t, k) { place[t.trim().toLowerCase()] = k; });
+    var col = function (c, nom) { var k = place[nom.toLowerCase()]; return k === undefined ? "" : (c[k] || "").trim(); };
+    var comptes = [], parNumero = {}, ecartees = [], ordre = 0;
+    lignesTexte.forEach(function (texte, i) {
+      if (i === 0 || !texte.trim()) return;
+      var c = texte.split(separateur);
+      var aux = col(c, "CompAuxNum"), num = aux || col(c, "CompteNum");
+      if (!aux && !/^4[01]/.test(num)) { ecartees.push({ numero: i + 1, texte: texte, motif: "compte hors tiers (" + (num || "vide") + ")" }); return; }
+      var date = lireDate(col(c, "EcritureDate"));
+      var debit = centimes(col(c, "Debit")), credit = centimes(col(c, "Credit"));
+      // FEC à colonne « Montant » et « Sens » au lieu de Débit et Crédit.
+      if (place.montant !== undefined && place.sens !== undefined) {
+        var m = centimes(col(c, "Montant")), sens = col(c, "Sens").toUpperCase();
+        debit = sens === "D" || sens === "+1" ? m : 0; credit = sens === "C" || sens === "-1" ? m : 0;
+      }
+      if (!date || isNaN(debit) || isNaN(credit)) { ecartees.push({ numero: i + 1, texte: texte, motif: !date ? "date illisible" : "montant illisible" }); return; }
+      var compte = parNumero[num];
+      if (!compte) {
+        compte = parNumero[num] = { numero: num, nom: aux ? col(c, "CompAuxLib") : col(c, "CompteLib"), lignes: [] };
+        comptes.push(compte);
+      }
+      compte.lignes.push({ date: date, dateFacture: lireDate(col(c, "PieceDate")), journal: col(c, "JournalCode").toUpperCase(),
+                           piece: col(c, "PieceRef") || col(c, "EcritureNum"), facture: "", libelle: col(c, "EcritureLib"),
+                           debit: debit, credit: credit, lettrage: col(c, "EcritureLet"), ordre: ordre++, source: i + 1 });
+    });
+    return { format: "fec", comptes: comptes, ecartees: ecartees };
+  }
+
+  // texte : le grand livre collé (colonnes séparées par des tabulations, comme la copie d'une
+  // consultation ACD, de Sage ou d'Excel) ou un FEC (tabulations, « | » ou « ; »).
+  // Renvoie { format, comptes: [{ numero, nom, lignes }], ecartees: [{ numero, texte, motif }] }.
+  function lire(texte) {
+    var lignesTexte = String(texte || "").replace(/\r\n?/g, "\n").split("\n");
+    var premiere = (lignesTexte.filter(function (l) { return l.trim(); })[0] || "");
+    // FEC : la première ligne porte les noms des colonnes normées.
+    if (/journalcode/i.test(premiere) && /ecrituredate/i.test(premiere)) {
+      var debut = lignesTexte.indexOf(premiere), sep = premiere.indexOf(TAB) !== -1 ? TAB : (premiere.indexOf("|") !== -1 ? "|" : ";");
+      return lireFec(lignesTexte.slice(debut), sep, premiere.split(sep));
+    }
+    var comptes = [], ecartees = [], courant = null, titres = null, ordre = 0;
+    var nouveau = function (numero, nom) {
+      courant = { numero: numero, nom: nom, lignes: [] };
+      comptes.push(courant);
+    };
+    lignesTexte.forEach(function (ligne, i) {
+      if (!ligne.trim()) return;
+      var c = ligne.split(TAB).map(function (x) { return x.trim(); });
+      var pleines = c.filter(Boolean);
+      // Ligne de titres : elle fixe la place des colonnes pour la suite.
+      if (/^date/i.test(pleines[0] || "")) {
+        var t = L.lireTitres(c);
+        if (t) { titres = t; return; }
+      }
+      var p = titres || L.formatParDefaut(c);
+      var date = lireDate(c[p.date] || "");
+      if (!date) {
+        // Ligne qui ouvre un compte : son numéro, puis son nom (dans la même cellule ou la suivante).
+        var m = ENTETE_COMPTE.exec(pleines[0] || "");
+        if (m && pleines.length <= 3) {
+          var nom = (m[2] || pleines[1] || "").trim();
+          if (m[2] && pleines[1] && !/^-?[\d\s.,]+$/.test(pleines[1])) nom = (m[2] + " " + pleines[1]).trim();
+          nouveau(m[1].toUpperCase(), nom);
+          return;
+        }
+        ecartees.push({ numero: i + 1, texte: ligne.replace(/\t+/g, "  ").trim(), motif: c.length < 4 && /^\s*\d{1,2}[\/.]\d{1,2}[\/.]\d{2,4}\s/.test(ligne) ?
+                        "ligne sans colonnes (copie d'un PDF ?)" : motifEcart(pleines.join(" ")) });
+        return;
+      }
+      var debit = p.debit === -1 ? 0 : centimes(c[p.debit] || ""), credit = p.credit === -1 ? 0 : centimes(c[p.credit] || "");
+      if (isNaN(debit) || isNaN(credit)) { ecartees.push({ numero: i + 1, texte: ligne.replace(/\t+/g, "  ").trim(), motif: "débit ou crédit illisible" }); return; }
+      // Ligne « À nouveau » ou de report sans montant : rien à examiner.
+      if (!debit && !credit) { ecartees.push({ numero: i + 1, texte: ligne.replace(/\t+/g, "  ").trim(), motif: "ligne sans montant" }); return; }
+      if (!courant) nouveau("", "");
+      courant.lignes.push({ date: date, dateFacture: null, journal: p.journal === -1 ? "" : (c[p.journal] || "").toUpperCase(),
+                            piece: p.piece === -1 ? "" : (c[p.piece] || ""), facture: p.facture === undefined || p.facture === -1 ? "" : (c[p.facture] || ""),
+                            libelle: p.libelle === -1 ? "" : (c[p.libelle] || ""), debit: debit, credit: credit,
+                            lettrage: p.lettrage === -1 ? "" : (c[p.lettrage] || ""), ordre: ordre++, source: i + 1 });
+    });
+    return { format: titres ? "titres" : "colonnes", comptes: comptes.filter(function (c) { return c.lignes.length || c.numero; }), ecartees: ecartees };
+  }
+
+  // ---------- Journaux ----------
+  var TYPES_JOURNAL = { achats: "Achats", ventes: "Ventes", banque: "Banque", od: "Opérations diverses" };
+  // Sigles de banques et de caisse reconnus comme journaux de banque.
+  var BANQUES = ["BQ", "BNQ", "BAN", "BANQ", "BANQUE", "CM", "CMB", "CMA", "CA", "CIC", "LCL", "SG", "BNP", "BP", "BPO", "CE", "CEP", "LBP",
+                 "CCP", "HSBC", "CDN", "BRED", "CRCA", "QONTO", "SHINE", "CAISSE", "CAI", "CAIS", "CS", "CB"];
+  // Type deviné d'un code journal : { type, devine } ; devine faux pour un journal numéroté
+  // (« 245 ») ou inconnu, que l'utilisateur doit confirmer.
+  function devineJournal(code) {
+    var c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!c) return { type: "od", devine: false };
+    if (/^\d+$/.test(c)) return { type: "od", devine: false };
+    if (/^(AC|ACH|HA|ACHAT|ACHATS|AA|FF|FRS)\d*$/.test(c)) return { type: "achats", devine: true };
+    if (/^(VT|VE|VEN|VTE|VENTE|VENTES|FC|CLI)\d*$/.test(c)) return { type: "ventes", devine: true };
+    var lettres = c.replace(/\d+$/, "");
+    if (/^BQ/.test(c) || BANQUES.indexOf(lettres) !== -1) return { type: "banque", devine: true };
+    if (/^(OD|ODS|AN|RAN|ANO|ANX|SAL|PAIE|EX|EXT|INV|CLO)\d*$/.test(c)) return { type: "od", devine: true };
+    return { type: "od", devine: false };
+  }
+  // Codes journaux du grand livre, dans l'ordre d'apparition, avec leur nombre de lignes.
+  function journaux(lecture) {
+    var vus = {}, liste = [];
+    lecture.comptes.forEach(function (compte) {
+      compte.lignes.forEach(function (l) {
+        if (!vus[l.journal]) { vus[l.journal] = { code: l.journal, lignes: 0 }; liste.push(vus[l.journal]); }
+        vus[l.journal].lignes++;
+      });
+    });
+    return liste.map(function (j) { var d = devineJournal(j.code); return { code: j.code, lignes: j.lignes, type: d.type, devine: d.devine }; });
+  }
+
+  // ---------- Référentiel de questions ----------
+  var REFERENTIEL = null;
+  function referentiel() {
+    if (REFERENTIEL) return REFERENTIEL;
+    var Q = typeof module !== "undefined" && module.exports ? (function () { var w = global.window = global.window || {}; require("./questions-donnees.js"); return w.QUESTIONS; })() : racine.QUESTIONS;
+    REFERENTIEL = {};
+    Q.questions.forEach(function (q) { if (q[3]) REFERENTIEL[q[3]] = { code: q[3], situation: q[1], texte: q[2], cycle: Q.cycles[q[0]] }; });
+    return REFERENTIEL;
+  }
+  // Texte d'une question du référentiel, variables remplies.
+  function question(code, v) {
+    var q = referentiel()[code];
+    if (!q) return "";
+    v = v || {};
+    return q.texte.replace(/\{(montant|date|cloture|nb)\}/g, function (t, nom) { return v[nom] !== undefined ? String(v[nom]) : t; });
+  }
+
+  // ---------- Analyse ----------
+  // Nature d'une ligne ouverte, du point de vue du tiers : facture, avoir ou règlement.
+  // v : montant signé, positif pour une facture (crédit côté fournisseurs, débit côté clients).
+  var MENTION_AVOIR = /\bavoirs?\b/i;
+  function estAvoirMentionne(l) {
+    return MENTION_AVOIR.test(l.libelle) || /^AV[\s\-_./]?\d/i.test(l.piece) || /^AV[\s\-_./]?\d/i.test(l.facture) || /(^|\s)AV(\s|$)/.test(l.libelle);
+  }
+  function nature(l, type) {
+    if (type === "banque") return "reglement";
+    if (l.v > 0) return "facture";
+    if (type === "achats" || type === "ventes" || estAvoirMentionne(l)) return "avoir";
+    return "reglement";
+  }
+  // Clé stable d'un rapprochement (pour garder la décision du collaborateur) : compte, date,
+  // pièce et montant du règlement.
+  function cleRapprochement(compte, p) { return [compte, rang(p.date), p.piece, p.v].join("|"); }
+
+  // Situations, dans l'ordre où elles sont examinées. Chacune dit si elle s'applique au compte
+  // (après le lettrage automatique) et ce qu'elle ajoute : partie de question, lignes visées,
+  // blocs du PDF. f : la fiche en cours ; F, A, P : factures, avoirs et règlements restés ouverts ;
+  // anciennes / recentes : factures de plus ou de moins du délai de retard.
+  var SITUATIONS = [
+    { numero: { fournisseurs: 34, clients: 44 }, nom: "Rapprochement proposé",
+      teste: function (f) { return f.rapprochements.length > 0; },
+      applique: function (f, x) {
+        f.rapprochements.forEach(function (r) {
+          f.parties.push({ code: x.clients ? "E13" : "C14", texte: question(x.clients ? "E13" : "C14", { montant: affiche(Math.abs(r.reglement.v)), date: datePoints(r.reglement.date) }) });
+        });
+      } },
+    { numero: { fournisseurs: 35, clients: 45 }, nom: "Uniquement des paiements",
+      teste: function (f, s) { return s.P.length > 0 && s.F.length === 0; },
+      applique: function (f, x, s) {
+        var code = x.clients ? (s.P.length > 1 ? "E6" : "E5") : (s.P.length > 1 ? "C11" : "C10");
+        f.parties.push({ code: code, texte: question(code) });
+        s.P.forEach(function (l) { l.visee = true; });
+      } },
+    { numero: { fournisseurs: 33, clients: 43 }, nom: "Factures et paiements sans correspondance",
+      teste: function (f, s) { return s.P.length > 0 && s.F.length > 0; },
+      applique: function (f, x, s) {
+        var plusieurs = s.P.length > 1 || s.F.length > 1;
+        var code = x.clients ? (plusieurs ? "E12" : "E9") : (plusieurs ? "C13" : "C6");
+        f.parties.push({ code: code, texte: question(code) });
+        s.P.concat(s.F).forEach(function (l) { l.visee = true; });
+      } },
+    { numero: { fournisseurs: 32, clients: 42 }, nom: "Avoirs restés ouverts",
+      teste: function (f, s) { return s.A.length > 0; },
+      applique: function (f, x, s) {
+        var code = x.clients ? "E2" : "C1";
+        f.parties.push({ code: code, texte: question(code) });
+        s.A.forEach(function (l) { l.visee = true; });
+      } },
+    { numero: { fournisseurs: 36, clients: 46 }, nom: "Factures ouvertes de plus de " + "{delai} mois",
+      teste: function (f, s) { return s.anciennes.length > 0; },
+      applique: function (f, x, s) {
+        // Avec des paiements, la question « Mixte » demande déjà quand les factures seront réglées.
+        if (!s.P.length) {
+          var code = x.clients ? (s.anciennes.length > 1 ? "E8" : "E7") : (s.anciennes.length > 1 ? "C5" : "C4");
+          f.parties.push({ code: code, texte: question(code) });
+        }
+        s.anciennes.forEach(function (l) { l.visee = true; });
+        if (x.clients) f.blocs.douteuse = true;
+      } },
+    { numero: { fournisseurs: 37, clients: null }, nom: "Dette ouverte depuis plus de {seuil} mois",
+      teste: function (f, s, x) { return !x.clients && s.litige.length > 0; },
+      applique: function (f, x, s) {
+        f.blocs.litige = { code: s.litige.length > 1 ? "C16" : "C15", lignes: s.litige };
+        s.litige.forEach(function (l) { l.visee = true; });
+      } }
+  ];
+
+  // reglages : { sens: "fournisseurs" | "clients", dateAnalyse: { a, m, j }, delai: 3, seuilLitige: 6,
+  //   journaux: { CODE: "achats" | "ventes" | "banque" | "od" }, maxPieces: 6, tolerance: 0 (centimes),
+  //   autresComptes: false, rejets: { cle: true } (rapprochements rejetés par le collaborateur) }.
+  // Renvoie { fiches: [...], recap } ; une fiche par compte qui a des lignes ouvertes à la date
+  // d'analyse, dans l'ordre du grand livre :
+  //   { numero, nom, solde, ouvertes: [lignes], situations: [{ numero, nom }], ok (pas de question),
+  //     motifOk, okPartiel (texte des factures récentes quand une question vise les autres),
+  //     rapprochements: [{ cle, reglement, lignes, autreCompte }], parties: [{ code, texte }],
+  //     question (texte proposé), blocs: { litige, douteuse }, od, partiel, apres }.
+  function analyser(lecture, reglages) {
+    var x = {
+      clients: reglages.sens === "clients", date: reglages.dateAnalyse, delai: reglages.delai || 3,
+      seuil: reglages.seuilLitige || 6, journaux: reglages.journaux || {}, maxPieces: reglages.maxPieces || 6,
+      tolerance: reglages.tolerance || 0, rejets: reglages.rejets || {}
+    };
+    var limiteRetard = rang(moisAvant(x.date, x.delai)), limiteLitige = rang(moisAvant(x.date, x.seuil)), fin = rang(x.date);
+    var typeDe = function (code) { return x.journaux[code] || devineJournal(code).type; };
+
+    var fiches = lecture.comptes.map(function (compte) {
+      var f = { numero: compte.numero, nom: compte.nom, solde: 0, ouvertes: [], situations: [], ok: false, motifOk: "", okPartiel: "",
+                rapprochements: [], parties: [], question: "", blocs: {}, od: false, partiel: false, apres: [], reglesApres: [] };
+      var lignes = compte.lignes.map(function (l) {
+        var copie = {};
+        for (var k in l) copie[k] = l[k];
+        copie.v = x.clients ? l.debit - l.credit : l.credit - l.debit;
+        copie.type = typeDe(l.journal);
+        copie.partiel = !!l.lettrage && /[a-z]/.test(l.lettrage) && !/[A-Z]/.test(l.lettrage);
+        copie.lettre = !!l.lettrage && !copie.partiel;
+        copie.dateRef = l.dateFacture || l.date;
+        return copie;
+      });
+      var avant = lignes.filter(function (l) { return rang(l.date) <= fin; });
+      var apres = lignes.filter(function (l) { return rang(l.date) > fin; });
+      avant.forEach(function (l) { f.solde += l.debit - l.credit; });
+      // Groupes lettrés après la date d'analyse : les lignes d'avant étaient ouvertes à cette date,
+      // réglées ensuite par une ligne postérieure.
+      var groupes = {};
+      apres.forEach(function (l) { if (l.lettre) groupes[l.lettrage] = groupes[l.lettrage] && rang(groupes[l.lettrage]) > rang(l.date) ? groupes[l.lettrage] : l.date; });
+      avant.forEach(function (l) {
+        if (!l.lettre) f.ouvertes.push(l);
+        else if (groupes[l.lettrage]) { l.regleApres = groupes[l.lettrage]; f.ouvertes.push(l); }
+      });
+      f.ouvertes.forEach(function (l) { l.nature = nature(l, l.type); l.ancienne = l.nature === "facture" && rang(l.dateRef) < limiteRetard;
+                                        l.litige = l.nature === "facture" && rang(l.dateRef) < limiteLitige; });
+      // Règlements postérieurs non lettrés : s'ils soldent exactement une facture ouverte (une
+      // seule possibilité), la facture est réglée après la clôture.
+      apres.filter(function (l) { return !l.lettre && nature(l, l.type) === "reglement"; }).forEach(function (r) {
+        var libres = f.ouvertes.filter(function (l) { return !l.regleApres && (l.nature === "facture" || l.nature === "avoir"); });
+        var res = L.cherche(libres, [-r.v], x.tolerance, x.maxPieces, { maxSolutions: 2, maxEssais: 2000000 });
+        if (res.trouvees.length === 1 && !res.arret) res.trouvees[0].lignes.forEach(function (l) { l.regleApres = r.date; });
+      });
+      f.apres = apres;
+      f.od = f.ouvertes.some(function (l) { return l.type === "od"; });
+      f.partiel = f.ouvertes.some(function (l) { return l.partiel; });
+      return f;
+    }).filter(function (f) { return f.ouvertes.length > 0; });
+
+    // Lettrage automatique : chaque règlement ouvert est rapproché des factures et avoirs ouverts
+    // du compte dont le total le solde, quand une seule combinaison convient.
+    fiches.forEach(function (f) {
+      var pris = [];
+      f.ouvertes.filter(function (l) { return !l.regleApres && l.nature === "reglement"; })
+        .sort(function (a, b) { return rang(a.date) - rang(b.date) || a.ordre - b.ordre; })
+        .forEach(function (p) {
+          var cle = cleRapprochement(f.numero, p);
+          var libres = f.ouvertes.filter(function (l) { return !l.regleApres && l.nature !== "reglement" && pris.indexOf(l) === -1; });
+          var res = L.cherche(libres, [-p.v], x.tolerance, x.maxPieces, { maxSolutions: 2, maxEssais: 2000000 });
+          if (res.trouvees.length !== 1 || res.arret) return;
+          var r = { cle: cle, reglement: p, lignes: res.trouvees[0].lignes.slice().sort(function (a, b) { return a.ordre - b.ordre; }), rejete: !!x.rejets[cle] };
+          if (r.rejete) { f.rejetes = (f.rejetes || []).concat([r]); return; }
+          pris = pris.concat(r.lignes);
+          f.rapprochements.push(r);
+        });
+    });
+
+    // Recherche dans les autres comptes (facultative) : une facture restée seule face à un
+    // règlement du même montant, seule ligne ouverte d'un autre compte.
+    if (reglages.autresComptes) {
+      var seuls = [];
+      fiches.forEach(function (g) {
+        if (g.ouvertes.length === 1 && g.ouvertes[0].nature === "reglement" && !g.ouvertes[0].regleApres) seuls.push({ fiche: g, ligne: g.ouvertes[0] });
+      });
+      fiches.forEach(function (f) {
+        var utilisees = [];
+        f.rapprochements.forEach(function (r) { utilisees = utilisees.concat(r.lignes, [r.reglement]); });
+        f.ouvertes.filter(function (l) { return l.nature === "facture" && !l.regleApres && utilisees.indexOf(l) === -1; }).forEach(function (fac) {
+          var candidats = seuls.filter(function (s) { return s.fiche !== f && !s.pris && Math.abs(s.ligne.v + fac.v) <= x.tolerance; });
+          if (candidats.length !== 1) return;
+          var s = candidats[0], cle = cleRapprochement(s.fiche.numero, s.ligne) + "|" + f.numero;
+          var r = { cle: cle, reglement: s.ligne, lignes: [fac], autreCompte: { numero: s.fiche.numero, nom: s.fiche.nom }, rejete: !!x.rejets[cle] };
+          if (r.rejete) { f.rejetes = (f.rejetes || []).concat([r]); return; }
+          s.pris = true;
+          f.rapprochements.push(r);
+          s.fiche.rapprocheAilleurs = { numero: f.numero, nom: f.nom, cle: cle };
+          utilisees.push(fac);
+        });
+      });
+    }
+
+    // Situations et question de chaque compte.
+    fiches.forEach(function (f) {
+      var dansRappro = [];
+      f.rapprochements.forEach(function (r) { dansRappro = dansRappro.concat(r.lignes, r.autreCompte ? [] : [r.reglement]); });
+      var restent = f.ouvertes.filter(function (l) { return !l.regleApres && dansRappro.indexOf(l) === -1 && !(f.rapprocheAilleurs && l.nature === "reglement"); });
+      var s = {
+        F: restent.filter(function (l) { return l.nature === "facture"; }),
+        A: restent.filter(function (l) { return l.nature === "avoir"; }),
+        P: restent.filter(function (l) { return l.nature === "reglement"; })
+      };
+      s.anciennes = s.F.filter(function (l) { return l.ancienne; });
+      s.recentes = s.F.filter(function (l) { return !l.ancienne; });
+      s.litige = s.F.filter(function (l) { return l.litige; });
+      dansRappro.forEach(function (l) { l.visee = true; });
+      SITUATIONS.forEach(function (sit) {
+        var numero = x.clients ? sit.numero.clients : sit.numero.fournisseurs;
+        if (!numero || !sit.teste(f, s, x)) return;
+        sit.applique(f, x, s);
+        f.situations.push({ numero: numero, nom: sit.nom.replace("{delai}", x.delai).replace("{seuil}", x.seuil) });
+      });
+      // Factures récentes, sans paiement en face : rien à demander, citées sur une ligne « OK ».
+      var recentesOk = s.P.length ? [] : s.recentes;
+      var reglees = f.ouvertes.filter(function (l) { return l.regleApres; });
+      var motif = function (liste) {
+        var plusVieille = liste.reduce(function (a, b) { return rang(a.dateRef) <= rang(b.dateRef) ? a : b; });
+        return pluriel(liste.length, "facture") + (liste.length > 1 ? ", la plus ancienne du " : " du ") + dateFr(plusVieille.dateRef);
+      };
+      var complements = [];
+      if (reglees.length) complements.push(pluriel(reglees.length, "pièce réglée", "pièces réglées") + " après le " + dateFr(x.date));
+      if (f.rapprocheAilleurs) complements.push("paiement rapproché d'une facture du compte " + f.rapprocheAilleurs.numero);
+      if (!f.parties.length) {
+        f.ok = true;
+        f.situations.unshift({ numero: x.clients ? 41 : 31, nom: "Compte OK" });
+        f.motifOk = "OK" + (recentesOk.length ? " : " + motif(recentesOk) : "") + (complements.length ? (recentesOk.length ? " ; " : " : ") + complements.join(" ; ") : "");
+      } else {
+        if (recentesOk.length) f.okPartiel = "OK : " + motif(recentesOk) + " de moins de " + x.delai + " mois";
+        if (complements.length) f.okPartiel = (f.okPartiel ? f.okPartiel + " ; " : "OK : ") + complements.join(" ; ");
+      }
+      f.question = f.parties.map(function (p) { return p.texte; }).join("\n\n");
+      f.codes = f.parties.map(function (p) { return p.code; });
+      f.situations.sort(function (a, b) { return a.numero - b.numero; });
+    });
+
+    var avecQuestion = fiches.filter(function (f) { return !f.ok; });
+    return {
+      fiches: fiches,
+      recap: {
+        comptes: lecture.comptes.length, ouverts: fiches.length, soldes: lecture.comptes.length - fiches.length,
+        ok: fiches.length - avecQuestion.length, questions: avecQuestion.length,
+        montant: avecQuestion.reduce(function (t, f) { return t + f.ouvertes.filter(function (l) { return l.visee; }).reduce(function (u, l) { return u + Math.abs(l.v); }, 0); }, 0)
+      }
+    };
+  }
+
+  var api = { centimes: centimes, affiche: affiche, lireDate: lireDate, dateFr: dateFr, datePoints: datePoints, moisAvant: moisAvant, rang: rang,
+              lire: lire, journaux: journaux, devineJournal: devineJournal, TYPES_JOURNAL: TYPES_JOURNAL,
+              analyser: analyser, question: question, referentiel: referentiel, SITUATIONS: SITUATIONS, cleRapprochement: cleRapprochement };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else racine.MoteurRevueTiers = api;
+})(typeof window !== "undefined" ? window : this);

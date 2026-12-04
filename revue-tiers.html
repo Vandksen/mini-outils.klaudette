@@ -33,38 +33,60 @@
 .chiffres span { font-size: 12px; color: var(--muted); }
 /* Journaux trouvés : code, nombre de lignes, type choisi. */
 .journaux td { padding: 6px 8px 6px 0; vertical-align: middle; }
-.journaux td:first-child { font-family: var(--mono); color: var(--blue); width: 70px; }
+.journaux td:first-child { font-family: var(--mono); color: var(--blue); overflow-wrap: anywhere; }
 .journaux td.nb { color: var(--muted); font-size: 13px; width: 70px; }
-.journaux .a-confirmer { color: var(--rouge); font-size: 12px; }
 /* Listes des journaux et du remplacement de question : même champ que les réglages. */
 .journaux .menu-liste input, .zone-question .tete .menu-liste input {
   height: 34px; padding: 0 30px 0 12px; font-family: var(--mono); font-size: 12.5px; color: var(--ink);
   background: var(--cream); border: 1px solid var(--line); border-radius: 8px;
 }
 .journaux .menu-liste input:focus, .zone-question .tete .menu-liste input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
-.journaux td:nth-child(3) { min-width: 190px; }
+table.journaux { width: 100%; table-layout: fixed; }
+.journaux td:nth-child(2) { width: 132px; }
+.journaux td.statut { width: 74px; text-align: right; padding-right: 0; }
 .zone-question .tete .menu-liste { min-width: 320px; }
 /* 02, 03 et 04 côte à côte, sous la configuration et le résultat. */
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start; margin-top: 32px; }
 @media (max-width: 1300px) { .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .trio { grid-template-columns: minmax(0, 1fr); } }
+/* Raccourcis flottants en bas à droite : « Sauvegarder » (et d'autres boutons plus tard). */
+.raccourcis { position: fixed; right: 28px; bottom: 28px; z-index: 45; display: flex; align-items: center; gap: 10px; }
+.raccourcis .non-sauve { font-family: var(--mono); font-size: 12px; color: #7A4300; background: var(--paper); border: 1px solid var(--line); padding: 6px 10px; border-radius: 999px; }
+.raccourcis .non-sauve[hidden] { display: none; }
+.raccourcis .bouton-flottant { display: inline-flex; align-items: center; gap: 8px; background: var(--blue); color: var(--on-blue); border: 0; padding: 12px 20px; border-radius: 999px;
+  font: 500 14px var(--sans); box-shadow: 0 8px 22px rgba(8, 20, 90, .3); cursor: pointer; }
+.raccourcis .bouton-flottant:hover { filter: brightness(1.08); }
+.raccourcis .bouton-flottant:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media print { .raccourcis { display: none; } }
+main { padding-bottom: 110px; }
+/* Texte de l'e-mail d'envoi, prêt à copier. */
+.texte-mail { display: block; width: 100%; min-height: 300px; padding: 12px; resize: vertical; font-family: var(--sans); font-size: 13.5px; line-height: 1.55; color: var(--ink);
+  background: var(--cream); border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; }
+.marque-blanche { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 10px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.marque-blanche .aide { flex-basis: 100%; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.barre-mail { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0 8px; }
+.barre-mail .eyebrow { margin: 0; }
 /* Revue : une fiche par compte. */
 .revue-barre { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .revue-barre label { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; }
-.fiche-tiers { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 16px; background: var(--paper); }
-.fiche-tiers header { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+/* Fiches plus contrastées : bordure marquée, en-tête teinté, textes foncés (contraste AA d'au
+   moins 4,5:1 sur le fond de la fiche). */
+.fiche-tiers { border: 1px solid #B8AF98; border-radius: 12px; padding: 0 18px 16px; margin-top: 16px; background: var(--paper); color: var(--ink); }
+.fiche-tiers header { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin: 0 -18px; padding: 12px 18px; background: var(--cream); border-bottom: 1px solid #D3CBB6; border-radius: 11px 11px 0 0; }
 .fiche-tiers header .numero { font-family: var(--mono); font-weight: 700; color: var(--blue); }
 .fiche-tiers header .nom { font-weight: 500; }
-.fiche-tiers header .solde { margin-left: auto; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.fiche-tiers header .solde { margin-left: auto; font-family: var(--mono); font-size: 13px; color: #2E3658; }
 .puces { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .puce { font-size: 12px; padding: 3px 9px; border-radius: 9999px; background: var(--chip); }
 .puce.od { background: #FDE7C8; color: #7A4300; font-weight: 600; }
 .puce.partiel { background: rgba(198, 40, 40, .1); color: var(--rouge); font-weight: 600; }
-.fiche-tiers table { font-size: 13px; }
-.fiche-tiers tr.hors td { color: var(--muted); }
+.fiche-tiers table { font-size: 13.5px; }
+.fiche-tiers td { color: var(--ink); }
+.fiche-tiers th { color: #3A4262; }
+.fiche-tiers tr.hors td { color: #434A68; }
 .fiche-tiers tr.partiel td { color: var(--rouge); }
 .fiche-tiers tr.od td:nth-child(2) { font-weight: 700; color: #7A4300; }
-.fiche-tiers .ok-partiel { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.fiche-tiers .ok-partiel { margin: 10px 0 0; font-size: 13px; color: #2E3658; }
 .rappro { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--cream); font-size: 14px; }
 .rappro.valide { box-shadow: inset 3px 0 0 var(--blue); }
 .rappro.rejete { opacity: .7; }
@@ -91,7 +113,13 @@ details.ecartees { margin-top: 12px; font-size: 13px; }
 .depot .depot-texte { font-size: 13px; color: var(--muted); }
 .depot .etat { flex-basis: 100%; }
 .depot-referentiel { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 8px; }
-table.journaux .libelle-journal { display: block; font-size: 11px; color: var(--muted); }
+table.journaux .libelle-journal { display: block; font-family: var(--sans); font-size: 11.5px; line-height: 1.35; color: var(--muted); white-space: normal; overflow-wrap: break-word; }
+.journaux td:first-child { white-space: normal; padding-right: 10px; }
+.barre-journaux { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 6px; }
+.journaux td.statut { white-space: nowrap; font-size: 12px; }
+.journaux td.statut .valide { color: #1E6B3A; font-weight: 600; }
+.journaux td.statut .btn { padding: 4px 10px; font-size: 12px; }
+.depot-referentiel { margin-top: 14px; }
 details.ecartees summary { cursor: pointer; color: var(--blue); }
 details.ecartees ol { margin: 8px 0 0; padding-left: 20px; max-height: 240px; overflow: auto; }
 details.ecartees li { margin: 2px 0; }
@@ -104,7 +132,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
 <nav id="menu" aria-label="Outils"></nav>
 <div id="fond"></div>
-<div id="contenu" data-menu-fige>
+<div id="contenu">
 <div id="barre-mobile">
   <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
   <span>MINI-OUTILS</span>
@@ -186,7 +214,17 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
             </div>
           </div>
           <p class="aide-bloc">Un formulaire à remplir : le client répond dans Chrome, Edge ou un lecteur PDF puis enregistre le fichier, ou l'imprime et le complète à la main. Une fiche par compte avec question, puis une ligne par compte OK. Le PDF reprend les questions telles que relues ci-dessous.</p>
+          <label class="marque-blanche"><input id="marqueBlanche" type="checkbox" class="bascule" role="switch"> Marque blanche<span class="aide">Sans le logo ni le lien Mini-outils dans le PDF ; le nom du cabinet, s'il est saisi, prend leur place en tête de page.</span></label>
           <ul class="alertes" id="alertesPdf"></ul>
+          <div class="barre-mail">
+            <p class="eyebrow">Texte de l'e-mail d'envoi</p>
+            <div class="actions">
+              <span class="etat" id="etatMail" role="status"></span>
+              <button class="btn ghost" id="copierMail" type="button">Copier le texte</button>
+            </div>
+          </div>
+          <textarea id="texteMail" class="texte-mail" readonly aria-label="Texte de l'e-mail d'envoi, à copier dans votre messagerie"></textarea>
+          <p class="aide-bloc">À coller dans votre messagerie, avec le PDF en pièce jointe : rien n'est envoyé par la page.</p>
         </section>
       </div>
 
@@ -211,16 +249,20 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
       <section class="panel">
         <p class="eyebrow">03 — Journaux</p>
-        <p class="aide-bloc">Le type de chaque journal dit ce que portent ses lignes : factures et avoirs (achats, ventes), paiements (banque), ou opérations diverses, signalées sur chaque compte. Corrigez les types devinés, en particulier les journaux numérotés.</p>
+        <p class="aide-bloc">Le type de chaque journal dit ce que portent ses lignes : factures et avoirs (achats, ventes), paiements (banque), ou opérations diverses, signalées sur chaque compte. La page propose un type pour chaque journal, d'après son code et le grand livre : validez chaque proposition, ou corrigez-la (une correction vaut validation).</p>
+        <div class="barre-journaux" id="barreJournaux" hidden>
+          <span class="etat" id="etatJournaux"></span>
+          <button class="btn" type="button" id="toutValider">Tout valider</button>
+        </div>
+        <table class="journaux"><tbody id="journaux"></tbody></table>
+        <p class="aide-bloc" id="aucunJournal">Les journaux s'afficheront une fois le grand livre déposé.</p>
         <div class="depot-referentiel">
-          <button class="btn ghost" type="button" id="choisirReferentiel">Charger le référentiel des journaux</button>
+          <button class="btn ghost" type="button" id="choisirReferentiel">Compléter avec la liste des codes journaux</button>
           <input type="file" id="fichierReferentiel" accept=".pdf,application/pdf,image/*" hidden>
           <button class="btn ghost" type="button" id="retirerReferentiel" hidden>Retirer le référentiel</button>
           <span class="etat" id="etatReferentiel" role="status"></span>
         </div>
-        <p class="aide-bloc">Le référentiel, c'est la « Liste des codes journaux » du dossier (PDF ou capture d'écran) : il fait le lien entre le numéro du journal (« 012 ») et son code et son libellé (« CM — Crédit Mutuel »), et en déduit le type.</p>
-        <table class="journaux"><tbody id="journaux"></tbody></table>
-        <p class="aide-bloc" id="aucunJournal">Les journaux s'afficheront une fois le grand livre déposé.</p>
+        <p class="aide-bloc">Facultatif : la « Liste des codes journaux » du dossier (PDF ou capture d'écran) relie les journaux numérotés (« 012 ») à leur code et leur libellé (« CM — Crédit Mutuel ») et affine les propositions.</p>
       </section>
 
       <section class="panel">
@@ -280,7 +322,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // Le grand livre déposé est gardé dans le champ caché « source » (JSON), enregistré avec les
   // autres champs du dossier : { type: "tableau", nom, lignes } ou { type: "edition", nom, texte }.
   var choix = { journaux: {}, decisions: {}, modifs: {}, referentiel: null };
-  var lecture = null, resultat = null, reglages = null, signatureJournaux = "";
+  var lecture = null, resultat = null, reglages = null, signatureJournaux = "", toutesPropositions = [];
   M.etatDossier({
     lit: function () { return choix; },
     ecrit: function (e) {
@@ -382,9 +424,9 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var numeros = lecture.comptes.map(function (c) { return c.numero; }).filter(Boolean);
     var autreSens = numeros.filter(function (n) { return clients ? /^40/.test(n) : /^41/.test(n); });
     if (numeros.length && autreSens.length === numeros.length) alertes.push("Les comptes lus ressemblent à des comptes " + (clients ? "fournisseurs (40…)" : "clients (41…)") + " : vérifiez le choix « Fournisseurs » ou « Clients ».");
-    var aMapper = listeJournaux.filter(function (j) { return !j.devine && !choix.journaux[j.code]; });
-    if (aMapper.length) alertes.push("Type à confirmer pour " + (aMapper.length > 1 ? "les journaux " : "le journal ") + aMapper.map(function (j) { return j.code || "sans code"; }).join(", ") +
-                                     " (03 — Journaux) : chargez le référentiel des journaux ou choisissez le type ; en attendant, le type proposé s'applique.");
+    var aValider = listeJournaux.filter(function (j) { return !choix.journaux[j.code]; });
+    if (aValider.length) alertes.push((aValider.length > 1 ? aValider.length + " journaux à valider" : "1 journal à valider") + " (03 — Journaux) : " +
+                                      aValider.map(function (j) { return j.code || "sans code"; }).join(", ") + ". En attendant, le type proposé s'applique.");
     if (lecture.comptes.length === 1 && !lecture.comptes[0].numero && nbLignes) alertes.push("Aucune ligne de titre de compte reconnue : tout le grand livre est lu comme un seul compte.");
     resultat = blocage ? null : R.analyser(lecture, reglages);
     afficheAlertes($("alertes"), alertes);
@@ -415,8 +457,13 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
   // Une ligne par code journal, avec un menu du type (menu à recherche du site).
   function afficheJournaux(liste) {
-    var signature = liste.map(function (j) { return j.code + ":" + j.lignes + ":" + j.type + ":" + j.devine + ":" + j.libelle; }).join("|");
+    var signature = liste.map(function (j) { return j.code + ":" + j.lignes + ":" + j.type + ":" + j.libelle + ":" + (choix.journaux[j.code] || ""); }).join("|");
     $("aucunJournal").hidden = liste.length > 0;
+    var restent = liste.filter(function (j) { return !choix.journaux[j.code]; }).length;
+    $("barreJournaux").hidden = !liste.length;
+    $("toutValider").hidden = !restent;
+    $("etatJournaux").textContent = !liste.length ? "" : restent ? restent + (restent > 1 ? " propositions à valider" : " proposition à valider") : "Tous les types sont validés";
+    toutesPropositions = liste;
     if (signature === signatureJournaux) return;
     signatureJournaux = signature;
     var corps = $("journaux");
@@ -425,13 +472,9 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       var tr = document.createElement("tr");
       var td = document.createElement("td");
       td.textContent = j.code || "—";
-      var detail = j.libelle || (j.source === "colonne Type" ? "type proposé d'après la colonne Type" : "");
+      var detail = (j.lignes + (j.lignes > 1 ? " lignes" : " ligne")) + " · " + (j.libelle || { "colonne Type": "proposé d'après la colonne Type", code: "proposé d'après le code" }[j.source] || "type à choisir");
       if (detail) { var sp = document.createElement("span"); sp.className = "libelle-journal"; sp.textContent = detail; td.appendChild(sp); }
       tr.appendChild(td);
-      var nb = document.createElement("td");
-      nb.className = "nb";
-      nb.textContent = j.lignes + (j.lignes > 1 ? " lignes" : " ligne");
-      tr.appendChild(nb);
       var tdSel = document.createElement("td"), sel = document.createElement("select");
       sel.setAttribute("aria-label", "Type du journal " + (j.code || "sans code"));
       Object.keys(R.TYPES_JOURNAL).forEach(function (t) {
@@ -443,13 +486,25 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       sel.value = choix.journaux[j.code] || j.type;
       tdSel.appendChild(sel);
       tr.appendChild(tdSel);
+      // Proposition à valider, ou validée (choix gardé avec le dossier). Changer le type vaut validation.
       var etat = document.createElement("td");
-      etat.className = "a-confirmer";
-      etat.textContent = !j.devine && !choix.journaux[j.code] ? "À confirmer" : "";
+      etat.className = "statut";
+      if (choix.journaux[j.code]) {
+        var v = document.createElement("span");
+        v.className = "valide";
+        v.textContent = "✓ Validé";
+        etat.appendChild(v);
+      } else {
+        var bv = document.createElement("button");
+        bv.type = "button"; bv.className = "btn ghost"; bv.textContent = "Valider";
+        bv.setAttribute("aria-label", "Valider le type proposé pour le journal " + (j.code || "sans code"));
+        bv.addEventListener("click", function () { choix.journaux[j.code] = sel.value; signatureJournaux = ""; calcule(); });
+        etat.appendChild(bv);
+      }
       tr.appendChild(etat);
       sel.addEventListener("change", function () {
         choix.journaux[j.code] = sel.value;
-        etat.textContent = "";
+        signatureJournaux = "";
         calcule();
       });
       corps.appendChild(tr);
@@ -476,7 +531,33 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
                                     : "1 rapprochement proposé n'est pas encore validé : il figurera tout de même dans le PDF, à confirmer par le client.");
     if (longues.length) a.push("Question trop longue pour " + longues.map(function (f) { return f.numero; }).join(", ") + " : raccourcissez-la sous " + LIMITE + " caractères.");
     afficheAlertes($("alertesPdf"), a);
+    $("texteMail").value = texteMail();
   }
+
+  // Texte de l'e-mail d'envoi du PDF, d'après les réglages et le nombre de questions.
+  function texteMail() {
+    var clients = $("sens").value === "clients", sorte = clients ? "clients" : "fournisseurs";
+    var date = reglages && reglages.dateAnalyse ? M.dateFr(reglages.dateAnalyse) : "…";
+    var retour = R.lireDate($("dateRetour").value), nb = avecQuestion().length;
+    var cabinet = $("cabinet").value.trim(), collaborateur = $("collaborateur").value.trim();
+    var l = ["Objet : Revue de vos comptes " + sorte + " au " + date, "", "Bonjour,", ""];
+    l.push("Dans le cadre de l'établissement de vos comptes au " + date + ", vous trouverez ci-joint " +
+           (nb ? nb + (nb > 1 ? " questions" : " question") + " sur vos comptes " + sorte + "." : "la revue de vos comptes " + sorte + "."));
+    l.push("", "Pour y répondre :",
+           "1. Enregistrez d'abord le fichier joint sur votre ordinateur.",
+           "2. Complétez les zones de réponse directement dans le PDF (avec Adobe Acrobat Reader, ou en l'ouvrant dans votre navigateur), puis enregistrez-le (Ctrl+S).",
+           "3. Renvoyez-nous le fichier complété en réponse à ce message.",
+           "Vous pouvez aussi l'imprimer, le compléter à la main et nous en renvoyer un scan.");
+    if (retour) l.push("", "Merci de nous retourner vos réponses avant le " + M.dateFr(retour) + ".");
+    l.push("", "N'hésitez pas à joindre les justificatifs utiles (factures, relevés, courriers).", "", "Bien cordialement,");
+    if (collaborateur) l.push(collaborateur);
+    if (cabinet) l.push(cabinet);
+    return l.join("\n");
+  }
+  $("copierMail").addEventListener("click", function () {
+    M.pressePapiers($("texteMail").value, function () { $("etatMail").textContent = "Texte copié"; setTimeout(function () { $("etatMail").textContent = ""; }, 2500); },
+      function () { $("etatMail").textContent = "Copie impossible dans ce navigateur"; });
+  });
 
   // ---------- Questions relues ----------
   function modif(f) { return choix.modifs[f.numero] || {}; }
@@ -691,10 +772,13 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var retour = R.lireDate($("dateRetour").value);
     var COLS = [{ nom: "Date", l: 52 }, { nom: "Jnl", l: 30 }, { nom: "Pièce", l: 62 }, { nom: "Libellé", l: 235 }, { nom: "Débit", l: 60, droite: true }, { nom: "Crédit", l: 60, droite: true }];
 
+    // Marque blanche : ni logo ni lien Mini-outils ; le nom du cabinet, s'il est saisi, en tête.
+    var blanche = $("marqueBlanche").checked, nomCabinet = $("cabinet").value.trim();
     var saut = function () {
       doc.nouvellePage();
       doc.rectangle(0, 0, doc.largeur, 5, "bleu");
-      doc.iconeM(G - 2, 22, 16).lien(G - 2, 22, 16, 16, "https://mini-outils.fr/");
+      if (!blanche) doc.iconeM(G - 2, 22, 16).lien(G - 2, 22, 16, 16, "https://mini-outils.fr/");
+      else if (nomCabinet) doc.texte(G, 36, ajuste(nomCabinet, W / 2 - 10, 8, true), { taille: 8, gras: true, couleur: "bleu" });
       doc.texte(D, 36, titre + (client ? " — " + client : "") + " (suite)", { taille: 8, couleur: "gris", align: "droite" });
       y = 58;
     };
@@ -716,7 +800,13 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     };
 
     // En-tête de la première page.
-    P.entete(doc, "Revue des tiers", titre);
+    if (!blanche) P.entete(doc, "Revue des tiers", titre);
+    else {
+      doc.rectangle(0, 0, doc.largeur, 5, "bleu");
+      if (nomCabinet) doc.texte(G, 44, ajuste(nomCabinet, W / 2 - 10, 11, true), { taille: 11, gras: true, couleur: "bleu" });
+      doc.texte(D, 44, "Revue des tiers", { taille: 8, couleur: "gris", align: "droite" });
+      doc.texte(G, 78, titre, { taille: 22, gras: true });
+    }
     y = 102;
     var infos = [["Client", client || "—"], ["Type de revue", clients ? "Clients" : "Fournisseurs"],
                  ["Cabinet", $("cabinet").value.trim() || "—"], ["Date d'analyse", dateA],
@@ -959,6 +1049,11 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       calcule();
     }, function (e) { delete etat.dataset.occupe; etat.textContent = "Lecture impossible : " + (e && e.message || "erreur") + "."; });
   }
+  $("toutValider").addEventListener("click", function () {
+    toutesPropositions.forEach(function (j) { if (!choix.journaux[j.code]) choix.journaux[j.code] = j.type; });
+    signatureJournaux = "";
+    calcule();
+  });
   $("choisirReferentiel").addEventListener("click", function () { $("fichierReferentiel").click(); });
   $("fichierReferentiel").addEventListener("change", function () { var f = $("fichierReferentiel").files && $("fichierReferentiel").files[0]; $("fichierReferentiel").value = ""; lireReferentiel(f); });
   $("retirerReferentiel").addEventListener("click", function () { choix.referentiel = null; signatureJournaux = ""; calcule(); });
@@ -986,27 +1081,74 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   $("limiteTexte").textContent = String(LIMITE);
   calcule();
 
-  // ---------- Alerte avant de quitter ----------
+  // ---------- Modifications non sauvegardées : alerte avant de quitter, bouton « Sauvegarder » ----------
   // Rien n'est gardé dans le navigateur : un rafraîchissement ou une fermeture perd le grand livre
-  // et la revue. Si l'état de la page (champs, choix de la revue) diffère de celui du dernier
-  // enregistrement, export ou réouverture (évènement de dossiers.js), de la réinitialisation ou
-  // du chargement, le navigateur demande confirmation (texte imposé par le navigateur).
+  // et la revue. L'état de la page (champs, choix de la revue) est comparé à celui du dernier
+  // enregistrement, export ou réouverture (évènement de dossiers.js), de la réinitialisation ou du
+  // chargement : s'il diffère, l'étiquette « Non sauvegardé » s'affiche et le navigateur demande
+  // confirmation avant de quitter (texte imposé par le navigateur).
   function etatPage() {
     var champs = {};
     Array.prototype.forEach.call(document.querySelectorAll("#contenu input[id], #contenu select[id], #contenu textarea[id]"), function (c) {
-      if (c.type !== "file") champs[c.id] = c.type === "checkbox" || c.type === "radio" ? c.checked : c.value;
+      if (c.type !== "file" && c.id !== "texteMail") champs[c.id] = c.type === "checkbox" || c.type === "radio" ? c.checked : c.value;
     });
     return JSON.stringify([champs, choix]);
   }
-  var etatSur = null;
-  function memoriseEtat() { setTimeout(function () { etatSur = etatPage(); }, 0); }
+  var etatSur = null, attenteEtat = null;
+  function nonSauvegarde() { return etatSur !== null && etatPage() !== etatSur; }
+  function majEtiquette() { $("nonSauve").hidden = !nonSauvegarde(); }
+  function plusTard() { clearTimeout(attenteEtat); attenteEtat = setTimeout(majEtiquette, 250); }
+  function memoriseEtat() { setTimeout(function () { etatSur = etatPage(); majEtiquette(); }, 0); }
   memoriseEtat();
   document.addEventListener("mini-outils-enregistre", memoriseEtat);
   document.addEventListener("mini-outils-reinitialise", memoriseEtat);
+  // Saisies, choix et clics de la revue (valider, rejeter, supprimer…) : l'étiquette est revue.
+  ["input", "change", "click"].forEach(function (t) { $("contenu").addEventListener(t, plusTard, true); });
   window.addEventListener("beforeunload", function (e) {
-    if (etatSur === null || etatPage() === etatSur) return;
+    if (!nonSauvegarde()) return;
     e.preventDefault();
     e.returnValue = "";
+  });
+
+  // Raccourcis flottants en bas à droite : un conteneur où d'autres boutons pourront s'ajouter
+  // (raccourci(texte, titre, icône, action)). « Sauvegarder » reprend « Enregistrer » du menu
+  // (dossiers.js), ou « Exporter » sans compte connecté ; Ctrl+S (Cmd+S) fait de même.
+  var raccourcis = document.createElement("div"), etiquette = document.createElement("span");
+  raccourcis.className = "raccourcis";
+  etiquette.id = "nonSauve";
+  etiquette.className = "non-sauve";
+  etiquette.textContent = "Non sauvegardé";
+  etiquette.hidden = true;
+  raccourcis.appendChild(etiquette);
+  document.body.appendChild(raccourcis);
+  function raccourci(id, texte, titre, trace, action) {
+    var b = document.createElement("button");
+    b.type = "button"; b.id = id; b.className = "bouton-flottant"; b.title = titre;
+    b.innerHTML = (trace ? '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + trace + '"/></svg>' : "");
+    b.appendChild(document.createTextNode(texte));
+    b.addEventListener("click", action);
+    raccourcis.appendChild(b);
+    return b;
+  }
+  function sauvegarder() { if (window.MiniDossiers && window.MiniDossiers.sauvegarder) window.MiniDossiers.sauvegarder(); }
+  var boutonSauver = raccourci("sauvegarder", "Sauvegarder", "Sauvegarder (Ctrl+S)", "", sauvegarder);
+  function majTitreSauver() {
+    var compte = window.MiniDossiers.connecte();
+    boutonSauver.title = compte ? "Sauvegarder (Ctrl+S) : enregistrer dans le dossier" : "Sauvegarder (Ctrl+S) : sans compte connecté, exporter dans un fichier .mo";
+  }
+  // dossiers.js est chargé par commun.js après la page : icône et infobulle posées à son arrivée.
+  (function quandDossiers(essais) {
+    var D = window.MiniDossiers;
+    if (!D) { if (essais < 100) setTimeout(function () { quandDossiers(essais + 1); }, 100); return; }
+    boutonSauver.insertAdjacentHTML("afterbegin", '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + D.TRACE_ENREGISTRER + '"/></svg>');
+    majTitreSauver();
+    D.surCompte(majTitreSauver);
+  })(0);
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "s" || e.key === "S")) {
+      e.preventDefault();
+      sauvegarder();
+    }
   });
 })();
 </script>

@@ -152,6 +152,8 @@ window.MiniDossiers = (function () {
   }
   function pose(c, v) { if (estCase(c)) c.checked = !!v; else c.value = String(v); }
   function differe(c, v) { return estCase(c) ? c.checked !== !!v : c.value !== String(v); }
+  // Icône « Enregistrer » (Floppy Disk, Phosphor), aussi utilisée par les raccourcis des outils.
+  var TRACE_ENREGISTRER = "M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM208,208H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z";
   var enRestauration = false;
   // Évènement « mini-outils-enregistre » sur document : le contenu de l'outil vient d'être
   // enregistré, exporté ou rouvert (detail.type : "enregistre", "exporte" ou "ouvert"). Une page
@@ -418,6 +420,15 @@ window.MiniDossiers = (function () {
     }).catch(function (e) { messageOutil("Import impossible : " + (e && e.message || "erreur") + ".", true); });
   }
 
+  // « Sauvegarder » pour un raccourci de l'outil (bouton flottant, Ctrl+S) : « Enregistrer » si un
+  // compte est connecté, sinon « Exporter » dans un fichier « .mo ». Renvoie l'action choisie.
+  function sauvegarder() {
+    if (!outil) return "";
+    if (connecte()) { enregistrer(); return "enregistrer"; }
+    exporteOutil();
+    return "exporter";
+  }
+
   // Pose les boutons sur la page d'un outil, à côté de « Réinitialiser », puis ouvre la fiche
   // demandée par l'adresse (« ?fiche=… », depuis la page Mes dossiers).
   function installe(o) {
@@ -433,7 +444,7 @@ window.MiniDossiers = (function () {
     // Icônes des boutons : Folder Open, Floppy Disk, Upload Simple et Download Simple (Phosphor, graisse Fill).
     var icone = function (trace) { return '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + trace + '"/></svg>'; };
     var ICONE_OUVRIR = icone("M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208h0a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Z");
-    var ICONE_ENREGISTRER = icone("M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM208,208H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z");
+    var ICONE_ENREGISTRER = icone(TRACE_ENREGISTRER);
     // « Enregistrer sous » : Copy (Phosphor).
     var ICONE_ENREGISTRER_SOUS = icone("M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z");
     var ICONE_IMPORTER = icone("M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM88,80h32v64a8,8,0,0,0,16,0V80h32a8,8,0,0,0,5.66-13.66l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,88,80Z");
@@ -477,20 +488,6 @@ window.MiniDossiers = (function () {
     cadre.appendChild(choix);
     cadre.appendChild(info);
     repere.parentNode.insertBefore(cadre, repere);
-    // Menu figé en haut de l'écran pendant le défilement, sur les outils qui le demandent
-    // (attribut data-menu-fige sur #contenu) : une fois collé en haut, il ne garde que ses boutons.
-    var contenu = $("contenu");
-    if (contenu && contenu.hasAttribute("data-menu-fige")) {
-      var repereHaut = document.createElement("div");
-      repereHaut.className = "repere-menu-fige";
-      cadre.parentNode.insertBefore(repereHaut, cadre);
-      cadre.classList.add("menu-fige");
-      // Collé dès que le repère juste au-dessus passe sous le haut de l'écran (ou sous le bandeau de consentement).
-      var fige = function () { cadre.classList.toggle("fige", repereHaut.getBoundingClientRect().top < cadre.getBoundingClientRect().top - 2); };
-      window.addEventListener("scroll", fige, { passive: true });
-      window.addEventListener("resize", fige);
-      fige();
-    }
     majRappel();
     surCompte(majRappel);
     // « Réinitialiser » revient aux données de départ : plus de fiche ouverte.
@@ -518,5 +515,5 @@ window.MiniDossiers = (function () {
   return { toutes: toutes, liste: liste, lit: lit, enregistre: enregistre, supprime: supprime, supprimeDossier: supprimeDossier, renommeDossier: renommeDossier,
            exporte: exporte, importe: importe, telecharge: telecharge, nomExport: nomExport, jourFr: jourFr, titreFiche: titreFiche,
            releve: releve, restaure: restaure, fenetre: fenetre,
-           connecte: connecte, adresseConnexion: adresseConnexion, surCompte: surCompte };
+           connecte: connecte, adresseConnexion: adresseConnexion, surCompte: surCompte, sauvegarder: sauvegarder, TRACE_ENREGISTRER: TRACE_ENREGISTRER };
 })();

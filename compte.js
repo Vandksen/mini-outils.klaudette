@@ -26,7 +26,9 @@ window.MiniCompte = (function () {
   function configure() { return !!(URL_PROJET && CLE_PUBLIQUE); }
   function lit() { try { return JSON.parse(localStorage.getItem(CLE_SESSION)) || null; } catch (e) { return null; } }
   function ecrit(s) { try { localStorage.setItem(CLE_SESSION, JSON.stringify(s)); } catch (e) {} }
-  function efface() { try { localStorage.removeItem(CLE_SESSION); } catch (e) {} }
+  function efface() { try { localStorage.removeItem(CLE_SESSION); } catch (e) {} previent(); }
+  // Le menu (commun.js) se met à jour : l'événement « storage » ne part que vers les autres onglets.
+  function previent() { try { window.dispatchEvent(new Event("mini-outils-compte")); } catch (e) {} }
   function maintenant() { return Math.floor(Date.now() / 1000); }
 
   // Appel de Supabase. jeton : jeton d'accès de l'utilisateur, s'il y en a un. Rend le JSON de
@@ -94,6 +96,7 @@ window.MiniCompte = (function () {
         t.bloque = !!(r[0] && r[0][0] && r[0][0].bloque);
         t.outils = (r[1] || []).map(function (l) { return l.outil; });
         ecrit(t);
+        previent();   // entrée « Administration » du menu, selon le rôle relu
         return t;
       });
     });
@@ -194,6 +197,12 @@ window.MiniCompte = (function () {
   function bloqueCompte(compte, bloquer) {
     return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/bloque_compte", { cible: compte, bloquer: !!bloquer }, j); });
   }
+  // Nomme un autre compte administrateur, ou lui retire le rôle. La base refuse si l'appelant n'est
+  // pas administrateur, s'il se retire le rôle à lui-même, s'il s'agit du dernier administrateur ou
+  // si le compte à nommer est bloqué (scripts/supabase.sql, definit_admin).
+  function definitAdmin(compte, admin) {
+    return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/definit_admin", { cible: compte, admin: !!admin }, j); });
+  }
   // Supprime un compte et ses accès. La même adresse peut se réinscrire, sans aucun accès.
   function supprimeCompte(compte) {
     return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/supprime_compte", { cible: compte }, j); });
@@ -250,6 +259,6 @@ window.MiniCompte = (function () {
 
   return { configure: configure, session: session, aAcces: aAcces, demandeLien: demandeLien, retourLien: retourLien, retourPrevu: retourPrevu,
            profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces,
-           invite: invite, bloqueCompte: bloqueCompte, supprimeCompte: supprimeCompte, journal: journal, noteInvitation: noteInvitation, noteActivite: noteActivite,
+           invite: invite, bloqueCompte: bloqueCompte, definitAdmin: definitAdmin, supprimeCompte: supprimeCompte, journal: journal, noteInvitation: noteInvitation, noteActivite: noteActivite,
            verrouPro: verrouPro };
 })();

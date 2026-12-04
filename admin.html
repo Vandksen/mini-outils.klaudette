@@ -80,7 +80,8 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
   <div class="conteneur prose">
     <p class="eyebrow">Administration</p>
     <h1>Accès <em>aux outils PRO.</em></h1>
-    <p class="lead"><strong>But de la page :</strong> inviter une personne, ouvrir ou fermer l'accès de chaque compte à chaque outil PRO, bloquer un compte ou le supprimer, et retrouver ces actions dans le journal en bas de page. Un compte apparaît ici dès sa première connexion ; une coche lui ouvre l'outil aussitôt, à sa prochaine ouverture de la page. Un compte bloqué garde ses réglages mais n'ouvre plus aucun outil PRO.</p>
+    <p class="lead"><strong>But de la page :</strong> inviter une personne, ouvrir ou fermer l'accès de chaque compte à chaque outil PRO, nommer d'autres administrateurs, bloquer un compte ou le supprimer, et retrouver ces actions dans le journal en bas de page. Un compte apparaît ici dès sa première connexion ; une coche lui ouvre l'outil aussitôt, à sa prochaine ouverture de la page. Un compte bloqué garde ses réglages mais n'ouvre plus aucun outil PRO.</p>
+    <p>La coche « Admin » fait d'un compte un administrateur : il a tous les outils PRO et cette page, avec les mêmes droits que vous. Personne ne peut se retirer le rôle à soi-même (un autre administrateur doit le faire), la base garde toujours au moins un administrateur, et un compte bloqué doit être débloqué avant d'être nommé. Un administrateur ne peut être ni bloqué ni supprimé : retirez-lui d'abord le rôle.</p>
 
     <div id="zoneAdmin" hidden>
       <form class="invitation" id="formInvitation">
@@ -156,7 +157,8 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
   // Tenu par la base (scripts/supabase.sql) ; relu après chaque action de la page.
   var ACTIONS = {
     compte_cree: "Compte créé", compte_supprime: "Compte supprimé", compte_bloque: "Compte bloqué", compte_debloque: "Compte débloqué",
-    acces_ouvert: "Accès ouvert", acces_ferme: "Accès fermé", invitation: "Invitation envoyée", connexion: "Connexion"
+    acces_ouvert: "Accès ouvert", acces_ferme: "Accès fermé", invitation: "Invitation envoyée", connexion: "Connexion",
+    admin_nomme: "Administrateur nommé", admin_retire: "Administrateur retiré"
   };
   var LIMITE_JOURNAL = 200;
   function heureFr(iso) {
@@ -179,7 +181,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
         tr.appendChild(td);
       };
       cellule(heureFr(l.faitLe), "date");
-      cellule(ACTIONS[l.action] || l.action, "action" + (l.action === "compte_supprime" || l.action === "compte_bloque" ? " alerte" : ""));
+      cellule(ACTIONS[l.action] || l.action, "action" + (l.action === "compte_supprime" || l.action === "compte_bloque" || l.action === "admin_nomme" ? " alerte" : ""));
       cellule(l.cible);
       cellule(l.outil ? nomOutil(l.outil) : "");
       // Sans auteur : la personne s'est inscrite elle-même, ou l'action vient de la base.
@@ -210,7 +212,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
     var tr = $("entetes");
     tr.textContent = "";
     [["Adresse mail", ""], ["Inscrit le", ""], ["Dernière activité", ""]].concat(M.outilsPro.map(function (o) { return [o.nom, "centre"]; }))
-      .concat([["Bloqué", "centre"], ["", "centre"]]).forEach(function (c) {
+      .concat([["Admin", "centre"], ["Bloqué", "centre"], ["", "centre"]]).forEach(function (c) {
       var th = document.createElement("th");
       th.textContent = c[0];
       if (c[1]) th.className = c[1];
@@ -261,12 +263,48 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
         cell.appendChild(b);
         tr.appendChild(cell);
       });
+      // Administrateur : la coche ne change qu'une fois l'action confirmée puis acceptée par la
+      // base (definit_admin). Grisée sur son propre compte (on ne se retire pas le rôle) et sur un
+      // compte bloqué (le débloquer d'abord).
+      var ca = document.createElement("td"), ba = document.createElement("input"), moi = (C.session() || {}).id;
+      ca.className = "centre";
+      ba.type = "checkbox"; ba.className = "coche";
+      ba.checked = !!c.admin;
+      ba.disabled = c.id === moi || (!c.admin && !!c.bloque);
+      ba.title = c.id === moi ? "Votre compte : un autre administrateur peut vous retirer le rôle, pas vous-même"
+               : !c.admin && c.bloque ? "Compte bloqué : débloquez-le avant de le nommer administrateur"
+               : c.admin ? "Retirer le rôle d'administrateur" : "Nommer administrateur";
+      ba.setAttribute("aria-label", "Administrateur : " + c.email);
+      ba.addEventListener("change", function () {
+        var nommer = ba.checked;
+        ba.checked = !nommer;   // rien ne change avant la confirmation
+        var titre = nommer ? "Nommer ce compte administrateur ?" : "Retirer le rôle d'administrateur ?";
+        var texte = nommer
+          ? c.email + " : ce compte pourra gérer tous les accès, nommer d'autres administrateurs ou leur retirer le rôle, bloquer ou supprimer des comptes et lire le journal. Il aura accès à tous les outils PRO. Ne nommez qu'une personne de confiance."
+          : c.email + " : ce compte ne pourra plus gérer les accès ni ouvrir cette page. Il garde les outils PRO cochés pour lui dans ce tableau, et ceux-là seulement.";
+        M.confirmer(titre, texte, nommer ? "Nommer administrateur" : "Retirer le rôle", function () {
+          ba.disabled = true;
+          C.definitAdmin(c.id, nommer).then(function () {
+            c.admin = nommer;
+            affiche();
+            message((nommer ? "Administrateur nommé" : "Rôle d'administrateur retiré") + " : " + c.email + ".");
+            chargeJournal();
+          }, function (err) {
+            ba.disabled = false;
+            message(err.statut === 404 ? "La fonction n'est pas encore installée : relancez scripts/supabase.sql dans l'éditeur SQL de Supabase."
+                                       : "La modification n'a pas été enregistrée (" + err.message + ").", true);
+          });
+        });
+      });
+      ca.appendChild(ba);
+      tr.appendChild(ca);
       // Blocage : le compte garde ses accès réglés, mais plus aucun outil PRO ne s'ouvre.
       var cb = document.createElement("td"), bb = document.createElement("input");
       cb.className = "centre";
       bb.type = "checkbox"; bb.className = "coche blocage";
       bb.checked = !!c.bloque;
       bb.disabled = c.admin;   // un administrateur ne se bloque pas
+      if (c.admin) bb.title = "Un administrateur ne peut pas être bloqué : retirez-lui d'abord le rôle";
       bb.setAttribute("aria-label", "Bloquer le compte " + c.email);
       bb.addEventListener("change", function () {
         var bloquer = bb.checked;
@@ -317,10 +355,10 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
     $("zoneAdmin").hidden = true;
     $("zoneJournal").hidden = true;
     if (!C.configure()) { message("Les comptes ne sont pas encore ouverts."); return; }
-    if (!s) { message("Connectez-vous avec le compte administrateur pour gérer les accès."); return; }
+    if (!s) { message("Connectez-vous avec un compte administrateur pour gérer les accès."); return; }
     message("Chargement…");
     C.profil().then(function (p) {
-      if (!p.admin) { message("Cette page est réservée à l'administrateur."); return; }
+      if (!p.admin) { message("Cette page est réservée aux administrateurs."); return; }
       return C.comptes().then(function (l) {
         liste = l;
         entetes();

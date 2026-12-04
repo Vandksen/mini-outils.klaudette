@@ -44,8 +44,8 @@
 <main>
   <div class="conteneur prose page-compte">
     <p class="eyebrow">Compte</p>
-    <h1>Connexion <em>sans mot de passe.</em></h1>
-    <p class="lead"><strong>But de la page :</strong> se connecter à son compte pour utiliser les outils PRO. Saisissez votre adresse mail : vous recevez un lien, un clic dessus et vous êtes connecté sur ce poste. Les autres outils restent libres, sans compte.</p>
+    <h1 id="titrePage">Connexion <em>sans mot de passe.</em></h1>
+    <p class="lead" id="introPage"><strong>But de la page :</strong> se connecter à son compte pour utiliser les outils PRO. Saisissez votre adresse mail : vous recevez un lien, un clic dessus et vous êtes connecté sur ce poste. Les autres outils restent libres, sans compte.</p>
 
     <section class="panel carte-compte" id="cadre">
       <span class="logo-compte" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor"><path id="traceLogo"/></svg></span>
@@ -65,7 +65,7 @@
         <div class="carte-compte">
           <p class="titre-verrou" id="titreCompte"></p>
           <ul class="liste-pro" id="listePro"></ul>
-          <a class="btn" id="lienAdmin" href="admin.html" hidden>Gérer les accès</a>
+          <a class="btn" id="lienAdmin" href="admin.html" hidden>Administration</a>
           <button class="btn ghost" id="deconnexion" type="button">Se déconnecter</button>
         </div>
       </div>
@@ -91,6 +91,15 @@
   var M = window.MiniOutils, C = window.MiniCompte, $ = M.$;
   $("traceLogo").setAttribute("d", M.TRACE_COMPTE);
   var retour = new URLSearchParams(location.search).get("retour") || "";
+  // Titre et introduction : « Connexion » pour un visiteur, « Mon compte » une fois connecté
+  // (l'entrée du menu porte le même nom).
+  var titreConnexion = $("titrePage").innerHTML, introConnexion = $("introPage").innerHTML, titreOnglet = document.title;
+  function entete(connecte) {
+    $("titrePage").innerHTML = connecte ? "Mon <em>compte.</em>" : titreConnexion;
+    $("introPage").innerHTML = connecte ? "<strong>But de la page :</strong> retrouver le compte connecté sur ce poste, les outils PRO qui vous sont ouverts, et vous déconnecter. Les autres outils restent libres, sans compte."
+                                        : introConnexion;
+    document.title = connecte ? "Mon compte — Mini-outils" : titreOnglet;
+  }
 
   function message(texte, erreur) {
     $("message").textContent = texte || "";
@@ -103,6 +112,7 @@
     var s = C.session();
     $("formConnexion").hidden = !!s || !C.configure();
     $("blocCompte").hidden = !s;
+    entete(!!s);
     if (!C.configure()) { message("Les comptes ne sont pas encore ouverts : revenez bientôt."); return; }
     if (!s) return;
     $("titreCompte").textContent = s.email;

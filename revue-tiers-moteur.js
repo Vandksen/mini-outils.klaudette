@@ -143,8 +143,9 @@
       // définitive (« B ») pouvant revenir d'un groupe à l'autre.
       var definitif = texteCellule(cell(c, "lettrage")), provisoire = texteCellule(cell(c, "provisoire"));
       var type = texteCellule(cell(c, "type")).toUpperCase();
-      // Débit et crédit sur la même ligne : seul le solde compte.
+      // Débit et crédit sur la même ligne : seul le solde compte ; nul, la ligne n'apporte rien.
       var net = debit - credit;
+      if (!net) { ecartees.push({ numero: i + 1, texte: apercu(c), motif: "ligne sans montant (débit égal au crédit)" }); continue; }
       compte.lignes.push({ date: date, dateFacture: dateCellule(cell(c, "dateFacture")), journal: texteCellule(cell(c, "journal")).toUpperCase(),
                            piece: texteCellule(cell(c, "piece")), facture: texteCellule(cell(c, "facture")), libelle: texteCellule(cell(c, "libelle")),
                            debit: net > 0 ? net : 0, credit: net < 0 ? -net : 0, lettrage: definitif ? (p.provisoire !== undefined && provisoire ? provisoire : definitif) : "",
@@ -487,11 +488,24 @@
   //     motifOk, okPartiel (texte des factures récentes quand une question vise les autres),
   //     rapprochements: [{ cle, reglement, lignes, autreCompte }], parties: [{ code, texte }],
   //     question (texte proposé), blocs: { litige, douteuse }, od, partiel, apres }.
+  var ESSAIS_REGLEMENT = 2000000, ESSAIS_ANALYSE = 40000000;
   function analyser(lecture, reglages) {
     var x = {
       clients: reglages.sens === "clients", date: reglages.dateAnalyse, delai: reglages.delai || 3,
       seuil: reglages.seuilLitige || 6, journaux: reglages.journaux || {}, maxPieces: reglages.maxPieces || 6,
       tolerance: reglages.tolerance || 0, rejets: reglages.rejets || {}
+    };
+    // Recherche des combinaisons du lettrage automatique : au plus ESSAIS_REGLEMENT essais par
+    // règlement et ESSAIS_ANALYSE pour toute l'analyse, pour que la page reste fluide sur 150
+    // comptes chargés de petites factures. Au-delà, pas de proposition : la fiche le signale
+    // (rechercheInterrompue) et le paiement reste à examiner comme les autres.
+    var budget = reglages.essaisAnalyse || ESSAIS_ANALYSE;
+    var cherche = function (f, libres, cible) {
+      if (budget <= 0) { f.rechercheInterrompue = true; return { trouvees: [], arret: "budget" }; }
+      var res = L.cherche(libres, [cible], x.tolerance, x.maxPieces, { maxSolutions: 2, maxEssais: Math.min(reglages.essaisReglement || ESSAIS_REGLEMENT, budget) });
+      budget -= res.essais || 0;
+      if (res.arret === "essais") f.rechercheInterrompue = true;
+      return res;
     };
     var limiteRetard = rang(moisAvant(x.date, x.delai)), limiteLitige = rang(moisAvant(x.date, x.seuil)), fin = rang(x.date);
     var propose = {};
@@ -528,7 +542,7 @@
       // seule possibilité), la facture est réglée après la clôture.
       apres.filter(function (l) { return !l.lettre && nature(l, l.type) === "reglement"; }).forEach(function (r) {
         var libres = f.ouvertes.filter(function (l) { return !l.regleApres && (l.nature === "facture" || l.nature === "avoir"); });
-        var res = L.cherche(libres, [-r.v], x.tolerance, x.maxPieces, { maxSolutions: 2, maxEssais: 2000000 });
+        var res = cherche(f, libres, -r.v);
         if (res.trouvees.length === 1 && !res.arret) res.trouvees[0].lignes.forEach(function (l) { l.regleApres = r.date; });
       });
       f.apres = apres;
@@ -546,7 +560,7 @@
         .forEach(function (p) {
           var cle = cleRapprochement(f.numero, p);
           var libres = f.ouvertes.filter(function (l) { return !l.regleApres && l.nature !== "reglement" && pris.indexOf(l) === -1; });
-          var res = L.cherche(libres, [-p.v], x.tolerance, x.maxPieces, { maxSolutions: 2, maxEssais: 2000000 });
+          var res = cherche(f, libres, -p.v);
           if (res.trouvees.length !== 1 || res.arret) return;
           var r = { cle: cle, reglement: p, lignes: res.trouvees[0].lignes.slice().sort(function (a, b) { return a.ordre - b.ordre; }), rejete: !!x.rejets[cle] };
           if (r.rejete) { f.rejetes = (f.rejetes || []).concat([r]); return; }

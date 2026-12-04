@@ -71,6 +71,7 @@ verifie("tableau : date en n° de série", R.dateFr(lu.comptes[0].lignes[1].date
 verifie("tableau : montants en nombre et en texte", lu.comptes[0].lignes.map(function (l) { return l.debit - l.credit; }), [-120000, 120000, -30000, 30000]);
 verifie("tableau : lettrage définitif seul (clé provisoire)", lu.comptes[0].lignes.map(function (l) { return l.lettrage; }), ["01A", "01A", "", ""]);
 verifie("tableau : lignes écartées", lu.ecartees.map(function (e) { return e.motif; }), ["total, report ou solde", "ligne sans montant"]);
+verifie("tableau : débit égal au crédit écarté", R.lireTableau([["Compte", "Date", "Débit", "Crédit"], ["FX", "01/12/2026", "10,00", "10,00"]]).ecartees.map(function (e) { return e.motif; }), ["ligne sans montant (débit égal au crédit)"]);
 verifie("tableau : titres introuvables", R.lireTableau([["Date", "Montant"]]).titresManquants, true);
 verifie("journaux d'après la colonne Type", R.journaux(lu).map(function (j) { return j.code + ":" + j.type + (j.devine ? "" : "?"); }), ["001:achats?", "010:banque?", "012:od?"]);
 var REF = R.lireJournaux([
@@ -309,5 +310,20 @@ verifie("édition : rien d'utile écarté", ed.ecartees.concat(br.ecartees).filt
 // Copie qui commence au milieu d'un compte : la première écriture, sans solde de départ, est signalée.
 var milieu = R.lire("12/03/2026 BD2 AC BOIS 30,00 -50,00\n20/03/2026 X BQ CB 40,00 -10,00");
 verifie("édition sans début de compte", [milieu.comptes[0].lignes.length, milieu.ecartees[0].motif], [1, "solde précédent inconnu : copier le compte depuis son début"]);
+// --- Charge : 150 comptes de 60 petites factures (centimes pairs) et 6 virements introuvables
+// (centimes impairs) chacun. Sans plafond global, la recherche des combinaisons prenait près de
+// 5 s ; le plafond la borne, et les fiches concernées le signalent.
+(function () {
+  var lignes = [["Compte", "Date", "Code journal", "N° pièce", "Libellé", "Débit", "Crédit"]], g = 7;
+  var alea = function () { g = (g * 16807) % 2147483647; return g / 2147483647; };
+  for (var c = 0; c < 150; c++) {
+    for (var i = 0; i < 60; i++) lignes.push(["F" + c, "10/" + (1 + i % 9) + "/2026", "AC", "F" + i, "Facture", "", (50 + Math.floor(alea() * 100)) + "," + (2 * (5 + Math.floor(alea() * 44)))]);
+    for (var j = 0; j < 6; j++) lignes.push(["F" + c, "20/11/2026", "BQ", "V" + j, "Virement", (250 + j * 60) + ",01", ""]);
+  }
+  var t = Date.now(), a = R.analyser(R.lireTableau(lignes), reglages), duree = Date.now() - t;
+  verifie("charge : 150 comptes analysés en moins de 3 s (" + duree + " ms)", duree < 3000, true);
+  verifie("charge : recherche interrompue signalée", a.fiches.some(function (f) { return f.rechercheInterrompue; }), true);
+})();
+
 console.log(echecs ? echecs + " contrôle(s) en échec" : "Tous les contrôles sont bons.");
 process.exit(echecs ? 1 : 0);

@@ -92,7 +92,7 @@
       }
     };
     for (var taille = 1; taille <= Math.min(maxK, n) && !arret; taille++) descend(0, taille, 0);
-    return { trouvees: trouvees, arret: arret };
+    return { trouvees: trouvees, arret: arret, essais: essais };
   }
 
   var api = { SIX_COLONNES: SIX_COLONNES, SEPT_COLONNES: SEPT_COLONNES, CONSULTATION_ACD: CONSULTATION_ACD,

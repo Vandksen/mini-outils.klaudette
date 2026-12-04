@@ -420,13 +420,14 @@ window.MiniDossiers = (function () {
     }).catch(function (e) { messageOutil("Import impossible : " + (e && e.message || "erreur") + ".", true); });
   }
 
-  // « Sauvegarder » pour un raccourci de l'outil (bouton flottant, Ctrl+S) : « Enregistrer » si un
-  // compte est connecté, sinon « Exporter » dans un fichier « .mo ». Renvoie l'action choisie.
+  // « Sauvegarder » pour un raccourci de l'outil (bouton flottant, Ctrl+S) : « Enregistrer » dans
+  // Mes dossiers (le dossier ouvert, ou le nom demandé comme « Enregistrer sous »). Sans compte
+  // connecté, rien n'est fait : renvoie "connexion" pour que l'outil invite à se connecter.
   function sauvegarder() {
     if (!outil) return "";
-    if (connecte()) { enregistrer(); return "enregistrer"; }
-    exporteOutil();
-    return "exporter";
+    if (!connecte()) return "connexion";
+    enregistrer();
+    return "enregistrer";
   }
 
   // Pose les boutons sur la page d'un outil, à côté de « Réinitialiser », puis ouvre la fiche

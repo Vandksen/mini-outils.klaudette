@@ -42,7 +42,8 @@
 }
 .journaux .menu-liste input:focus, .zone-question .tete .menu-liste input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 table.journaux { width: 100%; table-layout: fixed; }
-.journaux td:nth-child(2) { width: 132px; }
+.journaux td:nth-child(2) { width: 196px; }
+.journaux .choix-liste { left: auto; right: 0; width: max-content; min-width: 100%; max-width: 320px; overflow-x: hidden; }
 .journaux td.statut { width: 74px; text-align: right; padding-right: 0; }
 .zone-question .tete .menu-liste { min-width: 320px; }
 /* 02, 03 et 04 côte à côte, sous la configuration et le résultat. */
@@ -53,6 +54,12 @@ table.journaux { width: 100%; table-layout: fixed; }
 .raccourcis { position: fixed; right: 28px; bottom: 28px; z-index: 45; display: flex; align-items: center; gap: 10px; }
 .raccourcis .non-sauve { font-family: var(--mono); font-size: 12px; color: #7A4300; background: var(--paper); border: 1px solid var(--line); padding: 6px 10px; border-radius: 999px; }
 .raccourcis .non-sauve[hidden] { display: none; }
+.raccourcis .non-sauve.fait { color: #1E6B3A; }
+.raccourcis .bulle-sauvegarde { position: absolute; right: 0; bottom: calc(100% + 10px); width: min(360px, calc(100vw - 56px)); padding: 12px 34px 12px 14px;
+  font-size: 13px; line-height: 1.45; color: var(--ink); background: var(--paper); border: 1px solid #B8AF98; border-radius: 10px; box-shadow: 0 8px 22px rgba(8, 20, 90, .18); }
+.raccourcis .bulle-sauvegarde[hidden] { display: none; }
+.raccourcis .bulle-sauvegarde a { color: var(--blue); font-weight: 600; }
+.raccourcis .fermer-bulle { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 18px; line-height: 1; color: var(--muted); cursor: pointer; }
 .raccourcis .bouton-flottant { display: inline-flex; align-items: center; gap: 8px; background: var(--blue); color: var(--on-blue); border: 0; padding: 12px 20px; border-radius: 999px;
   font: 500 14px var(--sans); box-shadow: 0 8px 22px rgba(8, 20, 90, .3); cursor: pointer; }
 .raccourcis .bouton-flottant:hover { filter: brightness(1.08); }
@@ -66,6 +73,42 @@ main { padding-bottom: 110px; }
 .marque-blanche .aide { flex-basis: 100%; font-size: 12.5px; font-weight: 400; color: var(--muted); }
 .barre-mail { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0 8px; }
 .barre-mail .eyebrow { margin: 0; }
+/* Barre de recherche et de filtre de la revue, figée en haut pendant le défilement des fiches ;
+   la bande au-dessus, couleur du fond, masque les fiches qui défilent dessous. */
+.barre-filtre { position: sticky; top: calc(var(--bandeau, 0px) + 12px); z-index: 20; margin: 0 0 14px; padding: 10px 12px; background: var(--paper);
+  border: 1px solid #B8AF98; border-radius: 10px; box-shadow: 0 -12px 0 var(--paper), 0 6px 16px rgba(27, 36, 80, .08); }
+.ligne-filtre { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.recherche-revue { flex: 1 1 280px; height: 36px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink); background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
+.recherche-revue:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.filtres { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.filtres button { font: 500 12.5px var(--sans); padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--cream); color: var(--ink); cursor: pointer; }
+.filtres button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.aide-filtre { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); }
+.fiche-tiers, .comptes-ok li { scroll-margin-top: calc(var(--bandeau, 0px) + var(--haut-filtre, 140px) + 24px); }
+/* Le navigateur ne dessine que les fiches proches de l'écran. */
+.fiche-tiers { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+.fiche-tiers[hidden], .comptes-ok li[hidden] { display: none; }
+.fiche-tiers header .masquer, .comptes-ok .masquer { padding: 3px 10px; font-size: 12px; }
+.comptes-ok .masquer { margin-left: 10px; }
+.btn.remplacer { font-size: 12.5px; padding: 6px 12px; }
+.puce.interrompue { background: #FDE7C8; color: #7A4300; }
+details.masques { margin-top: 16px; font-size: 13.5px; }
+details.masques summary { cursor: pointer; color: var(--blue); }
+details.masques ul { list-style: none; margin: 8px 0 0; padding: 0; }
+details.masques li { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+details.masques .numero { font-family: var(--mono); color: var(--blue); }
+details.masques .btn { padding: 3px 10px; font-size: 12px; }
+/* Index alphabétique à droite, façon carnet d'adresses : visible quand la revue est à l'écran. */
+.index-alpha { position: fixed; z-index: 40; right: 6px; top: calc(var(--bandeau, 0px) + 90px); bottom: 104px; width: 24px; display: flex; align-items: center; pointer-events: none; }
+.index-alpha[hidden] { display: none; }
+.index-alpha ol { list-style: none; margin: 0; padding: 6px 0; width: 24px; background: #D9D9D9; border-radius: 999px; display: flex; flex-direction: column; align-items: center; pointer-events: auto; touch-action: none; user-select: none; }
+.index-alpha button { display: block; width: 24px; height: 17px; padding: 0; border: 0; background: none; font: 700 11px/17px var(--mono); color: var(--blue); cursor: pointer; border-radius: 6px; }
+.index-alpha button.point { font-size: 9px; }
+.index-alpha button.actif { background: var(--blue); color: var(--on-blue); }
+.index-alpha button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.index-bulle { position: fixed; z-index: 41; right: 44px; width: 56px; height: 56px; border-radius: 50%; background: var(--blue); color: var(--on-blue);
+  font: 700 28px/56px var(--sans); text-align: center; pointer-events: none; box-shadow: 0 6px 18px rgba(8, 20, 90, .25); }
+.index-bulle[hidden] { display: none; }
 /* Revue : une fiche par compte. */
 .revue-barre { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .revue-barre label { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; }
@@ -249,7 +292,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
       <section class="panel">
         <p class="eyebrow">03 — Journaux</p>
-        <p class="aide-bloc">Le type de chaque journal dit ce que portent ses lignes : factures et avoirs (achats, ventes), paiements (banque), ou opérations diverses, signalées sur chaque compte. La page propose un type pour chaque journal, d'après son code et le grand livre : validez chaque proposition, ou corrigez-la (une correction vaut validation).</p>
+        <p class="aide-bloc">Le type de chaque journal dit ce que portent ses lignes : factures et avoirs (achats, ventes), paiements (banque), ou opérations diverses, signalées sur chaque compte. La page propose un type pour chaque journal, d'après son code et le grand livre : validez chaque proposition, ou corrigez-la puis validez le nouveau type (changer un type déjà validé le remet « à valider »).</p>
         <div class="barre-journaux" id="barreJournaux" hidden>
           <span class="etat" id="etatJournaux"></span>
           <button class="btn" type="button" id="toutValider">Tout valider</button>
@@ -288,8 +331,30 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         <label><input id="afficherOk" type="checkbox" class="bascule" role="switch"> Afficher les comptes OK</label>
       </div>
       <p class="aide-bloc">Relisez chaque compte : validez ou rejetez les rapprochements proposés, corrigez la question, remplacez-la par une autre du référentiel (recherche par code ou par mot) ou supprimez-la. La question doit tenir en <span id="limiteTexte">500</span> caractères pour rester lisible dans son cadre du PDF.</p>
+      <div class="barre-filtre" id="barreFiltre">
+        <div class="ligne-filtre">
+          <input class="recherche-revue" type="search" placeholder="Compte, tiers, montant (1 250,40), pièce…" aria-label="Chercher un compte, un tiers, un montant ou une pièce" autocomplete="off" spellcheck="false">
+          <span class="etat" id="compteRevue" role="status"></span>
+        </div>
+        <div class="filtres" role="group" aria-label="Filtrer les comptes">
+          <button type="button" data-filtre="" aria-pressed="true">Toutes</button>
+          <button type="button" data-filtre="question" aria-pressed="false">Avec question</button>
+          <button type="button" data-filtre="rappro" aria-pressed="false">Rapprochement à valider</button>
+          <button type="button" data-filtre="avoirs" aria-pressed="false">Avoirs</button>
+          <button type="button" data-filtre="paiements" aria-pressed="false">Paiements seuls</button>
+          <button type="button" data-filtre="anciennes" aria-pressed="false">Factures anciennes</button>
+          <button type="button" data-filtre="litiges" aria-pressed="false">Litiges</button>
+          <button type="button" data-filtre="od" aria-pressed="false">OD</button>
+          <button type="button" data-filtre="modifiees" aria-pressed="false">Modifiées / supprimées</button>
+        </div>
+        <p class="aide-filtre">Le filtre ne change que l'affichage : le PDF reprend tous les comptes, sauf ceux masqués (« Ne pas traiter »).</p>
+      </div>
       <div id="revue"></div>
       <ul class="comptes-ok" id="comptesOk" hidden></ul>
+      <details class="masques" id="masques" hidden>
+        <summary id="resumeMasques"></summary>
+        <ul id="listeMasques"></ul>
+      </details>
     </section>
   </div>
 </main>
@@ -321,16 +386,22 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   //   journaux du dossier (R.lireJournaux), avec le nom du fichier lu.
   // Le grand livre déposé est gardé dans le champ caché « source » (JSON), enregistré avec les
   // autres champs du dossier : { type: "tableau", nom, lignes } ou { type: "edition", nom, texte }.
-  var choix = { journaux: {}, decisions: {}, modifs: {}, referentiel: null };
+  // valides : type validé par journal (la validation tombe si le type choisi change) ;
+  // masques : comptes à ne pas traiter, hors revue et hors PDF.
+  function choixVides() { return { journaux: {}, valides: {}, decisions: {}, modifs: {}, masques: {}, referentiel: null }; }
+  var choix = choixVides();
   var lecture = null, resultat = null, reglages = null, signatureJournaux = "", toutesPropositions = [];
   M.etatDossier({
     lit: function () { return choix; },
     ecrit: function (e) {
-      choix = { journaux: (e && e.journaux) || {}, decisions: (e && e.decisions) || {}, modifs: (e && e.modifs) || {}, referentiel: (e && e.referentiel) || null };
+      choix = { journaux: (e && e.journaux) || {}, decisions: (e && e.decisions) || {}, modifs: (e && e.modifs) || {}, referentiel: (e && e.referentiel) || null,
+                masques: (e && e.masques) || {},
+                // Dossier de la 1.65.3 (sans « valides ») : un type choisi y valait validation.
+                valides: (e && e.valides) || JSON.parse(JSON.stringify((e && e.journaux) || {})) };
       signatureJournaux = "";
     }
   });
-  document.addEventListener("mini-outils-reinitialise", function () { choix = { journaux: {}, decisions: {}, modifs: {}, referentiel: null }; signatureJournaux = ""; });
+  document.addEventListener("mini-outils-reinitialise", function () { choix = choixVides(); signatureJournaux = ""; });
 
   // ---------- Exemple fictif de départ ----------
   // Grand livre fournisseurs en tableau, comme un classeur Excel exporté ; un compte par
@@ -424,7 +495,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var numeros = lecture.comptes.map(function (c) { return c.numero; }).filter(Boolean);
     var autreSens = numeros.filter(function (n) { return clients ? /^40/.test(n) : /^41/.test(n); });
     if (numeros.length && autreSens.length === numeros.length) alertes.push("Les comptes lus ressemblent à des comptes " + (clients ? "fournisseurs (40…)" : "clients (41…)") + " : vérifiez le choix « Fournisseurs » ou « Clients ».");
-    var aValider = listeJournaux.filter(function (j) { return !choix.journaux[j.code]; });
+    var aValider = listeJournaux.filter(function (j) { return !journalValide(j); });
     if (aValider.length) alertes.push((aValider.length > 1 ? aValider.length + " journaux à valider" : "1 journal à valider") + " (03 — Journaux) : " +
                                       aValider.map(function (j) { return j.code || "sans code"; }).join(", ") + ". En attendant, le type proposé s'applique.");
     if (lecture.comptes.length === 1 && !lecture.comptes[0].numero && nbLignes) alertes.push("Aucune ligne de titre de compte reconnue : tout le grand livre est lu comme un seul compte.");
@@ -456,10 +527,14 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   }
 
   // Une ligne par code journal, avec un menu du type (menu à recherche du site).
+  // Type retenu pour un journal : celui choisi, sinon celui proposé ; validé si la validation porte
+  // sur ce type-là.
+  function typeJournal(j) { return choix.journaux[j.code] || j.type; }
+  function journalValide(j) { return choix.valides[j.code] === typeJournal(j); }
   function afficheJournaux(liste) {
-    var signature = liste.map(function (j) { return j.code + ":" + j.lignes + ":" + j.type + ":" + j.libelle + ":" + (choix.journaux[j.code] || ""); }).join("|");
+    var signature = liste.map(function (j) { return j.code + ":" + j.lignes + ":" + j.type + ":" + j.libelle + ":" + typeJournal(j) + ":" + journalValide(j); }).join("|");
     $("aucunJournal").hidden = liste.length > 0;
-    var restent = liste.filter(function (j) { return !choix.journaux[j.code]; }).length;
+    var restent = liste.filter(function (j) { return !journalValide(j); }).length;
     $("barreJournaux").hidden = !liste.length;
     $("toutValider").hidden = !restent;
     $("etatJournaux").textContent = !liste.length ? "" : restent ? restent + (restent > 1 ? " propositions à valider" : " proposition à valider") : "Tous les types sont validés";
@@ -483,13 +558,13 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         o.textContent = R.TYPES_JOURNAL[t];
         sel.appendChild(o);
       });
-      sel.value = choix.journaux[j.code] || j.type;
+      sel.value = typeJournal(j);
       tdSel.appendChild(sel);
       tr.appendChild(tdSel);
       // Proposition à valider, ou validée (choix gardé avec le dossier). Changer le type vaut validation.
       var etat = document.createElement("td");
       etat.className = "statut";
-      if (choix.journaux[j.code]) {
+      if (journalValide(j)) {
         var v = document.createElement("span");
         v.className = "valide";
         v.textContent = "✓ Validé";
@@ -498,12 +573,16 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         var bv = document.createElement("button");
         bv.type = "button"; bv.className = "btn ghost"; bv.textContent = "Valider";
         bv.setAttribute("aria-label", "Valider le type proposé pour le journal " + (j.code || "sans code"));
-        bv.addEventListener("click", function () { choix.journaux[j.code] = sel.value; signatureJournaux = ""; calcule(); });
+        bv.addEventListener("click", function () { choix.valides[j.code] = typeJournal(j); signatureJournaux = ""; calcule(); });
         etat.appendChild(bv);
       }
       tr.appendChild(etat);
+      // Nouveau type : la validation tombe (le journal repasse « à valider »), l'analyse est
+      // refaite avec ce type. Même type qu'avant : rien ne change.
       sel.addEventListener("change", function () {
+        if (sel.value === typeJournal(j)) return;
         choix.journaux[j.code] = sel.value;
+        if (sel.value === j.type) delete choix.journaux[j.code];
         signatureJournaux = "";
         calcule();
       });
@@ -559,12 +638,170 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       function () { $("etatMail").textContent = "Copie impossible dans ce navigateur"; });
   });
 
+  // ---------- Recherche, filtre et index de la revue ----------
+  function simple(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  // Lettre d'un compte pour l'index : première lettre du code après son préfixe (F ou C des codes
+  // auxiliaires, 40… ou 41… des comptes de tiers) ; sans lettre dans le code, celle du nom ;
+  // un chiffre donne « # ».
+  function lettreCompte(f) {
+    var code = simple(f.numero).toUpperCase().replace(/[^A-Z0-9]/g, ""), reste = code;
+    if (/^4[01]\d*/.test(code)) reste = code.replace(/^4[01]\d*/, "");
+    else if (/^[FC][A-Z0-9]/.test(code)) reste = code.slice(1);
+    if (!/[A-Z]/.test(reste)) reste = simple(f.nom).toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var c = reste.charAt(0);
+    return !c ? "#" : /\d/.test(c) ? "#" : c;
+  }
+  // Repères d'une fiche (ou d'une ligne de compte OK) pour la recherche, le filtre et l'index.
+  function reperes(elt, f) {
+    var nums = function (c) { var a = M.affiche(Math.abs(c)); return a + " " + a.replace(/\s/g, ""); };
+    var mots = [f.numero, f.nom, nums(f.solde)];
+    f.ouvertes.forEach(function (l) { mots.push(l.piece, l.facture, l.libelle, nums(l.v)); });
+    elt.dataset.recherche = simple(mots.join(" ")).replace(/(\d)\s+(?=\d)/g, "$1");
+    var sits = f.situations.map(function (x) { return x.numero % 10; });
+    var tags = [];
+    if (!f.ok && !supprimee(f) && questionDe(f).trim()) tags.push("question");
+    if (f.rapprochements.some(function (r) { return choix.decisions[r.cle] !== "valide"; })) tags.push("rappro");
+    if (sits.indexOf(2) !== -1) tags.push("avoirs");
+    if (sits.indexOf(5) !== -1) tags.push("paiements");
+    if (sits.indexOf(6) !== -1) tags.push("anciennes");
+    if (sits.indexOf(7) !== -1 || f.blocs.litige || f.blocs.douteuse) tags.push("litiges");
+    if (f.od) tags.push("od");
+    if (modif(f).question !== undefined || supprimee(f)) tags.push("modifiees");
+    elt.dataset.tags = " " + tags.join(" ") + " ";
+    elt.dataset.lettre = lettreCompte(f);
+  }
+  var filtreActif = "";
+  function appliqueFiltre() {
+    var q = simple($("barreFiltre").querySelector(".recherche-revue").value).replace(/(\d)\s+(?=\d)/g, "$1").replace(/(\d)\.(\d)/g, "$1,$2").trim();
+    var mots = q ? q.split(/\s+/) : [];
+    var garde = function (elt) {
+      return (!filtreActif || elt.dataset.tags.indexOf(" " + filtreActif + " ") !== -1) &&
+             mots.every(function (m) { return elt.dataset.recherche.indexOf(m) !== -1; });
+    };
+    var vus = 0, total = 0;
+    Object.keys(fichesEcran).forEach(function (n) { var a = fichesEcran[n], ok = garde(a); a.hidden = !ok; total++; if (ok) vus++; });
+    var montrerOk = $("afficherOk").checked, lis = $("comptesOk").children;
+    Array.prototype.forEach.call(lis, function (li) { var ok = montrerOk && garde(li); li.hidden = !ok; if (montrerOk) { total++; if (ok) vus++; } });
+    $("comptesOk").hidden = !montrerOk || !lis.length;
+    $("compteRevue").textContent = total ? vus + (vus > 1 ? " comptes affichés" : " compte affiché") + " sur " + total : "";
+    majIndex();
+  }
+  $("barreFiltre").querySelector(".recherche-revue").addEventListener("input", appliqueFiltre);
+  Array.prototype.forEach.call($("barreFiltre").querySelectorAll("[data-filtre]"), function (b) {
+    b.addEventListener("click", function () {
+      filtreActif = b.getAttribute("data-filtre");
+      Array.prototype.forEach.call($("barreFiltre").querySelectorAll("[data-filtre]"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      appliqueFiltre();
+    });
+  });
+  function majHautFiltre() { document.documentElement.style.setProperty("--haut-filtre", $("barreFiltre").offsetHeight + "px"); }
+  window.addEventListener("resize", majHautFiltre);
+
+  // Index alphabétique : les lettres des comptes affichés, dans l'ordre alphabétique ; un clic
+  // (ou un glisser le long de la barre) mène à la première fiche de la lettre, dans l'ordre du
+  // grand livre. Quand la hauteur manque, des points remplacent des groupes de lettres.
+  var index = document.createElement("nav"), listeIndex = document.createElement("ol"), bulleIndex = document.createElement("div");
+  index.className = "index-alpha"; index.hidden = true; index.setAttribute("aria-label", "Index alphabétique des comptes");
+  bulleIndex.className = "index-bulle"; bulleIndex.hidden = true; bulleIndex.setAttribute("aria-hidden", "true");
+  index.appendChild(listeIndex);
+  document.body.appendChild(index);
+  document.body.appendChild(bulleIndex);
+  var revueVisible = false, premiers = {};
+  function elementsAffiches() {
+    return Array.prototype.filter.call(document.querySelectorAll("#revue .fiche-tiers, #comptesOk li"), function (e) { return !e.hidden && !e.closest("[hidden]"); });
+  }
+  function majIndex() {
+    premiers = {};
+    elementsAffiches().forEach(function (e) { if (!premiers[e.dataset.lettre]) premiers[e.dataset.lettre] = e; });
+    var lettres = Object.keys(premiers).sort(function (a, b) { return a === "#" ? 1 : b === "#" ? -1 : a < b ? -1 : 1; });
+    listeIndex.textContent = "";
+    var place = Math.max(3, Math.floor((index.clientHeight || window.innerHeight - 220) / 17) - 1);
+    var montrees = lettres;
+    if (lettres.length > place) {
+      // Une lettre sur deux (ou plus) reste visible ; un point mène au groupe masqué qui la suit.
+      var pas = Math.ceil(lettres.length / Math.ceil(place / 2)), garde = [];
+      lettres.forEach(function (l, i) { if (i % pas === 0 || i === lettres.length - 1) garde.push(l); });
+      montrees = [];
+      garde.forEach(function (l, i) {
+        montrees.push(l);
+        var suivante = garde[i + 1], cachees = suivante ? lettres.slice(lettres.indexOf(l) + 1, lettres.indexOf(suivante)) : [];
+        if (cachees.length) montrees.push({ point: cachees });
+      });
+    }
+    montrees.forEach(function (m) {
+      var li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button";
+      if (typeof m === "string") {
+        b.textContent = m;
+        b.dataset.lettre = m;
+        b.setAttribute("aria-label", m === "#" ? "Aller aux comptes commençant par un chiffre" : "Aller aux comptes commençant par " + m);
+      } else {
+        b.textContent = "•";
+        b.className = "point";
+        b.dataset.lettre = m.point[0];
+        b.dataset.groupe = m.point.join("");
+        b.setAttribute("aria-label", "Aller aux comptes commençant par " + m.point[0] + (m.point.length > 1 ? " (lettres " + m.point[0] + " à " + m.point[m.point.length - 1] + ")" : ""));
+      }
+      li.appendChild(b);
+      listeIndex.appendChild(li);
+    });
+    index.hidden = !revueVisible || !lettres.length;
+    lettreEnCours();
+  }
+  function allerA(lettre) {
+    var e = premiers[lettre];
+    if (e) e.scrollIntoView({ block: "start" });
+  }
+  listeIndex.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) allerA(b.dataset.lettre); });
+  listeIndex.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    var bs = Array.prototype.slice.call(listeIndex.querySelectorAll("button")), i = bs.indexOf(document.activeElement);
+    if (i === -1) return;
+    e.preventDefault();
+    var n = bs[Math.max(0, Math.min(bs.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))];
+    n.focus();
+    allerA(n.dataset.lettre);
+  });
+  // Glisser le doigt ou la souris le long de la barre : la fiche suit, une bulle montre la lettre.
+  var glisse = false;
+  function sousLePointeur(e) {
+    var bs = listeIndex.querySelectorAll("button"), meilleur = null, ecart = Infinity;
+    Array.prototype.forEach.call(bs, function (b) { var r = b.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - e.clientY); if (d < ecart) { ecart = d; meilleur = b; } });
+    return meilleur;
+  }
+  function suit(e) {
+    var b = sousLePointeur(e);
+    if (!b) return;
+    bulleIndex.textContent = b.dataset.lettre;
+    bulleIndex.style.top = (e.clientY - 28) + "px";
+    bulleIndex.hidden = false;
+    allerA(b.dataset.lettre);
+  }
+  listeIndex.addEventListener("pointerdown", function (e) { glisse = true; listeIndex.setPointerCapture(e.pointerId); suit(e); e.preventDefault(); });
+  listeIndex.addEventListener("pointermove", function (e) { if (glisse) suit(e); });
+  ["pointerup", "pointercancel"].forEach(function (t) { listeIndex.addEventListener(t, function () { glisse = false; bulleIndex.hidden = true; }); });
+  // Lettre de la fiche en haut de l'écran, mise en évidence pendant le défilement.
+  function lettreEnCours() {
+    if (index.hidden) return;
+    var haut = $("barreFiltre").getBoundingClientRect().bottom + 8, lettre = "";
+    elementsAffiches().some(function (e) { var r = e.getBoundingClientRect(); if (r.bottom > haut) { lettre = e.dataset.lettre; return true; } return false; });
+    Array.prototype.forEach.call(listeIndex.querySelectorAll("button"), function (b) {
+      var dedans = b.dataset.groupe ? b.dataset.groupe.indexOf(lettre) !== -1 : b.dataset.lettre === lettre;
+      b.classList.toggle("actif", !!lettre && dedans);
+    });
+  }
+  var attenteDefil = false;
+  window.addEventListener("scroll", function () { if (attenteDefil) return; attenteDefil = true; requestAnimationFrame(function () { attenteDefil = false; lettreEnCours(); }); }, { passive: true });
+  window.addEventListener("resize", function () { majIndex(); });
+  new IntersectionObserver(function (e) { revueVisible = e[0].isIntersecting; majHautFiltre(); majIndex(); }).observe($("revue").closest(".panel"));
+
   // ---------- Questions relues ----------
   function modif(f) { return choix.modifs[f.numero] || {}; }
   function questionDe(f) { var m = modif(f); return m.question !== undefined ? m.question : f.question; }
   function supprimee(f) { return !!modif(f).supprimee; }
-  function avecQuestion() { return resultat ? resultat.fiches.filter(function (f) { return !f.ok && !supprimee(f) && questionDe(f).trim(); }) : []; }
-  function compteOk() { return resultat ? resultat.fiches.filter(function (f) { return f.ok || supprimee(f) || !questionDe(f).trim(); }) : []; }
+  function avecQuestion() { return resultat ? resultat.fiches.filter(function (f) { return !masque(f) && !f.ok && !supprimee(f) && questionDe(f).trim(); }) : []; }
+  function masque(f) { return !!choix.masques[f.numero]; }
+  function compteOk() { return resultat ? resultat.fiches.filter(function (f) { return !masque(f) && (f.ok || supprimee(f) || !questionDe(f).trim()); }) : []; }
   // Montant en question : les lignes visées par les questions, sans compter deux fois le
   // règlement d'un rapprochement proposé et les factures qu'il solde.
   function montantQuestion() {
@@ -601,22 +838,82 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
            r.lignes.map(function (l) { return (l.piece || l.facture || "") + " du " + M.dateFr(l.date) + " (" + M.affiche(Math.abs(l.v)) + " €)"; }).join(", ") + ".";
   }
 
+  // Fiches à l'écran, par numéro de compte : une décision ne redessine que la fiche concernée.
+  var fichesEcran = {};
   function afficheRevue() {
     var zone = $("revue"), okUl = $("comptesOk");
     zone.textContent = "";
     okUl.textContent = "";
-    if (!resultat) { okUl.hidden = true; return; }
+    fichesEcran = {};
+    if (!resultat) { okUl.hidden = true; afficheMasques(); appliqueFiltre(); return; }
     // Les comptes avec une question proposée restent à l'écran, même si elle est vidée ou supprimée.
-    var aRevoir = resultat.fiches.filter(function (f) { return !f.ok; });
-    aRevoir.forEach(function (f) { zone.appendChild(ficheEcran(f)); });
+    var aRevoir = resultat.fiches.filter(function (f) { return !f.ok && !masque(f); });
+    aRevoir.forEach(function (f) { var a = ficheEcran(f); fichesEcran[f.numero] = a; zone.appendChild(a); });
     if (!aRevoir.length) zone.appendChild(el("p", "aide-bloc", resultat.fiches.length ? "Aucun compte n'appelle de question." : "Tous les comptes sont soldés à la date d'analyse."));
-    resultat.fiches.filter(function (f) { return f.ok; }).forEach(function (f) {
+    resultat.fiches.filter(function (f) { return f.ok && !masque(f); }).forEach(function (f) {
       var li = el("li");
       li.appendChild(el("span", "numero", f.numero || "—"));
       li.appendChild(document.createTextNode((f.nom ? f.nom + " : " : "") + motifOk(f) + (f.od ? " — dont une écriture d'opérations diverses" : "")));
+      li.appendChild(boutonMasquer(f));
+      reperes(li, f);
       okUl.appendChild(li);
     });
-    okUl.hidden = !$("afficherOk").checked || !okUl.children.length;
+    afficheMasques();
+    appliqueFiltre();
+  }
+  // Une fiche refaite après une décision (valider, supprimer la question…), sans toucher aux autres.
+  function rafraichitFiche(f) {
+    var ancien = fichesEcran[f.numero];
+    if (!ancien) { afficheRevue(); afficheRecap(); return; }
+    var neuf = ficheEcran(f);
+    ancien.replaceWith(neuf);
+    fichesEcran[f.numero] = neuf;
+    afficheRecap();
+    appliqueFiltre();
+  }
+  // Rapprochement rejeté ou rétabli : seul ce compte est analysé à nouveau (avec les types de
+  // journaux de tout le grand livre). Avec la recherche dans les autres comptes, tout est refait.
+  function reanalyseCompte(f) {
+    if (reglages.autresComptes) { calcule(); return; }
+    var compte = lecture.comptes.filter(function (c) { return c.numero === f.numero; })[0];
+    if (!compte) { calcule(); return; }
+    var types = {};
+    R.journaux(lecture, reglages.referentiel).forEach(function (j) { types[j.code] = choix.journaux[j.code] || j.type; });
+    var o = {};
+    for (var k in reglages) o[k] = reglages[k];
+    o.journaux = types;
+    o.rejets = {};
+    Object.keys(choix.decisions).forEach(function (cle) { if (choix.decisions[cle] === "rejete") o.rejets[cle] = true; });
+    var neuve = R.analyser({ comptes: [compte], ecartees: [] }, o).fiches[0];
+    var i = resultat.fiches.indexOf(f);
+    if (!neuve || neuve.ok !== f.ok || i === -1) { calcule(); return; }
+    resultat.fiches[i] = neuve;
+    rafraichitFiche(neuve);
+  }
+  // Comptes à ne pas traiter : retirés de la revue et du PDF, listés à part pour être réaffichés.
+  function boutonMasquer(f) {
+    var b = el("button", "btn ghost masquer", "Ne pas traiter");
+    b.type = "button";
+    b.title = "Masquer ce compte : il sort de la revue et du PDF";
+    b.setAttribute("aria-label", "Ne pas traiter le compte " + (f.numero || "sans numéro") + " : le masquer");
+    b.addEventListener("click", function () { choix.masques[f.numero] = true; afficheRevue(); afficheRecap(); });
+    return b;
+  }
+  function afficheMasques() {
+    var liste = resultat ? resultat.fiches.filter(masque) : [], ul = $("listeMasques");
+    $("masques").hidden = !liste.length;
+    $("resumeMasques").textContent = liste.length + (liste.length > 1 ? " comptes masqués, ni dans la revue ni dans le PDF" : " compte masqué, ni dans la revue ni dans le PDF");
+    ul.textContent = "";
+    liste.forEach(function (f) {
+      var li = el("li");
+      li.appendChild(el("span", "numero", f.numero || "—"));
+      li.appendChild(document.createTextNode(f.nom || ""));
+      var b = el("button", "btn ghost", "Réafficher");
+      b.type = "button";
+      b.addEventListener("click", function () { delete choix.masques[f.numero]; afficheRevue(); afficheRecap(); });
+      li.appendChild(b);
+      ul.appendChild(li);
+    });
   }
 
   function ficheEcran(f) {
@@ -625,11 +922,13 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     h.appendChild(el("span", "numero", f.numero || "—"));
     h.appendChild(el("span", "nom", f.nom));
     h.appendChild(el("span", "solde", "Solde au " + M.dateFr(reglages.dateAnalyse) + " : " + soldeTexte(f)));
+    h.appendChild(boutonMasquer(f));
     a.appendChild(h);
     var puces = el("div", "puces");
     f.situations.forEach(function (s) { puces.appendChild(el("span", "puce", s.numero + " — " + s.nom)); });
     if (f.od) puces.appendChild(el("span", "puce od", "Écriture d'opérations diverses"));
     if (f.partiel) puces.appendChild(el("span", "puce partiel", "Lettrage partiel"));
+    if (f.rechercheInterrompue) puces.appendChild(el("span", "puce interrompue", "Lettrage automatique interrompu : trop de combinaisons"));
     a.appendChild(puces);
 
     var cadre = el("div", "cadre-table"), table = el("table"), corps = el("tbody");
@@ -655,10 +954,10 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       valider.setAttribute("aria-pressed", String(etat === "valide"));
       valider.addEventListener("click", function () {
         if (etat === "valide") delete choix.decisions[r.cle]; else choix.decisions[r.cle] = "valide";
-        calcule();
+        rafraichitFiche(f);
       });
       var rejeter = el("button", "btn ghost", "Rejeter");
-      rejeter.addEventListener("click", function () { choix.decisions[r.cle] = "rejete"; calcule(); });
+      rejeter.addEventListener("click", function () { choix.decisions[r.cle] = "rejete"; reanalyseCompte(f); });
       act.appendChild(valider);
       act.appendChild(rejeter);
       act.appendChild(el("span", "etat-rappro", etat === "valide" ? "Validé : le client le confirmera dans le PDF." : "À valider : sinon, il figure tout de même dans le PDF, à confirmer par le client."));
@@ -669,7 +968,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       var d = el("div", "rappro rejete");
       d.appendChild(el("div", "", "Rapprochement rejeté : " + texteRappro(f, r)));
       var act = el("div", "actions"), retablir = el("button", "btn ghost", "Rétablir");
-      retablir.addEventListener("click", function () { delete choix.decisions[r.cle]; calcule(); });
+      retablir.addEventListener("click", function () { delete choix.decisions[r.cle]; reanalyseCompte(f); });
       act.appendChild(retablir);
       d.appendChild(act);
       a.appendChild(d);
@@ -681,22 +980,39 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var zq = el("div", "zone-question" + (supprimee(f) ? " supprimee" : ""));
     var tete = el("div", "tete");
     tete.appendChild(el("span", "", "Question au client"));
-    var sel = el("select");
-    sel.setAttribute("aria-label", "Remplacer la question du compte " + f.numero + " par une question du référentiel");
-    var vide = el("option", "", "Remplacer par une question du référentiel…");
-    vide.value = "";
-    sel.appendChild(vide);
-    var ref = R.referentiel(), cycle = $("sens").value === "clients" ? "Ventes" : "Fournisseurs";
-    var groupes = {};
-    Object.keys(ref).forEach(function (code) {
-      var q = ref[code];
-      if (!groupes[q.cycle]) { groupes[q.cycle] = el("optgroup"); groupes[q.cycle].label = q.cycle; }
-      var o = el("option", "", code + " — " + q.situation);
-      o.value = code;
-      groupes[q.cycle].appendChild(o);
+    // Liste du référentiel créée au premier clic seulement : avec 150 comptes, autant de menus de
+    // recherche préparés d'avance alourdiraient la page.
+    var amorce = el("button", "btn ghost remplacer", "Remplacer par une question du référentiel…");
+    amorce.type = "button";
+    amorce.setAttribute("aria-label", "Remplacer la question du compte " + f.numero + " par une question du référentiel");
+    var sel = null;
+    amorce.addEventListener("click", function () {
+      sel = el("select");
+      sel.setAttribute("aria-label", "Remplacer la question du compte " + f.numero + " par une question du référentiel");
+      var vide = el("option", "", "Remplacer par une question du référentiel…");
+      vide.value = "";
+      sel.appendChild(vide);
+      var ref = R.referentiel(), cycle = $("sens").value === "clients" ? "Ventes" : "Fournisseurs";
+      var groupes = {};
+      Object.keys(ref).forEach(function (code) {
+        var q = ref[code];
+        if (!groupes[q.cycle]) { groupes[q.cycle] = el("optgroup"); groupes[q.cycle].label = q.cycle; }
+        var o = el("option", "", code + " — " + q.situation);
+        o.value = code;
+        groupes[q.cycle].appendChild(o);
+      });
+      [cycle].concat(Object.keys(groupes).filter(function (c) { return c !== cycle; })).forEach(function (c) { if (groupes[c]) sel.appendChild(groupes[c]); });
+      sel.addEventListener("change", function () {
+        if (!sel.value) return;
+        ta.value = R.question(sel.value, variables(f));
+        sel.value = "";
+        garde(ta.value);
+      });
+      amorce.replaceWith(sel);
+      // Le menu de recherche de commun.js remplace la liste à son arrivée : il reçoit le focus.
+      setTimeout(function () { var champ = tete.querySelector(".menu-liste input"); if (champ) champ.focus(); else sel.focus(); }, 0);
     });
-    [cycle].concat(Object.keys(groupes).filter(function (c) { return c !== cycle; })).forEach(function (c) { if (groupes[c]) sel.appendChild(groupes[c]); });
-    tete.appendChild(sel);
+    tete.appendChild(amorce);
     zq.appendChild(tete);
     var ta = el("textarea");
     ta.setAttribute("aria-label", "Question au client pour le compte " + f.numero);
@@ -726,22 +1042,18 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       if (m.question === undefined && !m.supprimee) delete choix.modifs[f.numero]; else choix.modifs[f.numero] = m;
       retablir.hidden = m.question === undefined;
       majCompteur();
+      reperes(a, f);
       afficheRecap();
     };
     ta.addEventListener("input", function () { garde(ta.value); });
-    sel.addEventListener("change", function () {
-      if (!sel.value) return;
-      ta.value = R.question(sel.value, variables(f));
-      sel.value = "";
-      garde(ta.value);
-    });
     retablir.addEventListener("click", function () { ta.value = f.question; garde(ta.value); });
     suppr.addEventListener("click", function () {
       var m = choix.modifs[f.numero] || {};
       m.supprimee = !m.supprimee;
       if (m.question === undefined && !m.supprimee) delete choix.modifs[f.numero]; else choix.modifs[f.numero] = m;
-      calcule();
+      rafraichitFiche(f);
     });
+    reperes(a, f);
     return a;
   }
 
@@ -1050,7 +1362,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     }, function (e) { delete etat.dataset.occupe; etat.textContent = "Lecture impossible : " + (e && e.message || "erreur") + "."; });
   }
   $("toutValider").addEventListener("click", function () {
-    toutesPropositions.forEach(function (j) { if (!choix.journaux[j.code]) choix.journaux[j.code] = j.type; });
+    toutesPropositions.forEach(function (j) { choix.valides[j.code] = typeJournal(j); });
     signatureJournaux = "";
     calcule();
   });
@@ -1077,7 +1389,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       $(id).dispatchEvent(new Event("input", { bubbles: true }));
     });
   });
-  $("afficherOk").addEventListener("change", function () { $("comptesOk").hidden = !$("afficherOk").checked || !$("comptesOk").children.length; });
+  $("afficherOk").addEventListener("change", appliqueFiltre);
   $("limiteTexte").textContent = String(LIMITE);
   calcule();
 
@@ -1096,7 +1408,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   }
   var etatSur = null, attenteEtat = null;
   function nonSauvegarde() { return etatSur !== null && etatPage() !== etatSur; }
-  function majEtiquette() { $("nonSauve").hidden = !nonSauvegarde(); }
+  function majEtiquette() { var n = nonSauvegarde(); $("nonSauve").hidden = !n; if (n && $("sauve")) $("sauve").hidden = true; }
   function plusTard() { clearTimeout(attenteEtat); attenteEtat = setTimeout(majEtiquette, 250); }
   function memoriseEtat() { setTimeout(function () { etatSur = etatPage(); majEtiquette(); }, 0); }
   memoriseEtat();
@@ -1120,6 +1432,11 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   etiquette.textContent = "Non sauvegardé";
   etiquette.hidden = true;
   raccourcis.appendChild(etiquette);
+  var sauve = document.createElement("span");
+  sauve.id = "sauve";
+  sauve.className = "non-sauve fait";
+  sauve.hidden = true;
+  raccourcis.appendChild(sauve);
   document.body.appendChild(raccourcis);
   function raccourci(id, texte, titre, trace, action) {
     var b = document.createElement("button");
@@ -1130,11 +1447,43 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     raccourcis.appendChild(b);
     return b;
   }
-  function sauvegarder() { if (window.MiniDossiers && window.MiniDossiers.sauvegarder) window.MiniDossiers.sauvegarder(); }
+  // Sauvegarde dans Mes dossiers (« Enregistrer » de dossiers.js). Sans compte connecté : un
+  // message invite à se connecter ; rien n'est exporté en silence.
+  var bulle = document.createElement("div");
+  bulle.className = "bulle-sauvegarde";
+  bulle.setAttribute("role", "status");
+  bulle.hidden = true;
+  raccourcis.insertBefore(bulle, raccourcis.firstChild);
+  function sauvegarder() {
+    var D = window.MiniDossiers;
+    var fait = D && D.sauvegarder ? D.sauvegarder() : "";
+    if (fait !== "connexion") return;
+    bulle.textContent = "";
+    var lien = document.createElement("a");
+    lien.href = D.adresseConnexion();
+    lien.textContent = "Connectez-vous";
+    bulle.append(lien, " pour sauvegarder la revue dans vos dossiers. La page n'enregistre rien d'elle-même ; l'export en fichier .mo reste possible depuis le menu en haut de page.");
+    var fermer = document.createElement("button");
+    fermer.type = "button"; fermer.className = "fermer-bulle"; fermer.setAttribute("aria-label", "Fermer"); fermer.textContent = "×";
+    fermer.addEventListener("click", function () { bulle.hidden = true; });
+    bulle.appendChild(fermer);
+    bulle.hidden = false;
+  }
+  // Après un enregistrement : « Sauvegardé à HH:MM » à la place de « Non sauvegardé », un moment.
+  document.addEventListener("mini-outils-enregistre", function (e) {
+    if (!e.detail || e.detail.type !== "enregistre") return;
+    var d = new Date(), h = (d.getHours() < 10 ? "0" : "") + d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+    bulle.hidden = true;
+    $("sauve").textContent = "Sauvegardé à " + h;
+    $("sauve").hidden = false;
+    clearTimeout(sauvegardeAffichee);
+    sauvegardeAffichee = setTimeout(function () { $("sauve").hidden = true; }, 4000);
+  });
+  var sauvegardeAffichee = null;
   var boutonSauver = raccourci("sauvegarder", "Sauvegarder", "Sauvegarder (Ctrl+S)", "", sauvegarder);
   function majTitreSauver() {
-    var compte = window.MiniDossiers.connecte();
-    boutonSauver.title = compte ? "Sauvegarder (Ctrl+S) : enregistrer dans le dossier" : "Sauvegarder (Ctrl+S) : sans compte connecté, exporter dans un fichier .mo";
+    boutonSauver.title = window.MiniDossiers.connecte() ? "Sauvegarder dans vos dossiers (Ctrl+S)" : "Sauvegarder (Ctrl+S) : connectez-vous pour enregistrer dans vos dossiers";
+    if (window.MiniDossiers.connecte()) bulle.hidden = true;
   }
   // dossiers.js est chargé par commun.js après la page : icône et infobulle posées à son arrivée.
   (function quandDossiers(essais) {

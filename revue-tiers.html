@@ -74,6 +74,8 @@
 .comptes-ok li { padding: 7px 0; border-bottom: 1px solid var(--line); }
 .comptes-ok li .numero { font-family: var(--mono); color: var(--blue); margin-right: 6px; }
 details.ecartees { margin-top: 12px; font-size: 13px; }
+.depot-pdf { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
+textarea.saisie.survol { outline: 2px dashed var(--blue); outline-offset: 2px; }
 details.ecartees summary { cursor: pointer; color: var(--blue); }
 details.ecartees ol { margin: 8px 0 0; padding-left: 20px; max-height: 240px; overflow: auto; }
 details.ecartees li { margin: 2px 0; }
@@ -144,7 +146,12 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
         <section class="panel">
           <p class="eyebrow">02 — Grand livre</p>
-          <p class="aide-bloc">Copiez le grand livre des comptes fournisseurs ou clients depuis ACDCompta, Sage Génération Experts ou Excel (Ctrl+C), et collez-le ici (Ctrl+V), tous les comptes en une fois. Les lignes de titre de chaque compte (« 401DUPONT Dupont SARL ») séparent les comptes ; les en-têtes, totaux et numéros de page sont écartés. Un FEC limité aux comptes de tiers est aussi accepté.</p>
+          <p class="aide-bloc">Copiez le grand livre des comptes fournisseurs ou clients depuis ACDCompta, Sage Génération Experts ou Excel (Ctrl+C), et collez-le ici (Ctrl+V), tous les comptes en une fois. Les lignes de titre de chaque compte (« 401DUPONT Dupont SARL », « Compte FDUPONT DUPONT ») séparent les comptes ; les en-têtes, totaux et numéros de page sont écartés. Sont aussi acceptés l'édition PDF du grand livre d'ACD (« Edition des grands livres », déposée ou copiée depuis le PDF) et un FEC limité aux comptes de tiers.</p>
+          <div class="depot-pdf">
+            <button class="btn ghost" type="button" id="choisirPdf">Choisir le PDF du grand livre</button>
+            <input type="file" id="fichierPdf" accept=".pdf,application/pdf" hidden>
+            <span class="etat" id="etatLecture" role="status"></span>
+          </div>
           <textarea id="source" class="saisie" spellcheck="false" wrap="off" aria-label="Grand livre à coller"></textarea>
           <details class="ecartees" id="ecartees" hidden>
             <summary id="resumeEcartees"></summary>
@@ -231,6 +238,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 <script src="questions-donnees.js"></script>
 <script src="revue-tiers-moteur.js"></script>
 <script src="pdf.js"></script>
+<script src="lecteur.js"></script>
 <script>
 (function () {
   "use strict";
@@ -329,7 +337,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var alertes = reglages.erreurs.slice(), blocage = "";
     var nbLignes = lecture.comptes.reduce(function (t, c) { return t + c.lignes.length; }, 0);
     if (!$("source").value.trim()) blocage = "Collez le grand livre dans le cadre « Grand livre ».";
-    else if (!nbLignes) blocage = "Aucune écriture reconnue. Il faut des colonnes séparées par des tabulations (copie depuis ACDCompta, Sage Génération Experts ou Excel), avec une date jj/mm/aaaa et un montant au débit ou au crédit.";
+    else if (!nbLignes) blocage = "Aucune écriture reconnue. Il faut des colonnes séparées par des tabulations (copie depuis ACDCompta, Sage Génération Experts ou Excel), ou le texte de l'édition PDF du grand livre, avec une date jj/mm/aaaa et un montant au débit ou au crédit.";
     else if (!reglages.dateAnalyse) blocage = "Saisissez la date d'analyse.";
     // Comptes qui ne ressemblent pas au type de grand livre choisi.
     var numeros = lecture.comptes.map(function (c) { return c.numero; }).filter(Boolean);
@@ -817,6 +825,31 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // ---------- Branchements ----------
   var minuterie = null;
   $("source").addEventListener("input", function () { clearTimeout(minuterie); minuterie = setTimeout(calcule, 250); });
+  // Édition PDF du grand livre (ACD) : lue dans le navigateur par lecteur.js, son texte est
+  // posé dans le cadre, où il se relit avant l'analyse. Rien n'est envoyé.
+  function lirePdf(f) {
+    if (!f) return;
+    if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { $("etatLecture").textContent = "Déposez un fichier PDF, ou collez le texte du grand livre."; return; }
+    $("etatLecture").textContent = "Lecture de « " + f.name + " »…";
+    window.MiniLecteur.lireDocument(f, { etat: function (txt) { $("etatLecture").textContent = txt; }, pagesMax: 1000, pagesOcrMax: 0 }).then(function (doc) {
+      $("source").value = doc.texte;
+      $("etatLecture").textContent = "« " + f.name + " » lu" + (doc.total ? " (" + doc.total + " page" + (doc.total > 1 ? "s" : "") + ")" : "") +
+        (doc.scannees ? " : " + doc.scannees + " page" + (doc.scannees > 1 ? "s" : "") + " scannée" + (doc.scannees > 1 ? "s" : "") + " non lue" + (doc.scannees > 1 ? "s" : "") : "") + ".";
+      calcule();
+    }, function (e) { $("etatLecture").textContent = "Lecture impossible : " + (e && e.message || "erreur") + "."; });
+  }
+  $("choisirPdf").addEventListener("click", function () { $("fichierPdf").click(); });
+  $("fichierPdf").addEventListener("change", function () { var f = $("fichierPdf").files && $("fichierPdf").files[0]; $("fichierPdf").value = ""; lirePdf(f); });
+  ["dragenter", "dragover"].forEach(function (t) {
+    $("source").addEventListener(t, function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, "Files") !== -1) { e.preventDefault(); $("source").classList.add("survol"); } });
+  });
+  ["dragleave", "drop"].forEach(function (t) { $("source").addEventListener(t, function () { $("source").classList.remove("survol"); }); });
+  $("source").addEventListener("drop", function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    e.preventDefault();
+    lirePdf(f);
+  });
   ["sens", "dateAnalyse", "delai", "seuil", "maxPieces", "tolerance", "autresComptes"].forEach(function (id) {
     $(id).addEventListener("input", calcule);
     $(id).addEventListener("change", calcule);

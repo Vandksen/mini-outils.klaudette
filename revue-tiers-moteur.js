@@ -64,6 +64,9 @@
   // Ligne qui ouvre un compte : « 401DUPONT  Dupont SARL », « Compte : 411MARTIN Martin »,
   // « 401000 Fournisseurs divers »… (comptes de tiers, classe 40 ou 41).
   var ENTETE_COMPTE = /^(?:compte\s*(?:n[°o]\s*)?:?\s*)?(4[01][0-9A-Z]*)(?:\s*[-:]\s*|\s+|$)(.*)$/i;
+  // « Compte FDUPONT Dupont SA » : code auxiliaire libre (lettres et chiffres en majuscules),
+  // annoncé par le mot « Compte ».
+  var ENTETE_AUXILIAIRE = /^[Cc]om\s?pte\s*(?:n[°o]\s*)?:?\s*([A-Z0-9][A-Z0-9._\/-]*)(?:\s*[-:]\s*|\s+|$)(.*)$/;
   // Motifs des lignes écartées les plus courantes, pour la liste de contrôle.
   function motifEcart(texte) {
     var t = String(texte).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -106,8 +109,154 @@
     return { format: "fec", comptes: comptes, ecartees: ecartees };
   }
 
+  // ---------- Édition PDF d'un grand livre (ACD « Edition des grands livres ») ----------
+  // Texte copié d'un PDF, ou lu par lecteur.js : pas de tabulation, des colonnes devinées.
+  // Chaque écriture commence par une date ; les lignes suivantes sans date (suite du libellé,
+  // ou montants renvoyés à la ligne dans une copie brute) lui sont rattachées. Le montant et son
+  // sens se déduisent de l'écart entre deux soldes cumulés (dernier nombre de l'écriture) : le
+  // solde repart de zéro à chaque compte, mais pas sur la suite d'un compte à la page suivante.
+  var NOMBRE_FR = "-?\\d{1,3}(?: \\d{3})*,\\d{2}";
+  var FIN_SOLDE = new RegExp("(?:^|\\s)(" + NOMBRE_FR + ")\\s*$");
+  var DEBUT_ECRITURE = /^(\d{2}\/\d{2}\/\d{4})\s+(.*)$/;
+  // « Compte FDUPONT DUPONT SA », « Com pte 401000 Fournisseurs » (crénage du PDF), avec
+  // « (Suite) » en fin de ligne sur les pages suivantes. Le code est en majuscules et chiffres.
+  var ENTETE_EDITION = /^Com\s?pte\s*(?:n[°o]\s*)?:?\s*([A-Z0-9][A-Z0-9._\/-]*(?:\s+[A-Z0-9][A-Z0-9._\/-]*)*)\s*$/;
+  var PIED_PAGE = /\bPage\s*-?\s*\d+(\s*\/\s*\d+)?\s*$/i;
+  var JOURNAL_CANDIDAT = /^(?:[A-Z][A-Z0-9]{0,4}|[1-9]\d{0,2})$/;
+
+  // « FBOIS NORD  BOIS NORD » (mise en page : deux espaces au moins entre code et nom) ou
+  // « FBOIS NORD BOIS NORD » (copie brute) : le code peut avoir plusieurs mots. En copie
+  // brute, on rattache au code les mots suivants tant qu'ils se retrouvent dans le nom.
+  function codeEtNom(reste) {
+    var suite = /\(\s*suite\s*\)\s*$/i.test(reste);
+    reste = reste.replace(/\(\s*suite\s*\)\s*$/i, "").trim();
+    var colonnes = reste.split(/\s{2,}/);
+    if (colonnes.length > 1) return { code: colonnes[0], nom: colonnes.slice(1).join(" "), suite: suite };
+    var mots = reste.split(/\s+/), n = 1;
+    while (n < mots.length - 1 && n <= 2 && mots.slice(n + 1).indexOf(mots[n]) !== -1 && /^[A-Z0-9]+$/.test(mots[n])) n++;
+    return { code: mots.slice(0, n).join(" "), nom: mots.slice(n).join(" "), suite: suite };
+  }
+
+  function lireEdition(lignesTexte) {
+    var comptes = [], ecartees = [], courant = null, ouverte = null, brutes = [], ordre = 0;
+    var ecarte = function (i, texte, motif) { ecartees.push({ numero: i + 1, texte: texte.replace(/\s+/g, " ").trim(), motif: motif }); };
+    var ferme = function () { if (ouverte) { brutes.push(ouverte); ouverte = null; } };
+    lignesTexte.forEach(function (brut, i) {
+      var ligne = brut.replace(/[\u00a0\u202f]/g, " ").replace(/\s+$/, "");
+      var t = ligne.trim();
+      if (!t) return;
+      var d = DEBUT_ECRITURE.exec(t);
+      if (d && lireDate(d[1])) {
+        ferme();
+        ouverte = { compte: courant, lignes: [t], source: i + 1 };
+        return;
+      }
+      var m = /^Com\s?pte\s+(.+)$/.exec(t);
+      if (m) {
+        ferme();
+        var cn = codeEtNom(m[1]), entete = m[1].replace(/\s+/g, " ");
+        // Suite d'un compte sur une nouvelle page : même code (en copie brute, le code peut
+        // venir seul, sans « (Suite) »).
+        if (courant && (cn.suite || entete === courant.numero || entete.indexOf(courant.numero + " ") === 0)) return;
+        if (!ENTETE_EDITION.test("Compte " + cn.code)) { ecarte(i, t, "en-tête ou pied de page"); return; }
+        courant = { numero: cn.code, nom: cn.nom, lignes: [] };
+        comptes.push(courant);
+        return;
+      }
+      if (/^total\b/i.test(t)) { ferme(); ecarte(i, t, "total, report ou solde"); return; }
+      if (PIED_PAGE.test(t)) { ferme(); ecarte(i, t, "numéro de page"); return; }
+      if (/^\(\s*suite\s*\)$/i.test(t)) { ferme(); return; }
+      if (ouverte) { ouverte.lignes.push(t); return; }
+      // Hors écriture : en-têtes de page et de colonnes, nom du compte répété, fin d'un total.
+      ecarte(i, t, new RegExp("^" + NOMBRE_FR + "(\\s+" + NOMBRE_FR + ")*$").test(t) ? "total, report ou solde" : "en-tête ou pied de page");
+    });
+    ferme();
+
+    // Codes journaux : le premier mot de forme « AC », « BQ », « 245 » après la pièce est
+    // compté ; les codes qui reviennent le plus sont les journaux.
+    var frequence = {};
+    brutes.forEach(function (e) {
+      var mots = DEBUT_ECRITURE.exec(e.lignes[0])[2].split(/\s+/).slice(1, 5);
+      for (var p = 0; p < mots.length; p++) if (JOURNAL_CANDIDAT.test(mots[p])) { frequence[mots[p]] = (frequence[mots[p]] || 0) + 1; break; }
+    });
+
+    // Montant, sens et lettrage de chaque écriture, d'après le solde cumulé.
+    var parCompte = [], sansCompte = null;
+    brutes.forEach(function (e) {
+      var texteSource = e.lignes.join(" ");
+      if (!e.compte) {
+        // Écritures avant tout en-tête de compte : un compte sans numéro, le même pour toutes.
+        if (!sansCompte) { sansCompte = { numero: "", nom: "", lignes: [] }; comptes.unshift(sansCompte); }
+        e.compte = sansCompte;
+      }
+      // Premier solde d'un compte ouvert par son en-tête : le compte part de zéro. Sans
+      // en-tête (copie qui commence en cours de compte), la première écriture est inconnue.
+      var avant = "soldeLu" in e.compte ? e.compte.soldeLu : (e.compte.numero ? 0 : undefined);
+      // Ligne des montants : en mise en page, la ligne datée ; en copie brute, les montants
+      // arrivent après la suite du libellé, donc à la fin du tout. Les deux lectures sont
+      // essayées : la bonne est celle où le montant (écart de soldes) précède le solde.
+      var essais = [{ corps: e.lignes.join(" "), suite: "" }];
+      if (e.lignes.length > 1) essais[FIN_SOLDE.test(e.lignes[e.lignes.length - 1]) ? "push" : "unshift"]({ corps: e.lignes[0], suite: e.lignes.slice(1).join(" ") });
+      var lu = null;
+      essais.forEach(function (x) {
+        if (lu && lu.r) return;
+        var corps = x.corps.replace(/\s+/g, " "), s = FIN_SOLDE.exec(corps);
+        if (!s) return;
+        var solde = centimes(s[1]), ecart = avant === undefined ? NaN : solde - avant;
+        corps = corps.slice(0, s.index).replace(/^\S+\s+/, "");
+        // Montant écrit juste avant le solde, avec le lettrage après un débit ou avant un crédit.
+        var r = null;
+        if (ecart) {
+          var motif = affiche(Math.abs(ecart)).replace(/ /g, " ?");
+          r = ecart > 0 ? new RegExp("(?:^|\\s)" + motif + "(?:\\s+([A-Za-z]{1,3}))?\\s*$").exec(corps)
+                        : new RegExp("(?:(?:^|\\s)([A-Za-z]{1,3}))?(?:^|\\s)" + motif + "\\s*$").exec(corps);
+        }
+        if (!lu || r) lu = { solde: solde, ecart: ecart, r: r, corps: r ? corps.slice(0, r.index) : corps, suite: x.suite, lettrage: r ? r[1] || "" : "" };
+      });
+      if (!lu) { ecarte(e.source - 1, texteSource, "solde cumulé illisible"); return; }
+      e.compte.soldeLu = lu.solde;
+      if (avant === undefined) { ecarte(e.source - 1, texteSource, "solde précédent inconnu : copier le compte depuis son début"); return; }
+      var ecart = lu.ecart, lettrage = lu.lettrage, corps = lu.corps, suiteLibelle = lu.suite;
+      if (!ecart) { ecarte(e.source - 1, texteSource, "ligne sans montant"); return; }
+      // Pièce puis journal : le journal est le mot, parmi les cinq premiers, le plus fréquent
+      // (le premier quand la pièce est vide).
+      var mots = corps.trim().split(/\s+/), j = -1, meilleur = 0;
+      for (var p = 0; p < Math.min(5, mots.length); p++) {
+        if (JOURNAL_CANDIDAT.test(mots[p]) && (frequence[mots[p]] || 0) > meilleur) { meilleur = frequence[mots[p]]; j = p; }
+      }
+      // Code vu une seule fois : retenu s'il a la forme d'un journal connu (« RAN », « BQ2 »).
+      if (meilleur < 2 && !(j !== -1 && devineJournal(mots[j]).devine)) j = -1;
+      var ligne = { date: lireDate(DEBUT_ECRITURE.exec(e.lignes[0])[1]), dateFacture: null,
+                    journal: j === -1 ? "" : mots[j], piece: j === -1 ? mots[0] || "" : mots.slice(0, j).join(" "), facture: "",
+                    libelle: (j === -1 ? mots.slice(1) : mots.slice(j + 1)).join(" "), suite: suiteLibelle,
+                    debit: ecart > 0 ? ecart : 0, credit: ecart < 0 ? -ecart : 0, lettrage: lettrage, ordre: ordre++, source: e.source };
+      e.compte.lignes.push(ligne);
+      if (parCompte.indexOf(e.compte) === -1) parCompte.push(e.compte);
+    });
+
+    // Lettrage : un jeton n'est retenu que s'il marque au moins deux lignes du compte, au débit
+    // et au crédit (ou dont le total est nul). Les fausses lettres nées du crénage du PDF
+    // (« décorativ e ») ou la fin d'un libellé (« … SA ») sont ainsi écartées.
+    parCompte.forEach(function (compte) {
+      var groupes = {};
+      compte.lignes.forEach(function (l) { if (l.lettrage) (groupes[l.lettrage] = groupes[l.lettrage] || []).push(l); });
+      Object.keys(groupes).forEach(function (cle) {
+        var g = groupes[cle], debit = g.some(function (l) { return l.debit; }), credit = g.some(function (l) { return l.credit; });
+        var total = g.reduce(function (t, l) { return t + l.debit - l.credit; }, 0);
+        if (g.length < 2 || !(debit && credit) && total !== 0) g.forEach(function (l) {
+          l.libelle += " " + l.lettrage;
+          l.lettrage = "";
+        });
+      });
+      compte.lignes.forEach(function (l) { l.libelle = (l.libelle + " " + l.suite).trim(); delete l.suite; });
+    });
+    comptes.forEach(function (c) { delete c.soldeLu; });
+    return { format: "edition", comptes: comptes.filter(function (c) { return c.lignes.length || c.numero; }), ecartees: ecartees };
+  }
+
   // texte : le grand livre collé (colonnes séparées par des tabulations, comme la copie d'une
-  // consultation ACD, de Sage ou d'Excel) ou un FEC (tabulations, « | » ou « ; »).
+  // consultation ACD, de Sage ou d'Excel), le texte d'une édition PDF du grand livre (sans
+  // tabulation) ou un FEC (tabulations, « | » ou « ; »).
   // Renvoie { format, comptes: [{ numero, nom, lignes }], ecartees: [{ numero, texte, motif }] }.
   function lire(texte) {
     var lignesTexte = String(texte || "").replace(/\r\n?/g, "\n").split("\n");
@@ -117,6 +266,9 @@
       var debut = lignesTexte.indexOf(premiere), sep = premiere.indexOf(TAB) !== -1 ? TAB : (premiere.indexOf("|") !== -1 ? "|" : ";");
       return lireFec(lignesTexte.slice(debut), sep, premiere.split(sep));
     }
+    // Édition PDF : des écritures datées, et aucune tabulation pour séparer les colonnes.
+    var datees = lignesTexte.filter(function (l) { return DEBUT_ECRITURE.test(l.trim()); });
+    if (datees.length && !datees.some(function (l) { return l.indexOf(TAB) !== -1; })) return lireEdition(lignesTexte);
     var comptes = [], ecartees = [], courant = null, titres = null, ordre = 0;
     var nouveau = function (numero, nom) {
       courant = { numero: numero, nom: nom, lignes: [] };
@@ -135,7 +287,7 @@
       var date = lireDate(c[p.date] || "");
       if (!date) {
         // Ligne qui ouvre un compte : son numéro, puis son nom (dans la même cellule ou la suivante).
-        var m = ENTETE_COMPTE.exec(pleines[0] || "");
+        var m = ENTETE_COMPTE.exec(pleines[0] || "") || ENTETE_AUXILIAIRE.exec(pleines[0] || "");
         if (m && pleines.length <= 3) {
           var nom = (m[2] || pleines[1] || "").trim();
           if (m[2] && pleines[1] && !/^-?[\d\s.,]+$/.test(pleines[1])) nom = (m[2] + " " + pleines[1]).trim();
@@ -430,7 +582,7 @@
   }
 
   var api = { centimes: centimes, affiche: affiche, lireDate: lireDate, dateFr: dateFr, datePoints: datePoints, moisAvant: moisAvant, rang: rang,
-              lire: lire, journaux: journaux, devineJournal: devineJournal, TYPES_JOURNAL: TYPES_JOURNAL,
+              lire: lire, lireEdition: lireEdition, journaux: journaux, devineJournal: devineJournal, TYPES_JOURNAL: TYPES_JOURNAL,
               analyser: analyser, question: question, referentiel: referentiel, SITUATIONS: SITUATIONS, cleRapprochement: cleRapprochement };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.MoteurRevueTiers = api;

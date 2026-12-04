@@ -205,5 +205,88 @@ verifie("FEC : charge écartée", lf.ecartees.length, 1);
 var af = R.analyser(lf, reglages);
 verifie("FEC : ancienneté sur la date de facture", resume(af.fiches[0]).situations, [36]);
 
+// --- Édition PDF ACD (« Edition des grands livres »), données fictives ---
+// Même structure que le texte d'un PDF ACD : en mise en page (pdftotext -layout, ou lecteur.js)
+// puis en copie brute, où les montants passent après la suite du libellé et où l'en-tête de
+// page se mélange.
+var MISE_EN_PAGE = [
+  "  99999 - SARL EXEMPLE",
+  "                     Grands-livres des comptes fournisseurs",
+  "Edition provisoire          Du 01/01/2026 au 31/12/2026          Exprimé en euros",
+  "Date        Pièce             Jnl   Libellé com pte                     Débit       Let.        Crédit         Solde",
+  "",
+  "Com pte FALPHA                  ALPHA FOURNITURES",
+  "01/01/2026 FA100              RAN   15/12/2025 -AC- ALPHA FOURNITURES             A               1 200,00     -1 200,00",
+  "16/01/2026 000123 00045 00    AC    ALPHA - Lampe décorativ e                     A                 300,12     -1 500,12",
+  "30/01/2026 0ABCD12            BQ    PRLV SEPA ALPHA FOURNITURES 0270    1 500,12 A                                     0,00",
+  "                                    TEC",
+  "17/02/2026 T100 AB12-26/      AC    ALPHA - Bouilloire él ectrique                                              45,00        -45,00",
+  "                                         Total                         1 500,12                  1 545,12        -45,00",
+  "Com pte FBOIS NORD            BOIS NORD",
+  "10/03/2026 BD1                AC    BOIS NORD MARTIN SA                                           20,00        -20,00",
+  "",
+  " CABINET FICTIF                                                         04/12/2026 - 11:06      Page - 1",
+  "  99999 - SARL EXEMPLE",
+  "                     Grands-livres des comptes fournisseurs",
+  "Edition provisoire          Du 01/01/2026 au 31/12/2026          Exprimé en euros",
+  "Date        Pièce             Jnl   Libellé com pte                     Débit       Let.        Crédit         Solde",
+  "Com pte FBOIS NORD            BOIS NORD                                                                     (Suite)",
+  "12/03/2026 BD2                AC    BOIS NORD MARTIN SA                                           30,00        -50,00",
+  "20/03/2026                    BQ    CB RELEVE CB                     40,00                                 -10,00",
+  "25/03/2026 ZXY98KQ            BQ    VIR INST ANNUL DONT FRAIS 0,00        10,00 B                                 0,00",
+  "                                    33,",
+  "                                         Total                            50,00                     50,00          0,00",
+  "",
+  "                                         Total des Mouvem ents         1 550,12                  1 595,12        -45,00",
+  "                                         Total du Grand-Livre          1 550,12                  1 595,12        -45,00",
+  " CABINET FICTIF                                                         04/12/2026 - 11:06      Page - 2"
+].join("\n");
+var BRUT = [
+  "Grands-livres des comptes fournisseurs", "Du 01/01/2026 au 31/12/2026 Exprimé en euros", "Date Crédit Solde", "Libellé compte",
+  "Edition provisoire", "99999 - SARL EXEMPLE", "Débit Let.", "Pièce Jnl",
+  "Compte FALPHA ALPHA FOURNITURES",
+  "01/01/2026 FA100 RAN 15/12/2025 -AC- ALPHA FOURNITURES A 1 200,00 -1 200,00",
+  "16/01/2026 000123 00045 00 AC ALPHA - Lampe décorative A 300,12 -1 500,12",
+  "30/01/2026 0ABCD12 BQ PRLV SEPA ALPHA FOURNITURES 0270", "TEC", "1 500,12 A 0,00",
+  "17/02/2026 T100 AB12-26/ AC ALPHA - Bouilloire électrique 45,00 -45,00",
+  "Total 1 545,12", "1 500,12 -45,00",
+  "Compte FBOIS NORD BOIS NORD",
+  "10/03/2026 BD1 AC BOIS NORD MARTIN SA 20,00 -20,00",
+  "CABINET FICTIF 04/12/2026 - 11:06 Page - 1",
+  "Grands-livres des comptes fournisseurs", "Du 01/01/2026 au 31/12/2026 Exprimé en euros", "Date Crédit Solde", "Libellé compte",
+  "Edition provisoire", "99999 - SARL EXEMPLE", "Débit Let.", "(Suite)", "BOIS NORD", "Compte FBOIS NORD", "Pièce Jnl",
+  "12/03/2026 BD2 AC BOIS NORD MARTIN SA 30,00 -50,00",
+  "20/03/2026 BQ CB RELEVE CB 40,00 -10,00",
+  "25/03/2026 ZXY98KQ BQ VIR INST ANNUL DONT FRAIS 0,00", "33,", "10,00 B 0,00",
+  "Total 50,00", "50,00 0,00",
+  "Total des Mouvements 1 550,12", "1 595,12", "-45,00", "Total du Grand-Livre 1 550,12", "1 595,12", "-45,00",
+  "CABINET FICTIF 04/12/2026 - 11:06 Page - 2"
+].join("\n");
+function ecritures(lecture) {
+  return lecture.comptes.map(function (c) {
+    return c.numero + " " + c.nom + " : " + c.lignes.map(function (l) {
+      return [R.dateFr(l.date).slice(0, 5), l.piece, l.journal, l.debit ? "D" + l.debit / 100 : "C" + l.credit / 100, l.lettrage].join("/");
+    }).join(" ; ");
+  });
+}
+var ATTENDU = ["FALPHA ALPHA FOURNITURES : 01/01/FA100/RAN/C1200/A ; 16/01/000123 00045 00/AC/C300.12/A ; 30/01/0ABCD12/BQ/D1500.12/A ; 17/02/T100 AB12-26//AC/C45/",
+               "FBOIS NORD BOIS NORD : 10/03/BD1/AC/C20/ ; 12/03/BD2/AC/C30/ ; 20/03//BQ/D40/ ; 25/03/ZXY98KQ/BQ/D10/"];
+var ed = R.lire(MISE_EN_PAGE), br = R.lire(BRUT);
+verifie("édition PDF reconnue", [ed.format, br.format], ["edition", "edition"]);
+verifie("édition en mise en page : écritures", ecritures(ed), ATTENDU);
+verifie("édition en copie brute : écritures", ecritures(br), ATTENDU);
+verifie("édition : libellé sur deux lignes", ed.comptes[0].lignes[2].libelle, "PRLV SEPA ALPHA FOURNITURES 0270 TEC");
+verifie("édition : nombre dans le libellé", [ed.comptes[1].lignes[3].libelle, br.comptes[1].lignes[3].libelle],
+        ["VIR INST ANNUL DONT FRAIS 0,00 B 33,", "VIR INST ANNUL DONT FRAIS 0,00 33, B"]);
+verifie("édition : B seul n'est pas un lettrage", ed.comptes[1].lignes[3].lettrage, "");
+verifie("édition : journaux", R.journaux(ed).map(function (j) { return j.code + ":" + j.lignes; }), ["RAN:1", "AC:4", "BQ:3"]);
+verifie("édition : rien d'utile écarté", ed.ecartees.concat(br.ecartees).filter(function (e) { return !/en-tête|page|total/.test(e.motif); }), []);
+// Copie qui commence au milieu d'un compte : la première écriture, sans solde de départ, est signalée.
+var milieu = R.lire("12/03/2026 BD2 AC BOIS 30,00 -50,00\n20/03/2026 X BQ CB 40,00 -10,00");
+verifie("édition sans début de compte", [milieu.comptes[0].lignes.length, milieu.ecartees[0].motif], [1, "solde précédent inconnu : copier le compte depuis son début"]);
+// Tableau collé avec un en-tête « Compte FXXXX » (code auxiliaire hors 401/411).
+var aux = R.lire(gl([TITRES, ["Compte FDUPONT Dupont SA"], ["15/11/2026", "AC", "1", "", "Facture", "", "", "100,00", ""]]));
+verifie("en-tête « Compte » à code auxiliaire", aux.comptes.map(function (c) { return c.numero + " " + c.nom; }), ["FDUPONT Dupont SA"]);
+
 console.log(echecs ? echecs + " contrôle(s) en échec" : "Tous les contrôles sont bons.");
 process.exit(echecs ? 1 : 0);

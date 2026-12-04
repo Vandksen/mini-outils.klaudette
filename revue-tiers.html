@@ -98,6 +98,14 @@ main { padding-bottom: 110px; }
 .fiche-tiers.validee { background: #EAF6EC; border-color: #8FC79B; }
 .fiche-tiers.validee header { background: #D7EEDC; border-bottom-color: #A9D5B3; }
 .fiche-tiers.validee header .btn.valider-fiche, .fiche-tiers.validee header .btn.valider-fiche:hover { background: #1E6B3A; border-color: #1E6B3A; color: #fff; }
+/* Tous les fonds de la fiche validée en vert : repères, rapprochements, question, menu. Les repères
+   OD, lettrage partiel et recherche interrompue gardent leur couleur. */
+.fiche-tiers.validee .puce:not(.od):not(.partiel):not(.interrompue) { background: #CDE8D3; }
+.fiche-tiers.validee .rappro { background: #D7EEDC; }
+.fiche-tiers.validee .zone-question textarea { background: #DDF0E1; border-color: #A9D5B3; }
+.fiche-tiers.validee .zone-question .menu-liste input { background: #DDF0E1; border-color: #A9D5B3; }
+.fiche-tiers.validee .btn.ghost:not(.valider-fiche) { background: #F1F9F2; border-color: #8FC79B; }
+.fiche-tiers.validee table th, .fiche-tiers.validee table td { border-color: #BFDDC6; }
 .comptes-ok .masquer { margin-left: 10px; }
 .btn.remplacer { font-size: 12.5px; padding: 6px 12px; }
 .puce.interrompue { background: #FDE7C8; color: #7A4300; }
@@ -349,7 +357,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     <section class="panel" style="margin-top: 32px">
       <div class="revue-barre">
         <p class="eyebrow">07 — Revue des comptes</p>
-        <label><input id="afficherOk" type="checkbox" class="bascule" role="switch"> Afficher les comptes OK</label>
+        <label><input id="afficherOk" type="checkbox" class="bascule" role="switch" checked> Afficher les comptes OK</label>
       </div>
       <p class="aide-bloc">Relisez chaque compte : validez ou rejetez les rapprochements proposés, corrigez la question, remplacez-la par une autre du référentiel (recherche par code ou par mot) ou supprimez-la. La question doit tenir en <span id="limiteTexte">500</span> caractères pour rester lisible dans son cadre du PDF.</p>
       <div class="barre-filtre" id="barreFiltre">

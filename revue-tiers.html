@@ -953,6 +953,20 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     $(id).addEventListener("change", calcule);
   });
   ["client", "cabinet", "collaborateur", "dateRetour"].forEach(function (id) { $(id).addEventListener("input", afficheRecap); });
+  // Flèches du clavier sur les nombres de mois et de pièces : 1 de plus ou de moins (10 avec
+  // Maj), dans les bornes acceptées par lireReglages.
+  var BORNES = { delai: [1, 36], seuil: [1, 60], maxPieces: [1, 12] };
+  Object.keys(BORNES).forEach(function (id) {
+    $(id).addEventListener("keydown", function (e) {
+      if ((e.key !== "ArrowUp" && e.key !== "ArrowDown") || e.altKey || e.ctrlKey || e.metaKey) return;
+      e.preventDefault();
+      var b = BORNES[id], v = parseInt($(id).value, 10);
+      if (isNaN(v)) v = b[0];
+      else v += (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1);
+      $(id).value = String(Math.max(b[0], Math.min(b[1], v)));
+      $(id).dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  });
   $("afficherOk").addEventListener("change", function () { $("comptesOk").hidden = !$("afficherOk").checked || !$("comptesOk").children.length; });
   $("limiteTexte").textContent = String(LIMITE);
   calcule();

@@ -196,7 +196,8 @@ body.revue-plein-ecran { overflow: hidden; }
 .puces { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .puce { font-size: 12px; padding: 3px 9px; border-radius: 9999px; background: var(--chip); }
 .puce.od { background: #FDE7C8; color: #7A4300; font-weight: 600; }
-.puce.an { background: var(--blue); color: var(--on-blue); font-weight: 600; }
+/* À nouveaux en violet : le bleu est celui du site et des rapprochements. */
+.puce.an { background: #6D28D9; color: #fff; font-weight: 600; }
 .puce.partiel { background: rgba(198, 40, 40, .1); color: var(--rouge); font-weight: 600; }
 .fiche-tiers table { font-size: 13.5px; }
 .fiche-tiers td { color: var(--ink); }
@@ -204,11 +205,12 @@ body.revue-plein-ecran { overflow: hidden; }
 .fiche-tiers tr.hors td { color: #434A68; }
 .fiche-tiers tr.partiel td { color: var(--rouge); }
 .fiche-tiers tr.od td:nth-child(2) { font-weight: 700; color: #7A4300; }
-.fiche-tiers tr.an td:nth-child(2) { font-weight: 700; color: var(--blue); }
+.fiche-tiers tr.an td:nth-child(2) { font-weight: 700; color: #6D28D9; }
 .fiche-tiers .ok-partiel { display: inline-block; margin: 10px 0 0; padding: 5px 12px; font-size: 13px; font-weight: 500; color: #14532D; background: #EAF6EC; border: 1px solid #8FC79B; border-radius: 999px; }
 .fiche-tiers .ok-partiel::before { content: "✓ "; font-weight: 700; }
-/* Lignes d'à nouveaux : fond bleu clair (le vert des lignes OK, défini après, l'emporte). */
-.fiche-tiers tr.an td { background: #E6ECFD; }
+/* Lignes d'à nouveaux : fond violet clair, pour ne pas les confondre avec le bleu des
+   rapprochements (le vert des lignes OK, défini après, l'emporte). */
+.fiche-tiers tr.an td { background: #EDE3FC; }
 /* Lignes OK de la fiche (facture récente, réglée après la date d'analyse) : surlignées en vert. */
 .fiche-tiers tr.ok-ligne td { background: #EAF6EC; color: #14532D; }
 /* Un peu d'air au bord du surlignage : première et dernière colonnes décollées du bord, pour
@@ -218,7 +220,8 @@ body.revue-plein-ecran { overflow: hidden; }
 .fiche-tiers tr.ok-ligne td:first-child, .fiche-tiers tr.an td:first-child { border-radius: 6px 0 0 6px; }
 .fiche-tiers tr.ok-ligne td:last-child, .fiche-tiers tr.an td:last-child { border-radius: 0 6px 6px 0; }
 .fiche-tiers .repere-ligne-ok { margin-left: 10px; padding: 1px 8px; font: 600 11px var(--sans); color: #fff; background: #1E6B3A; border-radius: 999px; white-space: nowrap; }
-.rappro { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--cream); font-size: 14px; }
+/* Rapprochements proposés : fond bleu clair (les à nouveaux sont en violet). */
+.rappro { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #E6ECFD; font-size: 14px; }
 .rappro.valide { box-shadow: inset 3px 0 0 var(--blue); }
 .rappro.rejete { opacity: .7; }
 .rappro .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }

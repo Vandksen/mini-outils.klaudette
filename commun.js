@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.66.14";
+  var VERSION = "1.67.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -240,6 +240,9 @@ window.MiniOutils = (function () {
   if (/(^|[#&])(access_token|error_description)=/.test(location.hash) && !/\/connexion\.html$/.test(location.pathname)) {
     location.replace("connexion.html" + location.hash);
   }
+  // Administration (Phosphor Gear, graisse Fill) : entrée « Administration » du menu, vers admin.html,
+  // affichée pour un compte administrateur seulement.
+  var ICONE_ADMIN = '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,130.16q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.6,107.6,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.29,107.29,0,0,0-26.25-10.86,8,8,0,0,0-7.06,1.48L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.6,107.6,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"/></svg>';
   // Dossiers (Phosphor Folder, graisse Fill) : entrée « Mes dossiers » du menu.
   var ICONE_DOSSIERS = '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,72H131.31L104,44.69A15.86,15.86,0,0,0,92.69,40H40A16,16,0,0,0,24,56V200.62A15.4,15.4,0,0,0,39.38,216H216.89A15.13,15.13,0,0,0,232,200.89V88A16,16,0,0,0,216,72Z"/></svg>';
   // Compte connecté sur ce poste, d'après la session gardée par compte.js (même clé), ou null.
@@ -367,6 +370,20 @@ window.MiniOutils = (function () {
       var c = compteConnecte(), a = $("entree-compte");
       a.querySelector(".lib").textContent = c ? "Mon compte" : "Connexion";
       a.title = c ? "Mon compte : " + c.email : "Connexion";
+      // Entrée « Administration » : présente dans le menu pour un administrateur seulement, et
+      // absente (pas seulement masquée) sinon, pour que la recherche du menu ne la fasse jamais
+      // apparaître. Barrière d'affichage : la base refuse de toute façon à un autre compte de lire
+      // ou de modifier les comptes et les accès (scripts/supabase.sql, est_admin).
+      var admin = $("entree-admin");
+      if (c && c.admin === true && !admin) {
+        a.insertAdjacentHTML("afterend", '<a class="entree" id="entree-admin" href="admin.html"' + (page === "admin.html" ? ' aria-current="page"' : '') +
+          ' title="Administration : comptes, accès aux outils PRO, administrateurs et journal"><span class="num">' + ICONE_ADMIN +
+          '</span><span class="lib">Administration</span></a>');
+        var r = $("recherche-menu");   // recherche en cours : le résultat tient compte de la nouvelle entrée
+        if (r && r.value.trim()) r.dispatchEvent(new Event("input"));
+      } else if (!(c && c.admin === true) && admin) {
+        admin.remove();
+      }
       $("pied-calcul").textContent = c ? "Calcul local — rien n'est envoyé" : "Calcul dans votre navigateur";
       $("pied-envoi").hidden = !!c;
       $("compte-email").hidden = !c;

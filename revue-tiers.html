@@ -509,7 +509,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // demandes : fiches marquées « À demander » (à poser au client, tons orangés, restent dans le PDF).
   // supervisions : note de supervision par compte, quand elle diffère de celle proposée (« OK »
   // pour un compte OK, rien sinon). Remplie sur un compte avec question, elle annule la question ;
-  // elle sort dans le PDF, dans « Comptes sans question ».
+  // elle n'est reprise dans le PDF que pour une fiche validée (« Comptes validés »).
   function choixVides() { return { journaux: {}, valides: {}, decisions: {}, modifs: {}, masques: {}, revues: {}, demandes: {}, supervisions: {}, referentiel: null }; }
   var choix = choixVides();
   var lecture = null, resultat = null, reglages = null, signatureJournaux = "", toutesPropositions = [];
@@ -1040,7 +1040,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       sup.type = "text";
       sup.value = supervision(f);
       sup.placeholder = "Supervision";
-      sup.title = "Supervision : « OK » d'office pour un compte OK, reprise dans le PDF";
+      sup.title = "Supervision : « OK » d'office pour un compte OK";
       sup.setAttribute("aria-label", "Supervision du compte " + (f.numero || "sans numéro"));
       sup.addEventListener("input", function () { gardeSupervision(f, sup.value); });
       li.appendChild(el("span", "etiquette-supervision", "Supervision"));
@@ -1097,7 +1097,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     ["Valider la fiche", "la fiche est relue et traitée : elle passe en vert, sa supervision vaut « OK » d'office, et elle figure en vert dans le PDF (« Comptes validés »), sans question au client ; elle sort du récapitulatif (comptes et montant en question). Un second clic annule."],
     ["Ne pas traiter", "le compte se réduit à une ligne rouge «\u00a0Non traité\u00a0», lui aussi hors PDF et hors récapitulatif. «\u00a0Réafficher\u00a0» le remet dans la revue."],
     ["Dans les deux cas", "l'analyse et la question restent inchangées, et le choix est enregistré avec le dossier."],
-    ["Supervision", "« OK » d'office pour un compte OK. Remplie sur un compte avec question, elle annule la question : le compte passe dans « Comptes sans question » du PDF, avec cette note. La vider rétablit la question."]
+    ["Supervision", "« OK » d'office pour un compte OK. Remplie sur un compte avec question, elle annule la question, qui sort du PDF. La vider rétablit la question. Dans le PDF, elle n'apparaît que sur les fiches validées."]
   ];
   function aideFiche() {
     var s = el("span", "aide-fiche");
@@ -1282,7 +1282,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     zq.appendChild(pied);
     a.appendChild(zq);
 
-    // Supervision : la remplir annule la question (le compte passe dans « Comptes sans question »
+    // Supervision : la remplir annule la question (le compte sort des « Comptes avec question »
     // du PDF, avec cette note) ; la vider la rétablit.
     var zs = el("div", "zone-supervision");
     var tetes = el("div", "tete");
@@ -1291,7 +1291,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var ts = el("textarea");
     ts.rows = 2;
     ts.value = supervision(f);
-    ts.placeholder = "Note de supervision. La remplir annule la question au client ; elle figure dans le PDF.";
+    ts.placeholder = "Note de supervision. La remplir annule la question au client.";
     ts.setAttribute("aria-label", "Supervision du compte " + f.numero);
     ts.addEventListener("input", function () {
       gardeSupervision(f, ts.value);
@@ -1525,21 +1525,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     doc.paragraphe(G + 14, y + 17, W - 24, rappel, { taille: 10, gras: true, couleur: "bleu", interligne: 13 });
     y += hr;
 
-    // Comptes sans question : une ligne chacun.
-    var ok = compteOk();
-    if (ok.length) {
-      section("Comptes sans question");
-      y += 2;
-      ok.forEach(function (f) {
-        var sup = supervision(f).trim();
-        var t = (f.numero ? f.numero + " " : "") + (f.nom ? f.nom : "") + " : " + motifOk(f) + (f.od ? " — dont une écriture d'opérations diverses" : "") +
-                (sup ? " — Supervision : " + sup.replace(/\s+/g, " ") : "");
-        var lignes = P.couper(t, W, 8.5);
-        place(lignes.length * 11 + 4);
-        y += 13;
-        y = doc.paragraphe(G, y, W, t, { taille: 8.5, interligne: 11 }) - 11;
-      });
-    }
+    // Comptes sans question : pas repris dans le PDF (seulement comptés au récapitulatif).
 
     // Comptes validés : en vert, l'extrait du grand livre et la supervision, sans question.
     var validees = fichesValidees();

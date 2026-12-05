@@ -94,8 +94,20 @@ main { padding-bottom: 110px; }
 /* Le navigateur ne dessine que les fiches proches de l'écran. */
 .fiche-tiers { content-visibility: auto; contain-intrinsic-size: auto 420px; }
 .fiche-tiers[hidden], .comptes-ok li[hidden] { display: none; }
-.fiche-tiers header .masquer, .comptes-ok .masquer, .fiche-tiers header .valider-fiche { padding: 3px 10px; font-size: 12px; }
-.fiche-tiers header .solde + .valider-fiche { margin-left: 4px; }
+.fiche-tiers header .masquer, .comptes-ok .masquer, .fiche-tiers header .valider-fiche, .fiche-tiers header .demander-fiche { padding: 3px 10px; font-size: 12px; }
+.fiche-tiers header .solde + .demander-fiche { margin-left: 4px; }
+/* Fiche « À demander » : tons orangés, comme la fiche validée l'est en vert. */
+.fiche-tiers.demandee { background: #FDF3E6; border-color: #E0A562; }
+.fiche-tiers.demandee header { background: #FADFBD; border-bottom-color: #EBC08D; }
+.fiche-tiers.demandee header .btn.demander-fiche, .fiche-tiers.demandee header .btn.demander-fiche:hover { background: #B45309; border-color: #B45309; color: #fff; }
+.fiche-tiers.demandee .puce:not(.od):not(.partiel):not(.interrompue) { background: #F8DDBC; }
+.fiche-tiers.demandee .rappro { background: #FBE6CC; }
+.fiche-tiers.demandee .zone-question textarea, .fiche-tiers.demandee .zone-question .menu-liste input { background: #FDF0DE; border-color: #EBC08D; }
+.fiche-tiers.demandee .btn.ghost:not(.demander-fiche) { background: #FFF8EF; border-color: #E0A562; }
+.fiche-tiers.demandee .btn.ghost:not(.demander-fiche):hover:not(:disabled) { background: #B45309; border-color: #B45309; color: #fff; }
+.fiche-tiers.demandee table th, .fiche-tiers.demandee table td { border-color: #EED3B0; }
+.fiche-tiers.demandee .aide-fiche { color: #B45309; }
+
 /* Fiche relue et validée : fond vert clair. */
 .fiche-tiers.validee { background: #EAF6EC; border-color: #8FC79B; }
 .fiche-tiers.validee header { background: #D7EEDC; border-bottom-color: #A9D5B3; }
@@ -414,6 +426,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
           <button type="button" data-filtre="modifiees" aria-pressed="false">Modifiées / supprimées</button>
           <button type="button" data-filtre="a-valider" aria-pressed="false">Fiches à valider</button>
           <button type="button" data-filtre="validees" aria-pressed="false">Fiches validées</button>
+          <button type="button" data-filtre="demandees" aria-pressed="false">Fiches à demander</button>
         </div>
         <p class="aide-filtre">Le filtre ne change que l'affichage : le PDF reprend tous les comptes, sauf les fiches validées et les comptes non traités.</p>
       </div>
@@ -453,14 +466,15 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // valides : type validé par journal (la validation tombe si le type choisi change) ;
   // masques : comptes à ne pas traiter, hors revue et hors PDF.
   // revues : fiches marquées « Validée » par le collaborateur (fond vert clair).
-  function choixVides() { return { journaux: {}, valides: {}, decisions: {}, modifs: {}, masques: {}, revues: {}, referentiel: null }; }
+  // demandes : fiches marquées « À demander » (à poser au client, tons orangés, restent dans le PDF).
+  function choixVides() { return { journaux: {}, valides: {}, decisions: {}, modifs: {}, masques: {}, revues: {}, demandes: {}, referentiel: null }; }
   var choix = choixVides();
   var lecture = null, resultat = null, reglages = null, signatureJournaux = "", toutesPropositions = [];
   M.etatDossier({
     lit: function () { return choix; },
     ecrit: function (e) {
       choix = { journaux: (e && e.journaux) || {}, decisions: (e && e.decisions) || {}, modifs: (e && e.modifs) || {}, referentiel: (e && e.referentiel) || null,
-                masques: (e && e.masques) || {}, revues: (e && e.revues) || {},
+                masques: (e && e.masques) || {}, revues: (e && e.revues) || {}, demandes: (e && e.demandes) || {},
                 // Dossier de la 1.65.3 (sans « valides ») : un type choisi y valait validation.
                 valides: (e && e.valides) || JSON.parse(JSON.stringify((e && e.journaux) || {})) };
       signatureJournaux = "";
@@ -734,6 +748,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (sits.indexOf(7) !== -1 || f.blocs.litige || f.blocs.douteuse) tags.push("litiges");
     if (f.od) tags.push("od");
     tags.push(choix.revues[f.numero] ? "validees" : "a-valider");
+    if (choix.demandes[f.numero] && !choix.revues[f.numero]) tags.push("demandees");
     if (modif(f).question !== undefined || supprimee(f)) tags.push("modifiees");
     elt.dataset.tags = " " + tags.join(" ") + " ";
     elt.dataset.lettre = lettreCompte(f);
@@ -1012,6 +1027,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // Icône d'aide à droite de « Ne pas traiter » : au survol (ou au focus clavier), ce que font
   // « Valider la fiche » et « Ne pas traiter ».
   var TEXTE_AIDE_FICHE = [
+    ["À demander", "la fiche est à poser au client : elle passe en orangé et reste dans le PDF. Un second clic annule ; « Valider la fiche » la remplace."],
     ["Valider la fiche", "la fiche est relue et traitée : elle passe en vert et sort du PDF et du récapitulatif (comptes et montant en question). Un second clic annule."],
     ["Ne pas traiter", "le compte se réduit à une ligne rouge «\u00a0Non traité\u00a0», lui aussi hors PDF et hors récapitulatif. «\u00a0Réafficher\u00a0» le remet dans la revue."],
     ["Dans les deux cas", "l'analyse et la question restent inchangées, et le choix est enregistré avec le dossier."]
@@ -1053,16 +1069,27 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     h.appendChild(el("span", "numero", f.numero || "—"));
     h.appendChild(el("span", "nom", f.nom));
     h.appendChild(el("span", "solde", "Solde au " + M.dateFr(reglages.dateAnalyse) + " : " + soldeTexte(f)));
-    var revue = !!choix.revues[f.numero];
+    var revue = !!choix.revues[f.numero], demande = !revue && !!choix.demandes[f.numero];
     if (revue) a.classList.add("validee");
+    if (demande) a.classList.add("demandee");
+    // « À demander » et « Valider la fiche » s'excluent : l'un garde la fiche pour le client, l'autre la retire du PDF.
+    var bDemande = el("button", "btn ghost demander-fiche", demande ? "✓ À demander" : "À demander");
+    bDemande.type = "button";
+    bDemande.setAttribute("aria-pressed", String(demande));
+    bDemande.title = demande ? "Fiche à demander au client : elle reste dans le PDF. Cliquer pour annuler" : "Marquer la fiche « à demander » au client : elle reste dans le PDF";
+    bDemande.addEventListener("click", function () {
+      if (choix.demandes[f.numero]) delete choix.demandes[f.numero]; else { choix.demandes[f.numero] = true; delete choix.revues[f.numero]; }
+      rafraichitFiche(f);
+    });
     var bRevue = el("button", "btn ghost valider-fiche", revue ? "✓ Validée" : "Valider la fiche");
     bRevue.type = "button";
     bRevue.setAttribute("aria-pressed", String(revue));
     bRevue.title = revue ? "Fiche validée : elle n'est pas reprise dans le PDF. Cliquer pour annuler" : "Valider la fiche : relue et traitée, elle ne sera pas reprise dans le PDF";
     bRevue.addEventListener("click", function () {
-      if (choix.revues[f.numero]) delete choix.revues[f.numero]; else choix.revues[f.numero] = true;
+      if (choix.revues[f.numero]) delete choix.revues[f.numero]; else { choix.revues[f.numero] = true; delete choix.demandes[f.numero]; }
       rafraichitFiche(f);
     });
+    h.appendChild(bDemande);
     h.appendChild(bRevue);
     h.appendChild(boutonMasquer(f));
     h.appendChild(aideFiche());

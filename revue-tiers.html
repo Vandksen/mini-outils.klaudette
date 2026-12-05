@@ -107,6 +107,16 @@ main { padding-bottom: 110px; }
 .fiche-tiers.validee .zone-question textarea { background: #DDF0E1; border-color: #A9D5B3; }
 .fiche-tiers.validee .zone-question .menu-liste input { background: #DDF0E1; border-color: #A9D5B3; }
 .fiche-tiers.validee .btn.ghost:not(.valider-fiche) { background: #F1F9F2; border-color: #8FC79B; }
+.aide-fiche { position: relative; display: inline-flex; align-items: center; color: var(--blue); cursor: help; border-radius: 50%; }
+.aide-fiche:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.aide-fiche .infobulle-fiche { display: none; position: absolute; z-index: 30; right: -6px; top: calc(100% + 8px); width: 340px; padding: 12px 14px; border-radius: 10px;
+  background: var(--ink); color: var(--paper); font: 400 12.5px/1.5 var(--sans); text-align: left; box-shadow: 0 10px 24px rgba(8, 20, 90, .25); }
+.aide-fiche:hover .infobulle-fiche, .aide-fiche:focus .infobulle-fiche { display: block; }
+.aide-fiche .ligne-aide { display: block; }
+.aide-fiche .ligne-aide + .ligne-aide { margin-top: 6px; }
+.aide-fiche strong { font-weight: 600; color: #fff; }
+.fiche-tiers.validee .aide-fiche { color: #1E6B3A; }
+.fiche-tiers.validee .btn.ghost:not(.valider-fiche):hover:not(:disabled) { background: #1E6B3A; border-color: #1E6B3A; color: #fff; }
 .fiche-tiers.validee table th, .fiche-tiers.validee table td { border-color: #BFDDC6; }
 .comptes-ok .masquer { margin-left: 10px; }
 .btn.remplacer { font-size: 12.5px; padding: 6px 12px; }
@@ -956,6 +966,27 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     return b;
   }
 
+  // Icône d'aide à droite de « Ne pas traiter » : au survol (ou au focus clavier), ce que font
+  // « Valider la fiche » et « Ne pas traiter ».
+  var TEXTE_AIDE_FICHE = [
+    ["Valider la fiche", "la fiche est relue et traitée : elle passe en vert et sort du PDF et du récapitulatif (comptes et montant en question). Un second clic annule."],
+    ["Ne pas traiter", "le compte se réduit à une ligne rouge «\u00a0Non traité\u00a0», lui aussi hors PDF et hors récapitulatif. «\u00a0Réafficher\u00a0» le remet dans la revue."],
+    ["Dans les deux cas", "l'analyse et la question restent inchangées, et le choix est enregistré avec le dossier."]
+  ];
+  function aideFiche() {
+    var s = el("span", "aide-fiche");
+    s.tabIndex = 0;
+    s.setAttribute("role", "img");
+    s.setAttribute("aria-label", TEXTE_AIDE_FICHE.map(function (l) { return l[0] + " : " + l[1]; }).join(" "));
+    s.innerHTML = '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + ICONE_AIDE + '"/></svg>';
+    var bulle = el("span", "infobulle-fiche");
+    bulle.setAttribute("aria-hidden", "true");
+    TEXTE_AIDE_FICHE.forEach(function (l) { var p = el("span", "ligne-aide"); p.appendChild(el("strong", "", l[0] + " : ")); p.appendChild(document.createTextNode(l[1])); bulle.appendChild(p); });
+    s.appendChild(bulle);
+    return s;
+  }
+  // Info (Phosphor, graisse Fill).
+  var ICONE_AIDE = "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-4,48a12,12,0,1,1-12,12A12,12,0,0,1,124,72Zm12,112a16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40a8,8,0,0,1,0,16Z";
   // Ligne fine d'un compte non traité : numéro, nom, solde, mention et « Réafficher ».
   function ligneMasquee(f, balise) {
     var d = el(balise || "div", "ligne-masquee");
@@ -991,6 +1022,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     });
     h.appendChild(bRevue);
     h.appendChild(boutonMasquer(f));
+    h.appendChild(aideFiche());
     a.appendChild(h);
     var puces = el("div", "puces");
     f.situations.forEach(function (s) { puces.appendChild(el("span", "puce", s.numero + " — " + s.nom)); });
@@ -1532,12 +1564,15 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   function sauvegarder() {
     var D = window.MiniDossiers;
     var fait = D && D.sauvegarder ? D.sauvegarder() : "";
-    if (fait !== "connexion") return;
+    if (fait === "connexion") inviteConnexion("pour sauvegarder la revue dans vos dossiers. La page n'enregistre rien d'elle-même ; l'export en fichier .mo reste possible depuis le menu en haut de page.");
+  }
+  function inviteConnexion(suite) {
+    var D = window.MiniDossiers;
     bulle.textContent = "";
     var lien = document.createElement("a");
     lien.href = D.adresseConnexion();
     lien.textContent = "Connectez-vous";
-    bulle.append(lien, " pour sauvegarder la revue dans vos dossiers. La page n'enregistre rien d'elle-même ; l'export en fichier .mo reste possible depuis le menu en haut de page.");
+    bulle.append(lien, " " + suite + (/\.$/.test(suite) ? "" : "."));
     var fermer = document.createElement("button");
     fermer.type = "button"; fermer.className = "fermer-bulle"; fermer.setAttribute("aria-label", "Fermer"); fermer.textContent = "×";
     fermer.addEventListener("click", function () { bulle.hidden = true; });
@@ -1556,6 +1591,13 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     sauvegardeAffichee = setTimeout(function () { $("sauve").hidden = true; }, 6000);
   });
   var sauvegardeAffichee = null;
+  // « Ouvrir » : la fenêtre « Ouvrir un enregistrement » du menu (dossiers.js) ; sans compte
+  // connecté, le même message que « Sauvegarder » invite à se connecter.
+  var boutonOuvrir = raccourci("ouvrirDossier", "Ouvrir", "Ouvrir un dossier enregistré", "", function () {
+    var D = window.MiniDossiers;
+    if (D && D.ouvrirDossier && D.ouvrirDossier() === "connexion") inviteConnexion("pour ouvrir vos dossiers enregistrés");
+  });
+  boutonOuvrir.classList.add("secondaire");
   // « Télécharger le PDF » à côté : même action que le bouton du cadre 06, même disponibilité.
   var boutonPdf = raccourci("telechargerPdf", "Télécharger le PDF", "Télécharger le PDF pour le client", "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,83.32-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L120,164.69V120a8,8,0,0,1,16,0v44.69l10.34-10.35a8,8,0,0,1,11.32,11.32ZM152,88V44l44,44Z", function () { if (!$("pdf").disabled) $("pdf").click(); });
   boutonPdf.classList.add("secondaire");
@@ -1569,6 +1611,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   (function quandDossiers(essais) {
     var D = window.MiniDossiers;
     if (!D) { if (essais < 100) setTimeout(function () { quandDossiers(essais + 1); }, 100); return; }
+    if (D.TRACE_OUVRIR) boutonOuvrir.insertAdjacentHTML("afterbegin", '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + D.TRACE_OUVRIR + '"/></svg>');
     boutonSauver.insertAdjacentHTML("afterbegin", '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + D.TRACE_ENREGISTRER + '"/></svg>');
     majTitreSauver();
     D.surCompte(majTitreSauver);

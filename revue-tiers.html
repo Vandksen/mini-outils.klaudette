@@ -53,7 +53,7 @@ table.journaux { width: 100%; table-layout: fixed; }
 .raccourcis { position: fixed; right: 28px; bottom: 28px; z-index: 45; display: flex; align-items: center; gap: 10px; }
 .raccourcis .non-sauve { font-family: var(--mono); font-size: 12px; color: #7A4300; background: var(--paper); border: 1px solid var(--line); padding: 6px 10px; border-radius: 999px; }
 .raccourcis .non-sauve[hidden] { display: none; }
-.raccourcis .non-sauve.fait { color: #1E6B3A; }
+.raccourcis .non-sauve.fait { color: #1E6B3A; max-width: min(520px, 50vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .raccourcis .bulle-sauvegarde { position: absolute; right: 0; bottom: calc(100% + 10px); width: min(360px, calc(100vw - 56px)); padding: 12px 34px 12px 14px;
   font-size: 13px; line-height: 1.45; color: var(--ink); background: var(--paper); border: 1px solid #B8AF98; border-radius: 10px; box-shadow: 0 8px 22px rgba(8, 20, 90, .18); }
 .raccourcis .bulle-sauvegarde[hidden] { display: none; }
@@ -1241,7 +1241,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (fiches.length) section("Comptes avec question");
     fiches.forEach(function (f) {
       var question = questionDe(f);
-      var lignesQ = P.couper(question, W - 5, 9).length, hq = Math.max(28, Math.ceil(lignesQ * 10.35 + 7));
+      // Champs du PDF en corps 10 fixe (le texte à remplir s'affichait trop grand en corps automatique).
+      var lignesQ = P.couper(question, W - 5, 10).length, hq = Math.max(28, Math.ceil(lignesQ * 11.5 + 7));
       var rapproTextes = f.rapprochements.map(function (r) { return P.couper("Rapprochement proposé : " + texteRappro(f, r), W, 8.5).length; });
       var hauteur = 30 + (f.okPartiel ? 13 : 0) + 16 + f.ouvertes.length * 14 + rapproTextes.reduce(function (t, n) { return t + n * 11 + 20; }, 0) +
                     16 + hq + (f.blocs.litige ? 38 : 0) + (f.blocs.douteuse ? 38 : 0) + 16 + 58 + 14;
@@ -1285,7 +1286,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       y += 16;
       doc.texte(G, y, "QUESTION", { taille: 7.5, gras: true, couleur: "bleu" });
       y += 4;
-      doc.champTexte(G, y, W, hq, cle + "_question", question, { info: "Question du compte " + f.numero });
+      doc.champTexte(G, y, W, hq, cle + "_question", question, { info: "Question du compte " + f.numero, taille: 10 });
       y += hq;
       if (f.blocs.litige) {
         place(38);
@@ -1311,7 +1312,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       y += 16;
       doc.texte(G, y, "VOTRE RÉPONSE", { taille: 7.5, gras: true, couleur: "bleu" });
       y += 4;
-      doc.champTexte(G, y, W, 58, cle + "_reponse", "", { info: "Votre réponse pour le compte " + f.numero });
+      doc.champTexte(G, y, W, 58, cle + "_reponse", "", { info: "Votre réponse pour le compte " + f.numero, taille: 10 });
       y += 58;
     });
 
@@ -1547,10 +1548,11 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (!e.detail || e.detail.type !== "enregistre") return;
     var d = new Date(), h = (d.getHours() < 10 ? "0" : "") + d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
     bulle.hidden = true;
-    $("sauve").textContent = "Sauvegardé à " + h;
+    $("sauve").textContent = "Sauvegardé à " + h + (e.detail.dossier ? " dans « " + e.detail.dossier + " »" : "");
+    $("sauve").title = $("sauve").textContent;
     $("sauve").hidden = false;
     clearTimeout(sauvegardeAffichee);
-    sauvegardeAffichee = setTimeout(function () { $("sauve").hidden = true; }, 4000);
+    sauvegardeAffichee = setTimeout(function () { $("sauve").hidden = true; }, 6000);
   });
   var sauvegardeAffichee = null;
   // « Télécharger le PDF » à côté : même action que le bouton du cadre 06, même disponibilité.

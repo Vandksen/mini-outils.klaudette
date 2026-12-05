@@ -1020,6 +1020,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     souligne(cible);
   }
   function souligne(cible) {
+    ficheActive = cible;
     clearTimeout(minuteurSouligne);
     if (ficheSoulignee) ficheSoulignee.classList.remove("fiche-atteinte");
     ficheSoulignee = cible;
@@ -1037,10 +1038,15 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // Q (Question) : « À demander » ; S (Supervisée) : « Valider la fiche » ; D (Dispensé) : « Ne pas
   // traiter », ou « Réafficher » sur une ligne « Non traité ». Sur la fiche en cours : celle en haut
   // de l'écran, sous la barre de filtre. Même effet qu'un clic : un second appui annule.
-  // Fiche en cours : celle qui occupe le plus de hauteur visible sous la barre de filtre (une fiche
-  // dont il ne reste qu'un bord à l'écran n'est jamais choisie) ; à égalité, la plus haute.
+  // Fiche en cours : la dernière atteinte au clavier (J, K, Q, S, D) tant qu'elle est restée en haut
+  // de l'écran (une ligne « Non traité » après D, par exemple) ; sinon, après un défilement à la
+  // souris, celle qui occupe le plus de hauteur visible sous la barre de filtre (une fiche dont il
+  // ne reste qu'un bord à l'écran n'est jamais choisie) ; à égalité, la plus haute.
+  var ficheActive = null;
   function ficheEnCours() {
     var haut = $("barreFiltre").getBoundingClientRect().bottom + 8, bas = window.innerHeight, meilleure = null, max = 0;
+    if (ficheActive && ficheActive.isConnected && !ficheActive.hidden && ficheActive.getClientRects().length &&
+        Math.abs(ficheActive.getBoundingClientRect().top - haut) < 40) return ficheActive;
     elementsAffiches().forEach(function (e) {
       var r = e.getBoundingClientRect(), vue = Math.min(r.bottom, bas) - Math.max(r.top, haut);
       if (vue > max + 1) { max = vue; meilleure = e; }

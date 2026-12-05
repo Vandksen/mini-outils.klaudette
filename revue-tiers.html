@@ -66,6 +66,14 @@ table.journaux { width: 100%; table-layout: fixed; }
 .raccourcis .bouton-flottant.secondaire:hover { filter: none; background: #EEF1FD; }
 .raccourcis .bouton-flottant:disabled { opacity: .5; cursor: default; filter: none; }
 .raccourcis .bouton-flottant:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* Choix du PDF, ouvert par le bouton flottant « Télécharger un PDF ». */
+.raccourcis .choix-pdf { position: absolute; right: 0; bottom: calc(100% + 10px); width: min(330px, calc(100vw - 56px)); margin: 0; padding: 6px; list-style: none;
+  background: var(--paper); border: 1px solid #B8AF98; border-radius: 12px; box-shadow: 0 8px 22px rgba(8, 20, 90, .18); }
+.raccourcis .choix-pdf[hidden] { display: none; }
+.raccourcis .choix-pdf button { display: block; width: 100%; padding: 10px 12px; text-align: left; font: inherit; color: var(--ink); background: none; border: 0; border-radius: 8px; cursor: pointer; }
+.raccourcis .choix-pdf button:hover, .raccourcis .choix-pdf button:focus-visible { background: #EEF1FD; outline: none; }
+.raccourcis .choix-pdf strong { display: block; font-size: 14px; color: var(--blue); }
+.raccourcis .choix-pdf span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
 @media print { .raccourcis { display: none; } }
 main { padding-bottom: 110px; }
 /* Texte de l'e-mail d'envoi, prêt à copier. */
@@ -743,7 +751,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     $("nbEcartees").textContent = lecture ? String(lecture.ecartees.length) : "—";
     $("pdf").disabled = !resultat || !resultat.fiches.length;
     $("pdfSupervision").disabled = $("pdf").disabled;
-    if ($("telechargerPdf")) $("telechargerPdf").disabled = $("pdf").disabled;
+    if ($("telechargerPdf")) { $("telechargerPdf").disabled = $("pdf").disabled; if ($("pdf").disabled && $("choixPdf")) $("choixPdf").hidden = true; }
     var attente = resultat ? resultat.fiches.reduce(function (t, f) {
       return t + f.rapprochements.filter(function (r) { return choix.decisions[r.cle] !== "valide"; }).length;
     }, 0) : 0;
@@ -1031,6 +1039,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (e.ctrlKey || e.metaKey || e.altKey || !resultat || document.querySelector("dialog[open]")) return;
     var t = e.target, tag = t && t.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+    if (t && t.closest && t.closest("#choixPdf")) return;   // menu du choix du PDF ouvert
     if (e.key === "j" || e.key === "J") { e.preventDefault(); ficheVoisine(1); }
     else if (e.key === "k" || e.key === "K") { e.preventDefault(); ficheVoisine(-1); }
     else if (/^[qsd]$/i.test(e.key)) { e.preventDefault(); actionClavier(e.key.toLowerCase()); }
@@ -2005,8 +2014,49 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (D && D.ouvrirDossier && D.ouvrirDossier() === "connexion") inviteConnexion("pour ouvrir vos dossiers enregistrés");
   });
   boutonOuvrir.classList.add("secondaire");
-  // « Télécharger le PDF » à côté : même action que le bouton du cadre 06, même disponibilité.
-  var boutonPdf = raccourci("telechargerPdf", "Télécharger le PDF questions client", "Télécharger le PDF questions client", "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,83.32-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L120,164.69V120a8,8,0,0,1,16,0v44.69l10.34-10.35a8,8,0,0,1,11.32,11.32ZM152,88V44l44,44Z", function () { if (!$("pdf").disabled) $("pdf").click(); });
+  // « Télécharger un PDF » à côté : il demande lequel (questions client ou supervision), puis
+  // fait la même chose que les boutons du cadre 06 ; même disponibilité.
+  var choixPdf = document.createElement("ul");
+  choixPdf.className = "choix-pdf"; choixPdf.id = "choixPdf"; choixPdf.hidden = true;
+  choixPdf.setAttribute("role", "menu"); choixPdf.setAttribute("aria-label", "PDF à télécharger");
+  [["pdf", "PDF questions client", "À envoyer au client, qui le remplit"],
+   ["pdfSupervision", "PDF supervision", "Document interne au cabinet"]].forEach(function (c) {
+    var li = document.createElement("li"), b = document.createElement("button");
+    li.setAttribute("role", "none");
+    b.type = "button"; b.setAttribute("role", "menuitem"); b.dataset.cible = c[0];
+    var t = document.createElement("strong"), d = document.createElement("span");
+    t.textContent = c[1]; d.textContent = c[2];
+    b.append(t, d);
+    b.addEventListener("click", function () { fermeChoixPdf(true); if (!$(c[0]).disabled) $(c[0]).click(); });
+    li.appendChild(b); choixPdf.appendChild(li);
+  });
+  raccourcis.insertBefore(choixPdf, raccourcis.firstChild);
+  function fermeChoixPdf(rendreFocus) {
+    if (choixPdf.hidden) return;
+    choixPdf.hidden = true;
+    boutonPdf.setAttribute("aria-expanded", "false");
+    if (rendreFocus) boutonPdf.focus();
+  }
+  function ouvreChoixPdf() {
+    bulle.hidden = true;
+    choixPdf.hidden = false;
+    boutonPdf.setAttribute("aria-expanded", "true");
+    choixPdf.querySelector("button").focus();
+  }
+  choixPdf.addEventListener("keydown", function (e) {
+    var l = [].slice.call(choixPdf.querySelectorAll("button")), i = l.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fermeChoixPdf(true); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); l[(i + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length].focus(); }
+    else if (e.key === "Tab") fermeChoixPdf(false);
+  });
+  document.addEventListener("click", function (e) { if (!choixPdf.hidden && !choixPdf.contains(e.target) && e.target.closest("#telechargerPdf") === null) fermeChoixPdf(false); });
+  var boutonPdf = raccourci("telechargerPdf", "Télécharger un PDF", "Télécharger un PDF : questions client ou supervision", "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,83.32-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L120,164.69V120a8,8,0,0,1,16,0v44.69l10.34-10.35a8,8,0,0,1,11.32,11.32ZM152,88V44l44,44Z", function () {
+    if ($("pdf").disabled) return;
+    if (choixPdf.hidden) ouvreChoixPdf(); else fermeChoixPdf(false);
+  });
+  boutonPdf.setAttribute("aria-haspopup", "menu");
+  boutonPdf.setAttribute("aria-expanded", "false");
+  boutonPdf.setAttribute("aria-controls", "choixPdf");
   boutonPdf.classList.add("secondaire");
   boutonPdf.disabled = $("pdf").disabled;
   var boutonSauver = raccourci("sauvegarder", "Sauvegarder", "Sauvegarder (Ctrl+S)", "", sauvegarder);

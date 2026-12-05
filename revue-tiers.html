@@ -59,8 +59,8 @@ table.journaux { width: 100%; table-layout: fixed; }
 .raccourcis .bulle-sauvegarde[hidden] { display: none; }
 .raccourcis .bulle-sauvegarde a { color: var(--blue); font-weight: 600; }
 .raccourcis .fermer-bulle { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 18px; line-height: 1; color: var(--muted); cursor: pointer; }
-.raccourcis .bouton-flottant { display: inline-flex; align-items: center; gap: 8px; background: var(--blue); color: var(--on-blue); border: 0; padding: 12px 20px; border-radius: 999px;
-  font: 500 14px var(--sans); box-shadow: 0 8px 22px rgba(8, 20, 90, .3); cursor: pointer; }
+.raccourcis .bouton-flottant { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; background: var(--blue); color: var(--on-blue);
+  border: 0; border-radius: 50%; box-shadow: 0 8px 22px rgba(8, 20, 90, .3); cursor: pointer; }
 .raccourcis .bouton-flottant:hover { filter: brightness(1.08); }
 .raccourcis .bouton-flottant.secondaire { background: var(--paper); color: var(--blue); box-shadow: 0 0 0 1.5px var(--blue), 0 8px 22px rgba(8, 20, 90, .22); }
 .raccourcis .bouton-flottant.secondaire:hover { filter: none; background: #EEF1FD; }
@@ -1512,11 +1512,12 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   sauve.hidden = true;
   raccourcis.appendChild(sauve);
   document.body.appendChild(raccourcis);
+  // Pastille ronde à icône seule : le nom de l'action est dans l'infobulle et pour les lecteurs d'écran.
   function raccourci(id, texte, titre, trace, action) {
     var b = document.createElement("button");
     b.type = "button"; b.id = id; b.className = "bouton-flottant"; b.title = titre;
-    b.innerHTML = (trace ? '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + trace + '"/></svg>' : "");
-    b.appendChild(document.createTextNode(texte));
+    b.setAttribute("aria-label", texte);
+    b.innerHTML = (trace ? '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + trace + '"/></svg>' : "");
     b.addEventListener("click", action);
     raccourcis.appendChild(b);
     return b;
@@ -1556,7 +1557,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   });
   var sauvegardeAffichee = null;
   // « Télécharger le PDF » à côté : même action que le bouton du cadre 06, même disponibilité.
-  var boutonPdf = raccourci("telechargerPdf", "Télécharger le PDF", "Télécharger le PDF pour le client", "M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40A8,8,0,0,0,168,96H136V32a8,8,0,0,0-16,0V96H88a8,8,0,0,0-5.66,13.66Z", function () { if (!$("pdf").disabled) $("pdf").click(); });
+  var boutonPdf = raccourci("telechargerPdf", "Télécharger le PDF", "Télécharger le PDF pour le client", "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,83.32-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L120,164.69V120a8,8,0,0,1,16,0v44.69l10.34-10.35a8,8,0,0,1,11.32,11.32ZM152,88V44l44,44Z", function () { if (!$("pdf").disabled) $("pdf").click(); });
   boutonPdf.classList.add("secondaire");
   boutonPdf.disabled = $("pdf").disabled;
   var boutonSauver = raccourci("sauvegarder", "Sauvegarder", "Sauvegarder (Ctrl+S)", "", sauvegarder);
@@ -1568,7 +1569,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   (function quandDossiers(essais) {
     var D = window.MiniDossiers;
     if (!D) { if (essais < 100) setTimeout(function () { quandDossiers(essais + 1); }, 100); return; }
-    boutonSauver.insertAdjacentHTML("afterbegin", '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + D.TRACE_ENREGISTRER + '"/></svg>');
+    boutonSauver.insertAdjacentHTML("afterbegin", '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + D.TRACE_ENREGISTRER + '"/></svg>');
     majTitreSauver();
     D.surCompte(majTitreSauver);
   })(0);

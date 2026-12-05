@@ -158,7 +158,8 @@ window.MiniDossiers = (function () {
   // Évènement « mini-outils-enregistre » sur document : le contenu de l'outil vient d'être
   // enregistré, exporté ou rouvert (detail.type : "enregistre", "exporte" ou "ouvert"). Une page
   // peut s'en servir pour savoir s'il reste des modifications non enregistrées.
-  function signale(type) { document.dispatchEvent(new CustomEvent("mini-outils-enregistre", { detail: { type: type } })); }
+  // detail.dossier : le dossier (et le libellé) de l'enregistrement ouvert, s'il y en a un.
+  function signale(type) { document.dispatchEvent(new CustomEvent("mini-outils-enregistre", { detail: { type: type, dossier: courante ? titreFiche(courante) : "" } })); }
   // Remet les champs d'une fiche, en trois temps : les valeurs d'abord, sans évènement ; puis les
   // évènements, comme une saisie ; enfin, les champs qu'un automatisme de la page a réécrits au
   // passage (un taux proposé au changement d'une liste, par exemple) sont reposés.

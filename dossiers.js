@@ -354,6 +354,24 @@ window.MiniDossiers = (function () {
         b.append(nom, date);
         b.addEventListener("click", function () { fenetreOuvrir.close(); ouvreFiche(f); });
         li.appendChild(b);
+        // Supprimer l'enregistrement depuis la liste, après confirmation.
+        var s = document.createElement("button");
+        s.type = "button";
+        s.className = "supprimer-fiche";
+        s.title = "Supprimer cet enregistrement";
+        s.setAttribute("aria-label", "Supprimer l'enregistrement « " + titreFiche(f) + " »");
+        s.innerHTML = '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM112,168a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm0-120H96V40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8Z"/></svg>';
+        s.addEventListener("click", function () {
+          M.confirmer("Supprimer cet enregistrement ?", "« " + titreFiche(f) + " », enregistré le " + jourFr(f.modifieLe) + ", sera supprimé de ce poste. Cette action est définitive.",
+            "Supprimer", function () {
+              supprime(f.id).then(function () {
+                fiches = fiches.filter(function (x) { return x.id !== f.id; });
+                if (courante && courante.id === f.id) { courante = null; majRappel(); }
+                remplit();
+              }, function () { $("ouvrir-vide").textContent = "La suppression a échoué."; });
+            });
+        });
+        li.appendChild(s);
         ul.appendChild(li);
       });
       $("ouvrir-vide").textContent = n ? "" : (fiches.length ? "Aucun dossier ne correspond." : "Aucun enregistrement pour cet outil. Renseignez l'outil puis cliquez sur « Enregistrer ».");
@@ -436,6 +454,9 @@ window.MiniDossiers = (function () {
   // Enregistrement ouvert (dossier — libellé), ou "" : un outil peut s'en servir pour savoir si
   // « Enregistrer » écrira directement, sans demander de nom (sauvegarde automatique).
   function dossierOuvert() { return courante ? titreFiche(courante) : ""; }
+  // Détache l'outil de l'enregistrement ouvert (nouvelles données chargées) : le prochain
+  // « Enregistrer » demandera le dossier, comme « Enregistrer sous », au lieu d'écraser l'ancien.
+  function fermerDossier() { if (!courante) return false; courante = null; majRappel(); return true; }
 
   // « Ouvrir » pour un raccourci de l'outil : la fenêtre « Ouvrir un enregistrement » ; sans compte
   // connecté, renvoie "connexion".
@@ -532,5 +553,5 @@ window.MiniDossiers = (function () {
   return { toutes: toutes, liste: liste, lit: lit, enregistre: enregistre, supprime: supprime, supprimeDossier: supprimeDossier, renommeDossier: renommeDossier,
            exporte: exporte, importe: importe, telecharge: telecharge, nomExport: nomExport, jourFr: jourFr, titreFiche: titreFiche,
            releve: releve, restaure: restaure, fenetre: fenetre,
-           connecte: connecte, adresseConnexion: adresseConnexion, surCompte: surCompte, sauvegarder: sauvegarder, ouvrirDossier: ouvrirDossier, dossierOuvert: dossierOuvert, TRACE_ENREGISTRER: TRACE_ENREGISTRER, TRACE_OUVRIR: TRACE_OUVRIR };
+           connecte: connecte, adresseConnexion: adresseConnexion, surCompte: surCompte, sauvegarder: sauvegarder, ouvrirDossier: ouvrirDossier, dossierOuvert: dossierOuvert, fermerDossier: fermerDossier, TRACE_ENREGISTRER: TRACE_ENREGISTRER, TRACE_OUVRIR: TRACE_OUVRIR };
 })();

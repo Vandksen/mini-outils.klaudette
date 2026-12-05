@@ -235,6 +235,17 @@ body.revue-plein-ecran { overflow: hidden; }
                           background: var(--cream); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; box-sizing: border-box; }
 .zone-question textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 .zone-question.supprimee textarea { opacity: .45; }
+.zone-question .question-annulee { margin: 6px 0 0; font-size: 12.5px; font-weight: 500; color: #1E6B3A; }
+/* Supervision : sous la question ; remplie, elle annule la question (fond vert clair). */
+.zone-supervision { margin-top: 12px; }
+.zone-supervision .tete span { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+.zone-supervision textarea { width: 100%; min-height: 52px; margin-top: 6px; resize: vertical; font: 14px/1.5 var(--sans, inherit); color: var(--ink);
+                             padding: 8px 10px; background: #fff; border: 1px dashed var(--line); border-radius: 8px; }
+.zone-supervision textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.zone-supervision.remplie textarea { background: #EAF6EC; border: 1px solid #8FC79B; }
+.comptes-ok li .etiquette-supervision { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: #1E6B3A; }
+.comptes-ok li .supervision-ok { width: 180px; height: 28px; padding: 0 8px; font: 13px var(--sans, inherit); color: var(--ink); background: #fff; border: 1px solid #8FC79B; border-radius: 6px; }
+.comptes-ok li .supervision-ok:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 .zone-question .pied-question { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 6px; }
 .compteur { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .compteur.trop { color: var(--rouge); font-weight: 700; }
@@ -496,14 +507,17 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // masques : comptes à ne pas traiter, hors revue et hors PDF.
   // revues : fiches marquées « Validée » par le collaborateur (fond vert clair).
   // demandes : fiches marquées « À demander » (à poser au client, tons orangés, restent dans le PDF).
-  function choixVides() { return { journaux: {}, valides: {}, decisions: {}, modifs: {}, masques: {}, revues: {}, demandes: {}, referentiel: null }; }
+  // supervisions : note de supervision par compte, quand elle diffère de celle proposée (« OK »
+  // pour un compte OK, rien sinon). Remplie sur un compte avec question, elle annule la question ;
+  // elle sort dans le PDF, dans « Comptes sans question ».
+  function choixVides() { return { journaux: {}, valides: {}, decisions: {}, modifs: {}, masques: {}, revues: {}, demandes: {}, supervisions: {}, referentiel: null }; }
   var choix = choixVides();
   var lecture = null, resultat = null, reglages = null, signatureJournaux = "", toutesPropositions = [];
   M.etatDossier({
     lit: function () { return choix; },
     ecrit: function (e) {
       choix = { journaux: (e && e.journaux) || {}, decisions: (e && e.decisions) || {}, modifs: (e && e.modifs) || {}, referentiel: (e && e.referentiel) || null,
-                masques: (e && e.masques) || {}, revues: (e && e.revues) || {}, demandes: (e && e.demandes) || {},
+                masques: (e && e.masques) || {}, revues: (e && e.revues) || {}, demandes: (e && e.demandes) || {}, supervisions: (e && e.supervisions) || {},
                 // Dossier de la 1.65.3 (sans « valides ») : un type choisi y valait validation.
                 valides: (e && e.valides) || JSON.parse(JSON.stringify((e && e.journaux) || {})) };
       signatureJournaux = "";
@@ -768,7 +782,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     elt.dataset.recherche = simple(mots.join(" ")).replace(/(\d)\s+(?=\d)/g, "$1");
     var sits = f.situations.map(function (x) { return x.numero % 10; });
     var tags = [];
-    if (!f.ok && !supprimee(f) && questionDe(f).trim()) tags.push("question");
+    if (!f.ok && !annulee(f) && questionDe(f).trim()) tags.push("question");
     if (f.rapprochements.length) tags.push("propose");
     if (f.rapprochements.some(function (r) { return choix.decisions[r.cle] !== "valide"; })) tags.push("rappro");
     if (sits.indexOf(2) !== -1) tags.push("avoirs");
@@ -949,11 +963,23 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   function modif(f) { return choix.modifs[f.numero] || {}; }
   function questionDe(f) { var m = modif(f); return m.question !== undefined ? m.question : f.question; }
   function supprimee(f) { return !!modif(f).supprimee; }
-  function avecQuestion() { return resultat ? resultat.fiches.filter(function (f) { return !horsPdf(f) && !f.ok && !supprimee(f) && questionDe(f).trim(); }) : []; }
+  // Supervision : « OK » d'office seulement quand le contenu de la fiche est OK (compte OK, ou fiche
+  // validée par le collaborateur), vide sinon, tant qu'elle n'a pas été saisie.
+  function supervisionProposee(f) { return f.ok || choix.revues[f.numero] ? "OK" : ""; }
+  function supervision(f) { var s = choix.supervisions[f.numero]; return s !== undefined ? s : supervisionProposee(f); }
+  function gardeSupervision(f, texte) {
+    if (texte === supervisionProposee(f)) delete choix.supervisions[f.numero]; else choix.supervisions[f.numero] = texte;
+  }
+  // Fiches validées : hors questions et hors récapitulatif, mais reprises en vert dans le PDF
+  // (« Comptes validés »), sans question ni cadre de réponse.
+  function fichesValidees() { return resultat ? resultat.fiches.filter(function (f) { return !masque(f) && !f.ok && !!choix.revues[f.numero]; }) : []; }
+  // Question annulée : supprimée par le collaborateur, ou supervision remplie.
+  function annulee(f) { return supprimee(f) || (!f.ok && !!supervision(f).trim()); }
+  function avecQuestion() { return resultat ? resultat.fiches.filter(function (f) { return !horsPdf(f) && !f.ok && !annulee(f) && questionDe(f).trim(); }) : []; }
   // Hors PDF : comptes masqués (« Ne pas traiter ») et fiches validées par le collaborateur.
   function masque(f) { return !!choix.masques[f.numero]; }
   function horsPdf(f) { return masque(f) || !!choix.revues[f.numero]; }
-  function compteOk() { return resultat ? resultat.fiches.filter(function (f) { return !horsPdf(f) && (f.ok || supprimee(f) || !questionDe(f).trim()); }) : []; }
+  function compteOk() { return resultat ? resultat.fiches.filter(function (f) { return !horsPdf(f) && (f.ok || annulee(f) || !questionDe(f).trim()); }) : []; }
   // Montant en question : les lignes visées par les questions, sans compter deux fois le
   // règlement d'un rapprochement proposé et les factures qu'il solde.
   function montantQuestion() {
@@ -1009,6 +1035,16 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       li.appendChild(el("span", "repere-ok", "✓ OK"));
       li.appendChild(el("span", "numero", f.numero || "—"));
       li.appendChild(el("span", "texte-ok", (f.nom ? f.nom + " : " : "") + motifOk(f) + (f.od ? " — dont une écriture d'opérations diverses" : "")));
+      // Supervision du compte OK : « OK » d'office, modifiable ; reprise dans le PDF.
+      var sup = el("input", "supervision-ok");
+      sup.type = "text";
+      sup.value = supervision(f);
+      sup.placeholder = "Supervision";
+      sup.title = "Supervision : « OK » d'office pour un compte OK, reprise dans le PDF";
+      sup.setAttribute("aria-label", "Supervision du compte " + (f.numero || "sans numéro"));
+      sup.addEventListener("input", function () { gardeSupervision(f, sup.value); });
+      li.appendChild(el("span", "etiquette-supervision", "Supervision"));
+      li.appendChild(sup);
       li.appendChild(boutonMasquer(f));
       reperes(li, f);
       okUl.appendChild(li);
@@ -1058,9 +1094,10 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // « Valider la fiche » et « Ne pas traiter ».
   var TEXTE_AIDE_FICHE = [
     ["À demander", "la fiche est à poser au client : elle passe en orangé et reste dans le PDF. Un second clic annule ; « Valider la fiche » la remplace."],
-    ["Valider la fiche", "la fiche est relue et traitée : elle passe en vert et sort du PDF et du récapitulatif (comptes et montant en question). Un second clic annule."],
+    ["Valider la fiche", "la fiche est relue et traitée : elle passe en vert, sa supervision vaut « OK » d'office, et elle figure en vert dans le PDF (« Comptes validés »), sans question au client ; elle sort du récapitulatif (comptes et montant en question). Un second clic annule."],
     ["Ne pas traiter", "le compte se réduit à une ligne rouge «\u00a0Non traité\u00a0», lui aussi hors PDF et hors récapitulatif. «\u00a0Réafficher\u00a0» le remet dans la revue."],
-    ["Dans les deux cas", "l'analyse et la question restent inchangées, et le choix est enregistré avec le dossier."]
+    ["Dans les deux cas", "l'analyse et la question restent inchangées, et le choix est enregistré avec le dossier."],
+    ["Supervision", "« OK » d'office pour un compte OK. Remplie sur un compte avec question, elle annule la question : le compte passe dans « Comptes sans question » du PDF, avec cette note. La vider rétablit la question."]
   ];
   function aideFiche() {
     var s = el("span", "aide-fiche");
@@ -1114,7 +1151,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var bRevue = el("button", "btn ghost valider-fiche", revue ? "✓ Validée" : "Valider la fiche");
     bRevue.type = "button";
     bRevue.setAttribute("aria-pressed", String(revue));
-    bRevue.title = revue ? "Fiche validée : elle n'est pas reprise dans le PDF. Cliquer pour annuler" : "Valider la fiche : relue et traitée, elle ne sera pas reprise dans le PDF";
+    bRevue.title = revue ? "Fiche validée : elle figure en vert dans le PDF, sans question. Cliquer pour annuler" : "Valider la fiche : relue et traitée, elle figurera en vert dans le PDF, sans question";
     bRevue.addEventListener("click", function () {
       if (choix.revues[f.numero]) delete choix.revues[f.numero]; else { choix.revues[f.numero] = true; delete choix.demandes[f.numero]; }
       rafraichitFiche(f);
@@ -1183,7 +1220,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (f.blocs.douteuse) a.appendChild(el("p", "bloc-info", "Le PDF ajoute le bloc créance douteuse : recouvrement incertain, et risque de non-paiement de 25, 50, 75 ou 100 %."));
 
     // Question : texte libre, remplacement par le référentiel, suppression.
-    var zq = el("div", "zone-question" + (supprimee(f) ? " supprimee" : ""));
+    var zq = el("div", "zone-question" + (annulee(f) ? " supprimee" : ""));
     var tete = el("div", "tete");
     tete.appendChild(el("span", "", "Question au client"));
     // Liste du référentiel créée au premier clic seulement : avec 150 comptes, autant de menus de
@@ -1223,8 +1260,11 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var ta = el("textarea");
     ta.setAttribute("aria-label", "Question au client pour le compte " + f.numero);
     ta.value = questionDe(f);
-    ta.disabled = supprimee(f);
+    ta.disabled = annulee(f);
     zq.appendChild(ta);
+    var mentionAnnulee = el("p", "question-annulee", "Question annulée par la supervision : elle ne sera pas posée au client.");
+    mentionAnnulee.hidden = supprimee(f) || !annulee(f);
+    zq.appendChild(mentionAnnulee);
     var pied = el("div", "pied-question"), compteur = el("span", "compteur");
     var majCompteur = function () {
       compteur.textContent = ta.value.length + " / " + LIMITE + " caractères";
@@ -1241,6 +1281,31 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     pied.appendChild(boutons);
     zq.appendChild(pied);
     a.appendChild(zq);
+
+    // Supervision : la remplir annule la question (le compte passe dans « Comptes sans question »
+    // du PDF, avec cette note) ; la vider la rétablit.
+    var zs = el("div", "zone-supervision");
+    var tetes = el("div", "tete");
+    tetes.appendChild(el("span", "", "Supervision"));
+    zs.appendChild(tetes);
+    var ts = el("textarea");
+    ts.rows = 2;
+    ts.value = supervision(f);
+    ts.placeholder = "Note de supervision. La remplir annule la question au client ; elle figure dans le PDF.";
+    ts.setAttribute("aria-label", "Supervision du compte " + f.numero);
+    ts.addEventListener("input", function () {
+      gardeSupervision(f, ts.value);
+      var nulle = annulee(f);
+      zq.classList.toggle("supprimee", nulle);
+      ta.disabled = nulle;
+      mentionAnnulee.hidden = supprimee(f) || !nulle;
+      zs.classList.toggle("remplie", !!ts.value.trim());
+      reperes(a, f);
+      afficheRecap();
+    });
+    zs.classList.toggle("remplie", !!ts.value.trim());
+    zs.appendChild(ts);
+    a.appendChild(zs);
 
     var garde = function (texte) {
       var m = choix.modifs[f.numero] || {};
@@ -1466,13 +1531,57 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       section("Comptes sans question");
       y += 2;
       ok.forEach(function (f) {
-        var t = (f.numero ? f.numero + " " : "") + (f.nom ? f.nom : "") + " : " + motifOk(f) + (f.od ? " — dont une écriture d'opérations diverses" : "");
+        var sup = supervision(f).trim();
+        var t = (f.numero ? f.numero + " " : "") + (f.nom ? f.nom : "") + " : " + motifOk(f) + (f.od ? " — dont une écriture d'opérations diverses" : "") +
+                (sup ? " — Supervision : " + sup.replace(/\s+/g, " ") : "");
         var lignes = P.couper(t, W, 8.5);
         place(lignes.length * 11 + 4);
         y += 13;
         y = doc.paragraphe(G, y, W, t, { taille: 8.5, interligne: 11 }) - 11;
       });
     }
+
+    // Comptes validés : en vert, l'extrait du grand livre et la supervision, sans question.
+    var validees = fichesValidees();
+    if (validees.length) section("Comptes validés");
+    validees.forEach(function (f) {
+      var sup = supervision(f).trim().replace(/\s+/g, " ");
+      var lignesSup = sup ? P.couper("Supervision : " + sup, W - 16, 8.5).length : 0;
+      var hauteur = 14 + 22 + 14 + f.ouvertes.length * 14 + (sup ? lignesSup * 11 + 12 : 0);
+      if (y + hauteur > BAS && hauteur <= BAS - 58) saut();
+      y += 14;
+      place(60);
+      doc.rectangle(G, y, W, 22, "vertFond");
+      doc.rectangle(G, y, 3, 22, "vert");
+      doc.texte(G + 10, y + 15, ajuste((f.numero ? f.numero + "  " : "") + f.nom, W - 250, 10.5, true), { taille: 10.5, gras: true, couleur: "vert" });
+      doc.texte(D - 8, y + 15, "Validé — solde au " + dateA + " : " + M.affiche(Math.abs(f.solde)) + " €" + (f.solde < 0 ? " créditeur" : (f.solde > 0 ? " débiteur" : "")), { taille: 8.5, couleur: "vert", align: "droite" });
+      y += 22;
+      var x0 = G, bords = COLS.map(function (c) { var d = x0; x0 += c.l; return c.droite ? x0 : d; });
+      var entete = function () {
+        doc.rectangle(G, y, W, 14, "vertFond");
+        y += 10;
+        COLS.forEach(function (c, k) { doc.texte(bords[k] + (k === 0 ? 4 : 0) - (c.droite ? 4 : 0), y, c.nom, { taille: 7.5, gras: true, couleur: "vert", align: c.droite ? "droite" : "" }); });
+        y += 4;
+      };
+      entete();
+      f.ouvertes.forEach(function (l) {
+        if (y + 14 > BAS) { saut(); entete(); }
+        doc.rectangle(G, y, W, 14, "vertFond");
+        y += 10;
+        [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
+          if (!t) return;
+          doc.texte(bords[k] + (k === 0 ? 4 : 0) - (COLS[k].droite ? 4 : 0), y, ajuste(t, COLS[k].l - 8, 8.5), { taille: 8.5, couleur: "encre", align: COLS[k].droite ? "droite" : "" });
+        });
+        y += 4;
+      });
+      if (sup) {
+        var hs = lignesSup * 11 + 8;
+        place(hs);
+        doc.rectangle(G, y, W, hs, "vertFond");
+        doc.paragraphe(G + 8, y + 10, W - 16, "Supervision : " + sup, { taille: 8.5, couleur: "vert", interligne: 11 });
+        y += hs;
+      }
+    });
 
     // Pied de chaque page : le dossier et le numéro de page.
     var n = doc.nbPages();

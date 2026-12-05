@@ -78,7 +78,7 @@ main { padding-bottom: 110px; }
 /* Barre de recherche et de filtre de la revue, figée en haut pendant le défilement des fiches ;
    la bande au-dessus, couleur du fond, masque les fiches qui défilent dessous. */
 .barre-filtre { position: sticky; top: calc(var(--bandeau, 0px) + 12px); z-index: 20; margin: 0 0 14px; padding: 12px 16px; background: var(--blue); color: var(--on-blue);
-  border: 1px solid var(--blue); border-radius: 10px; box-shadow: 0 -12px 0 var(--paper), 0 12px 0 var(--paper), 0 18px 18px rgba(8, 20, 90, .10); }
+  border: 1px solid var(--blue); border-radius: 10px; box-shadow: 0 -12px 0 #F1ECDF, 0 12px 0 #F1ECDF, 0 18px 18px rgba(8, 20, 90, .10); }
 .ligne-filtre { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .recherche-revue { flex: 1 1 280px; height: 36px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink); background: var(--paper); border: 1px solid var(--paper); border-radius: 8px; }
 .recherche-revue::placeholder { color: var(--muted); opacity: 1; }
@@ -165,7 +165,9 @@ body.revue-plein-ecran { overflow: hidden; }
 .panel.plein-ecran .index-alpha ol { position: static; margin-top: 90px; height: min(640px, calc(100vh - 200px)); }
 /* Fiches plus contrastées : bordure marquée, en-tête teinté, textes foncés (contraste AA d'au
    moins 4,5:1 sur le fond de la fiche). */
-.fiche-tiers { border: 1px solid #B8AF98; border-radius: 12px; padding: 0 18px 16px; margin-top: 16px; background: var(--paper); color: var(--ink); }
+.fiche-tiers { border: 1px solid #B8AF98; border-radius: 12px; padding: 0 18px 16px; margin-top: 16px; background: #FFFDF8; color: var(--ink); }
+/* Encart de la revue sur un fond crème plus soutenu : les fiches, plus claires, s'en détachent. */
+.panel.cadre-revue { background: #F1ECDF; }
 .fiche-tiers header { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin: 0 -18px; padding: 12px 18px; background: var(--cream); border-bottom: 1px solid #D3CBB6; border-radius: 11px 11px 0 0; }
 .fiche-tiers header .numero { font-family: var(--mono); font-weight: 700; color: var(--blue); }
 .fiche-tiers header .nom { font-weight: 500; }
@@ -384,7 +386,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       </section>
     </div>
 
-    <section class="panel" style="margin-top: 32px">
+    <section class="panel cadre-revue" style="margin-top: 32px">
       <div class="revue-barre">
         <p class="eyebrow">07 — Revue des comptes</p>
         <div class="outils-revue">

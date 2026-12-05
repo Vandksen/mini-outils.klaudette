@@ -376,6 +376,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         <div class="filtres" role="group" aria-label="Filtrer les comptes">
           <button type="button" data-filtre="" aria-pressed="true">Toutes</button>
           <button type="button" data-filtre="question" aria-pressed="false">Avec question</button>
+          <button type="button" data-filtre="propose" aria-pressed="false">Rapprochement proposé</button>
           <button type="button" data-filtre="rappro" aria-pressed="false">Rapprochement à valider</button>
           <button type="button" data-filtre="avoirs" aria-pressed="false">Avoirs</button>
           <button type="button" data-filtre="paiements" aria-pressed="false">Paiements seuls</button>
@@ -696,6 +697,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var sits = f.situations.map(function (x) { return x.numero % 10; });
     var tags = [];
     if (!f.ok && !supprimee(f) && questionDe(f).trim()) tags.push("question");
+    if (f.rapprochements.length) tags.push("propose");
     if (f.rapprochements.some(function (r) { return choix.decisions[r.cle] !== "valide"; })) tags.push("rappro");
     if (sits.indexOf(2) !== -1) tags.push("avoirs");
     if (sits.indexOf(5) !== -1) tags.push("paiements");

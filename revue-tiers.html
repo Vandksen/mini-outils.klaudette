@@ -751,6 +751,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var a = [];
     if (attente) a.push(attente > 1 ? attente + " rapprochements proposés ne sont pas encore validés : ils figureront tout de même dans le PDF, à confirmer par le client."
                                     : "1 rapprochement proposé n'est pas encore validé : il figurera tout de même dans le PDF, à confirmer par le client.");
+    if (resultat && !$("client").value.trim()) a.push("Nom du client à saisir (cadre 01) : il figure en tête des deux PDF et dans le nom des fichiers.");
     if (longues.length) a.push("Question trop longue pour " + longues.map(function (f) { return f.numero; }).join(", ") + " : raccourcissez-la sous " + LIMITE + " caractères.");
     afficheAlertes($("alertesPdf"), a);
     $("texteMail").value = texteMail();
@@ -1036,9 +1037,15 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // Q (Question) : « À demander » ; S (Supervisée) : « Valider la fiche » ; D (Dispensé) : « Ne pas
   // traiter », ou « Réafficher » sur une ligne « Non traité ». Sur la fiche en cours : celle en haut
   // de l'écran, sous la barre de filtre. Même effet qu'un clic : un second appui annule.
+  // Fiche en cours : celle qui occupe le plus de hauteur visible sous la barre de filtre (une fiche
+  // dont il ne reste qu'un bord à l'écran n'est jamais choisie) ; à égalité, la plus haute.
   function ficheEnCours() {
-    var haut = $("barreFiltre").getBoundingClientRect().bottom + 8;
-    return elementsAffiches().filter(function (e) { return e.getBoundingClientRect().bottom > haut + 4; })[0] || null;
+    var haut = $("barreFiltre").getBoundingClientRect().bottom + 8, bas = window.innerHeight, meilleure = null, max = 0;
+    elementsAffiches().forEach(function (e) {
+      var r = e.getBoundingClientRect(), vue = Math.min(r.bottom, bas) - Math.max(r.top, haut);
+      if (vue > max + 1) { max = vue; meilleure = e; }
+    });
+    return meilleure;
   }
   function actionClavier(touche) {
     var e = ficheEnCours();
@@ -1052,8 +1059,11 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var haut = e.getBoundingClientRect().top;
     bouton.click();
     // La fiche est redessinée : on garde sa place à l'écran et on la souligne.
+    // Si un filtre la masque désormais (« Pas encore validées » après S…), l'écran ne bouge pas :
+    // la fiche suivante prend sa place et devient la fiche en cours.
     var neuve = numero !== undefined ? fichesEcran[numero] : null;
-    if (neuve && neuve.isConnected) { window.scrollBy(0, neuve.getBoundingClientRect().top - haut); souligne(neuve); }
+    if (neuve && neuve.isConnected && !neuve.hidden && neuve.getClientRects().length) { window.scrollBy(0, neuve.getBoundingClientRect().top - haut); souligne(neuve); }
+    else { var suivante = ficheEnCours(); if (suivante) souligne(suivante); }
   }
   cadre07.addEventListener("scroll", function () { if (attenteDefil) return; attenteDefil = true; requestAnimationFrame(function () { attenteDefil = false; lettreEnCours(); }); }, { passive: true });
 
@@ -1191,7 +1201,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     b.type = "button";
     b.title = "Ne pas traiter ce compte : il reste en ligne rouge, hors PDF client, listé dans le PDF supervision (touche D)";
     b.setAttribute("aria-label", "Ne pas traiter le compte " + (f.numero || "sans numéro") + " : le masquer");
-    b.addEventListener("click", function () { choix.masques[f.numero] = true; if (f.ok) { afficheRevue(); afficheRecap(); } else rafraichitFiche(f); });
+    // « Ne pas traiter » retire la validation : un compte non traité n'est pas « validé ».
+    b.addEventListener("click", function () { choix.masques[f.numero] = true; delete choix.revues[f.numero]; if (f.ok) { afficheRevue(); afficheRecap(); } else rafraichitFiche(f); });
     return b;
   }
 
@@ -1782,6 +1793,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       milliers(lecture.comptes.length) + (lecture.comptes.length > 1 ? " comptes, " : " compte, ") + milliers(nb) + (nb > 1 ? " écritures." : " écriture.");
   }
   // Classeur Excel (tableur.js) ou édition PDF d'ACD (lecteur.js), lus dans le navigateur.
+  var CLIENT_EXEMPLE = "Restaurant MIRABELLE";
   function lireFichier(f) {
     if (!f) return;
     var etat = $("etatLecture"), fin = function (txt) { delete etat.dataset.occupe; etat.textContent = txt || ""; };
@@ -1799,6 +1811,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     });
     lu.then(function (src) {
       $("source").value = JSON.stringify(src);
+      // Le nom du client de l'exemple fictif ne doit pas partir dans le PDF d'un vrai dossier.
+      if ($("client").value.trim() === CLIENT_EXEMPLE) { $("client").value = ""; $("client").dispatchEvent(new Event("input", { bubbles: true })); }
       // Nouveau grand livre : il n'appartient plus au dossier ouvert ; la prochaine sauvegarde
       // demandera le dossier (et la sauvegarde automatique attend), sans écraser le précédent.
       var D = window.MiniDossiers, ancien = D && D.dossierOuvert ? D.dossierOuvert() : "";

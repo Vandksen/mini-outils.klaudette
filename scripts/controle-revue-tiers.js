@@ -336,5 +336,21 @@ verifie("facture unique désignée", unique.fiches[0].question.split("\n")[0], "
 verifie("règlement unique désigné", unique.fiches[1].question, "Merci de me transmettre la facture relative au règlement du 20.12.2026 de 40,00 Euros (colonne Débit).");
 verifie("référence : pièce sans mention FAC", R.referenceFacture({ libelle: "Facture mai", facture: "", piece: "201" }), "201");
 
+// --- Avoirs cités dans la question (moins de trois) ---
+var av = analyse([
+  ["401UNAV", "Un avoir"],
+  ["15/11/2026", "AC", "AV-12", "", "Avoir casse", "120,00", "", "", ""],
+  ["401DEUXAV", "Deux avoirs"],
+  ["10/11/2026", "AC", "5", "", "AVOIR 2026-41", "30,00", "", "", ""],
+  ["12/11/2026", "AC", "6", "", "Avoir remise", "15,50", "", "", ""],
+  ["401TROISAV", "Trois avoirs"],
+  ["10/11/2026", "AC", "7", "", "Avoir", "10,00", "", "", ""],
+  ["11/11/2026", "AC", "8", "", "Avoir", "11,00", "", "", ""],
+  ["12/11/2026", "AC", "9", "", "Avoir", "12,00", "", "", ""]
+]);
+verifie("un avoir cité", av.fiches[0].question, "Merci de me confirmer que l'avoir AV-12 du 15.11.2026 de 120,00 Euros n'a pas été déduit.\nDans l'affirmative, veillez à le déduire des prochains paiements ou à en demander le remboursement.");
+verifie("deux avoirs cités", av.fiches[1].question.split("\n")[0], "Merci de me confirmer que les avoirs 2026-41 du 10.11.2026 de 30,00 Euros et 6 du 12.11.2026 de 15,50 Euros n'ont pas été déduits.");
+verifie("trois avoirs : question générique", av.fiches[2].question, R.question("C1"));
+
 console.log(echecs ? echecs + " contrôle(s) en échec" : "Tous les contrôles sont bons.");
 process.exit(echecs ? 1 : 0);

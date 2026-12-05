@@ -1507,8 +1507,13 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     });
     lu.then(function (src) {
       $("source").value = JSON.stringify(src);
+      // Nouveau grand livre : il n'appartient plus au dossier ouvert ; la prochaine sauvegarde
+      // demandera le dossier (et la sauvegarde automatique attend), sans écraser le précédent.
+      var D = window.MiniDossiers, ancien = D && D.dossierOuvert ? D.dossierOuvert() : "";
+      if (ancien && D.fermerDossier) D.fermerDossier();
       fin();
       calcule();
+      if (ancien) $("etatLecture").textContent += " Nouveau grand livre : « " + ancien + " » n'est plus le dossier ouvert ; la prochaine sauvegarde vous demandera le dossier.";
     }, function (e) { fin("Lecture impossible : " + (e && e.message || "erreur") + "."); });
   }
   $("choisirFichier").addEventListener("click", function () { $("fichier").click(); });

@@ -198,6 +198,12 @@ body.revue-plein-ecran { overflow: hidden; }
 .fiche-tiers .ok-partiel::before { content: "✓ "; font-weight: 700; }
 /* Lignes OK de la fiche (facture récente, réglée après la date d'analyse) : surlignées en vert. */
 .fiche-tiers tr.ok-ligne td { background: #EAF6EC; color: #14532D; }
+/* Un peu d'air au bord du surlignage : première et dernière colonnes décollées du bord, pour
+   toutes les lignes (les colonnes restent alignées), coins arrondis sur la ligne surlignée. */
+.fiche-tiers table th:first-child, .fiche-tiers table td:first-child { padding-left: 10px; }
+.fiche-tiers table th:last-child, .fiche-tiers table td:last-child { padding-right: 10px; }
+.fiche-tiers tr.ok-ligne td:first-child { border-radius: 6px 0 0 6px; }
+.fiche-tiers tr.ok-ligne td:last-child { border-radius: 0 6px 6px 0; }
 .fiche-tiers .repere-ligne-ok { margin-left: 10px; padding: 1px 8px; font: 600 11px var(--sans); color: #fff; background: #1E6B3A; border-radius: 999px; white-space: nowrap; }
 .rappro { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--cream); font-size: 14px; }
 .rappro.valide { box-shadow: inset 3px 0 0 var(--blue); }

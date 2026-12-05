@@ -438,6 +438,24 @@
     if (/ce règlement/i.test(texte)) return texte.replace(/à ce règlement/i, "au règlement").replace(/ce règlement/i, "le règlement").replace(/(au|le) règlement/i, "$1 règlement du " + datePoints(l.date) + " de " + montant);
     return texte;
   }
+  // Avoirs : moins de trois, ils sont cités (« l'avoir AV-12 du 16.11.2026 de 120,00 Euros ») et la
+  // phrase s'accorde ; à partir de trois, la question générique du référentiel est gardée.
+  function referenceAvoir(l) {
+    var m = /\b(?:AVOIRS?|AV)\b\.?\s*(?:N[°O]\.?\s*)?([A-Z0-9][A-Z0-9\/._-]*\d[A-Z0-9\/._-]*)/i.exec(l.libelle || "");
+    return m ? m[1] : (l.facture || l.piece || "");
+  }
+  function texteAvoirs(avoirs, clients) {
+    var designe = avoirs.map(function (l) {
+      var ref = referenceAvoir(l);
+      return (ref ? ref + " " : "") + "du " + datePoints(l.dateRef || l.date) + " de " + affiche(Math.abs(l.v)) + " Euros";
+    });
+    var un = avoirs.length === 1;
+    var sujet = un ? "l'avoir " + designe[0] : "les avoirs " + designe.join(" et ");
+    var accord = un ? "n'a pas été déduit" : "n'ont pas été déduits", pronom = un ? "le" : "les";
+    return clients
+      ? "Merci de me confirmer que " + sujet + " " + accord + ". Dans l'affirmative, veillez à " + pronom + " faire déduire des prochains règlements ou à envisager un remboursement."
+      : "Merci de me confirmer que " + sujet + " " + accord + ".\nDans l'affirmative, veillez à " + pronom + " déduire des prochains paiements ou à en demander le remboursement.";
+  }
   // Clé stable d'un rapprochement (pour garder la décision du collaborateur) : compte, date,
   // pièce et montant du règlement.
   function cleRapprochement(compte, p) { return [compte, rang(p.date), p.piece, p.v].join("|"); }
@@ -473,7 +491,7 @@
       teste: function (f, s) { return s.A.length > 0; },
       applique: function (f, x, s) {
         var code = x.clients ? "E2" : "C1";
-        f.parties.push({ code: code, texte: question(code) });
+        f.parties.push({ code: code, texte: s.A.length < 3 ? texteAvoirs(s.A, x.clients) : question(code) });
         s.A.forEach(function (l) { l.visee = true; });
       } },
     { numero: { fournisseurs: 36, clients: 46 }, nom: "Factures ouvertes de plus de " + "{delai} mois",

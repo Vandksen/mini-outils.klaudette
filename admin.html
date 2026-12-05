@@ -64,6 +64,27 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
 .message-admin { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
 .message-admin.erreur { color: var(--rouge); }
 .message-admin:empty { display: none; }
+/* Annonce d'un outil PRO : mail préparé pour ceux qui y ont accès, envoyé depuis la messagerie. */
+.annonce { margin: 16px 0 0; padding: 16px; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; }
+.annonce .titre-invitation { margin: 0 0 4px; }
+.annonce .aide { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+.annonce label { display: block; margin: 12px 0 4px; font-size: 13px; font-weight: 500; }
+.annonce input[type=text], .annonce textarea, .annonce select { width: 100%; box-sizing: border-box; font-family: var(--sans); font-size: 14px; color: var(--ink);
+  background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; }
+.annonce textarea { min-height: 340px; line-height: 1.5; resize: vertical; }
+.annonce input:focus, .annonce textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.annonce .destinataires { list-style: none; margin: 0; padding: 8px 12px; max-height: 220px; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.annonce .destinataires li { display: flex; align-items: center; gap: 10px; padding: 3px 0; font-family: var(--mono); font-size: 13px; }
+.annonce .destinataires .deja { font-family: var(--sans); font-size: 12px; color: var(--muted); }
+.annonce .destinataires-vide { margin: 0; padding: 10px 12px; font-size: 13px; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.annonce .tete-destinataires { display: flex; align-items: baseline; gap: 12px; }
+.annonce .tete-destinataires label { flex: 1; }
+.annonce .tete-destinataires .compteur { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.annonce .lien-mini { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.annonce .actions-annonce { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+.annonce .etat-annonce { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.annonce .etat-annonce:empty { display: none; }
+.message-admin .lien-mini { margin-left: 8px; background: none; border: 0; padding: 0; font: inherit; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -80,7 +101,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
   <div class="conteneur prose">
     <p class="eyebrow">Administration</p>
     <h1>Accès <em>aux outils PRO.</em></h1>
-    <p class="lead"><strong>But de la page :</strong> inviter une personne, ouvrir ou fermer l'accès de chaque compte à chaque outil PRO, nommer d'autres administrateurs, bloquer un compte ou le supprimer, et retrouver ces actions dans le journal en bas de page. Un compte apparaît ici dès sa première connexion ; une coche lui ouvre l'outil aussitôt, à sa prochaine ouverture de la page. Un compte bloqué garde ses réglages mais n'ouvre plus aucun outil PRO.</p>
+    <p class="lead"><strong>But de la page :</strong> inviter une personne, annoncer un nouvel outil PRO par mail à ceux qui y ont accès, ouvrir ou fermer l'accès de chaque compte à chaque outil PRO, nommer d'autres administrateurs, bloquer un compte ou le supprimer, et retrouver ces actions dans le journal en bas de page. Un compte apparaît ici dès sa première connexion ; une coche lui ouvre l'outil aussitôt, à sa prochaine ouverture de la page. Un compte bloqué garde ses réglages mais n'ouvre plus aucun outil PRO.</p>
     <p>La coche « Admin » fait d'un compte un administrateur : il a tous les outils PRO et cette page, avec les mêmes droits que vous. Personne ne peut se retirer le rôle à soi-même (un autre administrateur doit le faire), la base garde toujours au moins un administrateur, et un compte bloqué doit être débloqué avant d'être nommé. Un administrateur ne peut être ni bloqué ni supprimé : retirez-lui d'abord le rôle.</p>
 
     <div id="zoneAdmin" hidden>
@@ -91,6 +112,32 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
         <button class="btn" id="inviter" type="submit">Envoyer l'invitation</button>
         <p class="aide">La personne reçoit le mail de connexion (lien valable une heure) et son compte apparaît aussitôt dans la liste : ouvrez-lui ses outils sans attendre son premier clic.</p>
       </form>
+      <details class="annonce" id="annonce">
+        <summary class="titre-invitation">Annoncer un outil PRO par mail</summary>
+        <p class="aide">Prépare un mail qui présente un outil à ceux qui y ont accès. Il s'ouvre dans votre messagerie, destinataires en copie cachée : relisez, puis envoyez. Les comptes prévenus sont notés au journal et ne sont plus cochés d'office pour cet outil.</p>
+        <label for="annonceOutil">Outil à présenter</label>
+        <select id="annonceOutil" data-natif></select>
+        <div class="tete-destinataires">
+          <label id="titreDestinataires">Destinataires : comptes qui ont accès à l'outil</label>
+          <span class="compteur" id="compteurDestinataires" role="status"></span>
+          <button type="button" class="lien-mini" id="toutCocher">Tout cocher</button>
+          <button type="button" class="lien-mini" id="toutDecocher">Tout décocher</button>
+        </div>
+        <ul class="destinataires" id="destinataires" aria-labelledby="titreDestinataires"></ul>
+        <p class="destinataires-vide" id="destinatairesVide" hidden></p>
+        <label for="annonceObjet">Objet</label>
+        <input id="annonceObjet" type="text" spellcheck="true">
+        <label for="annonceTexte">Message</label>
+        <textarea id="annonceTexte" spellcheck="true"></textarea>
+        <div class="actions-annonce">
+          <button type="button" class="btn" id="annonceOuvrir">Ouvrir dans ma messagerie</button>
+          <button type="button" class="btn ghost" id="annonceAdresses">Copier les adresses</button>
+          <button type="button" class="btn ghost" id="annonceCopier">Copier le message</button>
+          <button type="button" class="btn ghost" id="annonceNoter" hidden>Marquer comme prévenus</button>
+          <button type="button" class="lien-mini" id="annonceRetablir">Rétablir le texte proposé</button>
+        </div>
+        <p class="etat-annonce" id="etatAnnonce" role="status"></p>
+      </details>
       <div class="outils-admin">
         <label for="filtre" class="sr-only">Chercher une adresse</label>
         <input id="filtre" type="search" placeholder="Chercher une adresse mail" autocomplete="off" spellcheck="false">
@@ -157,7 +204,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
   // Tenu par la base (scripts/supabase.sql) ; relu après chaque action de la page.
   var ACTIONS = {
     compte_cree: "Compte créé", compte_supprime: "Compte supprimé", compte_bloque: "Compte bloqué", compte_debloque: "Compte débloqué",
-    acces_ouvert: "Accès ouvert", acces_ferme: "Accès fermé", invitation: "Invitation envoyée", connexion: "Connexion",
+    acces_ouvert: "Accès ouvert", acces_ferme: "Accès fermé", invitation: "Invitation envoyée", annonce: "Outil annoncé", connexion: "Connexion",
     admin_nomme: "Administrateur nommé", admin_retire: "Administrateur retiré"
   };
   var LIMITE_JOURNAL = 200;
@@ -208,6 +255,180 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
     }).then(function () { $("zoneJournal").hidden = false; });
   }
 
+
+  // ---------- Annonce d'un outil PRO ----------
+  // Le mail part de la messagerie de l'administrateur (lien mailto:, destinataires en copie
+  // cachée) : le site n'envoie rien lui-même. Une fois le mail envoyé, « Marquer comme prévenus »
+  // note les adresses au journal (action « annonce ») ; elles ne sont plus cochées d'office.
+  var SITE = "https://mini-outils.fr/";
+  // Au-delà, certaines messageries tronquent le lien mailto: : on passe par la copie.
+  var LONGUEUR_MAILTO = 1900;
+  var annonce = { outil: "", deja: {}, coches: {}, texteModifie: false, objetModifie: false, descriptions: {} };
+
+  function outilAnnonce() { return M.outilsPro.filter(function (o) { return o.cle === $("annonceOutil").value; })[0]; }
+
+  // Description de l'outil : celle de sa page (balise « description »), lue une fois.
+  function descriptionOutil(o) {
+    if (annonce.descriptions[o.cle] !== undefined) return Promise.resolve(annonce.descriptions[o.cle]);
+    return fetch(o.fichier).then(function (r) { return r.ok ? r.text() : ""; }).then(function (html) {
+      var m = /<meta\s+name="description"\s+content="([^"]*)"/i.exec(html || "");
+      var t = document.createElement("textarea");
+      t.innerHTML = m ? m[1] : "";
+      return (annonce.descriptions[o.cle] = t.value.trim());
+    }, function () { return (annonce.descriptions[o.cle] = ""); });
+  }
+
+  function objetPropose(o) { return "Nouveau dans votre espace PRO : " + o.nom; }
+  function textePropose(o, description) {
+    return ["Bonjour,",
+      "",
+      "Un nouvel outil vient d'arriver dans votre espace PRO Mini-outils : " + o.nom + ".",
+      description ? "\n" + description : "",
+      "",
+      "Il est déjà ouvert sur votre compte. Essayez-le sur un vrai dossier : quelques minutes suffisent pour en voir l'intérêt, et tout reste calculé sur votre poste, comme d'habitude.",
+      "",
+      "Découvrir l'outil : " + SITE + o.fichier,
+      "",
+      "Une idée, une remarque, un cas qui coince ? Répondez simplement à ce mail : vos retours font évoluer l'outil.",
+      "",
+      "À très vite sur Mini-outils,"
+    ].join("\n").replace(/\n{3,}/g, "\n\n");
+  }
+
+  // Comptes concernés : accès à l'outil, non bloqués ; un administrateur a tous les outils, il
+  // n'est pas proposé.
+  function concernes(o) {
+    return liste.filter(function (c) { return !c.admin && !c.bloque && c.outils.indexOf(o.cle) !== -1; });
+  }
+  function choisis() {
+    var o = outilAnnonce();
+    return o ? concernes(o).filter(function (c) { return annonce.coches[c.email.toLowerCase()]; }).map(function (c) { return c.email; }) : [];
+  }
+
+  function afficheDestinataires() {
+    var o = outilAnnonce(), ul = $("destinataires");
+    ul.textContent = "";
+    if (!o) return;
+    var l = concernes(o);
+    l.forEach(function (c) {
+      var adr = c.email.toLowerCase();
+      var li = document.createElement("li"), lab = document.createElement("label"), b = document.createElement("input");
+      b.type = "checkbox"; b.checked = !!annonce.coches[adr];
+      b.addEventListener("change", function () { annonce.coches[adr] = b.checked; compteDestinataires(); });
+      lab.style.cssText = "display:flex;align-items:center;gap:10px;margin:0;font-weight:400";
+      lab.appendChild(b); lab.appendChild(document.createTextNode(c.email));
+      li.appendChild(lab);
+      if (annonce.deja[adr]) {
+        var d = document.createElement("span");
+        d.className = "deja"; d.textContent = "déjà prévenu le " + dateFr(annonce.deja[adr]);
+        li.appendChild(d);
+      }
+      ul.appendChild(li);
+    });
+    ul.hidden = !l.length;
+    $("destinatairesVide").hidden = !!l.length;
+    $("destinatairesVide").textContent = "Aucun compte n'a encore accès à " + o.nom + " : cochez l'outil dans le tableau des comptes, puis revenez ici.";
+    compteDestinataires();
+  }
+  function compteDestinataires() {
+    var o = outilAnnonce(), n = choisis().length, total = o ? concernes(o).length : 0;
+    $("compteurDestinataires").textContent = total ? n + " sur " + total + (n > 1 ? " cochés" : " coché") : "";
+    ["annonceOuvrir", "annonceAdresses", "annonceNoter"].forEach(function (id) { $(id).disabled = !n; });
+    var long = lienMail().length > LONGUEUR_MAILTO;
+    $("annonceOuvrir").title = long ? "Trop d'adresses pour un lien de messagerie : copiez les adresses et le message" : "Ouvre un nouveau mail, destinataires en copie cachée";
+    if (long && n) $("annonceOuvrir").disabled = true;
+  }
+
+  function lienMail() {
+    return "mailto:?bcc=" + encodeURIComponent(choisis().join(",")) +
+      "&subject=" + encodeURIComponent($("annonceObjet").value) + "&body=" + encodeURIComponent($("annonceTexte").value);
+  }
+
+  // Outil choisi : propose le texte (sauf s'il a été modifié) et coche ceux qui n'ont pas encore
+  // été prévenus. seul : adresse à cocher seule (raccourci depuis le tableau des comptes).
+  function choisitOutil(seul, garderEtat) {
+    var o = outilAnnonce();
+    if (!o) return;
+    annonce.outil = o.cle;
+    if (!garderEtat) $("etatAnnonce").textContent = "";
+    $("annonceNoter").hidden = true;
+    if (!annonce.objetModifie) $("annonceObjet").value = objetPropose(o);
+    var deja = C.annonces(o.cle).catch(function () { return {}; });
+    var desc = descriptionOutil(o);
+    return Promise.all([deja, desc]).then(function (r) {
+      if (o.cle !== $("annonceOutil").value) return;
+      annonce.deja = r[0];
+      annonce.coches = {};
+      concernes(o).forEach(function (c) {
+        var adr = c.email.toLowerCase();
+        annonce.coches[adr] = seul ? adr === seul : !annonce.deja[adr];
+      });
+      if (!annonce.texteModifie) $("annonceTexte").value = textePropose(o, r[1]);
+      afficheDestinataires();
+    });
+  }
+
+  function prepareAnnonce() {
+    var sel = $("annonceOutil");
+    if (sel.options.length) return;
+    M.outilsPro.forEach(function (o) { var op = document.createElement("option"); op.value = o.cle; op.textContent = o.nom; sel.appendChild(op); });
+    // Par défaut : le dernier outil PRO ajouté au site.
+    sel.value = M.outilsPro[M.outilsPro.length - 1].cle;
+  }
+
+  $("annonce").addEventListener("toggle", function () { if ($("annonce").open && !annonce.outil) choisitOutil(); });
+  $("annonceOutil").addEventListener("change", function () { annonce.texteModifie = false; annonce.objetModifie = false; choisitOutil(); });
+  $("annonceTexte").addEventListener("input", function () { annonce.texteModifie = true; compteDestinataires(); });
+  $("annonceObjet").addEventListener("input", function () { annonce.objetModifie = true; compteDestinataires(); });
+  $("annonceRetablir").addEventListener("click", function () { annonce.texteModifie = false; annonce.objetModifie = false; choisitOutil(); });
+  $("toutCocher").addEventListener("click", function () { var o = outilAnnonce(); if (o) concernes(o).forEach(function (c) { annonce.coches[c.email.toLowerCase()] = true; }); afficheDestinataires(); });
+  $("toutDecocher").addEventListener("click", function () { annonce.coches = {}; afficheDestinataires(); });
+  function apresEnvoi(texte) {
+    $("etatAnnonce").textContent = texte + " Une fois le mail envoyé, cliquez sur « Marquer comme prévenus ».";
+    $("annonceNoter").hidden = false;
+  }
+  $("annonceOuvrir").addEventListener("click", function () {
+    location.href = lienMail();
+    apresEnvoi("Le mail s'ouvre dans votre messagerie (" + choisis().length + " destinataire" + (choisis().length > 1 ? "s" : "") + " en copie cachée).");
+  });
+  $("annonceAdresses").addEventListener("click", function () {
+    M.pressePapiers(choisis().join(", "), function () { apresEnvoi("Adresses copiées : collez-les en copie cachée (Cci) d'un nouveau mail."); },
+      function () { $("etatAnnonce").textContent = "Copie impossible dans ce navigateur."; });
+  });
+  $("annonceCopier").addEventListener("click", function () {
+    M.pressePapiers($("annonceObjet").value + "\n\n" + $("annonceTexte").value, function () { $("etatAnnonce").textContent = "Objet et message copiés."; },
+      function () { $("etatAnnonce").textContent = "Copie impossible dans ce navigateur."; });
+  });
+  $("annonceNoter").addEventListener("click", function () {
+    var o = outilAnnonce(), l = choisis();
+    if (!o || !l.length) return;
+    $("annonceNoter").disabled = true;
+    C.noteAnnonce(l, o.cle).then(function () {
+      $("etatAnnonce").textContent = l.length + (l.length > 1 ? " comptes notés prévenus" : " compte noté prévenu") + " pour " + o.nom + ", dans le journal.";
+      $("annonceNoter").hidden = true;
+      chargeJournal();
+      annonce.texteModifie = true; annonce.objetModifie = true;   // garder le texte envoyé à l'écran
+      choisitOutil(null, true);
+    }, function (err) {
+      $("etatAnnonce").textContent = err.statut === 404 ? "Le journal des annonces n'est pas encore installé : relancez scripts/supabase.sql dans l'éditeur SQL de Supabase."
+                                                         : "Les comptes n'ont pas été notés (" + err.message + ").";
+    }).then(function () { $("annonceNoter").disabled = false; });
+  });
+
+  // Raccourci depuis le tableau : après l'ouverture d'un accès, proposer de prévenir la personne.
+  function proposePrevenir(c, o) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "lien-mini"; b.textContent = "Prévenir par mail";
+    b.addEventListener("click", function () {
+      $("annonceOutil").value = o.cle;
+      annonce.texteModifie = false; annonce.objetModifie = false;
+      $("annonce").open = true;
+      choisitOutil(c.email.toLowerCase());
+      $("annonce").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    $("message").appendChild(b);
+  }
+
   function entetes() {
     var tr = $("entetes");
     tr.textContent = "";
@@ -254,6 +475,8 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
             c.outils = c.outils.filter(function (x) { return x !== o.cle; });
             if (donne) c.outils.push(o.cle);
             message((donne ? "Accès ouvert" : "Accès fermé") + " : " + c.email + ", " + o.nom + ".");
+            if (donne && !c.bloque) proposePrevenir(c, o);
+            if (annonce.outil === o.cle) afficheDestinataires();
             chargeJournal();
           }, function (err) {
             b.checked = !donne;
@@ -362,6 +585,8 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
       return C.comptes().then(function (l) {
         liste = l;
         entetes();
+        prepareAnnonce();
+        if (annonce.outil) choisitOutil();
         affiche();
         $("zoneAdmin").hidden = false;
         message("");

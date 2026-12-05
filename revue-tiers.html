@@ -62,6 +62,9 @@ table.journaux { width: 100%; table-layout: fixed; }
 .raccourcis .bouton-flottant { display: inline-flex; align-items: center; gap: 8px; background: var(--blue); color: var(--on-blue); border: 0; padding: 12px 20px; border-radius: 999px;
   font: 500 14px var(--sans); box-shadow: 0 8px 22px rgba(8, 20, 90, .3); cursor: pointer; }
 .raccourcis .bouton-flottant:hover { filter: brightness(1.08); }
+.raccourcis .bouton-flottant.secondaire { background: var(--paper); color: var(--blue); box-shadow: 0 0 0 1.5px var(--blue), 0 8px 22px rgba(8, 20, 90, .22); }
+.raccourcis .bouton-flottant.secondaire:hover { filter: none; background: #EEF1FD; }
+.raccourcis .bouton-flottant:disabled { opacity: .5; cursor: default; filter: none; }
 .raccourcis .bouton-flottant:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media print { .raccourcis { display: none; } }
 main { padding-bottom: 110px; }
@@ -638,6 +641,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     $("nbRappro").textContent = resultat ? String(nbRappro) : "—";
     $("nbEcartees").textContent = lecture ? String(lecture.ecartees.length) : "—";
     $("pdf").disabled = !resultat || !resultat.fiches.length;
+    if ($("telechargerPdf")) $("telechargerPdf").disabled = $("pdf").disabled;
     var attente = resultat ? resultat.fiches.reduce(function (t, f) {
       return t + f.rapprochements.filter(function (r) { return choix.decisions[r.cle] !== "valide"; }).length;
     }, 0) : 0;
@@ -1549,6 +1553,10 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     sauvegardeAffichee = setTimeout(function () { $("sauve").hidden = true; }, 4000);
   });
   var sauvegardeAffichee = null;
+  // « Télécharger le PDF » à côté : même action que le bouton du cadre 06, même disponibilité.
+  var boutonPdf = raccourci("telechargerPdf", "Télécharger le PDF", "Télécharger le PDF pour le client", "M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40A8,8,0,0,0,168,96H136V32a8,8,0,0,0-16,0V96H88a8,8,0,0,0-5.66,13.66Z", function () { if (!$("pdf").disabled) $("pdf").click(); });
+  boutonPdf.classList.add("secondaire");
+  boutonPdf.disabled = $("pdf").disabled;
   var boutonSauver = raccourci("sauvegarder", "Sauvegarder", "Sauvegarder (Ctrl+S)", "", sauvegarder);
   function majTitreSauver() {
     boutonSauver.title = window.MiniDossiers.connecte() ? "Sauvegarder dans vos dossiers (Ctrl+S)" : "Sauvegarder (Ctrl+S) : connectez-vous pour enregistrer dans vos dossiers";

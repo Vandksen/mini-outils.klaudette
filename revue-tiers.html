@@ -142,7 +142,7 @@ main { padding-bottom: 110px; }
 .fiche-tiers.validee .btn.ghost:not(.valider-fiche) { background: #F1F9F2; border-color: #8FC79B; }
 .aide-fiche { position: relative; display: inline-flex; align-items: center; color: var(--blue); cursor: help; border-radius: 50%; }
 .aide-fiche:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.aide-fiche .infobulle-fiche { display: none; position: absolute; z-index: 30; right: -6px; top: calc(100% + 8px); width: 340px; padding: 12px 14px; border-radius: 10px;
+.aide-fiche .infobulle-fiche { display: none; position: absolute; z-index: 30; right: -6px; top: calc(100% + 8px); width: min(480px, 80vw); padding: 12px 14px; border-radius: 10px;
   background: var(--blue); color: var(--on-blue); font: 400 12.5px/1.5 var(--sans); text-align: left; box-shadow: 0 10px 24px rgba(8, 20, 90, .25); }
 .aide-fiche:hover .infobulle-fiche, .aide-fiche:focus .infobulle-fiche { display: block; }
 .aide-fiche .ligne-aide { display: block; }
@@ -1169,7 +1169,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   function boutonMasquer(f) {
     var b = el("button", "btn ghost masquer", "Ne pas traiter");
     b.type = "button";
-    b.title = "Ne pas traiter ce compte : il reste en ligne rouge, hors PDF";
+    b.title = "Ne pas traiter ce compte : il reste en ligne rouge, hors PDF (touche D)";
     b.setAttribute("aria-label", "Ne pas traiter le compte " + (f.numero || "sans numéro") + " : le masquer");
     b.addEventListener("click", function () { choix.masques[f.numero] = true; if (f.ok) { afficheRevue(); afficheRecap(); } else rafraichitFiche(f); });
     return b;
@@ -1178,11 +1178,12 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // Icône d'aide à droite de « Ne pas traiter » : au survol (ou au focus clavier), ce que font
   // « Valider la fiche » et « Ne pas traiter ».
   var TEXTE_AIDE_FICHE = [
-    ["À demander", "la fiche est à poser au client : elle passe en orangé et reste dans le PDF. Un second clic annule ; « Valider la fiche » la remplace."],
-    ["Valider la fiche", "la fiche est relue et traitée : elle passe en vert, sa supervision vaut « Compte validé au » et la date d'analyse, et elle figure en vert dans le PDF (« Comptes validés et supervisés »), sans question au client ; elle sort du récapitulatif (comptes et montant en question). Un second clic annule."],
-    ["Ne pas traiter", "le compte se réduit à une ligne rouge «\u00a0Non traité\u00a0», lui aussi hors PDF et hors récapitulatif. «\u00a0Réafficher\u00a0» le remet dans la revue."],
-    ["Dans les deux cas", "l'analyse et la question restent inchangées, et le choix est enregistré avec le dossier."],
-    ["Supervision", "« Compte validé au » et la date d'analyse d'office pour un compte OK, comme pour une fiche validée. Remplie sur un compte avec question, elle annule la question, qui sort du PDF. La vider rétablit la question. Dans le PDF, le compte supervisé figure en vert avec sa note, comme une fiche validée ; les comptes OK sont tous repris en vert à la fin du PDF."]
+    ["À demander (touche Q)", "la fiche est à poser au client : elle passe en orangé et reste dans le PDF. Un second clic annule ; « Valider la fiche » la remplace."],
+    ["Valider la fiche (touche S)", "la fiche est relue et traitée : elle passe en vert, sa supervision vaut « Compte validé au » et la date d'analyse, et elle figure en vert dans le PDF (« Comptes validés et supervisés »), sans question au client ; elle sort du récapitulatif (comptes et montant en question). Un second clic annule."],
+    ["Ne pas traiter (touche D)", "le compte se réduit à une ligne rouge «\u00a0Non traité\u00a0», hors PDF et hors récapitulatif. «\u00a0Réafficher\u00a0» (ou D de nouveau) le remet dans la revue."],
+    ["Dans tous les cas", "l'analyse et la question restent inchangées, et le choix est enregistré avec le dossier."],
+    ["Supervision", "« Compte validé au » et la date d'analyse d'office pour un compte OK, comme pour une fiche validée. Remplie sur un compte avec question, elle annule la question, qui sort du PDF. La vider rétablit la question. Dans le PDF, le compte supervisé figure en vert avec sa note, comme une fiche validée ; les comptes OK sont tous repris en vert à la fin du PDF."],
+    ["Clavier", "J et K : fiche suivante, fiche précédente. Q, S et D agissent sur la fiche en haut de l'écran, comme un clic sur le bouton : un second appui annule. Sans effet pendant une saisie dans un champ."]
   ];
   function aideFiche() {
     var s = el("span", "aide-fiche");
@@ -1275,7 +1276,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var bDemande = el("button", "btn ghost demander-fiche", demande ? "✓ À demander" : "À demander");
     bDemande.type = "button";
     bDemande.setAttribute("aria-pressed", String(demande));
-    bDemande.title = demande ? "Fiche à demander au client : elle reste dans le PDF. Cliquer pour annuler" : "Marquer la fiche « à demander » au client : elle reste dans le PDF";
+    bDemande.title = demande ? "Fiche à demander au client : elle reste dans le PDF. Cliquer pour annuler (touche Q)" : "Marquer la fiche « à demander » au client : elle reste dans le PDF (touche Q)";
     bDemande.addEventListener("click", function () {
       if (choix.demandes[f.numero]) delete choix.demandes[f.numero]; else { choix.demandes[f.numero] = true; delete choix.revues[f.numero]; }
       rafraichitFiche(f);
@@ -1283,7 +1284,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var bRevue = el("button", "btn ghost valider-fiche", revue ? "✓ Validée" : "Valider la fiche");
     bRevue.type = "button";
     bRevue.setAttribute("aria-pressed", String(revue));
-    bRevue.title = revue ? "Fiche validée : elle figure en vert dans le PDF, sans question. Cliquer pour annuler" : "Valider la fiche : relue et traitée, elle figurera en vert dans le PDF, sans question";
+    bRevue.title = revue ? "Fiche validée : elle figure en vert dans le PDF, sans question. Cliquer pour annuler (touche S)" : "Valider la fiche : relue et traitée, elle figurera en vert dans le PDF, sans question (touche S)";
     bRevue.addEventListener("click", function () {
       if (choix.revues[f.numero]) delete choix.revues[f.numero]; else { choix.revues[f.numero] = true; delete choix.demandes[f.numero]; }
       rafraichitFiche(f);

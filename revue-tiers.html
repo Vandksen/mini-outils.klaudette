@@ -195,7 +195,7 @@ body.revue-plein-ecran { overflow: hidden; }
 .puces { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .puce { font-size: 12px; padding: 3px 9px; border-radius: 9999px; background: var(--chip); }
 .puce.od { background: #FDE7C8; color: #7A4300; font-weight: 600; }
-.puce.an { background: #E3E8F8; color: #1B2450; font-weight: 600; }
+.puce.an { background: var(--blue); color: var(--on-blue); font-weight: 600; }
 .puce.partiel { background: rgba(198, 40, 40, .1); color: var(--rouge); font-weight: 600; }
 .fiche-tiers table { font-size: 13.5px; }
 .fiche-tiers td { color: var(--ink); }
@@ -206,14 +206,16 @@ body.revue-plein-ecran { overflow: hidden; }
 .fiche-tiers tr.an td:nth-child(2) { font-weight: 700; color: var(--blue); }
 .fiche-tiers .ok-partiel { display: inline-block; margin: 10px 0 0; padding: 5px 12px; font-size: 13px; font-weight: 500; color: #14532D; background: #EAF6EC; border: 1px solid #8FC79B; border-radius: 999px; }
 .fiche-tiers .ok-partiel::before { content: "✓ "; font-weight: 700; }
+/* Lignes d'à nouveaux : fond bleu clair (le vert des lignes OK, défini après, l'emporte). */
+.fiche-tiers tr.an td { background: #E6ECFD; }
 /* Lignes OK de la fiche (facture récente, réglée après la date d'analyse) : surlignées en vert. */
 .fiche-tiers tr.ok-ligne td { background: #EAF6EC; color: #14532D; }
 /* Un peu d'air au bord du surlignage : première et dernière colonnes décollées du bord, pour
    toutes les lignes (les colonnes restent alignées), coins arrondis sur la ligne surlignée. */
 .fiche-tiers table th:first-child, .fiche-tiers table td:first-child { padding-left: 10px; }
 .fiche-tiers table th:last-child, .fiche-tiers table td:last-child { padding-right: 10px; }
-.fiche-tiers tr.ok-ligne td:first-child { border-radius: 6px 0 0 6px; }
-.fiche-tiers tr.ok-ligne td:last-child { border-radius: 0 6px 6px 0; }
+.fiche-tiers tr.ok-ligne td:first-child, .fiche-tiers tr.an td:first-child { border-radius: 6px 0 0 6px; }
+.fiche-tiers tr.ok-ligne td:last-child, .fiche-tiers tr.an td:last-child { border-radius: 0 6px 6px 0; }
 .fiche-tiers .repere-ligne-ok { margin-left: 10px; padding: 1px 8px; font: 600 11px var(--sans); color: #fff; background: #1E6B3A; border-radius: 999px; white-space: nowrap; }
 .rappro { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--cream); font-size: 14px; }
 .rappro.valide { box-shadow: inset 3px 0 0 var(--blue); }
@@ -1258,7 +1260,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   }
 
   function libelleLigne(l) {
-    return (l.type === "od" ? "OD · " : l.type === "an" ? "À nouveau · " : "") + l.libelle + (l.partiel ? " (lettrage partiel " + l.lettrage + ")" : "") +
+    return (l.type === "od" ? "OD · " : l.type === "an" && !/nouveau/i.test(l.libelle) ? "À nouveau · " : "") + l.libelle + (l.partiel ? " (lettrage partiel " + l.lettrage + ")" : "") +
            (l.regleApres ? " — réglée le " + M.dateFr(l.regleApres) + ", après la date d'analyse" : "");
   }
 

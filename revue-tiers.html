@@ -518,8 +518,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // masques : comptes à ne pas traiter, hors revue et hors PDF.
   // revues : fiches marquées « Validée » par le collaborateur (fond vert clair).
   // demandes : fiches marquées « À demander » (à poser au client, tons orangés, restent dans le PDF).
-  // supervisions : note de supervision par compte, quand elle diffère de celle proposée (« OK »
-  // pour un compte OK, rien sinon). Remplie sur un compte avec question, elle annule la question ;
+  // supervisions : note de supervision par compte, quand elle diffère de celle proposée (« Compte
+  // validé au » et la date d'analyse pour un compte OK ou une fiche validée, rien sinon). Remplie sur un compte avec question, elle annule la question ;
   // le compte sort alors en vert dans le PDF, avec sa note (« Comptes validés et supervisés »).
   function choixVides() { return { journaux: {}, valides: {}, decisions: {}, modifs: {}, masques: {}, revues: {}, demandes: {}, supervisions: {}, referentiel: null }; }
   var choix = choixVides();
@@ -985,11 +985,10 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   function modif(f) { return choix.modifs[f.numero] || {}; }
   function questionDe(f) { var m = modif(f); return m.question !== undefined ? m.question : f.question; }
   function supprimee(f) { return !!modif(f).supprimee; }
-  // Supervision proposée tant qu'elle n'a pas été saisie : « OK » pour un compte OK, « Compte validé
-  // au » et la date d'analyse pour une fiche validée par le collaborateur, vide sinon.
+  // Supervision proposée tant qu'elle n'a pas été saisie : « Compte validé au » et la date
+  // d'analyse pour un compte OK comme pour une fiche validée par le collaborateur, vide sinon.
   function supervisionProposee(f) {
-    if (f.ok) return "OK";
-    return choix.revues[f.numero] && reglages ? "Compte validé au " + M.dateFr(reglages.dateAnalyse) : "";
+    return (f.ok || choix.revues[f.numero]) && reglages ? "Compte validé au " + M.dateFr(reglages.dateAnalyse) : "";
   }
   function supervision(f) { var s = choix.supervisions[f.numero]; return s !== undefined ? s : supervisionProposee(f); }
   function gardeSupervision(f, texte) {
@@ -997,11 +996,11 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   }
   // Fiches reprises en vert dans le PDF (« Comptes validés et supervisés »), sans question ni cadre
   // de réponse : fiches validées, comptes dont la supervision a annulé la question, et comptes OK
-  // dont la note de supervision n'est plus simplement « OK ».
+  // dont la note de supervision a été modifiée.
   function validee(f) { return !f.ok && !!choix.revues[f.numero]; }
   function supervisee(f) {
     var note = supervision(f).trim();
-    return f.ok ? !!note && note !== "OK" : !!note;
+    return f.ok ? !!note && note !== supervisionProposee(f) : !!note;
   }
   function fichesValidees() { return resultat ? resultat.fiches.filter(function (f) { return !masque(f) && (validee(f) || supervisee(f)); }) : []; }
   // Question annulée : supprimée par le collaborateur, ou supervision remplie.
@@ -1120,7 +1119,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     ["Valider la fiche", "la fiche est relue et traitée : elle passe en vert, sa supervision vaut « Compte validé au » et la date d'analyse, et elle figure en vert dans le PDF (« Comptes validés et supervisés »), sans question au client ; elle sort du récapitulatif (comptes et montant en question). Un second clic annule."],
     ["Ne pas traiter", "le compte se réduit à une ligne rouge «\u00a0Non traité\u00a0», lui aussi hors PDF et hors récapitulatif. «\u00a0Réafficher\u00a0» le remet dans la revue."],
     ["Dans les deux cas", "l'analyse et la question restent inchangées, et le choix est enregistré avec le dossier."],
-    ["Supervision", "« OK » d'office pour un compte OK. Remplie sur un compte avec question, elle annule la question, qui sort du PDF. La vider rétablit la question. Dans le PDF, le compte supervisé figure en vert avec sa note, comme une fiche validée (un compte OK seulement si sa note n'est plus « OK »)."]
+    ["Supervision", "« Compte validé au » et la date d'analyse d'office pour un compte OK, comme pour une fiche validée. Remplie sur un compte avec question, elle annule la question, qui sort du PDF. La vider rétablit la question. Dans le PDF, le compte supervisé figure en vert avec sa note, comme une fiche validée (un compte OK seulement si sa note a été modifiée)."]
   ];
   function aideFiche() {
     var s = el("span", "aide-fiche");
@@ -1153,7 +1152,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     return d;
   }
   // Compte OK : fiche dépliée sur fond vert, ses lignes ouvertes, le motif « OK » et sa supervision
-  // (« OK » d'office) ; ni question, ni « À demander », ni « Valider la fiche ».
+  // (« Compte validé au … » d'office) ; ni question, ni « À demander », ni « Valider la fiche ».
   function ficheOk(f, a, h) {
     h.appendChild(boutonMasquer(f));
     h.appendChild(aideFiche());

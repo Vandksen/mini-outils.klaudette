@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.68.1";
+  var VERSION = "1.68.2";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -1713,6 +1713,9 @@ window.MiniOutils = (function () {
   // outils lisent et posent comme avant (value, selectedIndex, évènements input et change).
   // Exceptions : un <select> déjà caché par la page (aria-hidden="true"), multiple, ou marqué
   // data-natif. Les listes ajoutées plus tard par un outil sont transformées à leur arrivée.
+  // Facultatif : data-placeholder sur le <select> (texte gris du champ vide) ; sur une <option>,
+  // data-recherche (mots trouvés par la recherche sans être affichés) et data-detail (seconde
+  // ligne, plus petite, sous le nom du choix).
   var DESC_VALEUR = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
   var DESC_INDEX = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "selectedIndex");
   var nMenus = 0;
@@ -1737,6 +1740,7 @@ window.MiniOutils = (function () {
     champ.setAttribute("aria-controls", ul.id);
     // Libellé : celui du <select> (aria-label ou <label for>), dont le clic place le curseur dans le champ.
     if (sel.getAttribute("aria-label")) champ.setAttribute("aria-label", sel.getAttribute("aria-label"));
+    if (sel.getAttribute("data-placeholder")) champ.placeholder = sel.getAttribute("data-placeholder");
     var libelle = sel.id && document.querySelector('label[for="' + sel.id + '"]');
     if (libelle) {
       if (!libelle.id) libelle.id = "menu-libelle-" + n;
@@ -1754,7 +1758,8 @@ window.MiniOutils = (function () {
     var texte = function () { var o = sel.options[DESC_INDEX.get.call(sel)]; return o ? o.textContent.trim() : ""; };
     var tous = function () {
       return Array.prototype.filter.call(sel.options, function (o) { return !o.disabled && !o.hidden; })
-        .map(function (o) { return { valeur: o.value, nom: o.textContent.trim(), groupe: o.parentNode.tagName === "OPTGROUP" ? o.parentNode.label : "" }; });
+        .map(function (o) { return { valeur: o.value, nom: o.textContent.trim(), groupe: o.parentNode.tagName === "OPTGROUP" ? o.parentNode.label : "",
+                                     recherche: o.getAttribute("data-recherche") || "", detail: o.getAttribute("data-detail") || "" }; });
     };
     var maj = function () {
       if (document.activeElement !== champ) champ.value = texte();
@@ -1778,6 +1783,7 @@ window.MiniOutils = (function () {
         li.setAttribute("role", "option");
         li.setAttribute("aria-selected", String(k === active));
         li.textContent = c.nom;
+        if (c.detail) { var d = document.createElement("small"); d.className = "detail"; d.textContent = c.detail; li.appendChild(d); }
         li.addEventListener("mousedown", function (e) { e.preventDefault(); choisit(c); });
         ul.appendChild(li);
       });
@@ -1800,7 +1806,7 @@ window.MiniOutils = (function () {
     var filtre = function () {
       // Tous les mots tapés doivent se retrouver, dans n'importe quel ordre.
       var mots = simplifie(champ.value.trim()).split(/\s+/).filter(Boolean);
-      proposees = tous().filter(function (c) { var t = simplifie(c.nom + " " + c.valeur + " " + c.groupe); return mots.every(function (m) { return t.indexOf(m) !== -1; }); });
+      proposees = tous().filter(function (c) { var t = simplifie(c.nom + " " + c.valeur + " " + c.groupe + " " + c.recherche); return mots.every(function (m) { return t.indexOf(m) !== -1; }); });
       active = proposees.length ? 0 : -1;
       ul.hidden = false;
       montre();

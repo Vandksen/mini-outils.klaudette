@@ -115,10 +115,13 @@ main { padding-bottom: 110px; }
 .fiche-tiers.demandee .aide-fiche { color: #B45309; }
 
 /* Compte OK : fiche dépliée en bas de la revue, en-tête vert clair, sans question. */
-.aide-revue { margin: 14px 0 0; font-size: 13.5px; color: var(--muted); scroll-margin-top: calc(var(--bandeau, 0px) + var(--haut-filtre, 140px) + 24px); }
-.titre-comptes-ok { margin: 32px 0 0; padding-top: 14px; border-top: 2px solid #8FC79B; font-size: 18px; color: #1E6B3A; scroll-margin-top: calc(var(--bandeau, 0px) + var(--haut-filtre, 140px) + 24px); }
-.titre-comptes-ok small { font-size: 13px; font-weight: 400; color: var(--muted); }
-.titre-comptes-ok[hidden] { display: none; }
+/* Titres de groupe de la revue : « Comptes à contrôler » (orangé, en tête) et « Comptes OK » (vert). */
+.titre-groupe { margin: 32px 0 0; padding-top: 14px; border-top: 2px solid; font-size: 18px; scroll-margin-top: calc(var(--bandeau, 0px) + var(--haut-filtre, 140px) + 24px); }
+.titre-groupe small { font-size: 13px; font-weight: 400; color: var(--muted); }
+.titre-groupe .nombre-groupe { font-weight: 500; }
+.titre-groupe[hidden] { display: none; }
+.titre-a-controler { margin-top: 18px; border-color: #E0A562; color: #B45309; }
+.titre-comptes-ok { border-color: #8FC79B; color: #1E6B3A; }
 .fiche-tiers.compte-ok { border-color: #8FC79B; }
 .fiche-tiers.compte-ok header { background: #EAF6EC; border-bottom-color: #A9D5B3; }
 .fiche-tiers.compte-ok header .repere-ok { font: 600 11.5px var(--sans); color: #fff; background: #1E6B3A; border-radius: 999px; padding: 2px 9px; }
@@ -823,7 +826,16 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var vus = 0, total = 0;
     Object.keys(fichesEcran).forEach(function (n) { var a = fichesEcran[n], ok = garde(a); a.hidden = !ok; total++; if (ok) vus++; });
     // Comptes OK : toujours affichés (seuls la recherche et les filtres les masquent).
-    if ($("titreComptesOk")) $("titreComptesOk").hidden = !Object.keys(fichesEcran).some(function (n) { return fichesEcran[n].dataset.lettre === "OK" && !fichesEcran[n].hidden; });
+    // Titres « Comptes à contrôler » et « Comptes OK » : nombre de comptes, « 2 sur 5 » avec un
+    // filtre ; titre masqué quand aucun de ses comptes n'est affiché.
+    [["titreAControler", false], ["titreComptesOk", true]].forEach(function (g) {
+      var t = $(g[0]);
+      if (!t) return;
+      var liste = Object.keys(fichesEcran).map(function (n) { return fichesEcran[n]; }).filter(function (e) { return (e.dataset.lettre === "OK") === g[1]; });
+      var vus = liste.filter(function (e) { return !e.hidden; }).length;
+      t.hidden = !vus;
+      t.querySelector(".nombre-groupe").textContent = "(" + (vus === liste.length ? vus : vus + " sur " + liste.length) + ")";
+    });
     var lis = $("comptesOk").children;
     Array.prototype.forEach.call(lis, function (li) { var ok = garde(li); li.hidden = !ok; total++; if (ok) vus++; });
     $("comptesOk").hidden = !lis.length;
@@ -917,7 +929,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     return li;
   }
   function allerA(lettre) {
-    if (lettre === "HAUT") { var p = $("revue").querySelector(".aide-revue") || $("revue"); p.scrollIntoView({ block: "start" }); return; }
+    if (lettre === "HAUT") { ($("titreAControler") && !$("titreAControler").hidden ? $("titreAControler") : $("revue")).scrollIntoView({ block: "start" }); return; }
     if (lettre === "OK" && $("titreComptesOk") && !$("titreComptesOk").hidden) { $("titreComptesOk").scrollIntoView({ block: "start" }); return; }
     var i = ALPHABET.indexOf(lettre), e = premiers[lettre];
     while (!e && i >= 0 && ++i < ALPHABET.length) e = premiers[ALPHABET[i]];
@@ -1122,16 +1134,21 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     // alphabétique atteint par « OK ». Compte « Non traité » : une ligne grisée à sa place.
     var aTraiter = resultat.fiches.filter(function (f) { return !f.ok; }), oks = resultat.fiches.filter(function (f) { return f.ok; });
     if (!resultat.fiches.length) zone.appendChild(el("p", "aide-bloc", "Tous les comptes sont soldés à la date d'analyse."));
-    else zone.appendChild(el("p", "aide-revue", "Les fiches ouvertes ci-dessous sont les comptes à traiter." +
-      (oks.length ? " Les " + oks.length + " compte" + (oks.length > 1 ? "s OK sont regroupés" : " OK est placé") + " en bas de la revue : lettre « OK » de l'index, à droite." : "")));
-    if (resultat.fiches.length && !aTraiter.length) zone.appendChild(el("p", "aide-bloc", "Aucun compte n'appelle de question."));
+    // Deux titres du même modèle, avec le nombre de comptes (mis à jour par le filtre) :
+    // « Comptes à contrôler » en tête, « Comptes OK » plus bas.
+    var titreGroupe = function (id, classe, libelle, detail) {
+      var t = el("h3", "titre-groupe " + classe, libelle + " ");
+      t.id = id;
+      t.appendChild(el("span", "nombre-groupe", ""));
+      t.appendChild(el("small", "", " — " + detail));
+      return t;
+    };
+    if (aTraiter.length) zone.appendChild(titreGroupe("titreAControler", "titre-a-controler", "Comptes à contrôler",
+      "questions au client à relire : valider, demander ou ne pas traiter." + (oks.length ? " Les comptes OK sont en bas (icône ✓ de l'index)." : "")));
+    else if (resultat.fiches.length) zone.appendChild(el("p", "aide-bloc", "Aucun compte n'appelle de question."));
     aTraiter.forEach(function (f) { var a = ficheEcran(f); fichesEcran[f.numero] = a; zone.appendChild(a); });
-    if (oks.length) {
-      var titre = el("h3", "titre-comptes-ok", "Comptes OK");
-      titre.id = "titreComptesOk";
-      titre.appendChild(el("small", "", " — aucune question au client ; le contenu reste visible pour la supervision."));
-      zone.appendChild(titre);
-    }
+    if (oks.length) zone.appendChild(titreGroupe("titreComptesOk", "titre-comptes-ok", "Comptes OK",
+      "aucune question au client ; le contenu reste visible pour la supervision."));
     oks.forEach(function (f) { var a = ficheEcran(f); fichesEcran[f.numero] = a; zone.appendChild(a); });
     okUl.hidden = true;
     appliqueFiltre();

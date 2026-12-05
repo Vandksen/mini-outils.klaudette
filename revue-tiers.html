@@ -114,6 +114,17 @@ main { padding-bottom: 110px; }
 .fiche-tiers.demandee table th, .fiche-tiers.demandee table td { border-color: #EED3B0; }
 .fiche-tiers.demandee .aide-fiche { color: #B45309; }
 
+/* Compte OK : fiche dépliée en bas de la revue, en-tête vert clair, sans question. */
+.aide-revue { margin: 14px 0 0; font-size: 13.5px; color: var(--muted); }
+.titre-comptes-ok { margin: 32px 0 0; padding-top: 14px; border-top: 2px solid #8FC79B; font-size: 18px; color: #1E6B3A; scroll-margin-top: calc(var(--bandeau, 0px) + var(--haut-filtre, 140px) + 24px); }
+.titre-comptes-ok small { font-size: 13px; font-weight: 400; color: var(--muted); }
+.titre-comptes-ok[hidden] { display: none; }
+.fiche-tiers.compte-ok { border-color: #8FC79B; }
+.fiche-tiers.compte-ok header { background: #EAF6EC; border-bottom-color: #A9D5B3; }
+.fiche-tiers.compte-ok header .repere-ok { font: 600 11.5px var(--sans); color: #fff; background: #1E6B3A; border-radius: 999px; padding: 2px 9px; }
+.fiche-tiers.compte-ok .ok-partiel { margin-top: 10px; }
+.index-alpha button.ok { width: 24px; margin-top: 4px; font-size: 9.5px; color: #1E6B3A; }
+.index-alpha button.ok.actif { background: #1E6B3A; color: #fff; }
 /* Fiche relue et validée : fond vert clair. */
 .fiche-tiers.validee { background: #EAF6EC; border-color: #8FC79B; }
 .fiche-tiers.validee header { background: #D7EEDC; border-bottom-color: #A9D5B3; }
@@ -462,12 +473,13 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
           <button type="button" data-filtre="od" aria-pressed="false">OD</button>
           <button type="button" data-filtre="an" aria-pressed="false">À nouveaux</button>
           <button type="button" data-filtre="modifiees" aria-pressed="false">Modifiées / supprimées</button>
+          <button type="button" data-filtre="ok" aria-pressed="false">Comptes OK</button>
           <button type="button" data-filtre="a-valider" aria-pressed="false">Pas encore validées</button>
           <button type="button" data-filtre="demandees" aria-pressed="false" class="filtre-etat">À demander</button>
           <button type="button" data-filtre="validees" aria-pressed="false" class="filtre-etat">Validées</button>
           <button type="button" data-filtre="masque" aria-pressed="false" class="filtre-etat">Non traités</button>
         </div>
-        <p class="aide-filtre">Le filtre ne change que l'affichage : le PDF reprend tous les comptes, sauf les fiches validées et les comptes non traités.</p>
+        <p class="aide-filtre">Le filtre ne change que l'affichage, pas le PDF.</p>
       </div>
       <div id="revue"></div>
       <ul class="comptes-ok" id="comptesOk" hidden></ul>
@@ -790,11 +802,11 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (sits.indexOf(7) !== -1 || f.blocs.litige || f.blocs.douteuse) tags.push("litiges");
     if (f.od) tags.push("od");
     if (f.an) tags.push("an");
-    tags.push(choix.revues[f.numero] ? "validees" : "a-valider");
+    if (f.ok) tags.push("ok"); else tags.push(choix.revues[f.numero] ? "validees" : "a-valider");
     if (choix.demandes[f.numero] && !choix.revues[f.numero]) tags.push("demandees");
     if (modif(f).question !== undefined || supprimee(f)) tags.push("modifiees");
     elt.dataset.tags = " " + tags.join(" ") + " ";
-    elt.dataset.lettre = lettreCompte(f);
+    elt.dataset.lettre = f.ok ? "OK" : lettreCompte(f);   // comptes OK : entrée « OK » de l'index
   }
   var filtreActif = "";
   function appliqueFiltre() {
@@ -807,6 +819,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var vus = 0, total = 0;
     Object.keys(fichesEcran).forEach(function (n) { var a = fichesEcran[n], ok = garde(a); a.hidden = !ok; total++; if (ok) vus++; });
     // Comptes OK : toujours affichés (seuls la recherche et les filtres les masquent).
+    if ($("titreComptesOk")) $("titreComptesOk").hidden = !Object.keys(fichesEcran).some(function (n) { return fichesEcran[n].dataset.lettre === "OK" && !fichesEcran[n].hidden; });
     var lis = $("comptesOk").children;
     Array.prototype.forEach.call(lis, function (li) { var ok = garde(li); li.hidden = !ok; total++; if (ok) vus++; });
     $("comptesOk").hidden = !lis.length;
@@ -879,10 +892,19 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       li.appendChild(b);
       listeIndex.appendChild(li);
     });
+    // Comptes OK, regroupés en bas de la revue : une entrée « OK » après les lettres.
+    if (premiers.OK) {
+      var liOk = document.createElement("li"), bOk = document.createElement("button");
+      bOk.type = "button"; bOk.className = "ok"; bOk.textContent = "OK"; bOk.dataset.lettre = "OK";
+      bOk.setAttribute("aria-label", "Aller aux comptes OK, en bas de la revue");
+      liOk.appendChild(bOk);
+      listeIndex.appendChild(liOk);
+    }
     index.hidden = !presentes.length;
     lettreEnCours();
   }
   function allerA(lettre) {
+    if (lettre === "OK" && $("titreComptesOk") && !$("titreComptesOk").hidden) { $("titreComptesOk").scrollIntoView({ block: "start" }); return; }
     var i = ALPHABET.indexOf(lettre), e = premiers[lettre];
     while (!e && i >= 0 && ++i < ALPHABET.length) e = premiers[ALPHABET[i]];
     if (e) e.scrollIntoView({ block: "start" });
@@ -1033,31 +1055,23 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     okUl.textContent = "";
     fichesEcran = {};
     if (!resultat) { okUl.hidden = true; appliqueFiltre(); return; }
-    // Les comptes avec une question proposée restent à l'écran, même si elle est vidée ou supprimée.
-    // Compte « Non traité » : une ligne grisée à sa place, dans l'ordre du grand livre.
-    var aRevoir = resultat.fiches.filter(function (f) { return !f.ok; });
-    aRevoir.forEach(function (f) { var a = ficheEcran(f); fichesEcran[f.numero] = a; zone.appendChild(a); });
-    if (!aRevoir.length) zone.appendChild(el("p", "aide-bloc", resultat.fiches.length ? "Aucun compte n'appelle de question." : "Tous les comptes sont soldés à la date d'analyse."));
-    resultat.fiches.filter(function (f) { return f.ok; }).forEach(function (f) {
-      if (masque(f)) { okUl.appendChild(ligneMasquee(f, "li")); return; }
-      var li = el("li");
-      li.appendChild(el("span", "repere-ok", "✓ OK"));
-      li.appendChild(el("span", "numero", f.numero || "—"));
-      li.appendChild(el("span", "texte-ok", (f.nom ? f.nom + " : " : "") + motifOk(f) + (f.od ? " — dont une écriture d'opérations diverses" : "")));
-      // Supervision du compte OK : « OK » d'office, modifiable ; reprise dans le PDF.
-      var sup = el("input", "supervision-ok");
-      sup.type = "text";
-      sup.value = supervision(f);
-      sup.placeholder = "Supervision";
-      sup.title = "Supervision : « OK » d'office pour un compte OK";
-      sup.setAttribute("aria-label", "Supervision du compte " + (f.numero || "sans numéro"));
-      sup.addEventListener("input", function () { gardeSupervision(f, sup.value); });
-      li.appendChild(el("span", "etiquette-supervision", "Supervision"));
-      li.appendChild(sup);
-      li.appendChild(boutonMasquer(f));
-      reperes(li, f);
-      okUl.appendChild(li);
-    });
+    // En haut, les comptes à traiter, en fiches dépliées ; en bas, les comptes OK, dépliés eux
+    // aussi (fiche verte, sans question) pour en voir le contenu, sous un titre que l'index
+    // alphabétique atteint par « OK ». Compte « Non traité » : une ligne grisée à sa place.
+    var aTraiter = resultat.fiches.filter(function (f) { return !f.ok; }), oks = resultat.fiches.filter(function (f) { return f.ok; });
+    if (!resultat.fiches.length) zone.appendChild(el("p", "aide-bloc", "Tous les comptes sont soldés à la date d'analyse."));
+    else zone.appendChild(el("p", "aide-revue", "Les fiches ouvertes ci-dessous sont les comptes à traiter." +
+      (oks.length ? " Les " + oks.length + " compte" + (oks.length > 1 ? "s OK sont regroupés" : " OK est placé") + " en bas de la revue : lettre « OK » de l'index, à droite." : "")));
+    if (resultat.fiches.length && !aTraiter.length) zone.appendChild(el("p", "aide-bloc", "Aucun compte n'appelle de question."));
+    aTraiter.forEach(function (f) { var a = ficheEcran(f); fichesEcran[f.numero] = a; zone.appendChild(a); });
+    if (oks.length) {
+      var titre = el("h3", "titre-comptes-ok", "Comptes OK");
+      titre.id = "titreComptesOk";
+      titre.appendChild(el("small", "", " — aucune question au client ; le contenu reste visible pour la supervision."));
+      zone.appendChild(titre);
+    }
+    oks.forEach(function (f) { var a = ficheEcran(f); fichesEcran[f.numero] = a; zone.appendChild(a); });
+    okUl.hidden = true;
     appliqueFiltre();
   }
   // Une fiche refaite après une décision (valider, supprimer la question…), sans toucher aux autres.
@@ -1138,13 +1152,60 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     d.dataset.tags = " masque ";
     return d;
   }
+  // Compte OK : fiche dépliée sur fond vert, ses lignes ouvertes, le motif « OK » et sa supervision
+  // (« OK » d'office) ; ni question, ni « À demander », ni « Valider la fiche ».
+  function ficheOk(f, a, h) {
+    h.appendChild(boutonMasquer(f));
+    h.appendChild(aideFiche());
+    a.appendChild(h);
+    var puces = el("div", "puces");
+    if (f.od) puces.appendChild(el("span", "puce od", "Écriture d'opérations diverses"));
+    if (f.an) puces.appendChild(el("span", "puce an", "À nouveau : solde repris de l'exercice précédent"));
+    if (f.partiel) puces.appendChild(el("span", "puce partiel", "Lettrage partiel"));
+    if (puces.children.length) a.appendChild(puces);
+    a.appendChild(tableLignes(f));
+    a.appendChild(el("p", "ok-partiel", motifOk(f).replace(/^OK, /, "OK : ")));
+    var zs = el("div", "zone-supervision"), tete = el("div", "tete"), ts = el("textarea");
+    tete.appendChild(el("span", "", "Supervision"));
+    zs.appendChild(tete);
+    ts.rows = 1;
+    ts.value = supervision(f);
+    ts.setAttribute("aria-label", "Supervision du compte " + f.numero);
+    ts.addEventListener("input", function () { gardeSupervision(f, ts.value); zs.classList.toggle("remplie", !!ts.value.trim()); reperes(a, f); });
+    zs.classList.toggle("remplie", !!ts.value.trim());
+    zs.appendChild(ts);
+    a.appendChild(zs);
+    reperes(a, f);
+    return a;
+  }
+  // Tableau des lignes ouvertes d'une fiche ; une ligne que la question ne vise pas dit pourquoi
+  // (facture récente, réglée après la date d'analyse), surlignée en vert.
+  function tableLignes(f) {
+    var cadre = el("div", "cadre-table"), table = el("table"), corps = el("tbody");
+    table.innerHTML = "<thead><tr><th>Date</th><th>Jnl</th><th>Pièce</th><th>Libellé</th><th class=\"droite\">Débit</th><th class=\"droite\">Crédit</th></tr></thead>";
+    f.ouvertes.forEach(function (l) {
+      var raison = l.visee || l.partiel ? "" : l.regleApres ? "✓ OK · réglée le " + M.dateFr(l.regleApres) : l.nature === "facture" && !l.ancienne ? "✓ OK · moins de " + reglages.delai + " mois" : "";
+      var tr = el("tr", [l.visee ? "" : "hors", raison ? "ok-ligne" : "", l.partiel ? "partiel" : "", l.type === "od" ? "od" : "", l.type === "an" ? "an" : ""].join(" ").trim());
+      [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
+        var td = el("td", k >= 4 ? "droite" : (k === 3 ? "lib" : ""), t);
+        if (k === 3 && raison) td.appendChild(el("span", "repere-ligne-ok", raison));
+        tr.appendChild(td);
+      });
+      corps.appendChild(tr);
+    });
+    table.appendChild(corps);
+    cadre.appendChild(table);
+    return cadre;
+  }
   function ficheEcran(f) {
     if (masque(f)) return ligneMasquee(f);
-    var a = el("article", "fiche-tiers");
+    var a = el("article", "fiche-tiers" + (f.ok ? " compte-ok" : ""));
     var h = el("header");
+    if (f.ok) h.appendChild(el("span", "repere-ok", "✓ OK"));
     h.appendChild(el("span", "numero", f.numero || "—"));
     h.appendChild(el("span", "nom", f.nom));
     h.appendChild(el("span", "solde", "Solde au " + M.dateFr(reglages.dateAnalyse) + " : " + soldeTexte(f)));
+    if (f.ok) return ficheOk(f, a, h);
     var revue = !!choix.revues[f.numero], demande = !revue && !!choix.demandes[f.numero];
     if (revue) a.classList.add("validee");
     if (demande) a.classList.add("demandee");
@@ -1178,23 +1239,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (f.rechercheInterrompue) puces.appendChild(el("span", "puce interrompue", "Lettrage automatique interrompu : trop de combinaisons"));
     a.appendChild(puces);
 
-    var cadre = el("div", "cadre-table"), table = el("table"), corps = el("tbody");
-    table.innerHTML = "<thead><tr><th>Date</th><th>Jnl</th><th>Pièce</th><th>Libellé</th><th class=\"droite\">Débit</th><th class=\"droite\">Crédit</th></tr></thead>";
-    f.ouvertes.forEach(function (l) {
-      // Ligne que la question ne vise pas : la raison est dite sur la ligne (facture récente,
-      // réglée après la date d'analyse), surlignée en vert.
-      var raison = l.visee || l.partiel ? "" : l.regleApres ? "✓ OK · réglée le " + M.dateFr(l.regleApres) : l.nature === "facture" && !l.ancienne ? "✓ OK · moins de " + reglages.delai + " mois" : "";
-      var tr = el("tr", [l.visee ? "" : "hors", raison ? "ok-ligne" : "", l.partiel ? "partiel" : "", l.type === "od" ? "od" : "", l.type === "an" ? "an" : ""].join(" ").trim());
-      [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
-        var td = el("td", k >= 4 ? "droite" : (k === 3 ? "lib" : ""), t);
-        if (k === 3 && raison) td.appendChild(el("span", "repere-ligne-ok", raison));
-        tr.appendChild(td);
-      });
-      corps.appendChild(tr);
-    });
-    table.appendChild(corps);
-    cadre.appendChild(table);
-    a.appendChild(cadre);
+    a.appendChild(tableLignes(f));
     if (f.okPartiel) a.appendChild(el("p", "ok-partiel", f.okPartiel));
 
     f.rapprochements.forEach(function (r) {

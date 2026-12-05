@@ -78,7 +78,7 @@ main { padding-bottom: 110px; }
 /* Barre de recherche et de filtre de la revue, figée en haut pendant le défilement des fiches ;
    la bande au-dessus, couleur du fond, masque les fiches qui défilent dessous. */
 .barre-filtre { position: sticky; top: calc(var(--bandeau, 0px) + 12px); z-index: 20; margin: 0 0 14px; padding: 12px 16px; background: var(--blue); color: var(--on-blue);
-  border: 1px solid var(--blue); border-radius: 10px; box-shadow: 0 -12px 0 var(--paper), 0 12px 0 var(--paper), 0 18px 18px rgba(8, 20, 90, .10); }
+  border: 1px solid var(--blue); border-radius: 10px; box-shadow: 0 -12px 0 #F1ECDF, 0 12px 0 #F1ECDF, 0 18px 18px rgba(8, 20, 90, .10); }
 .ligne-filtre { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .recherche-revue { flex: 1 1 280px; height: 36px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink); background: var(--paper); border: 1px solid var(--paper); border-radius: 8px; }
 .recherche-revue::placeholder { color: var(--muted); opacity: 1; }
@@ -107,6 +107,16 @@ main { padding-bottom: 110px; }
 .fiche-tiers.validee .zone-question textarea { background: #DDF0E1; border-color: #A9D5B3; }
 .fiche-tiers.validee .zone-question .menu-liste input { background: #DDF0E1; border-color: #A9D5B3; }
 .fiche-tiers.validee .btn.ghost:not(.valider-fiche) { background: #F1F9F2; border-color: #8FC79B; }
+.aide-fiche { position: relative; display: inline-flex; align-items: center; color: var(--blue); cursor: help; border-radius: 50%; }
+.aide-fiche:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.aide-fiche .infobulle-fiche { display: none; position: absolute; z-index: 30; right: -6px; top: calc(100% + 8px); width: 340px; padding: 12px 14px; border-radius: 10px;
+  background: var(--ink); color: var(--paper); font: 400 12.5px/1.5 var(--sans); text-align: left; box-shadow: 0 10px 24px rgba(8, 20, 90, .25); }
+.aide-fiche:hover .infobulle-fiche, .aide-fiche:focus .infobulle-fiche { display: block; }
+.aide-fiche .ligne-aide { display: block; }
+.aide-fiche .ligne-aide + .ligne-aide { margin-top: 6px; }
+.aide-fiche strong { font-weight: 600; color: #fff; }
+.fiche-tiers.validee .aide-fiche { color: #1E6B3A; }
+.fiche-tiers.validee .btn.ghost:not(.valider-fiche):hover:not(:disabled) { background: #1E6B3A; border-color: #1E6B3A; color: #fff; }
 .fiche-tiers.validee table th, .fiche-tiers.validee table td { border-color: #BFDDC6; }
 .comptes-ok .masquer { margin-left: 10px; }
 .btn.remplacer { font-size: 12.5px; padding: 6px 12px; }
@@ -138,15 +148,26 @@ main { padding-bottom: 110px; }
 .index-alpha button.point { font-size: 9px; }
 .index-alpha button.actif { background: var(--blue); color: var(--on-blue); }
 .index-alpha button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-.index-bulle { position: fixed; z-index: 41; width: 56px; height: 56px; border-radius: 50%; background: var(--blue); color: var(--on-blue);
+.index-bulle { position: fixed; z-index: 46; width: 56px; height: 56px; border-radius: 50%; background: var(--blue); color: var(--on-blue);
   font: 700 28px/56px var(--sans); text-align: center; pointer-events: none; box-shadow: 0 6px 18px rgba(8, 20, 90, .25); }
 .index-bulle[hidden] { display: none; }
 /* Revue : une fiche par compte. */
 .revue-barre { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .revue-barre label { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; }
+.outils-revue { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+/* Revue en plein écran : le cadre couvre la page (menu latéral compris) et défile seul ; les
+   pastilles du bas et la bulle de l'index restent au-dessus. */
+.panel.plein-ecran { position: fixed; inset: 0; z-index: 44; margin: 0 !important; border-radius: 0; border: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px 62px 110px 32px; }
+body.revue-plein-ecran { overflow: hidden; }
+.quitter-plein { height: 32px; padding: 0 14px; font-size: 13px; background: var(--cream); border-color: var(--cream); color: var(--blue); }
+.quitter-plein:hover:not(:disabled) { background: #fff; border-color: #fff; color: var(--blue); }
+.panel.plein-ecran .index-alpha { position: fixed; top: 0; bottom: 0; right: 18px; }
+.panel.plein-ecran .index-alpha ol { position: static; margin-top: 90px; height: min(640px, calc(100vh - 200px)); }
 /* Fiches plus contrastées : bordure marquée, en-tête teinté, textes foncés (contraste AA d'au
    moins 4,5:1 sur le fond de la fiche). */
-.fiche-tiers { border: 1px solid #B8AF98; border-radius: 12px; padding: 0 18px 16px; margin-top: 16px; background: var(--paper); color: var(--ink); }
+.fiche-tiers { border: 1px solid #B8AF98; border-radius: 12px; padding: 0 18px 16px; margin-top: 16px; background: #FFFDF8; color: var(--ink); }
+/* Encart de la revue sur un fond crème plus soutenu : les fiches, plus claires, s'en détachent. */
+.panel.cadre-revue { background: #F1ECDF; }
 .fiche-tiers header { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin: 0 -18px; padding: 12px 18px; background: var(--cream); border-bottom: 1px solid #D3CBB6; border-radius: 11px 11px 0 0; }
 .fiche-tiers header .numero { font-family: var(--mono); font-weight: 700; color: var(--blue); }
 .fiche-tiers header .nom { font-weight: 500; }
@@ -365,16 +386,20 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       </section>
     </div>
 
-    <section class="panel" style="margin-top: 32px">
+    <section class="panel cadre-revue" style="margin-top: 32px">
       <div class="revue-barre">
         <p class="eyebrow">07 — Revue des comptes</p>
-        <label><input id="afficherOk" type="checkbox" class="bascule" role="switch" checked> Afficher les comptes OK</label>
+        <div class="outils-revue">
+          <label><input id="afficherOk" type="checkbox" class="bascule" role="switch" checked> Afficher les comptes OK</label>
+          <button class="btn ghost btn-icone" type="button" id="pleinEcran" aria-pressed="false" title="Afficher la revue sur tout l'écran (Échap pour revenir)"><svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48V96a8,8,0,0,1-13.66,5.66L192,83.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L180.69,72,162.34,53.66A8,8,0,0,1,168,40h48A8,8,0,0,1,224,48ZM98.34,146.34,72,172.69,53.66,154.34A8,8,0,0,0,40,160v48a8,8,0,0,0,8,8H96a8,8,0,0,0,5.66-13.66L83.31,184l26.35-26.34a8,8,0,0,0-11.32-11.32ZM96,40H48a8,8,0,0,0-8,8V96a8,8,0,0,0,13.66,5.66L72,83.31l26.34,26.35a8,8,0,0,0,11.32-11.32L83.31,72l18.35-18.34A8,8,0,0,0,96,40Zm116.94,112.61a8,8,0,0,0-8.72,1.73L184,172.69l-26.34-26.35a8,8,0,0,0-11.32,11.32L172.69,184l-18.35,18.34A8,8,0,0,0,160,216h48a8,8,0,0,0,8-8V160A8,8,0,0,0,212.94,152.61Z"/></svg><span>Plein écran</span></button>
+        </div>
       </div>
       <p class="aide-bloc">Relisez chaque compte : validez ou rejetez les rapprochements proposés, corrigez la question, remplacez-la par une autre du référentiel (recherche par code ou par mot) ou supprimez-la. La question doit tenir en <span id="limiteTexte">500</span> caractères pour rester lisible dans son cadre du PDF.</p>
       <div class="barre-filtre" id="barreFiltre">
         <div class="ligne-filtre">
           <input class="recherche-revue" type="search" placeholder="Compte, tiers, montant (1 250,40), pièce…" aria-label="Chercher un compte, un tiers, un montant ou une pièce" autocomplete="off" spellcheck="false">
           <span class="etat" id="compteRevue" role="status"></span>
+          <button class="btn quitter-plein" type="button" id="quitterPlein" hidden title="Revenir à la page (Échap)">Quitter le plein écran</button>
         </div>
         <div class="filtres" role="group" aria-label="Filtrer les comptes">
           <button type="button" data-filtre="" aria-pressed="true">Toutes</button>
@@ -847,6 +872,34 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   window.addEventListener("resize", function () { majIndex(); });
   new IntersectionObserver(function (e) { revueVisible = e[0].isIntersecting; majHautFiltre(); majIndex(); }).observe($("revue").closest(".panel"));
 
+  // ---------- Plein écran de la revue ----------
+  var cadre07 = $("revue").closest(".panel");
+  function pleinEcran(oui) {
+    if (cadre07.classList.contains("plein-ecran") === oui) return;
+    var ancre = elementsAffiches().filter(function (e) { return e.getBoundingClientRect().bottom > 0; })[0];
+    cadre07.classList.toggle("plein-ecran", oui);
+    document.body.classList.toggle("revue-plein-ecran", oui);
+    $("pleinEcran").setAttribute("aria-pressed", String(oui));
+    $("pleinEcran").querySelector("span").textContent = oui ? "Quitter le plein écran" : "Plein écran";
+    $("quitterPlein").hidden = !oui;
+    // Le navigateur passe aussi en plein écran quand il le permet (Échap pour revenir).
+    try {
+      if (oui && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+      if (!oui && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+    } catch (e) {}
+    majHautFiltre();
+    if (ancre) ancre.scrollIntoView({ block: "start" });
+    else if (!oui) cadre07.scrollIntoView({ block: "start" });
+    majIndex();
+  }
+  $("pleinEcran").addEventListener("click", function () { pleinEcran(!cadre07.classList.contains("plein-ecran")); });
+  $("quitterPlein").addEventListener("click", function () { pleinEcran(false); });
+  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && cadre07.classList.contains("plein-ecran")) pleinEcran(false); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && cadre07.classList.contains("plein-ecran") && !document.querySelector("dialog[open]")) pleinEcran(false);
+  });
+  cadre07.addEventListener("scroll", function () { if (attenteDefil) return; attenteDefil = true; requestAnimationFrame(function () { attenteDefil = false; lettreEnCours(); }); }, { passive: true });
+
   // ---------- Questions relues ----------
   function modif(f) { return choix.modifs[f.numero] || {}; }
   function questionDe(f) { var m = modif(f); return m.question !== undefined ? m.question : f.question; }
@@ -956,6 +1009,27 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     return b;
   }
 
+  // Icône d'aide à droite de « Ne pas traiter » : au survol (ou au focus clavier), ce que font
+  // « Valider la fiche » et « Ne pas traiter ».
+  var TEXTE_AIDE_FICHE = [
+    ["Valider la fiche", "la fiche est relue et traitée : elle passe en vert et sort du PDF et du récapitulatif (comptes et montant en question). Un second clic annule."],
+    ["Ne pas traiter", "le compte se réduit à une ligne rouge «\u00a0Non traité\u00a0», lui aussi hors PDF et hors récapitulatif. «\u00a0Réafficher\u00a0» le remet dans la revue."],
+    ["Dans les deux cas", "l'analyse et la question restent inchangées, et le choix est enregistré avec le dossier."]
+  ];
+  function aideFiche() {
+    var s = el("span", "aide-fiche");
+    s.tabIndex = 0;
+    s.setAttribute("role", "img");
+    s.setAttribute("aria-label", TEXTE_AIDE_FICHE.map(function (l) { return l[0] + " : " + l[1]; }).join(" "));
+    s.innerHTML = '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + ICONE_AIDE + '"/></svg>';
+    var bulle = el("span", "infobulle-fiche");
+    bulle.setAttribute("aria-hidden", "true");
+    TEXTE_AIDE_FICHE.forEach(function (l) { var p = el("span", "ligne-aide"); p.appendChild(el("strong", "", l[0] + " : ")); p.appendChild(document.createTextNode(l[1])); bulle.appendChild(p); });
+    s.appendChild(bulle);
+    return s;
+  }
+  // Info (Phosphor, graisse Fill).
+  var ICONE_AIDE = "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-4,48a12,12,0,1,1-12,12A12,12,0,0,1,124,72Zm12,112a16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40a8,8,0,0,1,0,16Z";
   // Ligne fine d'un compte non traité : numéro, nom, solde, mention et « Réafficher ».
   function ligneMasquee(f, balise) {
     var d = el(balise || "div", "ligne-masquee");
@@ -991,6 +1065,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     });
     h.appendChild(bRevue);
     h.appendChild(boutonMasquer(f));
+    h.appendChild(aideFiche());
     a.appendChild(h);
     var puces = el("div", "puces");
     f.situations.forEach(function (s) { puces.appendChild(el("span", "puce", s.numero + " — " + s.nom)); });
@@ -1532,12 +1607,15 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   function sauvegarder() {
     var D = window.MiniDossiers;
     var fait = D && D.sauvegarder ? D.sauvegarder() : "";
-    if (fait !== "connexion") return;
+    if (fait === "connexion") inviteConnexion("pour sauvegarder la revue dans vos dossiers. La page n'enregistre rien d'elle-même ; l'export en fichier .mo reste possible depuis le menu en haut de page.");
+  }
+  function inviteConnexion(suite) {
+    var D = window.MiniDossiers;
     bulle.textContent = "";
     var lien = document.createElement("a");
     lien.href = D.adresseConnexion();
     lien.textContent = "Connectez-vous";
-    bulle.append(lien, " pour sauvegarder la revue dans vos dossiers. La page n'enregistre rien d'elle-même ; l'export en fichier .mo reste possible depuis le menu en haut de page.");
+    bulle.append(lien, " " + suite + (/\.$/.test(suite) ? "" : "."));
     var fermer = document.createElement("button");
     fermer.type = "button"; fermer.className = "fermer-bulle"; fermer.setAttribute("aria-label", "Fermer"); fermer.textContent = "×";
     fermer.addEventListener("click", function () { bulle.hidden = true; });
@@ -1556,6 +1634,13 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     sauvegardeAffichee = setTimeout(function () { $("sauve").hidden = true; }, 6000);
   });
   var sauvegardeAffichee = null;
+  // « Ouvrir » : la fenêtre « Ouvrir un enregistrement » du menu (dossiers.js) ; sans compte
+  // connecté, le même message que « Sauvegarder » invite à se connecter.
+  var boutonOuvrir = raccourci("ouvrirDossier", "Ouvrir", "Ouvrir un dossier enregistré", "", function () {
+    var D = window.MiniDossiers;
+    if (D && D.ouvrirDossier && D.ouvrirDossier() === "connexion") inviteConnexion("pour ouvrir vos dossiers enregistrés");
+  });
+  boutonOuvrir.classList.add("secondaire");
   // « Télécharger le PDF » à côté : même action que le bouton du cadre 06, même disponibilité.
   var boutonPdf = raccourci("telechargerPdf", "Télécharger le PDF", "Télécharger le PDF pour le client", "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,83.32-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L120,164.69V120a8,8,0,0,1,16,0v44.69l10.34-10.35a8,8,0,0,1,11.32,11.32ZM152,88V44l44,44Z", function () { if (!$("pdf").disabled) $("pdf").click(); });
   boutonPdf.classList.add("secondaire");
@@ -1569,6 +1654,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   (function quandDossiers(essais) {
     var D = window.MiniDossiers;
     if (!D) { if (essais < 100) setTimeout(function () { quandDossiers(essais + 1); }, 100); return; }
+    if (D.TRACE_OUVRIR) boutonOuvrir.insertAdjacentHTML("afterbegin", '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + D.TRACE_OUVRIR + '"/></svg>');
     boutonSauver.insertAdjacentHTML("afterbegin", '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + D.TRACE_ENREGISTRER + '"/></svg>');
     majTitreSauver();
     D.surCompte(majTitreSauver);

@@ -306,7 +306,9 @@
   }
 
   // ---------- Journaux ----------
-  var TYPES_JOURNAL = { achats: "Achats", ventes: "Ventes", banque: "Banque", od: "Opérations diverses" };
+  // À nouveaux : reprise en début d'exercice du solde de l'exercice précédent, ligne à ligne ou
+  // en un solde par compte.
+  var TYPES_JOURNAL = { achats: "Achats", ventes: "Ventes", banque: "Banque", od: "Opérations diverses", an: "À nouveaux" };
   // Sigles de banques et de caisse reconnus comme journaux de banque.
   var BANQUES = ["BQ", "BNQ", "BAN", "BANQ", "BANQUE", "CM", "CMB", "CMA", "CA", "CIC", "LCL", "SG", "BNP", "BP", "BPO", "CE", "CEP", "LBP",
                  "CCP", "HSBC", "CDN", "BRED", "CRCA", "QONTO", "SHINE", "CAISSE", "CAI", "CAIS", "CS", "CB"];
@@ -320,7 +322,8 @@
     if (/^(VT|VE|VEN|VTE|VENTE|VENTES|FC|CLI)\d*$/.test(c)) return { type: "ventes", devine: true };
     var lettres = c.replace(/\d+$/, "");
     if (/^BQ/.test(c) || BANQUES.indexOf(lettres) !== -1) return { type: "banque", devine: true };
-    if (/^(OD|ODS|AN|RAN|ANO|ANX|SAL|PAIE|EX|EXT|INV|CLO)\d*$/.test(c)) return { type: "od", devine: true };
+    if (/^(AN|RAN|ANO|ANX|ANV|REP)\d*$/.test(c)) return { type: "an", devine: true };
+    if (/^(OD|ODS|SAL|PAIE|EX|EXT|INV|CLO)\d*$/.test(c)) return { type: "od", devine: true };
     return { type: "od", devine: false };
   }
   // Référentiel des codes journaux du dossier (« Liste des codes journaux » imprimée depuis le
@@ -347,7 +350,8 @@
   function typeReferentiel(code, libelle, compte, sorte) {
     var lib = simplifie(libelle);
     if (/^5(1|3)/.test(compte) || /\b(banque|caisse|effets? a payer|cheques?|chq|lcr)\b/.test(lib)) return "banque";
-    if (/^(AN|EX|AX|CL)$/.test(sorte) || /\b(a nouveau|operations diverses|od|paie|tva|extourner|extra comptables?)\b/.test(lib)) return "od";
+    if (sorte === "AN" || /\b(a nouveaux?|reports? a nouveau|ran)\b/.test(lib)) return "an";
+    if (/^(EX|AX|CL)$/.test(sorte) || /\b(operations diverses|od|paie|tva|extourner|extra comptables?)\b/.test(lib)) return "od";
     if (/\b(achats?|frais generaux|fournisseurs?|immobilisations?)\b/.test(lib)) return "achats";
     if (/\bventes?\b/.test(lib)) return "ventes";
     var d = devineJournal(code);
@@ -431,6 +435,13 @@
   }
   function precise(texte, l) {
     var montant = affiche(Math.abs(l.v)) + " Euros";
+    // Ligne d'à nouveaux : le solde repris de l'exercice précédent, pas une pièce de l'exercice.
+    if (l.type === "an") {
+      var an = "le solde repris de l'exercice précédent (à nouveau du " + datePoints(l.date) + " de " + montant + ")";
+      if (/cette facture/i.test(texte)) return texte.replace(/cette facture sera réglée/i, an + " sera réglé").replace(/si elle l'a déjà été/i, "s'il l'a déjà été").replace(/Si elle l'a déjà été/, "S'il l'a déjà été").replace(/cette facture/i, an);
+      if (/ce règlement/i.test(texte)) return texte.replace(/à ce règlement/i, "au " + an.slice(3)).replace(/ce règlement/i, an);
+      return texte;
+    }
     if (/cette facture/i.test(texte)) {
       var ref = referenceFacture(l);
       return texte.replace(/cette facture/i, "la facture " + (ref ? ref + " " : "") + "du " + datePoints(l.dateRef || l.date) + " de " + montant);
@@ -514,14 +525,14 @@
   ];
 
   // reglages : { sens: "fournisseurs" | "clients", dateAnalyse: { a, m, j }, delai: 3, seuilLitige: 6,
-  //   journaux: { CODE: "achats" | "ventes" | "banque" | "od" }, referentiel: lireJournaux(…), maxPieces: 6, tolerance: 0 (centimes),
+  //   journaux: { CODE: "achats" | "ventes" | "banque" | "od" | "an" }, referentiel: lireJournaux(…), maxPieces: 6, tolerance: 0 (centimes),
   //   autresComptes: false, rejets: { cle: true } (rapprochements rejetés par le collaborateur) }.
   // Renvoie { fiches: [...], recap } ; une fiche par compte qui a des lignes ouvertes à la date
   // d'analyse, dans l'ordre du grand livre :
   //   { numero, nom, solde, ouvertes: [lignes], situations: [{ numero, nom }], ok (pas de question),
   //     motifOk, okPartiel (texte des factures récentes quand une question vise les autres),
   //     rapprochements: [{ cle, reglement, lignes, autreCompte }], parties: [{ code, texte }],
-  //     question (texte proposé), blocs: { litige, douteuse }, od, partiel, apres }.
+  //     question (texte proposé), blocs: { litige, douteuse }, od, an (ligne d'à nouveaux ouverte), partiel, apres }.
   var ESSAIS_REGLEMENT = 2000000, ESSAIS_ANALYSE = 40000000;
   function analyser(lecture, reglages) {
     var x = {
@@ -581,6 +592,7 @@
       });
       f.apres = apres;
       f.od = f.ouvertes.some(function (l) { return l.type === "od"; });
+      f.an = f.ouvertes.some(function (l) { return l.type === "an"; });
       f.partiel = f.ouvertes.some(function (l) { return l.partiel; });
       return f;
     }).filter(function (f) { return f.ouvertes.length > 0; });

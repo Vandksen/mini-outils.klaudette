@@ -106,7 +106,7 @@ main { padding-bottom: 110px; }
 .fiche-tiers.demandee { background: #FDF3E6; border-color: #E0A562; }
 .fiche-tiers.demandee header { background: #FADFBD; border-bottom-color: #EBC08D; }
 .fiche-tiers.demandee header .btn.demander-fiche, .fiche-tiers.demandee header .btn.demander-fiche:hover { background: #B45309; border-color: #B45309; color: #fff; }
-.fiche-tiers.demandee .puce:not(.od):not(.partiel):not(.interrompue) { background: #F8DDBC; }
+.fiche-tiers.demandee .puce:not(.od):not(.an):not(.partiel):not(.interrompue) { background: #F8DDBC; }
 .fiche-tiers.demandee .rappro { background: #FBE6CC; }
 .fiche-tiers.demandee .zone-question textarea, .fiche-tiers.demandee .zone-question .menu-liste input { background: #FDF0DE; border-color: #EBC08D; }
 .fiche-tiers.demandee .btn.ghost:not(.demander-fiche) { background: #FFF8EF; border-color: #E0A562; }
@@ -120,7 +120,7 @@ main { padding-bottom: 110px; }
 .fiche-tiers.validee header .btn.valider-fiche, .fiche-tiers.validee header .btn.valider-fiche:hover { background: #1E6B3A; border-color: #1E6B3A; color: #fff; }
 /* Tous les fonds de la fiche validée en vert : repères, rapprochements, question, menu. Les repères
    OD, lettrage partiel et recherche interrompue gardent leur couleur. */
-.fiche-tiers.validee .puce:not(.od):not(.partiel):not(.interrompue) { background: #CDE8D3; }
+.fiche-tiers.validee .puce:not(.od):not(.an):not(.partiel):not(.interrompue) { background: #CDE8D3; }
 .fiche-tiers.validee .rappro { background: #D7EEDC; }
 .fiche-tiers.validee .zone-question textarea { background: #DDF0E1; border-color: #A9D5B3; }
 .fiche-tiers.validee .zone-question .menu-liste input { background: #DDF0E1; border-color: #A9D5B3; }
@@ -134,6 +134,8 @@ main { padding-bottom: 110px; }
 .aide-fiche .ligne-aide + .ligne-aide { margin-top: 6px; }
 .aide-fiche strong { font-weight: 600; color: #fff; }
 .fiche-tiers.validee .aide-fiche { color: #1E6B3A; }
+.reglage-aide { display: inline-flex; align-items: center; gap: 12px; }
+.aide-reglage .infobulle-fiche { right: auto; left: -6px; }
 .fiche-tiers.validee .btn.ghost:not(.valider-fiche):hover:not(:disabled) { background: #1E6B3A; border-color: #1E6B3A; color: #fff; }
 .fiche-tiers.validee table th, .fiche-tiers.validee table td { border-color: #BFDDC6; }
 .comptes-ok .masquer { margin-left: 10px; }
@@ -193,6 +195,7 @@ body.revue-plein-ecran { overflow: hidden; }
 .puces { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .puce { font-size: 12px; padding: 3px 9px; border-radius: 9999px; background: var(--chip); }
 .puce.od { background: #FDE7C8; color: #7A4300; font-weight: 600; }
+.puce.an { background: #E3E8F8; color: #1B2450; font-weight: 600; }
 .puce.partiel { background: rgba(198, 40, 40, .1); color: var(--rouge); font-weight: 600; }
 .fiche-tiers table { font-size: 13.5px; }
 .fiche-tiers td { color: var(--ink); }
@@ -200,6 +203,7 @@ body.revue-plein-ecran { overflow: hidden; }
 .fiche-tiers tr.hors td { color: #434A68; }
 .fiche-tiers tr.partiel td { color: var(--rouge); }
 .fiche-tiers tr.od td:nth-child(2) { font-weight: 700; color: #7A4300; }
+.fiche-tiers tr.an td:nth-child(2) { font-weight: 700; color: var(--blue); }
 .fiche-tiers .ok-partiel { display: inline-block; margin: 10px 0 0; padding: 5px 12px; font-size: 13px; font-weight: 500; color: #14532D; background: #EAF6EC; border: 1px solid #8FC79B; border-radius: 999px; }
 .fiche-tiers .ok-partiel::before { content: "✓ "; font-weight: 700; }
 /* Lignes OK de la fiche (facture récente, réglée après la date d'analyse) : surlignées en vert. */
@@ -404,7 +408,13 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         </div>
         <div class="champ">
           <label for="autresComptes">Chercher dans les autres comptes<span class="aide">Un paiement seul sur un autre compte, du montant d'une facture</span></label>
-          <input id="autresComptes" type="checkbox" class="bascule" role="switch">
+          <span class="reglage-aide">
+            <input id="autresComptes" type="checkbox" class="bascule" role="switch" checked>
+            <span class="aide-fiche aide-reglage" tabindex="0" role="img" aria-label="Quand une facture reste ouverte sur un compte et qu'un autre compte n'a pour seule ligne ouverte qu'un paiement du même montant (à l'écart toléré près), la page propose de les rapprocher : le paiement a sans doute été imputé sur le mauvais tiers. Le rapprochement n'est proposé que s'il n'y a qu'un seul paiement possible ; il est affiché sur les deux fiches et se valide ou se rejette comme les autres. Rien n'est modifié dans la comptabilité.">
+              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-4,48a12,12,0,1,1-12,12A12,12,0,0,1,124,72Zm12,112a16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40a8,8,0,0,1,0,16Z"/></svg>
+              <span class="infobulle-fiche" aria-hidden="true"><span class="ligne-aide"><strong>Principe : </strong>une facture restée ouverte sur un compte, et sur un autre compte un paiement seul (sa seule ligne ouverte) du même montant, à l'écart toléré près : le paiement a sans doute été imputé sur le mauvais tiers.</span><span class="ligne-aide"><strong>Proposition : </strong>seulement quand un seul paiement convient. Elle figure sur les deux fiches et se valide ou se rejette comme les autres rapprochements.</span><span class="ligne-aide"><strong>Comptabilité : </strong>rien n'est modifié ; à vous de reclasser l'écriture si la proposition est juste.</span></span>
+            </span>
+          </span>
         </div>
       </section>
     </div>
@@ -434,6 +444,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
           <button type="button" data-filtre="anciennes" aria-pressed="false">Factures anciennes</button>
           <button type="button" data-filtre="litiges" aria-pressed="false">Litiges</button>
           <button type="button" data-filtre="od" aria-pressed="false">OD</button>
+          <button type="button" data-filtre="an" aria-pressed="false">À nouveaux</button>
           <button type="button" data-filtre="modifiees" aria-pressed="false">Modifiées / supprimées</button>
           <button type="button" data-filtre="a-valider" aria-pressed="false">Pas encore validées</button>
           <button type="button" data-filtre="demandees" aria-pressed="false" class="filtre-etat">À demander</button>
@@ -759,6 +770,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (sits.indexOf(6) !== -1) tags.push("anciennes");
     if (sits.indexOf(7) !== -1 || f.blocs.litige || f.blocs.douteuse) tags.push("litiges");
     if (f.od) tags.push("od");
+    if (f.an) tags.push("an");
     tags.push(choix.revues[f.numero] ? "validees" : "a-valider");
     if (choix.demandes[f.numero] && !choix.revues[f.numero]) tags.push("demandees");
     if (modif(f).question !== undefined || supprimee(f)) tags.push("modifiees");
@@ -1109,6 +1121,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var puces = el("div", "puces");
     f.situations.forEach(function (s) { puces.appendChild(el("span", "puce", s.numero + " — " + s.nom)); });
     if (f.od) puces.appendChild(el("span", "puce od", "Écriture d'opérations diverses"));
+    if (f.an) puces.appendChild(el("span", "puce an", "À nouveau : solde repris de l'exercice précédent"));
     if (f.partiel) puces.appendChild(el("span", "puce partiel", "Lettrage partiel"));
     if (f.rechercheInterrompue) puces.appendChild(el("span", "puce interrompue", "Lettrage automatique interrompu : trop de combinaisons"));
     a.appendChild(puces);
@@ -1119,7 +1132,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       // Ligne que la question ne vise pas : la raison est dite sur la ligne (facture récente,
       // réglée après la date d'analyse), surlignée en vert.
       var raison = l.visee || l.partiel ? "" : l.regleApres ? "✓ OK · réglée le " + M.dateFr(l.regleApres) : l.nature === "facture" && !l.ancienne ? "✓ OK · moins de " + reglages.delai + " mois" : "";
-      var tr = el("tr", [l.visee ? "" : "hors", raison ? "ok-ligne" : "", l.partiel ? "partiel" : "", l.type === "od" ? "od" : ""].join(" ").trim());
+      var tr = el("tr", [l.visee ? "" : "hors", raison ? "ok-ligne" : "", l.partiel ? "partiel" : "", l.type === "od" ? "od" : "", l.type === "an" ? "an" : ""].join(" ").trim());
       [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
         var td = el("td", k >= 4 ? "droite" : (k === 3 ? "lib" : ""), t);
         if (k === 3 && raison) td.appendChild(el("span", "repere-ligne-ok", raison));
@@ -1245,7 +1258,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   }
 
   function libelleLigne(l) {
-    return (l.type === "od" ? "OD · " : "") + l.libelle + (l.partiel ? " (lettrage partiel " + l.lettrage + ")" : "") +
+    return (l.type === "od" ? "OD · " : l.type === "an" ? "À nouveau · " : "") + l.libelle + (l.partiel ? " (lettrage partiel " + l.lettrage + ")" : "") +
            (l.regleApres ? " — réglée le " + M.dateFr(l.regleApres) + ", après la date d'analyse" : "");
   }
 
@@ -1507,8 +1520,13 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     });
     lu.then(function (src) {
       $("source").value = JSON.stringify(src);
+      // Nouveau grand livre : il n'appartient plus au dossier ouvert ; la prochaine sauvegarde
+      // demandera le dossier (et la sauvegarde automatique attend), sans écraser le précédent.
+      var D = window.MiniDossiers, ancien = D && D.dossierOuvert ? D.dossierOuvert() : "";
+      if (ancien && D.fermerDossier) D.fermerDossier();
       fin();
       calcule();
+      if (ancien) $("etatLecture").textContent += " Nouveau grand livre : « " + ancien + " » n'est plus le dossier ouvert ; la prochaine sauvegarde vous demandera le dossier.";
     }, function (e) { fin("Lecture impossible : " + (e && e.message || "erreur") + "."); });
   }
   $("choisirFichier").addEventListener("click", function () { $("fichier").click(); });

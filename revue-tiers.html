@@ -115,7 +115,7 @@ main { padding-bottom: 110px; }
 .fiche-tiers.demandee .aide-fiche { color: #B45309; }
 
 /* Compte OK : fiche dépliée en bas de la revue, en-tête vert clair, sans question. */
-.aide-revue { margin: 14px 0 0; font-size: 13.5px; color: var(--muted); }
+.aide-revue { margin: 14px 0 0; font-size: 13.5px; color: var(--muted); scroll-margin-top: calc(var(--bandeau, 0px) + var(--haut-filtre, 140px) + 24px); }
 .titre-comptes-ok { margin: 32px 0 0; padding-top: 14px; border-top: 2px solid #8FC79B; font-size: 18px; color: #1E6B3A; scroll-margin-top: calc(var(--bandeau, 0px) + var(--haut-filtre, 140px) + 24px); }
 .titre-comptes-ok small { font-size: 13px; font-weight: 400; color: var(--muted); }
 .titre-comptes-ok[hidden] { display: none; }
@@ -123,7 +123,9 @@ main { padding-bottom: 110px; }
 .fiche-tiers.compte-ok header { background: #EAF6EC; border-bottom-color: #A9D5B3; }
 .fiche-tiers.compte-ok header .repere-ok { font: 600 11.5px var(--sans); color: #fff; background: #1E6B3A; border-radius: 999px; padding: 2px 9px; }
 .fiche-tiers.compte-ok .ok-partiel { margin-top: 10px; }
-.index-alpha button.ok { width: 24px; margin-top: 4px; font-size: 9.5px; color: #1E6B3A; }
+.index-alpha button.icone { display: flex; align-items: center; justify-content: center; height: 22px; }
+.index-alpha button.a-traiter { margin-bottom: 4px; color: #B45309; }
+.index-alpha button.ok { margin-top: 4px; color: #1E6B3A; }
 .index-alpha button.ok.actif { background: #1E6B3A; color: #fff; }
 /* Fiche relue et validée : fond vert clair. */
 .fiche-tiers.validee { background: #EAF6EC; border-color: #8FC79B; }
@@ -859,7 +861,10 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var presentes = Object.keys(premiers);
     cadreRevue.classList.toggle("avec-index", presentes.length > 0);
     listeIndex.textContent = "";
-    var place = Math.floor((Math.min(640, window.innerHeight - 190) - 20) / 15);
+    // En tête de l'index : les comptes à traiter (Phosphor Question, graisse Fill), en haut de la revue.
+    var aTraiter = elementsAffiches().filter(function (e) { return e.dataset.lettre !== "OK"; })[0];
+    if (aTraiter) listeIndex.appendChild(entreeIcone("a-traiter", "HAUT", ICONE_A_TRAITER, "Aller aux comptes à traiter, en haut de la revue"));
+    var place = Math.floor((Math.min(640, window.innerHeight - 190) - 20) / 15) - 3;   // 3 : les deux icônes
     // Toutes les lettres de A à Z (et #) quand la hauteur le permet, grisées sans compte ;
     // sinon les seules lettres présentes, avec des points pour les groupes masqués.
     var lettres = place >= ALPHABET.length ? ALPHABET : ALPHABET.filter(function (l) { return premiers[l]; });
@@ -893,17 +898,24 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       listeIndex.appendChild(li);
     });
     // Comptes OK, regroupés en bas de la revue : une entrée « OK » après les lettres.
-    if (premiers.OK) {
-      var liOk = document.createElement("li"), bOk = document.createElement("button");
-      bOk.type = "button"; bOk.className = "ok"; bOk.textContent = "OK"; bOk.dataset.lettre = "OK";
-      bOk.setAttribute("aria-label", "Aller aux comptes OK, en bas de la revue");
-      liOk.appendChild(bOk);
-      listeIndex.appendChild(liOk);
-    }
+    // En bas de l'index : les comptes OK, validés (Phosphor Check Circle, graisse Fill).
+    if (premiers.OK) listeIndex.appendChild(entreeIcone("ok", "OK", ICONE_VALIDES, "Aller aux comptes OK, validés, en bas de la revue"));
     index.hidden = !presentes.length;
     lettreEnCours();
   }
+  var ICONE_A_TRAITER = "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,168a12,12,0,1,1,12-12A12,12,0,0,1,128,192Zm8-48.72V144a8,8,0,0,1-16,0v-8a8,8,0,0,1,8-8c13.23,0,24-9,24-20s-10.77-20-24-20-24,9-24,20v4a8,8,0,0,1-16,0v-4c0-19.85,17.94-36,40-36s40,16.15,40,36C168,125.38,154.24,139.93,136,143.28Z";
+  var ICONE_VALIDES = "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z";
+  function entreeIcone(classe, cle, trace, libelle) {
+    var li = document.createElement("li"), b = document.createElement("button");
+    b.type = "button"; b.className = "icone " + classe; b.dataset.lettre = cle;
+    b.title = libelle.replace(/^Aller aux c/, "C");
+    b.setAttribute("aria-label", libelle);
+    b.innerHTML = '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + trace + '"/></svg>';
+    li.appendChild(b);
+    return li;
+  }
   function allerA(lettre) {
+    if (lettre === "HAUT") { var p = $("revue").querySelector(".aide-revue") || $("revue"); p.scrollIntoView({ block: "start" }); return; }
     if (lettre === "OK" && $("titreComptesOk") && !$("titreComptesOk").hidden) { $("titreComptesOk").scrollIntoView({ block: "start" }); return; }
     var i = ALPHABET.indexOf(lettre), e = premiers[lettre];
     while (!e && i >= 0 && ++i < ALPHABET.length) e = premiers[ALPHABET[i]];
@@ -995,14 +1007,15 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (texte === supervisionProposee(f)) delete choix.supervisions[f.numero]; else choix.supervisions[f.numero] = texte;
   }
   // Fiches reprises en vert dans le PDF (« Comptes validés et supervisés »), sans question ni cadre
-  // de réponse : fiches validées, comptes dont la supervision a annulé la question, et comptes OK
-  // dont la note de supervision a été modifiée.
+  // de réponse : fiches validées et comptes dont la supervision a annulé la question.
   function validee(f) { return !f.ok && !!choix.revues[f.numero]; }
   function supervisee(f) {
     var note = supervision(f).trim();
     return f.ok ? !!note && note !== supervisionProposee(f) : !!note;
   }
-  function fichesValidees() { return resultat ? resultat.fiches.filter(function (f) { return !masque(f) && (validee(f) || supervisee(f)); }) : []; }
+  function fichesValidees() { return resultat ? resultat.fiches.filter(function (f) { return !masque(f) && !f.ok && (validee(f) || supervisee(f)); }) : []; }
+  // Comptes OK : tous repris en vert à la fin du PDF (« Comptes OK »), avec leur supervision.
+  function fichesOkPdf() { return resultat ? resultat.fiches.filter(function (f) { return f.ok && !masque(f); }) : []; }
   // Question annulée : supprimée par le collaborateur, ou supervision remplie.
   function annulee(f) { return supprimee(f) || (!f.ok && !!supervision(f).trim()); }
   function avecQuestion() { return resultat ? resultat.fiches.filter(function (f) { return !horsPdf(f) && !f.ok && !annulee(f) && questionDe(f).trim(); }) : []; }
@@ -1119,7 +1132,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     ["Valider la fiche", "la fiche est relue et traitée : elle passe en vert, sa supervision vaut « Compte validé au » et la date d'analyse, et elle figure en vert dans le PDF (« Comptes validés et supervisés »), sans question au client ; elle sort du récapitulatif (comptes et montant en question). Un second clic annule."],
     ["Ne pas traiter", "le compte se réduit à une ligne rouge «\u00a0Non traité\u00a0», lui aussi hors PDF et hors récapitulatif. «\u00a0Réafficher\u00a0» le remet dans la revue."],
     ["Dans les deux cas", "l'analyse et la question restent inchangées, et le choix est enregistré avec le dossier."],
-    ["Supervision", "« Compte validé au » et la date d'analyse d'office pour un compte OK, comme pour une fiche validée. Remplie sur un compte avec question, elle annule la question, qui sort du PDF. La vider rétablit la question. Dans le PDF, le compte supervisé figure en vert avec sa note, comme une fiche validée (un compte OK seulement si sa note a été modifiée)."]
+    ["Supervision", "« Compte validé au » et la date d'analyse d'office pour un compte OK, comme pour une fiche validée. Remplie sur un compte avec question, elle annule la question, qui sort du PDF. La vider rétablit la question. Dans le PDF, le compte supervisé figure en vert avec sa note, comme une fiche validée ; les comptes OK sont tous repris en vert à la fin du PDF."]
   ];
   function aideFiche() {
     var s = el("span", "aide-fiche");
@@ -1587,10 +1600,9 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
     // Comptes sans question : pas repris dans le PDF (seulement comptés au récapitulatif).
 
-    // Comptes validés : en vert, l'extrait du grand livre et la supervision, sans question.
-    var validees = fichesValidees();
-    if (validees.length) section("Comptes validés et supervisés");
-    validees.forEach(function (f) {
+    // Fiche verte (comptes validés, supervisés ou OK) : l'extrait du grand livre et la
+    // supervision, sans question ni cadre de réponse. mention : « Validé », « Supervisé », « OK ».
+    var ficheVerte = function (f, mention) {
       var sup = supervision(f).trim().replace(/\s+/g, " ");
       var lignesSup = sup ? P.couper("Supervision : " + sup, W - 16, 8.5).length : 0;
       var hauteur = 14 + 22 + 14 + f.ouvertes.length * 14 + (sup ? lignesSup * 11 + 12 : 0);
@@ -1600,7 +1612,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       doc.rectangle(G, y, W, 22, "vertFond");
       doc.rectangle(G, y, 3, 22, "vert");
       doc.texte(G + 10, y + 15, ajuste((f.numero ? f.numero + "  " : "") + f.nom, W - 250, 10.5, true), { taille: 10.5, gras: true, couleur: "vert" });
-      doc.texte(D - 8, y + 15, (validee(f) ? "Validé" : "Supervisé") + " — solde au " + dateA + " : " + M.affiche(Math.abs(f.solde)) + " €" + (f.solde < 0 ? " créditeur" : (f.solde > 0 ? " débiteur" : "")), { taille: 8.5, couleur: "vert", align: "droite" });
+      doc.texte(D - 8, y + 15, mention + " — solde au " + dateA + " : " + M.affiche(Math.abs(f.solde)) + " €" + (f.solde < 0 ? " créditeur" : (f.solde > 0 ? " débiteur" : "")), { taille: 8.5, couleur: "vert", align: "droite" });
       y += 22;
       var x0 = G, bords = COLS.map(function (c) { var d = x0; x0 += c.l; return c.droite ? x0 : d; });
       var entete = function () {
@@ -1627,7 +1639,14 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         doc.paragraphe(G + 8, y + 10, W - 16, "Supervision : " + sup, { taille: 8.5, couleur: "vert", interligne: 11 });
         y += hs;
       }
-    });
+    };
+    var validees = fichesValidees();
+    if (validees.length) section("Comptes validés et supervisés");
+    validees.forEach(function (f) { ficheVerte(f, validee(f) ? "Validé" : "Supervisé"); });
+    // Comptes OK, à la fin du PDF.
+    var oks = fichesOkPdf();
+    if (oks.length) section("Comptes OK");
+    oks.forEach(function (f) { ficheVerte(f, "OK"); });
 
     // Pied de chaque page : le dossier et le numéro de page.
     var n = doc.nbPages();

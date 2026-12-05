@@ -45,7 +45,7 @@ table.journaux { width: 100%; table-layout: fixed; }
 .journaux td:nth-child(2) { width: 196px; }
 .journaux .choix-liste { left: auto; right: 0; width: max-content; min-width: 100%; max-width: 320px; overflow-x: hidden; }
 .journaux td.statut { width: 74px; text-align: right; padding-right: 0; }
-.zone-question .tete .menu-liste { min-width: 320px; }
+.zone-question .tete .menu-liste { min-width: 380px; }
 /* 03 et 04 côte à côte, sous la configuration, le grand livre et le résultat. */
 .trio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; margin-top: 32px; }
 @media (max-width: 900px) { .trio { grid-template-columns: minmax(0, 1fr); } }
@@ -1232,8 +1232,12 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     amorce.addEventListener("click", function () {
       sel = el("select");
       sel.setAttribute("aria-label", "Remplacer la question du compte " + f.numero + " par une question du référentiel");
-      var vide = el("option", "", "Remplacer par une question du référentiel…");
+      // Petit moteur de recherche : champ vide à l'ouverture, recherche sur le code, le titre et
+      // le texte entier de la question ; le début de la question s'affiche sous chaque titre.
+      sel.setAttribute("data-placeholder", "Chercher : code ou mot (acompte, litige…)");
+      var vide = el("option", "", "");
       vide.value = "";
+      vide.hidden = true;
       sel.appendChild(vide);
       var ref = R.referentiel(), cycle = $("sens").value === "clients" ? "Ventes" : "Fournisseurs";
       var groupes = {};
@@ -1242,6 +1246,9 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         if (!groupes[q.cycle]) { groupes[q.cycle] = el("optgroup"); groupes[q.cycle].label = q.cycle; }
         var o = el("option", "", code + " — " + q.situation);
         o.value = code;
+        var texte = q.texte.replace(/\{(montant|date|cloture|nb)\}/g, "…").replace(/\s+/g, " ").trim();
+        o.setAttribute("data-recherche", texte);
+        o.setAttribute("data-detail", texte.length > 120 ? texte.slice(0, 118).replace(/\s+\S*$/, "") + "…" : texte);
         groupes[q.cycle].appendChild(o);
       });
       [cycle].concat(Object.keys(groupes).filter(function (c) { return c !== cycle; })).forEach(function (c) { if (groupes[c]) sel.appendChild(groupes[c]); });

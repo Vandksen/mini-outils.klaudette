@@ -389,13 +389,14 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
         <section class="panel">
           <div class="barre">
-            <p class="eyebrow">06 — PDF pour le client</p>
+            <p class="eyebrow">06 — PDF client et PDF supervision</p>
             <div class="actions">
               <span class="etat" id="etatPdf" role="status"></span>
-              <button class="btn" id="pdf" type="button">Télécharger le PDF</button>
+              <button class="btn ghost" id="pdfSupervision" type="button" title="Document interne : comptes validés ou supervisés, comptes OK, comptes non traités et notes de supervision">PDF supervision</button>
+              <button class="btn" id="pdf" type="button" title="Questions au client, à remplir">PDF questions client</button>
             </div>
           </div>
-          <p class="aide-bloc">Un formulaire à remplir : le client répond dans Chrome, Edge ou un lecteur PDF puis enregistre le fichier, ou l'imprime et le complète à la main. Une fiche par compte avec question, puis une ligne par compte OK. Le PDF reprend les questions telles que relues ci-dessous.</p>
+          <p class="aide-bloc"><strong>PDF questions client</strong> : un formulaire à remplir, avec une fiche par compte avec question, telle que relue ci-dessous ; ni comptes OK ni notes de supervision. Le client répond dans Chrome, Edge ou un lecteur PDF puis enregistre le fichier, ou l'imprime et le complète à la main.<br><strong>PDF supervision</strong> : document interne au cabinet, sans les questions : fiches validées ou supervisées, comptes OK et comptes non traités, avec les notes de supervision.</p>
           <label class="marque-blanche"><input id="marqueBlanche" type="checkbox" class="bascule" role="switch"> Marque blanche<span class="aide">Sans le logo ni le lien Mini-outils dans le PDF ; le nom du cabinet, s'il est saisi, prend leur place en tête de page.</span></label>
           <ul class="alertes" id="alertesPdf"></ul>
           <div class="barre-mail">
@@ -522,12 +523,12 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // Le grand livre déposé est gardé dans le champ caché « source » (JSON), enregistré avec les
   // autres champs du dossier : { type: "tableau", nom, lignes } ou { type: "edition", nom, texte }.
   // valides : type validé par journal (la validation tombe si le type choisi change) ;
-  // masques : comptes à ne pas traiter, hors revue et hors PDF.
+  // masques : comptes à ne pas traiter, hors revue et hors PDF client (listés dans le PDF supervision).
   // revues : fiches marquées « Validée » par le collaborateur (fond vert clair).
   // demandes : fiches marquées « À demander » (à poser au client, tons orangés, restent dans le PDF).
   // supervisions : note de supervision par compte, quand elle diffère de celle proposée (« Compte
   // validé au » et la date d'analyse pour un compte OK ou une fiche validée, rien sinon). Remplie sur un compte avec question, elle annule la question ;
-  // le compte sort alors en vert dans le PDF, avec sa note (« Comptes validés et supervisés »).
+  // le compte sort alors en vert dans le PDF supervision, avec sa note (« Comptes validés et supervisés »).
   function choixVides() { return { journaux: {}, valides: {}, decisions: {}, modifs: {}, masques: {}, revues: {}, demandes: {}, supervisions: {}, referentiel: null }; }
   var choix = choixVides();
   var lecture = null, resultat = null, reglages = null, signatureJournaux = "", toutesPropositions = [];
@@ -741,6 +742,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     $("nbRappro").textContent = resultat ? String(nbRappro) : "—";
     $("nbEcartees").textContent = lecture ? String(lecture.ecartees.length) : "—";
     $("pdf").disabled = !resultat || !resultat.fiches.length;
+    $("pdfSupervision").disabled = $("pdf").disabled;
     if ($("telechargerPdf")) $("telechargerPdf").disabled = $("pdf").disabled;
     var attente = resultat ? resultat.fiches.reduce(function (t, f) {
       return t + f.rapprochements.filter(function (r) { return choix.decisions[r.cle] !== "valide"; }).length;
@@ -1068,7 +1070,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   function gardeSupervision(f, texte) {
     if (texte === supervisionProposee(f)) delete choix.supervisions[f.numero]; else choix.supervisions[f.numero] = texte;
   }
-  // Fiches reprises en vert dans le PDF (« Comptes validés et supervisés »), sans question ni cadre
+  // Fiches reprises en vert dans le PDF supervision (« Comptes validés et supervisés »), sans question ni cadre
   // de réponse : fiches validées et comptes dont la supervision a annulé la question.
   function validee(f) { return !f.ok && !!choix.revues[f.numero]; }
   function supervisee(f) {
@@ -1076,7 +1078,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     return f.ok ? !!note && note !== supervisionProposee(f) : !!note;
   }
   function fichesValidees() { return resultat ? resultat.fiches.filter(function (f) { return !masque(f) && !f.ok && (validee(f) || supervisee(f)); }) : []; }
-  // Comptes OK : tous repris en vert à la fin du PDF (« Comptes OK »), avec leur supervision.
+  // Comptes OK : tous repris en vert dans le PDF supervision (« Comptes OK »), avec leur supervision.
+  function fichesNonTraitees() { return resultat ? resultat.fiches.filter(function (f) { return masque(f); }) : []; }
   function fichesOkPdf() { return resultat ? resultat.fiches.filter(function (f) { return f.ok && !masque(f); }) : []; }
   // Question annulée : supprimée par le collaborateur, ou supervision remplie.
   function annulee(f) { return supprimee(f) || (!f.ok && !!supervision(f).trim()); }
@@ -1186,7 +1189,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   function boutonMasquer(f) {
     var b = el("button", "btn ghost masquer", "Ne pas traiter");
     b.type = "button";
-    b.title = "Ne pas traiter ce compte : il reste en ligne rouge, hors PDF (touche D)";
+    b.title = "Ne pas traiter ce compte : il reste en ligne rouge, hors PDF client, listé dans le PDF supervision (touche D)";
     b.setAttribute("aria-label", "Ne pas traiter le compte " + (f.numero || "sans numéro") + " : le masquer");
     b.addEventListener("click", function () { choix.masques[f.numero] = true; if (f.ok) { afficheRevue(); afficheRecap(); } else rafraichitFiche(f); });
     return b;
@@ -1195,11 +1198,11 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // Icône d'aide à droite de « Ne pas traiter » : au survol (ou au focus clavier), ce que font
   // « Valider la fiche » et « Ne pas traiter ».
   var TEXTE_AIDE_FICHE = [
-    ["À demander (touche Q)", "la fiche est à poser au client : elle passe en orangé et reste dans le PDF. Un second clic annule ; « Valider la fiche » la remplace."],
-    ["Valider la fiche (touche S)", "la fiche est relue et traitée : elle passe en vert, sa supervision vaut « Compte validé au » et la date d'analyse, et elle figure en vert dans le PDF (« Comptes validés et supervisés »), sans question au client ; elle sort du récapitulatif (comptes et montant en question). Un second clic annule."],
-    ["Ne pas traiter (touche D)", "le compte se réduit à une ligne rouge «\u00a0Non traité\u00a0», hors PDF et hors récapitulatif. «\u00a0Réafficher\u00a0» (ou D de nouveau) le remet dans la revue."],
+    ["À demander (touche Q)", "la fiche est à poser au client : elle passe en orangé et reste dans le PDF client. Un second clic annule ; « Valider la fiche » la remplace."],
+    ["Valider la fiche (touche S)", "la fiche est relue et traitée : elle passe en vert, sa supervision vaut « Compte validé au » et la date d'analyse, et elle sort du PDF client pour figurer en vert dans le PDF supervision (« Comptes validés et supervisés ») ; elle sort du récapitulatif (comptes et montant en question). Un second clic annule."],
+    ["Ne pas traiter (touche D)", "le compte se réduit à une ligne rouge «\u00a0Non traité\u00a0», hors PDF client et hors récapitulatif, listé dans le PDF supervision. «\u00a0Réafficher\u00a0» (ou D de nouveau) le remet dans la revue."],
     ["Dans tous les cas", "l'analyse et la question restent inchangées, et le choix est enregistré avec le dossier."],
-    ["Supervision", "« Compte validé au » et la date d'analyse d'office pour un compte OK, comme pour une fiche validée. Remplie sur un compte avec question, elle annule la question, qui sort du PDF. La vider rétablit la question. Dans le PDF, le compte supervisé figure en vert avec sa note, comme une fiche validée ; les comptes OK sont tous repris en vert à la fin du PDF."],
+    ["Supervision", "« Compte validé au » et la date d'analyse d'office pour un compte OK, comme pour une fiche validée. Remplie sur un compte avec question, elle annule la question, qui sort du PDF client. La vider rétablit la question. Le compte supervisé figure en vert avec sa note dans le PDF supervision, comme une fiche validée et comme les comptes OK ; le PDF client ne montre jamais la supervision."],
     ["Clavier", "J et K : fiche suivante, fiche précédente. Q, S et D agissent sur la fiche en haut de l'écran, comme un clic sur le bouton : un second appui annule. Sans effet pendant une saisie dans un champ."]
   ];
   function aideFiche() {
@@ -1293,7 +1296,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var bDemande = el("button", "btn ghost demander-fiche", demande ? "✓ À demander" : "À demander");
     bDemande.type = "button";
     bDemande.setAttribute("aria-pressed", String(demande));
-    bDemande.title = demande ? "Fiche à demander au client : elle reste dans le PDF. Cliquer pour annuler (touche Q)" : "Marquer la fiche « à demander » au client : elle reste dans le PDF (touche Q)";
+    bDemande.title = demande ? "Fiche à demander au client : elle reste dans le PDF client. Cliquer pour annuler (touche Q)" : "Marquer la fiche « à demander » au client : elle reste dans le PDF client (touche Q)";
     bDemande.addEventListener("click", function () {
       if (choix.demandes[f.numero]) delete choix.demandes[f.numero]; else { choix.demandes[f.numero] = true; delete choix.revues[f.numero]; }
       rafraichitFiche(f);
@@ -1301,7 +1304,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var bRevue = el("button", "btn ghost valider-fiche", revue ? "✓ Validée" : "Valider la fiche");
     bRevue.type = "button";
     bRevue.setAttribute("aria-pressed", String(revue));
-    bRevue.title = revue ? "Fiche validée : elle figure en vert dans le PDF, sans question. Cliquer pour annuler (touche S)" : "Valider la fiche : relue et traitée, elle figurera en vert dans le PDF, sans question (touche S)";
+    bRevue.title = revue ? "Fiche validée : elle figure en vert dans le PDF supervision, plus dans le PDF client. Cliquer pour annuler (touche S)" : "Valider la fiche : relue et traitée, elle passera du PDF client au PDF supervision (touche S)";
     bRevue.addEventListener("click", function () {
       if (choix.revues[f.numero]) delete choix.revues[f.numero]; else { choix.revues[f.numero] = true; delete choix.demandes[f.numero]; }
       rafraichitFiche(f);
@@ -1482,17 +1485,21 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     while (texte.length > 1 && P.largeur(texte + "…", taille, gras) > max) texte = texte.slice(0, -1);
     return texte + "…";
   }
-  function nomPdf() {
+  function nomPdf(mode) {
     var propre = function (t) { return String(t).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim(); };
     var d = reglages.dateAnalyse;
-    return ["Revue " + ($("sens").value === "clients" ? "clients" : "fournisseurs"), propre($("client").value), M.deux(d.j) + "-" + M.deux(d.m) + "-" + d.a, propre($("collaborateur").value)]
+    return [(mode === "supervision" ? "Supervision revue " : "Revue ") + ($("sens").value === "clients" ? "clients" : "fournisseurs"), propre($("client").value), M.deux(d.j) + "-" + M.deux(d.m) + "-" + d.a, propre($("collaborateur").value)]
       .filter(Boolean).join(" - ") + ".pdf";
   }
 
-  function documentPdf() {
+  // Deux PDF : mode « client » (par défaut), les seules fiches avec question, à remplir par le
+  // client ; mode « supervision », document interne au cabinet sans les questions : fiches
+  // validées ou supervisées, comptes OK et comptes non traités, avec les notes de supervision.
+  function documentPdf(mode) {
+    var supervisionPdf = mode === "supervision";
     var doc = P.creer(), y, clients = $("sens").value === "clients", jour = new Date();
     var dateA = M.dateFr(reglages.dateAnalyse), client = $("client").value.trim();
-    var titre = "Revue des comptes " + (clients ? "clients" : "fournisseurs");
+    var titre = (supervisionPdf ? "Supervision de la revue " : "Revue des comptes ") + (clients ? "clients" : "fournisseurs");
     var retour = R.lireDate($("dateRetour").value);
     var COLS = [{ nom: "Date", l: 52 }, { nom: "Jnl", l: 30 }, { nom: "Pièce", l: 62 }, { nom: "Libellé", l: 235 }, { nom: "Débit", l: 60, droite: true }, { nom: "Crédit", l: 60, droite: true }];
 
@@ -1543,6 +1550,12 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     });
     y += 18;
 
+    if (supervisionPdf) {
+      section("Objet");
+      y += 8;
+      y = doc.paragraphe(G, y, W, "Document interne au cabinet, à ne pas transmettre au client : comptes validés ou supervisés, comptes OK et comptes non traités au " + dateA +
+        ", avec les notes de supervision. Les questions posées au client figurent dans le PDF client.", { taille: 9, couleur: "encre" }) - 4;
+    } else {
     section("Comment répondre");
     y += 8;
     var emploi = "Vous trouverez ci-dessous, compte par compte, les pièces restées ouvertes dans votre comptabilité au " + dateA + ". " +
@@ -1561,12 +1574,16 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       doc.texte(G, y + 10, (k + 1) + ".", { taille: 9, gras: true, couleur: "bleu" });
       y = doc.paragraphe(G + 14, y + 10, W - 14, t, { taille: 9, couleur: "encre", gras: k === 0 }) - 4;
     });
+    }
 
     section("Récapitulatif");
     y += 6;
-    var chiffres = [[String(resultat.recap.comptes), "comptes analysés"], [String(compteOk().length), "comptes sans question"],
-                    [String(avecQuestion().length), "comptes avec question"], [M.affiche(montantQuestion()) + " €", "montant en question"]];
-    var lc = (W - 18) / 4;
+    var chiffres = supervisionPdf
+      ? [[String(resultat.recap.comptes), "comptes analysés"], [String(avecQuestion().length), "avec question au client"],
+         [String(fichesValidees().length), "validés ou supervisés"], [String(fichesOkPdf().length), "comptes OK"], [String(fichesNonTraitees().length), "non traités"]]
+      : [[String(resultat.recap.comptes), "comptes analysés"], [String(compteOk().length), "comptes sans question"],
+         [String(avecQuestion().length), "comptes avec question"], [M.affiche(montantQuestion()) + " €", "montant en question"]];
+    var lc = (W - 6 * (chiffres.length - 1)) / chiffres.length;
     chiffres.forEach(function (c, k) {
       var x = G + k * (lc + 6);
       doc.rectangle(x, y, lc, 40, "fond");
@@ -1575,6 +1592,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     });
     y += 44;
 
+    if (!supervisionPdf) {
     // Une fiche par compte avec question, gardée sur une page quand elle y tient.
     var fiches = avecQuestion();
     if (fiches.length) section("Comptes avec question");
@@ -1665,34 +1683,36 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     doc.rectangle(G, y, 3, hr, "bleu");
     doc.paragraphe(G + 14, y + 17, W - 24, rappel, { taille: 10, gras: true, couleur: "bleu", interligne: 13 });
     y += hr;
+    }
 
     // Comptes sans question : pas repris dans le PDF (seulement comptés au récapitulatif).
 
     // Fiche verte (comptes validés, supervisés ou OK) : l'extrait du grand livre et la
     // supervision, sans question ni cadre de réponse. mention : « Validé », « Supervisé », « OK ».
-    var ficheVerte = function (f, mention) {
+    var ficheVerte = function (f, mention, rouge) {
+      var fond = rouge ? "rougeFond" : "vertFond", trait = rouge ? "rouge" : "vert";
       var sup = supervision(f).trim().replace(/\s+/g, " ");
       var lignesSup = sup ? P.couper("Supervision : " + sup, W - 16, 8.5).length : 0;
       var hauteur = 14 + 22 + 14 + f.ouvertes.length * 14 + (sup ? lignesSup * 11 + 12 : 0);
       if (y + hauteur > BAS && hauteur <= BAS - 58) saut();
       y += 14;
       place(60);
-      doc.rectangle(G, y, W, 22, "vertFond");
-      doc.rectangle(G, y, 3, 22, "vert");
-      doc.texte(G + 10, y + 15, ajuste((f.numero ? f.numero + "  " : "") + f.nom, W - 250, 10.5, true), { taille: 10.5, gras: true, couleur: "vert" });
-      doc.texte(D - 8, y + 15, mention + " — solde au " + dateA + " : " + M.affiche(Math.abs(f.solde)) + " €" + (f.solde < 0 ? " créditeur" : (f.solde > 0 ? " débiteur" : "")), { taille: 8.5, couleur: "vert", align: "droite" });
+      doc.rectangle(G, y, W, 22, fond);
+      doc.rectangle(G, y, 3, 22, trait);
+      doc.texte(G + 10, y + 15, ajuste((f.numero ? f.numero + "  " : "") + f.nom, W - 250, 10.5, true), { taille: 10.5, gras: true, couleur: trait });
+      doc.texte(D - 8, y + 15, mention + " — solde au " + dateA + " : " + M.affiche(Math.abs(f.solde)) + " €" + (f.solde < 0 ? " créditeur" : (f.solde > 0 ? " débiteur" : "")), { taille: 8.5, couleur: trait, align: "droite" });
       y += 22;
       var x0 = G, bords = COLS.map(function (c) { var d = x0; x0 += c.l; return c.droite ? x0 : d; });
       var entete = function () {
-        doc.rectangle(G, y, W, 14, "vertFond");
+        doc.rectangle(G, y, W, 14, fond);
         y += 10;
-        COLS.forEach(function (c, k) { doc.texte(bords[k] + (k === 0 ? 4 : 0) - (c.droite ? 4 : 0), y, c.nom, { taille: 7.5, gras: true, couleur: "vert", align: c.droite ? "droite" : "" }); });
+        COLS.forEach(function (c, k) { doc.texte(bords[k] + (k === 0 ? 4 : 0) - (c.droite ? 4 : 0), y, c.nom, { taille: 7.5, gras: true, couleur: trait, align: c.droite ? "droite" : "" }); });
         y += 4;
       };
       entete();
       f.ouvertes.forEach(function (l) {
         if (y + 14 > BAS) { saut(); entete(); }
-        doc.rectangle(G, y, W, 14, "vertFond");
+        doc.rectangle(G, y, W, 14, fond);
         y += 10;
         [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
           if (!t) return;
@@ -1703,18 +1723,23 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       if (sup) {
         var hs = lignesSup * 11 + 8;
         place(hs);
-        doc.rectangle(G, y, W, hs, "vertFond");
-        doc.paragraphe(G + 8, y + 10, W - 16, "Supervision : " + sup, { taille: 8.5, couleur: "vert", interligne: 11 });
+        doc.rectangle(G, y, W, hs, fond);
+        doc.paragraphe(G + 8, y + 10, W - 16, "Supervision : " + sup, { taille: 8.5, couleur: trait, interligne: 11 });
         y += hs;
       }
     };
-    var validees = fichesValidees();
-    if (validees.length) section("Comptes validés et supervisés");
-    validees.forEach(function (f) { ficheVerte(f, validee(f) ? "Validé" : "Supervisé"); });
-    // Comptes OK, à la fin du PDF.
-    var oks = fichesOkPdf();
-    if (oks.length) section("Comptes OK");
-    oks.forEach(function (f) { ficheVerte(f, "OK"); });
+    if (supervisionPdf) {
+      var validees = fichesValidees();
+      if (validees.length) section("Comptes validés et supervisés");
+      validees.forEach(function (f) { ficheVerte(f, validee(f) ? "Validé" : "Supervisé"); });
+      var oks = fichesOkPdf();
+      if (oks.length) section("Comptes OK");
+      oks.forEach(function (f) { ficheVerte(f, "OK"); });
+      // Comptes « Ne pas traiter » : sur fond rouge clair, avec leur note éventuelle.
+      var nonTraites = fichesNonTraitees();
+      if (nonTraites.length) section("Comptes non traités");
+      nonTraites.forEach(function (f) { ficheVerte(f, "Non traité", true); });
+    }
 
     // Pied de chaque page : le dossier et le numéro de page.
     var n = doc.nbPages();
@@ -1722,7 +1747,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       doc.allerPage(i);
       doc.trait(G, 806, D, 806);
       // « Enregistrez maintenant » sur chaque page, au milieu du pied, à l'écran comme à l'impression.
-      var mention = "Enregistrez maintenant (Ctrl+S)";
+      var mention = supervisionPdf ? "Document interne — ne pas transmettre au client" : "Enregistrez maintenant (Ctrl+S)";
       doc.texte(G, 818, ajuste(titre + (client ? " — " + client : ""), W / 2 - P.largeur(mention, 8, true) / 2 - 12, 8), { taille: 8, couleur: "gris" });
       doc.texte(G + W / 2 - P.largeur(mention, 8, true) / 2, 818, mention, { taille: 8, gras: true, couleur: "bleu" });
       doc.texte(D, 818, "Page " + (i + 1) + " / " + n, { taille: 8, couleur: "gris", align: "droite" });
@@ -1730,13 +1755,19 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     return doc;
   }
 
+  $("pdfSupervision").addEventListener("click", function () {
+    if (!resultat) return;
+    documentPdf("supervision").telecharger(nomPdf("supervision"));
+    $("etatPdf").textContent = "PDF supervision téléchargé";
+    setTimeout(function () { $("etatPdf").textContent = ""; }, 2500);
+  });
   $("pdf").addEventListener("click", function () {
     if (!resultat) return;
     documentPdf().telecharger(nomPdf());
     $("etatPdf").textContent = "PDF téléchargé";
     setTimeout(function () { $("etatPdf").textContent = ""; }, 2500);
   });
-  window.revueTiersPdf = function () { return resultat ? { octets: documentPdf().octets(), nom: nomPdf() } : null; };   // pour les contrôles
+  window.revueTiersPdf = function (mode) { return resultat ? { octets: documentPdf(mode).octets(), nom: nomPdf(mode) } : null; };   // pour les contrôles
 
   // ---------- Branchements ----------
   // ---------- Grand livre déposé ----------
@@ -1955,7 +1986,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   });
   boutonOuvrir.classList.add("secondaire");
   // « Télécharger le PDF » à côté : même action que le bouton du cadre 06, même disponibilité.
-  var boutonPdf = raccourci("telechargerPdf", "Télécharger le PDF", "Télécharger le PDF pour le client", "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,83.32-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L120,164.69V120a8,8,0,0,1,16,0v44.69l10.34-10.35a8,8,0,0,1,11.32,11.32ZM152,88V44l44,44Z", function () { if (!$("pdf").disabled) $("pdf").click(); });
+  var boutonPdf = raccourci("telechargerPdf", "Télécharger le PDF questions client", "Télécharger le PDF questions client", "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,83.32-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L120,164.69V120a8,8,0,0,1,16,0v44.69l10.34-10.35a8,8,0,0,1,11.32,11.32ZM152,88V44l44,44Z", function () { if (!$("pdf").disabled) $("pdf").click(); });
   boutonPdf.classList.add("secondaire");
   boutonPdf.disabled = $("pdf").disabled;
   var boutonSauver = raccourci("sauvegarder", "Sauvegarder", "Sauvegarder (Ctrl+S)", "", sauvegarder);

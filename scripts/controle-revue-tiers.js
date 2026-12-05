@@ -337,6 +337,8 @@ var unique = analyse([
 verifie("facture unique désignée", unique.fiches[0].question.split("\n")[0], "Merci de m'indiquer quand et comment la facture 40444Z044966 du 02.04.2026 de 656,23 Euros sera réglée (colonne crédit).");
 verifie("règlement unique désigné", unique.fiches[1].question, "Merci de me transmettre la facture relative au règlement du 20.12.2026 de 40,00 Euros (colonne Débit).");
 verifie("référence : pièce sans mention FAC", R.referenceFacture({ libelle: "Facture mai", facture: "", piece: "201" }), "201");
+verifie("référence : colonne N° Facture avant le libellé", R.referenceFacture({ libelle: "Traiteur Bonnet fac 09", facture: "S-91", piece: "1349" }), "S-91");
+verifie("référence : libellé quand la colonne est vide", R.referenceFacture({ libelle: "FAC 40444Z044966 CAFES", facture: "", piece: "D24040014" }), "40444Z044966");
 
 // --- Avoirs cités dans la question (moins de trois) ---
 var av = analyse([

@@ -428,10 +428,12 @@
   }
   // Une seule pièce visée : « cette facture » devient « la facture 40444Z044966 du 02.04.2024 de
   // 656,23 Euros », « ce règlement » devient « le règlement du … de … Euros ». Le numéro de facture
-  // est pris dans le libellé (« FAC 40444Z044966 »), sinon dans la colonne facture, sinon la pièce.
+  // est pris dans la colonne N° Facture quand elle est remplie, sinon dans le libellé (« FAC
+  // 40444Z044966 »), sinon la pièce : un « fac 09 » du libellé ne passe pas avant le vrai numéro.
   function referenceFacture(l) {
+    if (l.facture && String(l.facture).trim()) return String(l.facture).trim();
     var m = /\b(?:FAC|FACT|FACTURE|FA|FC)\b\.?\s*(?:N[°O]\.?\s*)?([A-Z0-9][A-Z0-9\/._-]*\d[A-Z0-9\/._-]*)/i.exec(l.libelle || "");
-    return m ? m[1] : (l.facture || l.piece || "");
+    return m ? m[1] : (l.piece || "");
   }
   function precise(texte, l) {
     var montant = affiche(Math.abs(l.v)) + " Euros";

@@ -1070,6 +1070,7 @@ body.filtres-replies #filtres { display: none; }
 .choix-liste li { padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; font-family: var(--sans); color: var(--ink); }
 .choix-liste li[aria-selected="true"], .choix-liste li:hover { background: var(--chip); }
 .choix-liste li b { font-family: var(--mono); font-size: 12px; margin-right: 8px; }
+.choix-liste li .detail { display: block; margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--muted); }
 .choix-liste li.aucun { cursor: default; color: var(--muted); background: none; }
 .choix-liste li.groupe { cursor: default; background: none; padding-top: 10px; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 select.menu-remplace { display: none !important; }

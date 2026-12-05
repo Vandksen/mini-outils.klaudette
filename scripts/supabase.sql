@@ -7,10 +7,14 @@
 --   * chaque utilisateur a une ligne dans « comptes », créée automatiquement à sa première connexion ;
 --   * « acces » liste les outils PRO ouverts à chaque compte : une ligne = un accès ;
 --   * seul un compte « admin » peut voir tous les comptes, donner ou retirer un accès, bloquer
---     ou supprimer un compte (page admin.html du site) ; les autres ne voient que leur propre
---     compte et leurs accès ;
+--     ou supprimer un compte, nommer ou retirer un autre administrateur (page admin.html du site) ;
+--     les autres ne voient que leur propre compte et leurs accès ;
+--   * le premier administrateur se nomme à la main (dernière section du script) ; les suivants se
+--     nomment depuis admin.html (definit_admin). Personne ne peut se retirer soi-même le rôle, et
+--     la base refuse de retirer le dernier administrateur ;
 --   * « journal » garde la trace de chaque action (compte créé, accès ouvert ou fermé, blocage,
---     suppression, invitation, annonce d'un outil) et de chaque connexion ; seul un administrateur peut le lire.
+--     suppression, invitation, annonce d'un outil, administrateur nommé ou retiré) et de chaque
+--     connexion ; seul un administrateur peut le lire.
 -- Les règles ci-dessous (RLS) sont appliquées par la base elle-même : la clé publique du site
 -- ne permet rien de plus.
 
@@ -157,7 +161,8 @@ grant execute on function public.bloque_compte(uuid, boolean), public.supprime_c
 -- reste lisible après la suppression du compte. Seul un administrateur peut le lire ; personne
 -- ne peut le modifier depuis le site.
 --   action : compte_cree, compte_supprime, compte_bloque, compte_debloque, acces_ouvert,
---            acces_ferme, invitation, annonce (outil PRO présenté par mail).
+--            acces_ferme, invitation, connexion, admin_nomme, admin_retire, annonce (outil PRO
+--            présenté par mail).
 -- ---------------------------------------------------------------------------------------------
 create table if not exists public.journal (
   id bigint generated always as identity primary key,
@@ -201,8 +206,13 @@ begin
     perform public.note_journal('compte_cree', new.email);
   elsif tg_op = 'DELETE' then
     perform public.note_journal('compte_supprime', old.email);
-  elsif new.bloque is distinct from old.bloque then
-    perform public.note_journal(case when new.bloque then 'compte_bloque' else 'compte_debloque' end, new.email);
+  else
+    if new.bloque is distinct from old.bloque then
+      perform public.note_journal(case when new.bloque then 'compte_bloque' else 'compte_debloque' end, new.email);
+    end if;
+    if new.admin is distinct from old.admin then
+      perform public.note_journal(case when new.admin then 'admin_nomme' else 'admin_retire' end, new.email);
+    end if;
   end if;
   return null;
 end;
@@ -331,7 +341,7 @@ $$;
 revoke execute on function public.note_activite() from public, anon;
 grant execute on function public.note_activite() to authenticated;
 
--- Annonces d'outils PRO (version 1.67.0) : admin.html prépare un mail qui présente un outil à
+-- Annonces d'outils PRO (version 1.70.0) : admin.html prépare un mail qui présente un outil à
 -- ceux qui y ont accès ; le mail part de la messagerie de l'administrateur, sans passer par la
 -- base. La page note ici les comptes prévenus (action « annonce »), pour ne pas les prévenir deux
 -- fois du même outil.
@@ -358,7 +368,59 @@ revoke execute on function public.note_annonce(text[], text) from public, anon;
 grant execute on function public.note_annonce(text[], text) to authenticated;
 
 -- ---------------------------------------------------------------------------------------------
--- Nommer l'administrateur : à lancer à part, APRÈS s'être connecté une première fois sur le site
+-- Autres administrateurs (version 1.67.0) : un administrateur en nomme un autre, ou lui retire le
+-- rôle, depuis admin.html (colonne « Admin »). Le journal le note (admin_nomme, admin_retire, par
+-- le déclencheur journal_comptes). Règles tenues par la base :
+--   * réservé à un administrateur (erreur 42501 sinon) ;
+--   * personne ne peut se retirer soi-même le rôle (un autre administrateur doit le faire) ;
+--   * le dernier administrateur ne peut pas être retiré ;
+--   * un compte bloqué ne peut pas être nommé : le débloquer d'abord (un administrateur ne peut
+--     ensuite plus être bloqué ni supprimé tant qu'il a le rôle).
+-- ---------------------------------------------------------------------------------------------
+create or replace function public.definit_admin(cible uuid, admin boolean)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  compte record;
+begin
+  if not public.est_admin() then
+    raise exception 'Réservé à l''administrateur' using errcode = '42501';
+  end if;
+  -- Les administrateurs sont verrouillés le temps de la vérification : deux retraits simultanés
+  -- ne peuvent pas laisser la base sans administrateur.
+  perform 1 from public.comptes c where c.admin for update;
+  select c.id, c.admin, c.bloque into compte from public.comptes c where c.id = cible for update;
+  if not found then
+    raise exception 'Compte introuvable';
+  end if;
+  if compte.admin = definit_admin.admin then
+    return;   -- déjà dans l'état demandé
+  end if;
+  if definit_admin.admin then
+    if compte.bloque then
+      raise exception 'Ce compte est bloqué : débloquez-le avant de le nommer administrateur';
+    end if;
+  else
+    if cible = (select auth.uid()) then
+      raise exception 'Vous ne pouvez pas vous retirer vous-même le rôle d''administrateur';
+    end if;
+    if (select count(*) from public.comptes c where c.admin) <= 1 then
+      raise exception 'Il faut garder au moins un administrateur';
+    end if;
+  end if;
+  update public.comptes c set admin = definit_admin.admin where c.id = cible;
+end;
+$$;
+
+revoke execute on function public.definit_admin(uuid, boolean) from public, anon;
+grant execute on function public.definit_admin(uuid, boolean) to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
+-- Nommer le premier administrateur : à lancer à part, APRÈS s'être connecté une première fois sur le site
 -- avec cette adresse (le compte doit exister). Remplacer l'adresse, puis retirer les deux tirets.
+-- Les administrateurs suivants se nomment depuis admin.html (colonne « Admin »).
 -- ---------------------------------------------------------------------------------------------
 -- update public.comptes set admin = true where email = 'adresse@exemple.fr';

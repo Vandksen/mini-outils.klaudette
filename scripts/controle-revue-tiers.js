@@ -46,6 +46,8 @@ verifie("VTE = ventes", R.devineJournal("VTE").type, "ventes");
 verifie("CIC = banque", R.devineJournal("CIC").type, "banque");
 verifie("BQ2 = banque", R.devineJournal("BQ2").type, "banque");
 verifie("OD = od", R.devineJournal("OD"), { type: "od", devine: true });
+verifie("AN = à nouveaux", R.devineJournal("AN"), { type: "an", devine: true });
+verifie("RAN = à nouveaux", R.devineJournal("RAN").type, "an");
 verifie("245 à mapper", R.devineJournal("245"), { type: "od", devine: false });
 
 // --- Lecture d'un grand livre en tableau (classeur Excel), données fictives ---
@@ -86,7 +88,7 @@ var REF = R.lireJournaux([
   "Nombre de lignes :      6"
 ].join("\n"));
 verifie("référentiel des journaux", REF.map(function (r) { return r.numero + " " + r.code + " " + r.type + " " + r.libelle; }),
-        ["1 AC achats ACHATS", "4 OD od OPERATIONS DIVERSES", "5 AN od A NOUVEAU", "8 CC null FACT POUR CPT SU", "10 BQ banque BANQUE DU NORD", "12 CX banque BANQUE DU SUD"]);
+        ["1 AC achats ACHATS", "4 OD od OPERATIONS DIVERSES", "5 AN an A NOUVEAU", "8 CC null FACT POUR CPT SU", "10 BQ banque BANQUE DU NORD", "12 CX banque BANQUE DU SUD"]);
 verifie("journaux d'après le référentiel", R.journaux(lu, REF).map(function (j) { return j.code + ":" + j.type + (j.devine ? "" : "?") + ":" + j.libelle; }),
         ["001:achats:AC — ACHATS", "010:banque:BQ — BANQUE DU NORD", "012:banque:CX — BANQUE DU SUD"]);
 var ax = R.analyser(lu, { sens: "fournisseurs", dateAnalyse: { a: 2026, m: 12, j: 31 } });
@@ -335,6 +337,38 @@ var unique = analyse([
 verifie("facture unique désignée", unique.fiches[0].question.split("\n")[0], "Merci de m'indiquer quand et comment la facture 40444Z044966 du 02.04.2026 de 656,23 Euros sera réglée (colonne crédit).");
 verifie("règlement unique désigné", unique.fiches[1].question, "Merci de me transmettre la facture relative au règlement du 20.12.2026 de 40,00 Euros (colonne Débit).");
 verifie("référence : pièce sans mention FAC", R.referenceFacture({ libelle: "Facture mai", facture: "", piece: "201" }), "201");
+verifie("référence : colonne N° Facture avant le libellé", R.referenceFacture({ libelle: "Traiteur Bonnet fac 09", facture: "S-91", piece: "1349" }), "S-91");
+verifie("référence : libellé quand la colonne est vide", R.referenceFacture({ libelle: "FAC 40444Z044966 CAFES", facture: "", piece: "D24040014" }), "40444Z044966");
+
+// --- Avoirs cités dans la question (moins de trois) ---
+var av = analyse([
+  ["401UNAV", "Un avoir"],
+  ["15/11/2026", "AC", "AV-12", "", "Avoir casse", "120,00", "", "", ""],
+  ["401DEUXAV", "Deux avoirs"],
+  ["10/11/2026", "AC", "5", "", "AVOIR 2026-41", "30,00", "", "", ""],
+  ["12/11/2026", "AC", "6", "", "Avoir remise", "15,50", "", "", ""],
+  ["401TROISAV", "Trois avoirs"],
+  ["10/11/2026", "AC", "7", "", "Avoir", "10,00", "", "", ""],
+  ["11/11/2026", "AC", "8", "", "Avoir", "11,00", "", "", ""],
+  ["12/11/2026", "AC", "9", "", "Avoir", "12,00", "", "", ""]
+]);
+verifie("un avoir cité", av.fiches[0].question, "Merci de me confirmer que l'avoir AV-12 du 15.11.2026 de 120,00 Euros n'a pas été déduit.\nDans l'affirmative, veillez à le déduire des prochains paiements ou à en demander le remboursement.");
+verifie("deux avoirs cités", av.fiches[1].question.split("\n")[0], "Merci de me confirmer que les avoirs 2026-41 du 10.11.2026 de 30,00 Euros et 6 du 12.11.2026 de 15,50 Euros n'ont pas été déduits.");
+verifie("trois avoirs : question générique", av.fiches[2].question, R.question("C1"));
+
+// --- Journal d'à nouveaux : solde repris de l'exercice précédent ---
+var an = analyse([
+  ["401AN", "Solde repris non apuré"],
+  ["01/01/2026", "AN", "AN1", "", "A NOUVEAU", "", "", "800,00", ""],
+  ["401ANOK", "Solde repris réglé"],
+  ["01/01/2026", "AN", "AN2", "", "A NOUVEAU", "", "C", "500,00", ""],
+  ["15/02/2026", "BQ", "V1", "", "Virement", "500,00", "C", "", ""],
+  ["401ANDEB", "Solde débiteur repris"],
+  ["01/01/2026", "AN", "AN3", "", "A NOUVEAU", "90,00", "", "", ""]
+]);
+verifie("à nouveaux : fiches", an.fiches.map(function (f) { return f.numero + (f.an ? " an" : "") + (f.od ? " od" : ""); }), ["401AN an", "401ANDEB an"]);
+verifie("à nouveaux : solde repris cité", an.fiches[0].question.split("\n")[0], "Merci de m'indiquer quand et comment le solde repris de l'exercice précédent (à nouveau du 01.01.2026 de 800,00 Euros) sera réglé (colonne crédit).");
+verifie("à nouveaux : solde débiteur repris", an.fiches[1].question, "Merci de me transmettre la facture relative au solde repris de l'exercice précédent (à nouveau du 01.01.2026 de 90,00 Euros) (colonne Débit).");
 
 console.log(echecs ? echecs + " contrôle(s) en échec" : "Tous les contrôles sont bons.");
 process.exit(echecs ? 1 : 0);

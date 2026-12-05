@@ -154,11 +154,14 @@ window.MiniDossiers = (function () {
   function differe(c, v) { return estCase(c) ? c.checked !== !!v : c.value !== String(v); }
   // Icône « Enregistrer » (Floppy Disk, Phosphor), aussi utilisée par les raccourcis des outils.
   var TRACE_ENREGISTRER = "M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM208,208H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z";
+  // Icône « Ouvrir » (Folder Open, Phosphor), aussi utilisée par les raccourcis des outils.
+  var TRACE_OUVRIR = "M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208h0a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Z";
   var enRestauration = false;
   // Évènement « mini-outils-enregistre » sur document : le contenu de l'outil vient d'être
   // enregistré, exporté ou rouvert (detail.type : "enregistre", "exporte" ou "ouvert"). Une page
   // peut s'en servir pour savoir s'il reste des modifications non enregistrées.
-  function signale(type) { document.dispatchEvent(new CustomEvent("mini-outils-enregistre", { detail: { type: type } })); }
+  // detail.dossier : le dossier (et le libellé) de l'enregistrement ouvert, s'il y en a un.
+  function signale(type) { document.dispatchEvent(new CustomEvent("mini-outils-enregistre", { detail: { type: type, dossier: courante ? titreFiche(courante) : "" } })); }
   // Remet les champs d'une fiche, en trois temps : les valeurs d'abord, sans évènement ; puis les
   // évènements, comme une saisie ; enfin, les champs qu'un automatisme de la page a réécrits au
   // passage (un taux proposé au changement d'une liste, par exemple) sont reposés.
@@ -351,6 +354,24 @@ window.MiniDossiers = (function () {
         b.append(nom, date);
         b.addEventListener("click", function () { fenetreOuvrir.close(); ouvreFiche(f); });
         li.appendChild(b);
+        // Supprimer l'enregistrement depuis la liste, après confirmation.
+        var s = document.createElement("button");
+        s.type = "button";
+        s.className = "supprimer-fiche";
+        s.title = "Supprimer cet enregistrement";
+        s.setAttribute("aria-label", "Supprimer l'enregistrement « " + titreFiche(f) + " »");
+        s.innerHTML = '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM112,168a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm0-120H96V40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8Z"/></svg>';
+        s.addEventListener("click", function () {
+          M.confirmer("Supprimer cet enregistrement ?", "« " + titreFiche(f) + " », enregistré le " + jourFr(f.modifieLe) + ", sera supprimé de ce poste. Cette action est définitive.",
+            "Supprimer", function () {
+              supprime(f.id).then(function () {
+                fiches = fiches.filter(function (x) { return x.id !== f.id; });
+                if (courante && courante.id === f.id) { courante = null; majRappel(); }
+                remplit();
+              }, function () { $("ouvrir-vide").textContent = "La suppression a échoué."; });
+            });
+        });
+        li.appendChild(s);
         ul.appendChild(li);
       });
       $("ouvrir-vide").textContent = n ? "" : (fiches.length ? "Aucun dossier ne correspond." : "Aucun enregistrement pour cet outil. Renseignez l'outil puis cliquez sur « Enregistrer ».");
@@ -430,6 +451,22 @@ window.MiniDossiers = (function () {
     return "enregistrer";
   }
 
+  // Enregistrement ouvert (dossier — libellé), ou "" : un outil peut s'en servir pour savoir si
+  // « Enregistrer » écrira directement, sans demander de nom (sauvegarde automatique).
+  function dossierOuvert() { return courante ? titreFiche(courante) : ""; }
+  // Détache l'outil de l'enregistrement ouvert (nouvelles données chargées) : le prochain
+  // « Enregistrer » demandera le dossier, comme « Enregistrer sous », au lieu d'écraser l'ancien.
+  function fermerDossier() { if (!courante) return false; courante = null; majRappel(); return true; }
+
+  // « Ouvrir » pour un raccourci de l'outil : la fenêtre « Ouvrir un enregistrement » ; sans compte
+  // connecté, renvoie "connexion".
+  function ouvrirDossier() {
+    if (!outil) return "";
+    if (!connecte()) return "connexion";
+    ouvrir();
+    return "ouvrir";
+  }
+
   // Pose les boutons sur la page d'un outil, à côté de « Réinitialiser », puis ouvre la fiche
   // demandée par l'adresse (« ?fiche=… », depuis la page Mes dossiers).
   function installe(o) {
@@ -442,14 +479,14 @@ window.MiniDossiers = (function () {
     var cadre = document.createElement("div"), actions = document.createElement("div");
     cadre.className = "panel cadre-dossier";
     actions.className = "actions-dossier";
-    // Icônes des boutons : Folder Open, Floppy Disk, Upload Simple et Download Simple (Phosphor, graisse Fill).
+    // Icônes des boutons : Folder Open, Floppy Disk, File Arrow Up et File Arrow Down (Phosphor, graisse Fill).
     var icone = function (trace) { return '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + trace + '"/></svg>'; };
-    var ICONE_OUVRIR = icone("M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208h0a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Z");
+    var ICONE_OUVRIR = icone(TRACE_OUVRIR);
     var ICONE_ENREGISTRER = icone(TRACE_ENREGISTRER);
     // « Enregistrer sous » : Copy (Phosphor).
     var ICONE_ENREGISTRER_SOUS = icone("M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z");
-    var ICONE_IMPORTER = icone("M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM88,80h32v64a8,8,0,0,0,16,0V80h32a8,8,0,0,0,5.66-13.66l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,88,80Z");
-    var ICONE_EXPORTER = icone("M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40A8,8,0,0,0,168,96H136V32a8,8,0,0,0-16,0V96H88a8,8,0,0,0-5.66,13.66Z");
+    var ICONE_IMPORTER = icone("M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,67.32a8,8,0,0,1-11.32,0L136,139.31V184a8,8,0,0,1-16,0V139.31l-10.34,10.35a8,8,0,0,1-11.32-11.32l24-24a8,8,0,0,1,11.32,0l24,24A8,8,0,0,1,157.66,149.66ZM152,88V44l44,44Z");
+    var ICONE_EXPORTER = icone("M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,83.32-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L120,164.69V120a8,8,0,0,1,16,0v44.69l10.34-10.35a8,8,0,0,1,11.32,11.32ZM152,88V44l44,44Z");
     var bouton = function (id, image, texte, titre, faire) {
       var b = document.createElement("button");
       b.type = "button"; b.id = id; b.className = "btn ghost btn-icone"; b.innerHTML = image + texte; b.title = titre;
@@ -516,5 +553,5 @@ window.MiniDossiers = (function () {
   return { toutes: toutes, liste: liste, lit: lit, enregistre: enregistre, supprime: supprime, supprimeDossier: supprimeDossier, renommeDossier: renommeDossier,
            exporte: exporte, importe: importe, telecharge: telecharge, nomExport: nomExport, jourFr: jourFr, titreFiche: titreFiche,
            releve: releve, restaure: restaure, fenetre: fenetre,
-           connecte: connecte, adresseConnexion: adresseConnexion, surCompte: surCompte, sauvegarder: sauvegarder, TRACE_ENREGISTRER: TRACE_ENREGISTRER };
+           connecte: connecte, adresseConnexion: adresseConnexion, surCompte: surCompte, sauvegarder: sauvegarder, ouvrirDossier: ouvrirDossier, dossierOuvert: dossierOuvert, fermerDossier: fermerDossier, TRACE_ENREGISTRER: TRACE_ENREGISTRER, TRACE_OUVRIR: TRACE_OUVRIR };
 })();

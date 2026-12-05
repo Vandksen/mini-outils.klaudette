@@ -22,7 +22,8 @@
   var COULEURS = {
     bleu: [0.067, 0.212, 0.859], encre: [0.106, 0.141, 0.314], gris: [0.337, 0.365, 0.471],
     trait: [0.82, 0.80, 0.74], fond: [0.957, 0.937, 0.890], blanc: [1, 1, 1],
-    ombre: [0.490, 0.576, 0.941], rouge: [0.773, 0.118, 0.141], cadre: [0.45, 0.48, 0.58]
+    ombre: [0.490, 0.576, 0.941], rouge: [0.773, 0.118, 0.141], cadre: [0.45, 0.48, 0.58],
+    vert: [0.118, 0.420, 0.227], vertFond: [0.918, 0.965, 0.925], rougeFond: [0.984, 0.898, 0.890]
   };
   var SITE = "https://mini-outils.fr/";
 
@@ -322,14 +323,16 @@
             objets.push("<< /Type /XObject /Subtype /Form /BBox [0 0 " + nombre(cote) + " " + nombre(cote) + "] /Length 0 >>\nstream\n\nendstream");
             return;
           }
-          objets.push("<< " + commun + " /FT /Tx" + (c.multiligne ? " /Ff 4096" : "") + " /DA (/Helv 0 Tf 0 g)" +
-                      (c.valeur ? " /V " + unicode(c.valeur) + " /DV " + unicode(c.valeur) : "") + " /AP << /N " + c.apparences[0] + " 0 R >> >>");
-          // Apparence : le texte pré-rempli, au plus grand corps (de 9 à 6) qui tient dans le champ.
+          // Apparence : le texte pré-rempli, au plus grand corps (de c.taille à 6) qui tient dans le champ.
           var taille = c.taille, lignes, marge = 2.5;
           for (; ; taille -= 0.5) {
             lignes = c.multiligne ? couper(c.valeur, c.l - 2 * marge, taille) : [c.valeur];
             if (taille <= 6 || lignes.length * taille * 1.15 <= c.h - 2 * marge) break;
           }
+          // Corps fixe (et non automatique, « 0 Tf ») : les lecteurs PDF écrivent alors à ce corps,
+          // au lieu de grossir le texte à la hauteur du cadre.
+          objets.push("<< " + commun + " /FT /Tx" + (c.multiligne ? " /Ff 4096" : "") + " /DA (/Helv " + nombre(taille) + " Tf 0 g)" +
+                      (c.valeur ? " /V " + unicode(c.valeur) + " /DV " + unicode(c.valeur) : "") + " /AP << /N " + c.apparences[0] + " 0 R >> >>");
           var flux = "/Tx BMC q 1 1 " + nombre(c.l - 2) + " " + nombre(c.h - 2) + " re W n";
           if (c.valeur) {
             var haut = c.multiligne ? c.h - marge - taille : (c.h - taille) / 2 + taille * 0.22;

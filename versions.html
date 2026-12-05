@@ -48,17 +48,73 @@
 
     <h2 class="mois-versions">Décembre 2026</h2>
     <section class="version-bloc">
-      <h2><span class="numero">1.67</span> 4 décembre 2026</h2>
+      <h2><span class="numero">1.70</span> 5 décembre 2026</h2>
       <ul>
         <li>Administration : nouveau bloc « Annoncer un outil PRO par mail ». On choisit l'outil, les comptes qui y ont accès sont proposés (sauf comptes bloqués et ceux déjà prévenus), le mail de présentation est prérempli et modifiable, puis il s'ouvre dans sa messagerie, destinataires en copie cachée. « Marquer comme prévenus » note l'annonce au journal.</li>
         <li>Après l'ouverture d'un accès dans le tableau des comptes, un lien « Prévenir par mail » prépare l'annonce pour cette seule personne.</li>
       </ul>
     </section>
     <section class="version-bloc">
+      <h2><span class="numero">1.69</span> 5 décembre 2026</h2>
+      <ul>
+        <li>Corrections : « Ne pas traiter » retire la validation de la fiche ; Q, S et D visent la fiche qui occupe l'écran (plus une fiche dont il ne reste qu'un bord) ; avec un filtre, S ne fait plus remonter l'écran ; le nom du client de l'exemple est vidé au dépôt d'un grand livre, avec une alerte tant qu'il manque ; la question cite le numéro de la colonne N° Facture avant celui trouvé dans le libellé.</li>
+        <li>« <a href="revue-tiers.html">Revue assistée des tiers</a> » : deux PDF. Le <strong>PDF questions client</strong> ne contient que les fiches avec question, à remplir par le client : ni comptes OK, ni notes de supervision. Le <strong>PDF supervision</strong>, document interne au cabinet, ne contient pas les questions : fiches validées ou supervisées et comptes OK en vert, comptes non traités en rouge, avec les notes de supervision et un récapitulatif.</li>
+      </ul>
+    </section>
+    <section class="version-bloc">
+      <h2><span class="numero">1.68</span> 5 décembre 2026</h2>
+      <ul>
+        <li>« <a href="revue-tiers.html">Revue assistée des tiers</a> » : zone « Supervision » sur chaque fiche. Elle vaut « OK » d'office seulement quand le contenu de la fiche est OK : compte OK (champ au bout de sa ligne) ou fiche validée ; remplie sur un compte avec question, elle annule la question, qui n'est plus posée au client. La note figure dans le PDF et est enregistrée avec le dossier.</li>
+        <li>Revue des comptes : titre « Comptes à contrôler » en tête, du même modèle que « Comptes OK », et nombre de comptes dans les deux titres (« 2 sur 5 » avec un filtre).</li>
+        <li>Aide de la fiche (icône ⓘ) et infobulles des boutons : les raccourcis clavier y sont indiqués (Q, S, D, J et K).</li>
+        <li>Revue des comptes au clavier : J et K pour passer à la fiche suivante ou précédente (comptes affichés, filtre compris) ; sur la fiche en cours, Q « À demander » (Question), S « Valider la fiche » (Supervisée), D « Ne pas traiter » (Dispensé), un second appui annulant. Sans effet pendant une saisie.</li>
+        <li>PDF : tous les comptes OK sont repris à la fin, en fiches vertes (section « Comptes OK » : lignes ouvertes et supervision).</li>
+        <li>Index alphabétique de la revue : une icône « ? » en tête mène aux comptes à traiter, une icône « ✓ » en bas mène aux comptes OK.</li>
+        <li>La note de supervision d'un compte OK est la même que celle d'une fiche validée : « Compte validé au » et la date d'analyse.</li>
+        <li>Revue des comptes : les comptes à traiter sont en haut, en fiches ouvertes ; les comptes OK sont regroupés en bas, eux aussi dépliés (lignes ouvertes, motif « OK », supervision), sous un titre « Comptes OK » que l'entrée « OK » de l'index alphabétique atteint. Nouveau filtre « Comptes OK » ; le bouton « Afficher les comptes OK » est retiré.</li>
+        <li>La note de supervision sort de nouveau dans le PDF : les comptes dont la supervision a annulé la question, et les comptes OK dont la note n'est plus « OK », figurent en vert avec leur note, comme les fiches validées, dans la section « Comptes validés et supervisés ». Une fiche validée porte d'office « Compte validé au » et la date d'analyse.</li>
+        <li>« Remplacer par une question du référentiel » devient un petit moteur de recherche : le champ s'ouvre vide, on tape un code ou un mot (acompte, litige…) et la recherche porte aussi sur le texte des questions, dont le début s'affiche sous chaque titre.</li>
+        <li>PDF : la section « Comptes sans question » n'est plus reprise ; ces comptes restent comptés dans le récapitulatif.</li>
+        <li>Les fiches validées ne sortent plus du PDF : elles y figurent en vert, dans une section « Comptes validés » (lignes ouvertes et supervision), sans question ni cadre de réponse.</li>
+      </ul>
+    </section>
+    <section class="version-bloc">
+      <h2><span class="numero">1.67</span> 5 décembre 2026</h2>
+      <ul>
+        <li>« <a href="revue-tiers.html">Revue assistée des tiers</a> » : lignes d'à nouveaux en violet (fond, code AN et repère de la fiche) et rapprochements proposés sur fond bleu clair, pour ne plus les confondre.</li>
+        <li>« <a href="revue-tiers.html">Revue assistée des tiers</a> » : ombre légère sous chaque fiche, qui la détache du fond de l'encart.</li>
+        <li>Menu : une fois connecté, « Mon compte » mène à la page du compte (adresse, outils PRO ouverts, déconnexion), qui porte désormais ce titre. Les administrateurs ont en plus une entrée « Administration », absente du menu pour tous les autres comptes.</li>
+        <li>Administration : colonne « Admin » pour nommer un autre compte administrateur, ou lui retirer le rôle, après confirmation. La base refuse qu'on se retire le rôle à soi-même, qu'on retire le dernier administrateur ou qu'on nomme un compte bloqué ; chaque nomination et chaque retrait figurent au journal.</li>
+      </ul>
+    </section>
+    <section class="version-bloc">
       <h2><span class="numero">1.66</span> 4 décembre 2026</h2>
       <ul>
         <li>« <a href="revue-tiers.html">Revue assistée des tiers</a> » : barre de recherche et de filtre au-dessus des fiches (compte, tiers, montant, pièce ; avec question, rapprochement à valider, avoirs, paiements seuls, factures anciennes, litiges, OD, modifiées), figée pendant le défilement, avec le nombre de comptes affichés.</li>
-        <li>Index alphabétique sur le bord droit, comme le carnet d'adresses d'un téléphone : un clic ou un glisser mène aux comptes de la lettre. Il va de A à Z sur toute la hauteur (lettres sans compte grisées) et se place dans une marge réservée, jamais sur les fiches.</li>
+        <li>Index alphabétique sur le bord droit, comme le carnet d'adresses d'un téléphone : un clic ou un glisser mène aux comptes de la lettre. Il va de A à Z sur toute la hauteur (lettres sans compte grisées) et occupe une colonne à droite du cadre de la revue, où il reste collé pendant le défilement, jamais sur les fiches.</li>
+        <li>« Grand livre » passe sous « Configuration », « Journaux » et « Lettrage automatique » côte à côte en dessous : plus de vide dans la mise en page.</li>
+        <li>Nouveau filtre « Rapprochement proposé » : tous les comptes où un rapprochement est proposé, validé ou non.</li>
+        <li>Bouton « Télécharger le PDF » en bas à droite, à côté de « Sauvegarder ».</li>
+        <li>PDF pour le client : le texte des cadres à remplir (question, réponse) est en corps fixe, plus petit, au lieu d'être agrandi à la hauteur du cadre par le lecteur PDF ; les questions longues tiennent en entier.</li>
+        <li>La confirmation de sauvegarde indique le dossier : « Sauvegardé à 08:34 dans « Client — libellé » ».</li>
+        <li>Boutons en bas à droite en pastilles rondes à icône seule (nom de l'action en infobulle) : « Télécharger le PDF » avec une icône de fichier, « Sauvegarder ».</li>
+        <li>Sur tous les outils, les boutons « Importer » et « Exporter » du menu prennent des icônes de fichier (flèche montante, flèche descendante).</li>
+        <li>Correction : dans une fiche validée, le survol des boutons (« Ne pas traiter », « Supprimer la question »…) rendait leur texte illisible.</li>
+        <li>Icône d'aide à droite de « Ne pas traiter » : au survol, ce que font « Valider la fiche » et « Ne pas traiter ».</li>
+        <li>Pastille « Ouvrir » en bas à droite, à côté du PDF et de « Sauvegarder » : elle rouvre un dossier enregistré.</li>
+        <li>Bouton « Plein écran » sur « 07 — Revue des comptes » : le cadre occupe tout l'écran et défile seul, avec la barre de filtre, l'index et les pastilles ; « Quitter le plein écran » dans la barre de filtre, ou Échap.</li>
+        <li>Fiches de la revue plus claires sur un fond d'encart plus soutenu : elles se détachent mieux.</li>
+        <li>Bouton « À demander » en haut à droite de chaque fiche : la fiche passe en tons orangés et reste dans le PDF ; il s'exclut avec « Valider la fiche » ; filtre « Fiches à demander ».</li>
+        <li>Lignes « OK » des fiches : surlignage vert sans le trait à gauche, avec un peu d'air sur les bords et des coins arrondis.</li>
+        <li>En-tête des fiches : l'icône d'aide est alignée sur les boutons.</li>
+        <li>Avoirs restés ouverts : avec un ou deux avoirs, la question les cite (« l'avoir AV-12 du 16.11.2026 de 120,00 Euros ») et s'accorde ; à partir de trois, la question générique est gardée.</li>
+        <li>Barre de filtre : « À demander », « Validées » et « Non traités », avec les noms des boutons de la fiche et une pastille de leur couleur.</li>
+        <li>Sauvegarde automatique toutes les 3 minutes dès que le dossier a été sauvegardé une fois (compte connecté, s'il y a des modifications), avec la même notification « Sauvegardé à … ».</li>
+        <li>À nouveaux : la pastille « À nouveau » passe sur fond bleu et les lignes d'à nouveaux de la fiche sur fond bleu clair. Notes d'aide des icônes i (fiches, « Chercher dans les autres comptes ») sur fond bleu, comme le bandeau « Menu ».</li>
+        <li>Fenêtre « Ouvrir un enregistrement » (tous les outils) : bouton corbeille à droite de chaque enregistrement pour le supprimer, après confirmation.</li>
+        <li>Nouveau type de journal « À nouveaux » (AN, RAN…, ou « A NOUVEAU » dans la liste des codes journaux) : le solde de l'exercice précédent repris en début d'exercice. Ses lignes ne comptent plus comme opérations diverses ; elles sont marquées « À nouveau » sur la fiche, avec un filtre « À nouveaux », et la question cite « le solde repris de l'exercice précédent (à nouveau du 01.01.2026 de … Euros) ».</li>
+        <li>« Chercher dans les autres comptes » est coché par défaut, avec une icône d'aide qui explique la recherche.</li>
+        <li>Nouveau grand livre déposé dans un dossier ouvert : la page s'en détache, et la prochaine sauvegarde demande le dossier au lieu d'écraser le précédent (la sauvegarde automatique attend jusque-là).</li>
         <li>Barre de recherche et de filtre en bleu, comme le bandeau « Menu ».</li>
         <li>Bouton « Valider la fiche » : la fiche passe en vert clair et n'est plus reprise dans le PDF ; filtres « Fiches à valider » et « Fiches validées ».</li>
         <li>Bouton « Ne pas traiter » sur chaque compte : il sort du PDF et reste à sa place dans la revue en ligne fine sur fond rouge clair « Non traité », avec « Réafficher » ; la ligne suit le filtre et l'index. Les comptes OK s'affichent en vert, comme les fiches validées, et sont affichés par défaut ; dans une fiche validée, tous les fonds passent en vert (repères, rapprochements, question).</li>

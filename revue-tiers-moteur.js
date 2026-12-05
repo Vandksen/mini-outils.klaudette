@@ -306,7 +306,9 @@
   }
 
   // ---------- Journaux ----------
-  var TYPES_JOURNAL = { achats: "Achats", ventes: "Ventes", banque: "Banque", od: "Opérations diverses" };
+  // À nouveaux : reprise en début d'exercice du solde de l'exercice précédent, ligne à ligne ou
+  // en un solde par compte.
+  var TYPES_JOURNAL = { achats: "Achats", ventes: "Ventes", banque: "Banque", od: "Opérations diverses", an: "À nouveaux" };
   // Sigles de banques et de caisse reconnus comme journaux de banque.
   var BANQUES = ["BQ", "BNQ", "BAN", "BANQ", "BANQUE", "CM", "CMB", "CMA", "CA", "CIC", "LCL", "SG", "BNP", "BP", "BPO", "CE", "CEP", "LBP",
                  "CCP", "HSBC", "CDN", "BRED", "CRCA", "QONTO", "SHINE", "CAISSE", "CAI", "CAIS", "CS", "CB"];
@@ -320,7 +322,8 @@
     if (/^(VT|VE|VEN|VTE|VENTE|VENTES|FC|CLI)\d*$/.test(c)) return { type: "ventes", devine: true };
     var lettres = c.replace(/\d+$/, "");
     if (/^BQ/.test(c) || BANQUES.indexOf(lettres) !== -1) return { type: "banque", devine: true };
-    if (/^(OD|ODS|AN|RAN|ANO|ANX|SAL|PAIE|EX|EXT|INV|CLO)\d*$/.test(c)) return { type: "od", devine: true };
+    if (/^(AN|RAN|ANO|ANX|ANV|REP)\d*$/.test(c)) return { type: "an", devine: true };
+    if (/^(OD|ODS|SAL|PAIE|EX|EXT|INV|CLO)\d*$/.test(c)) return { type: "od", devine: true };
     return { type: "od", devine: false };
   }
   // Référentiel des codes journaux du dossier (« Liste des codes journaux » imprimée depuis le
@@ -347,7 +350,8 @@
   function typeReferentiel(code, libelle, compte, sorte) {
     var lib = simplifie(libelle);
     if (/^5(1|3)/.test(compte) || /\b(banque|caisse|effets? a payer|cheques?|chq|lcr)\b/.test(lib)) return "banque";
-    if (/^(AN|EX|AX|CL)$/.test(sorte) || /\b(a nouveau|operations diverses|od|paie|tva|extourner|extra comptables?)\b/.test(lib)) return "od";
+    if (sorte === "AN" || /\b(a nouveaux?|reports? a nouveau|ran)\b/.test(lib)) return "an";
+    if (/^(EX|AX|CL)$/.test(sorte) || /\b(operations diverses|od|paie|tva|extourner|extra comptables?)\b/.test(lib)) return "od";
     if (/\b(achats?|frais generaux|fournisseurs?|immobilisations?)\b/.test(lib)) return "achats";
     if (/\bventes?\b/.test(lib)) return "ventes";
     var d = devineJournal(code);
@@ -424,19 +428,46 @@
   }
   // Une seule pièce visée : « cette facture » devient « la facture 40444Z044966 du 02.04.2024 de
   // 656,23 Euros », « ce règlement » devient « le règlement du … de … Euros ». Le numéro de facture
-  // est pris dans le libellé (« FAC 40444Z044966 »), sinon dans la colonne facture, sinon la pièce.
+  // est pris dans la colonne N° Facture quand elle est remplie, sinon dans le libellé (« FAC
+  // 40444Z044966 »), sinon la pièce : un « fac 09 » du libellé ne passe pas avant le vrai numéro.
   function referenceFacture(l) {
+    if (l.facture && String(l.facture).trim()) return String(l.facture).trim();
     var m = /\b(?:FAC|FACT|FACTURE|FA|FC)\b\.?\s*(?:N[°O]\.?\s*)?([A-Z0-9][A-Z0-9\/._-]*\d[A-Z0-9\/._-]*)/i.exec(l.libelle || "");
-    return m ? m[1] : (l.facture || l.piece || "");
+    return m ? m[1] : (l.piece || "");
   }
   function precise(texte, l) {
     var montant = affiche(Math.abs(l.v)) + " Euros";
+    // Ligne d'à nouveaux : le solde repris de l'exercice précédent, pas une pièce de l'exercice.
+    if (l.type === "an") {
+      var an = "le solde repris de l'exercice précédent (à nouveau du " + datePoints(l.date) + " de " + montant + ")";
+      if (/cette facture/i.test(texte)) return texte.replace(/cette facture sera réglée/i, an + " sera réglé").replace(/si elle l'a déjà été/i, "s'il l'a déjà été").replace(/Si elle l'a déjà été/, "S'il l'a déjà été").replace(/cette facture/i, an);
+      if (/ce règlement/i.test(texte)) return texte.replace(/à ce règlement/i, "au " + an.slice(3)).replace(/ce règlement/i, an);
+      return texte;
+    }
     if (/cette facture/i.test(texte)) {
       var ref = referenceFacture(l);
       return texte.replace(/cette facture/i, "la facture " + (ref ? ref + " " : "") + "du " + datePoints(l.dateRef || l.date) + " de " + montant);
     }
     if (/ce règlement/i.test(texte)) return texte.replace(/à ce règlement/i, "au règlement").replace(/ce règlement/i, "le règlement").replace(/(au|le) règlement/i, "$1 règlement du " + datePoints(l.date) + " de " + montant);
     return texte;
+  }
+  // Avoirs : moins de trois, ils sont cités (« l'avoir AV-12 du 16.11.2026 de 120,00 Euros ») et la
+  // phrase s'accorde ; à partir de trois, la question générique du référentiel est gardée.
+  function referenceAvoir(l) {
+    var m = /\b(?:AVOIRS?|AV)\b\.?\s*(?:N[°O]\.?\s*)?([A-Z0-9][A-Z0-9\/._-]*\d[A-Z0-9\/._-]*)/i.exec(l.libelle || "");
+    return m ? m[1] : (l.facture || l.piece || "");
+  }
+  function texteAvoirs(avoirs, clients) {
+    var designe = avoirs.map(function (l) {
+      var ref = referenceAvoir(l);
+      return (ref ? ref + " " : "") + "du " + datePoints(l.dateRef || l.date) + " de " + affiche(Math.abs(l.v)) + " Euros";
+    });
+    var un = avoirs.length === 1;
+    var sujet = un ? "l'avoir " + designe[0] : "les avoirs " + designe.join(" et ");
+    var accord = un ? "n'a pas été déduit" : "n'ont pas été déduits", pronom = un ? "le" : "les";
+    return clients
+      ? "Merci de me confirmer que " + sujet + " " + accord + ". Dans l'affirmative, veillez à " + pronom + " faire déduire des prochains règlements ou à envisager un remboursement."
+      : "Merci de me confirmer que " + sujet + " " + accord + ".\nDans l'affirmative, veillez à " + pronom + " déduire des prochains paiements ou à en demander le remboursement.";
   }
   // Clé stable d'un rapprochement (pour garder la décision du collaborateur) : compte, date,
   // pièce et montant du règlement.
@@ -473,7 +504,7 @@
       teste: function (f, s) { return s.A.length > 0; },
       applique: function (f, x, s) {
         var code = x.clients ? "E2" : "C1";
-        f.parties.push({ code: code, texte: question(code) });
+        f.parties.push({ code: code, texte: s.A.length < 3 ? texteAvoirs(s.A, x.clients) : question(code) });
         s.A.forEach(function (l) { l.visee = true; });
       } },
     { numero: { fournisseurs: 36, clients: 46 }, nom: "Factures ouvertes de plus de " + "{delai} mois",
@@ -496,14 +527,14 @@
   ];
 
   // reglages : { sens: "fournisseurs" | "clients", dateAnalyse: { a, m, j }, delai: 3, seuilLitige: 6,
-  //   journaux: { CODE: "achats" | "ventes" | "banque" | "od" }, referentiel: lireJournaux(…), maxPieces: 6, tolerance: 0 (centimes),
+  //   journaux: { CODE: "achats" | "ventes" | "banque" | "od" | "an" }, referentiel: lireJournaux(…), maxPieces: 6, tolerance: 0 (centimes),
   //   autresComptes: false, rejets: { cle: true } (rapprochements rejetés par le collaborateur) }.
   // Renvoie { fiches: [...], recap } ; une fiche par compte qui a des lignes ouvertes à la date
   // d'analyse, dans l'ordre du grand livre :
   //   { numero, nom, solde, ouvertes: [lignes], situations: [{ numero, nom }], ok (pas de question),
   //     motifOk, okPartiel (texte des factures récentes quand une question vise les autres),
   //     rapprochements: [{ cle, reglement, lignes, autreCompte }], parties: [{ code, texte }],
-  //     question (texte proposé), blocs: { litige, douteuse }, od, partiel, apres }.
+  //     question (texte proposé), blocs: { litige, douteuse }, od, an (ligne d'à nouveaux ouverte), partiel, apres }.
   var ESSAIS_REGLEMENT = 2000000, ESSAIS_ANALYSE = 40000000;
   function analyser(lecture, reglages) {
     var x = {
@@ -563,6 +594,7 @@
       });
       f.apres = apres;
       f.od = f.ouvertes.some(function (l) { return l.type === "od"; });
+      f.an = f.ouvertes.some(function (l) { return l.type === "an"; });
       f.partiel = f.ouvertes.some(function (l) { return l.partiel; });
       return f;
     }).filter(function (f) { return f.ouvertes.length > 0; });

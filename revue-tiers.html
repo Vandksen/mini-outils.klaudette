@@ -1673,6 +1673,15 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     sauvegardeAffichee = setTimeout(function () { $("sauve").hidden = true; }, 6000);
   });
   var sauvegardeAffichee = null;
+  // Sauvegarde automatique toutes les 3 minutes, une fois le dossier enregistré une première fois :
+  // seulement s'il y a des modifications, avec un compte connecté et aucune fenêtre ouverte. Même
+  // action et même notification que « Sauvegarder ».
+  var AUTO_SAUVEGARDE = 3 * 60 * 1000;
+  setInterval(function () {
+    var D = window.MiniDossiers;
+    if (!D || !D.dossierOuvert || !D.dossierOuvert() || !D.connecte() || !nonSauvegarde() || document.querySelector("dialog[open]")) return;
+    D.sauvegarder();
+  }, AUTO_SAUVEGARDE);
   // « Ouvrir » : la fenêtre « Ouvrir un enregistrement » du menu (dossiers.js) ; sans compte
   // connecté, le même message que « Sauvegarder » invite à se connecter.
   var boutonOuvrir = raccourci("ouvrirDossier", "Ouvrir", "Ouvrir un dossier enregistré", "", function () {

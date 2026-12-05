@@ -458,7 +458,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
           <button class="btn ghost btn-icone" type="button" id="pleinEcran" aria-pressed="false" title="Afficher la revue sur tout l'écran (Échap pour revenir)"><svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48V96a8,8,0,0,1-13.66,5.66L192,83.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L180.69,72,162.34,53.66A8,8,0,0,1,168,40h48A8,8,0,0,1,224,48ZM98.34,146.34,72,172.69,53.66,154.34A8,8,0,0,0,40,160v48a8,8,0,0,0,8,8H96a8,8,0,0,0,5.66-13.66L83.31,184l26.35-26.34a8,8,0,0,0-11.32-11.32ZM96,40H48a8,8,0,0,0-8,8V96a8,8,0,0,0,13.66,5.66L72,83.31l26.34,26.35a8,8,0,0,0,11.32-11.32L83.31,72l18.35-18.34A8,8,0,0,0,96,40Zm116.94,112.61a8,8,0,0,0-8.72,1.73L184,172.69l-26.34-26.35a8,8,0,0,0-11.32,11.32L172.69,184l-18.35,18.34A8,8,0,0,0,160,216h48a8,8,0,0,0,8-8V160A8,8,0,0,0,212.94,152.61Z"/></svg><span>Plein écran</span></button>
         </div>
       </div>
-      <p class="aide-bloc">Relisez chaque compte : validez ou rejetez les rapprochements proposés, corrigez la question, remplacez-la par une autre du référentiel (recherche par code ou par mot) ou supprimez-la. La question doit tenir en <span id="limiteTexte">500</span> caractères pour rester lisible dans son cadre du PDF. Touches <kbd>J</kbd> et <kbd>K</kbd> : fiche suivante, fiche précédente.</p>
+      <p class="aide-bloc">Relisez chaque compte : validez ou rejetez les rapprochements proposés, corrigez la question, remplacez-la par une autre du référentiel (recherche par code ou par mot) ou supprimez-la. La question doit tenir en <span id="limiteTexte">500</span> caractères pour rester lisible dans son cadre du PDF. Clavier : <kbd>J</kbd> et <kbd>K</kbd> fiche suivante, fiche précédente ; sur la fiche en cours, <kbd>Q</kbd> à demander (Question), <kbd>S</kbd> valider (Supervisée), <kbd>D</kbd> ne pas traiter (Dispensé). Un second appui annule.</p>
       <div class="barre-filtre" id="barreFiltre">
         <div class="ligne-filtre">
           <input class="recherche-revue" type="search" placeholder="Compte, tiers, montant (1 250,40), pièce…" aria-label="Chercher un compte, un tiers, un montant ou une pièce" autocomplete="off" spellcheck="false">
@@ -1002,6 +1002,9 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     else cible = liste.filter(function (e) { return e.getBoundingClientRect().top < haut - 4; }).pop();
     if (!cible) return;
     cible.scrollIntoView({ block: "start" });
+    souligne(cible);
+  }
+  function souligne(cible) {
     clearTimeout(minuteurSouligne);
     if (ficheSoulignee) ficheSoulignee.classList.remove("fiche-atteinte");
     ficheSoulignee = cible;
@@ -1014,7 +1017,30 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
     if (e.key === "j" || e.key === "J") { e.preventDefault(); ficheVoisine(1); }
     else if (e.key === "k" || e.key === "K") { e.preventDefault(); ficheVoisine(-1); }
+    else if (/^[qsd]$/i.test(e.key)) { e.preventDefault(); actionClavier(e.key.toLowerCase()); }
   });
+  // Q (Question) : « À demander » ; S (Supervisée) : « Valider la fiche » ; D (Dispensé) : « Ne pas
+  // traiter », ou « Réafficher » sur une ligne « Non traité ». Sur la fiche en cours : celle en haut
+  // de l'écran, sous la barre de filtre. Même effet qu'un clic : un second appui annule.
+  function ficheEnCours() {
+    var haut = $("barreFiltre").getBoundingClientRect().bottom + 8;
+    return elementsAffiches().filter(function (e) { return e.getBoundingClientRect().bottom > haut + 4; })[0] || null;
+  }
+  function actionClavier(touche) {
+    var e = ficheEnCours();
+    if (!e) return;
+    var numero = Object.keys(fichesEcran).filter(function (n) { return fichesEcran[n] === e; })[0];
+    var masquee = e.classList.contains("ligne-masquee");
+    var bouton = touche === "q" ? e.querySelector("header .demander-fiche") :
+                 touche === "s" ? e.querySelector("header .valider-fiche") :
+                 masquee ? e.querySelector("button") : e.querySelector("header .masquer");
+    if (!bouton) return;
+    var haut = e.getBoundingClientRect().top;
+    bouton.click();
+    // La fiche est redessinée : on garde sa place à l'écran et on la souligne.
+    var neuve = numero !== undefined ? fichesEcran[numero] : null;
+    if (neuve && neuve.isConnected) { window.scrollBy(0, neuve.getBoundingClientRect().top - haut); souligne(neuve); }
+  }
   cadre07.addEventListener("scroll", function () { if (attenteDefil) return; attenteDefil = true; requestAnimationFrame(function () { attenteDefil = false; lettreEnCours(); }); }, { passive: true });
 
   // ---------- Questions relues ----------

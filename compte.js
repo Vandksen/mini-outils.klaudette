@@ -222,6 +222,21 @@ window.MiniCompte = (function () {
     return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/note_invitation", { adresse: email }, j); });
   }
 
+  // Annonce d'un outil PRO préparée dans admin.html : les comptes prévenus sont notés au journal.
+  function noteAnnonce(adresses, outil) {
+    return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/note_annonce", { adresses: adresses, p_outil: outil }, j); });
+  }
+  // Comptes déjà prévenus d'un outil : { adresse en minuscules: date ISO de la dernière annonce }.
+  function annonces(outil) {
+    return jeton().then(function (j) {
+      return appel("GET", "/rest/v1/journal?select=cible,fait_le&action=eq.annonce&outil=eq." + encodeURIComponent(outil) + "&order=fait_le.asc", null, j);
+    }).then(function (l) {
+      var r = {};
+      (l || []).forEach(function (x) { if (x.cible) r[x.cible.toLowerCase()] = x.fait_le; });
+      return r;
+    });
+  }
+
   // Dernière activité du compte connecté (appelée par commun.js, une fois par jour au plus).
   function noteActivite() {
     return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/note_activite", {}, j); });
@@ -259,6 +274,6 @@ window.MiniCompte = (function () {
 
   return { configure: configure, session: session, aAcces: aAcces, demandeLien: demandeLien, retourLien: retourLien, retourPrevu: retourPrevu,
            profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces,
-           invite: invite, bloqueCompte: bloqueCompte, definitAdmin: definitAdmin, supprimeCompte: supprimeCompte, journal: journal, noteInvitation: noteInvitation, noteActivite: noteActivite,
+           invite: invite, bloqueCompte: bloqueCompte, definitAdmin: definitAdmin, supprimeCompte: supprimeCompte, journal: journal, noteInvitation: noteInvitation, noteAnnonce: noteAnnonce, annonces: annonces, noteActivite: noteActivite,
            verrouPro: verrouPro };
 })();

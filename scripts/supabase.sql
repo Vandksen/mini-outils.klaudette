@@ -13,8 +13,8 @@
 --     nomment depuis admin.html (definit_admin). Personne ne peut se retirer soi-même le rôle, et
 --     la base refuse de retirer le dernier administrateur ;
 --   * « journal » garde la trace de chaque action (compte créé, accès ouvert ou fermé, blocage,
---     suppression, invitation, administrateur nommé ou retiré) et de chaque connexion ; seul un
---     administrateur peut le lire.
+--     suppression, invitation, annonce d'un outil, administrateur nommé ou retiré) et de chaque
+--     connexion ; seul un administrateur peut le lire.
 -- Les règles ci-dessous (RLS) sont appliquées par la base elle-même : la clé publique du site
 -- ne permet rien de plus.
 
@@ -161,7 +161,8 @@ grant execute on function public.bloque_compte(uuid, boolean), public.supprime_c
 -- reste lisible après la suppression du compte. Seul un administrateur peut le lire ; personne
 -- ne peut le modifier depuis le site.
 --   action : compte_cree, compte_supprime, compte_bloque, compte_debloque, acces_ouvert,
---            acces_ferme, invitation, connexion, admin_nomme, admin_retire.
+--            acces_ferme, invitation, connexion, admin_nomme, admin_retire, annonce (outil PRO
+--            présenté par mail).
 -- ---------------------------------------------------------------------------------------------
 create table if not exists public.journal (
   id bigint generated always as identity primary key,
@@ -339,6 +340,32 @@ $$;
 
 revoke execute on function public.note_activite() from public, anon;
 grant execute on function public.note_activite() to authenticated;
+
+-- Annonces d'outils PRO (version 1.70.0) : admin.html prépare un mail qui présente un outil à
+-- ceux qui y ont accès ; le mail part de la messagerie de l'administrateur, sans passer par la
+-- base. La page note ici les comptes prévenus (action « annonce »), pour ne pas les prévenir deux
+-- fois du même outil.
+-- ---------------------------------------------------------------------------------------------
+create or replace function public.note_annonce(adresses text[], p_outil text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  adresse text;
+begin
+  if not public.est_admin() then
+    raise exception 'Réservé à l''administrateur' using errcode = '42501';
+  end if;
+  foreach adresse in array coalesce(adresses, '{}') loop
+    perform public.note_journal('annonce', lower(trim(adresse)), p_outil);
+  end loop;
+end;
+$$;
+
+revoke execute on function public.note_annonce(text[], text) from public, anon;
+grant execute on function public.note_annonce(text[], text) to authenticated;
 
 -- ---------------------------------------------------------------------------------------------
 -- Autres administrateurs (version 1.67.0) : un administrateur en nomme un autre, ou lui retire le

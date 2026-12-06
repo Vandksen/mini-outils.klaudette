@@ -127,6 +127,16 @@ var eurl = M.etude({ enveloppe: 6000000, base: 100000, parts: 100, couple: false
 verifie("SAS 60 000 € : le maximum de net retient tout en dividendes, l'optimum exact rapportant moins de 100 €",
         eurl.sas.scenarios.net.cout === 0 && eurl.sas.scenarios.net.ecartOptimum < 10000, true);
 
+// Suivi de la tranche marginale.
+var t1 = M.trancheDetail(2604242, 100);
+verifie("Tranche : 26 042,42 € pour 1 part, tranche à 11 %, 3 536,58 € avant 30 %", [t1.taux, t1.marge, t1.suivant].join("/"), "1100/353658/3000");
+var t2 = M.trancheDetail(6000000, 250);
+verifie("Tranche : 60 000 € pour 2,5 parts, fin de la tranche à 11 % à 29 579 € × 2,5", t2.haut + "/" + t2.marge, "7394750/1394750");
+verifie("Tranche : 300 000 €, dernière tranche, pas de marge", [M.trancheDetail(30000000, 100).taux, M.trancheDetail(30000000, 100).marge].join("/"), "4500/");
+verifie("Tranche : revenu pile à la borne, reste dans la tranche avec une marge nulle", M.trancheDetail(2957900, 100).taux + "/" + M.trancheDetail(2957900, 100).marge, "1100/0");
+var rt = M.repartition("sas", 4000000, { enveloppe: 8000000, base: 0, parts: 100, couple: false, autres: 0, imposition: "mieux", isReduit: true, tauxAccidents: 100 }, 0);
+verifie("Répartition : la tranche suivie est celle du taux marginal", rt.tranche.taux, rt.tmi);
+
 // --- 3. Hypothèses de la présentation (1 part, pas d'autre revenu, impôt sur les sociétés à 25 %,
 // dividendes imposés au plus favorable du forfait et du barème) ---
 var REFERENCE = {   // revenu disponible puis cotisation retraite, valeurs 2023 de la présentation

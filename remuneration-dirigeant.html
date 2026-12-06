@@ -601,6 +601,20 @@ body.sans-defilement { overflow: hidden; }
       l.push("Total : " + (termes.length > 1 ? termes.join(" ") + " = " : "") + a(s.ir));
       return l.join("\n");
     },
+    tranche: function (s, p) {
+      var t = s.tranche, nb = (p.parts / 100).toString().replace(".", ","), l = [];
+      l.push("Revenu imposable du foyer " + a(s.imposable) + (p.parts === 100 ? "" : " / " + nb + " parts = " + a(Math.round(s.imposable * 100 / p.parts)) + " par part"));
+      l.push("Tranche à " + pct(t.taux) + " : " + (t.haut === null ? "au-delà de " + a(t.bas) : "de " + a(t.bas) + " à " + a(t.haut)) + " pour le foyer" +
+             (p.parts === 100 ? "" : " (bornes par part × " + nb + ")"));
+      if (!s.bareme && s.dividende) l.push("Dividendes au forfait : ils n'entrent pas dans ce revenu et supportent " + pct(BA.dividendes.pfu) + " d'impôt quelle que soit la tranche");
+      return l.join("\n");
+    },
+    marge: function (s) {
+      var t = s.tranche;
+      if (t.haut === null) return "Dernière tranche, à " + pct(t.taux) + " : pas de tranche au-dessus";
+      return "Fin de la tranche à " + pct(t.taux) + " " + a(t.haut) + " − revenu imposable du foyer " + a(s.imposable) + " = " + a(t.marge) + "\n" +
+             "Au-delà, chaque euro imposable de plus est taxé à " + pct(t.suivant);
+    },
     option: function (s) { return s.dividende ? "Impôt sur le revenu avec les dividendes au forfait " + a(s.irForfait) + " — au barème " + a(s.irBareme) + " : le moins élevé est retenu, sauf choix imposé" : ""; },
     net: function (s) {
       return ["Rémunération nette " + a(s.remuneration), s.dividende ? "+ dividende brut " + a(s.dividende) : "",
@@ -691,6 +705,14 @@ body.sans-defilement { overflow: hidden; }
      "Prélèvements sociaux sur les dividendes. En SARL, seule la part du dividende jusqu'au seuil de 10 % les supporte ; au-delà, ce sont les cotisations sociales.", CALCULS.ps],
     ["Impôt sur le revenu", function (s) { return M.affiche(s.ir); }, "", "", CALCULS.ir],
     ["Dividendes imposés", function (s) { return s.dividende ? (s.bareme ? "barème" : "forfait " + pct(BA.dividendes.pfu)) : "—"; }, "", "", CALCULS.option],
+    ["Tranche marginale", function (s) { return pct(s.tranche.taux); }, "",
+     "Taux d'impôt sur le revenu du dernier euro imposable du foyer, au barème par part. Quand les dividendes sont imposés au forfait, ils n'entrent pas dans ce revenu : " +
+     "la tranche ne vaut alors que pour la rémunération et les autres revenus du foyer, et les dividendes supportent " + pct(BA.dividendes.pfu) + " quelle que soit la tranche. " +
+     "C'est pourquoi la tranche peut redescendre quand la part en dividendes augmente : l'option la plus favorable passe du barème au forfait. " +
+     "La décote et le plafonnement du quotient familial, quand ils jouent, rendent le taux réel du dernier euro un peu différent.", CALCULS.tranche],
+    ["marge avant la tranche suivante", function (s) { return s.tranche.marge === null ? "—" : M.affiche(s.tranche.marge); }, "sous",
+     "Revenu imposable que le foyer peut encore ajouter sans entrer dans la tranche suivante. Une hausse de rémunération ne s'y retrouve pas à l'euro près : " +
+     "seule sa part imposable compte, après cotisations et déduction de 10 %.", CALCULS.marge],
     "Ce qu'il reste",
     ["Revenu disponible", function (s) { return M.affiche(s.net); }, "resultat-ligne", "", CALCULS.net],
     ["soit par mois", function (s) { return M.affiche(Math.round(s.net / 12)); }, "sous", "", CALCULS.mois],
@@ -798,16 +820,18 @@ body.sans-defilement { overflow: hidden; }
       l.push("« Jusqu'au plafond » fait moins bien que « " + an.scenarios[plafond.domineePar].nom + " » sur tous les plans (revenu, trimestres, pension, indemnité journalière) : il est à écarter.");
     }
     // Pente : ce que changent dix points de rémunération en plus ou en moins.
-    var dix = Math.round(p.enveloppe / 10), pente = [];
+    var dix = Math.round(p.enveloppe / 10), pente = [], plusDix = null;
     [[1, "en plus"], [-1, "en moins"]].forEach(function (x) {
       var c = retenu.cout + x[0] * dix;
       if (c < 0 || c > p.enveloppe) return;
       var voisin = R.point(retenu.forme, c, p);
+      if (x[0] > 0) plusDix = voisin;
       if (p.cible && voisin.atteint !== retenu.atteint) { pente.push("dix points " + x[1] + " ne permettent plus d'atteindre le revenu visé"); return; }
       var ecart = mesure(voisin) - mesure(retenu);
       pente.push("dix points " + x[1] + (ecart >= 0 ? " ajoutent " : " retirent ") + E(Math.abs(ecart)));
     });
     if (pente.length) l.push("Sensibilité, sur " + (visee ? "ce qui reste dans la société" : "le revenu disponible") + " : " + pente.join(" ; ") + ".");
+    l.push(phraseTranche(retenu, plusDix));
     if (formes.length > 1) {
       var autre = formes[0] === retenu.forme ? formes[1] : formes[0], s2 = choix(e[autre], p);
       if (p.cible && s2.atteint !== retenu.atteint) l.push("En " + NOM[autre] + ", le revenu visé n'est pas atteint.");
@@ -820,6 +844,18 @@ body.sans-defilement { overflow: hidden; }
     }
     return l;
   }
+
+  // Suivi de la tranche marginale du scénario retenu ; plusDix : le même avec dix points de rémunération en plus.
+  function phraseTranche(s, plusDix) {
+    var t = s.tranche, E = function (c) { return M.affiche(c) + " Euros"; };
+    var r = "Impôt sur le revenu : le foyer est dans la tranche à " + pct(t.taux) +
+            (t.haut === null ? ", la dernière" : ", à " + E(t.marge) + " de revenu imposable de la tranche à " + pct(t.suivant)) +
+            (!s.bareme && s.dividende ? " (dividendes au forfait, hors de ce revenu)" : "");
+    if (plusDix && plusDix.tranche.taux > t.taux) r += " ; dix points de rémunération en plus le feraient passer à " + pct(plusDix.tranche.taux);
+    return r + ".";
+  }
+  // Effet de seuil : le revenu imposable est à moins de 5 % de la fin de sa tranche.
+  function presDuSeuil(s) { var t = s.tranche; return t.haut !== null && t.taux > 0 && t.marge * 20 < t.haut; }
 
   function calcule() {
     var v = {};
@@ -911,6 +947,7 @@ body.sans-defilement { overflow: hidden; }
                (s.cotisationsDividendes ? " et " + M.affiche(s.cotisationsDividendes) + " Euros liés aux dividendes au-delà du seuil de 10 %" : "") +
                " ; impôt sur les sociétés " + M.affiche(s.is) + " Euros ; prélèvements sociaux " + M.affiche(s.ps) + " Euros ; impôt sur le revenu " + M.affiche(s.ir) +
                " Euros" + (s.dividende ? ", dividendes imposés " + (s.bareme ? "au barème" : "au forfait de " + pct(BA.dividendes.pfu)) : "") +
+               ", tranche marginale " + pct(s.tranche.taux) + (s.tranche.marge === null ? "" : " à " + M.affiche(s.tranche.marge) + " Euros de la tranche à " + pct(s.tranche.suivant)) +
                " ; revenu disponible " + M.affiche(s.net) + " Euros" + (p.cible ? " ; laissé dans la société " + M.affiche(s.reserve) + " Euros, soit " + M.affiche(s.reserveNette) + " Euros nets une fois distribués" : "") +
                " ; " + pluriel(s.droits.trimestres, "trimestre") + ", pension estimée " + M.affiche(s.droits.pension) + " Euros par an.";
       };
@@ -952,6 +989,8 @@ body.sans-defilement { overflow: hidden; }
       ligne($("tSas"), ["Total des cotisations", "", M.affiche(b.patronales), M.affiche(b.salariales)], "total");
       ligne($("tSas"), ["Salaire net", M.affiche(b.net), "", ""], "total");
 
+      if (presDuSeuil(retenu)) alertes.push("Effet de seuil : le revenu imposable du foyer n'est qu'à " + euro(retenu.tranche.marge) + " de la tranche à " + pct(retenu.tranche.suivant) +
+        ". Une prime, un dividende au barème ou un autre revenu du foyer en plus serait imposé à " + pct(retenu.tranche.suivant) + " au lieu de " + pct(retenu.tranche.taux) + ".");
       if (retenu.forme === "sas" && !retenu.droits.ij) alertes.push("SAS : avec ce salaire, le président n'a pas droit aux indemnités journalières de maladie. Une prévoyance facultative peut couvrir ce risque.");
       if (retenu.forme === "sarl" && retenu.soumis) alertes.push("SARL : " + euro(retenu.soumis) + " de dividendes dépassent le seuil de 10 % et supportent les cotisations sociales" +
         (p.cotisDivSociete ? ", prises en charge par la société (" + euro(retenu.priseEnCharge) + ") : un complément de rémunération, déductible de l'impôt sur les sociétés et soumis lui aussi aux cotisations."

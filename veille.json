@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-06T21:31:49+01:00",
+  "maj": "2026-12-06T23:07:12+01:00",
   "jours": [
     {
       "date": "2026-12-06",
@@ -63,6 +63,21 @@
           ],
           "source": { "nom": "Légifiscal", "url": "https://www.legifiscal.fr/actualites-fiscales/4754-plf-2027-senat-adopte-partie-recettes-deficit-porte-51-pib.html" },
           "officiel": { "nom": "Sénat — dossier du projet de loi de finances pour 2027", "url": "https://www.senat.fr/actualite/projet-de-loi-de-finances-pour-2027-8662.html" }
+        },
+        {
+          "id": "2026-12-06-tva-cibs-report",
+          "theme": "Fiscalité",
+          "etiquette": "TVA",
+          "impact": "info",
+          "titre": "TVA : le transfert des règles dans le CIBS est reporté au 1er janvier 2027, la doctrine BOFiP reste opposable",
+          "lignes": [
+            "Ce qui change : les règles de TVA quittent le CGI pour le livre II du code des impositions sur les biens et services (CIBS), sans changement de fond ; la doctrine BOFiP reste opposable.",
+            "Qui est concerné : toutes les entreprises redevables de la TVA, leurs éditeurs de logiciels et les cabinets qui citent des articles du CGI dans factures, contrats ou lettres de mission.",
+            "À partir de quand : 1er janvier 2027 au lieu du 1er septembre 2026 ; les anciennes références au CGI restent utilisables jusqu'au 30 juin 2028.",
+            "À faire au cabinet : repérer les mentions TVA qui citent le CGI (factures, modèles, paramétrages) et les mettre à jour progressivement avec les tables de concordance de Légifrance."
+          ],
+          "source": { "nom": "BOFiP-Impôts", "url": "https://bofip.impots.gouv.fr/bofip/15140-PGP.html/ACTU-2026-00126" },
+          "officiel": { "nom": "Ordonnance n° 2026-671 du 27 juillet 2026", "url": "https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000054497326" }
         }
       ]
     }

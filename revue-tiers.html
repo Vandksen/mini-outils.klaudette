@@ -250,6 +250,7 @@ body.revue-plein-ecran { overflow: hidden; }
 .rappro { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #E6ECFD; font-size: 14px; }
 .rappro.valide { box-shadow: inset 3px 0 0 var(--blue); }
 .rappro.rejete { opacity: .7; }
+.a-lettrer { margin-top: 10px; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; color: #14532D; background: #EAF6EC; border: 1px solid #8FC79B; }
 .rappro .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
 .rappro .etat-rappro { font-size: 12px; color: var(--muted); }
 .bloc-info { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
@@ -612,12 +613,12 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var tolOk = !isNaN(tolerance) && tolerance >= 0;
     $("tolerance").classList.toggle("erreur", !tolOk);
     if (!tolOk) erreurs.push("L'écart toléré doit être un montant positif, par exemple 0,50.");
-    var rejets = {};
-    Object.keys(choix.decisions).forEach(function (cle) { if (choix.decisions[cle] === "rejete") rejets[cle] = true; });
+    var rejets = {}, valides = {};
+    Object.keys(choix.decisions).forEach(function (cle) { if (choix.decisions[cle] === "rejete") rejets[cle] = true; else if (choix.decisions[cle] === "valide") valides[cle] = true; });
     return {
       erreurs: erreurs, sens: $("sens").value, dateAnalyse: date, delai: delai || 3, seuilLitige: seuil || 6,
       maxPieces: maxPieces || 6, tolerance: tolOk ? tolerance : 0, autresComptes: $("autresComptes").checked,
-      journaux: choix.journaux, rejets: rejets
+      journaux: choix.journaux, rejets: rejets, valides: valides
     };
   }
 
@@ -1202,8 +1203,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var o = {};
     for (var k in reglages) o[k] = reglages[k];
     o.journaux = types;
-    o.rejets = {};
-    Object.keys(choix.decisions).forEach(function (cle) { if (choix.decisions[cle] === "rejete") o.rejets[cle] = true; });
+    o.rejets = {}; o.valides = {};
+    Object.keys(choix.decisions).forEach(function (cle) { if (choix.decisions[cle] === "rejete") o.rejets[cle] = true; else if (choix.decisions[cle] === "valide") o.valides[cle] = true; });
     var neuve = R.analyser({ comptes: [compte], ecartees: [] }, o).fiches[0];
     var i = resultat.fiches.indexOf(f);
     if (!neuve || neuve.ok !== f.ok || i === -1) { calcule(); return; }
@@ -1261,6 +1262,45 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     d.dataset.tags = " masque ";
     return d;
   }
+  // Rapprochements proposés, validés ou rejetés, avec leurs boutons ; puis les pièces à lettrer
+  // (rapprochement validé, facture soldée par plusieurs paiements, compte soldé non lettré).
+  function blocsRappro(f, a) {
+    f.rapprochements.forEach(function (r) {
+      var etat = choix.decisions[r.cle] === "valide" ? "valide" : "propose";
+      var d = el("div", "rappro" + (etat === "valide" ? " valide" : ""));
+      d.appendChild(el("div", "", (etat === "valide" ? "Rapprochement validé : " : "Rapprochement proposé : ") + texteRappro(f, r)));
+      var act = el("div", "actions");
+      var valider = el("button", "btn ghost", etat === "valide" ? "Validé" : "Valider");
+      valider.setAttribute("aria-pressed", String(etat === "valide"));
+      valider.addEventListener("click", function () {
+        // Validé : les pièces passent « à lettrer » et la question du rapprochement tombe ; une
+        // nouvelle analyse du compte refait la question (et la fiche peut devenir OK).
+        if (etat === "valide") delete choix.decisions[r.cle]; else choix.decisions[r.cle] = "valide";
+        reanalyseCompte(f);
+      });
+      var rejeter = el("button", "btn ghost", "Rejeter");
+      rejeter.addEventListener("click", function () { choix.decisions[r.cle] = "rejete"; reanalyseCompte(f); });
+      act.appendChild(valider);
+      act.appendChild(rejeter);
+      act.appendChild(el("span", "etat-rappro", etat === "valide" ? (r.autreCompte ? "Validé : le client le confirmera dans le PDF." : "Validé : pièces à lettrer, plus de question au client.") : "À valider : sinon, il figure tout de même dans le PDF client, à confirmer par le client."));
+      d.appendChild(act);
+      a.appendChild(d);
+    });
+    (f.rejetes || []).forEach(function (r) {
+      var d = el("div", "rappro rejete");
+      d.appendChild(el("div", "", "Rapprochement rejeté : " + texteRappro(f, r)));
+      var act = el("div", "actions"), retablir = el("button", "btn ghost", "Rétablir");
+      retablir.addEventListener("click", function () { delete choix.decisions[r.cle]; reanalyseCompte(f); });
+      act.appendChild(retablir);
+      d.appendChild(act);
+      a.appendChild(d);
+    });
+    (f.aLettrer || []).forEach(function (g) {
+      a.appendChild(el("div", "a-lettrer", "À lettrer (" + g.motif + ") : " + g.lignes.map(function (l) {
+        return (l.piece || l.facture || "") + " du " + M.dateFr(l.date) + " (" + M.affiche(Math.abs(l.v)) + " €)";
+      }).join(", ") + "."));
+    });
+  }
   // Compte OK : fiche dépliée sur fond vert, ses lignes ouvertes, le motif « OK » et sa supervision
   // (« Compte validé au … » d'office) ; ni question, ni « À demander », ni « Valider la fiche ».
   function ficheOk(f, a, h) {
@@ -1274,6 +1314,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (puces.children.length) a.appendChild(puces);
     a.appendChild(tableLignes(f));
     a.appendChild(el("p", "ok-partiel", motifOk(f).replace(/^OK, /, "OK : ")));
+    blocsRappro(f, a);
     var zs = el("div", "zone-supervision"), tete = el("div", "tete"), ts = el("textarea");
     tete.appendChild(el("span", "", "Supervision"));
     zs.appendChild(tete);
@@ -1293,7 +1334,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var cadre = el("div", "cadre-table"), table = el("table"), corps = el("tbody");
     table.innerHTML = "<thead><tr><th>Date</th><th>Jnl</th><th>Pièce</th><th>Libellé</th><th class=\"droite\">Débit</th><th class=\"droite\">Crédit</th></tr></thead>";
     f.ouvertes.forEach(function (l) {
-      var raison = l.visee || l.partiel ? "" : l.regleApres ? "✓ OK · réglée le " + M.dateFr(l.regleApres) : l.nature === "facture" && !l.ancienne ? "✓ OK · moins de " + reglages.delai + " mois" : "";
+      var raison = l.visee || l.partiel ? "" : l.regleApres ? "✓ OK · réglée le " + M.dateFr(l.regleApres) : l.aLettrer ? "✓ OK · à lettrer" : l.nature === "facture" && !l.ancienne ? "✓ OK · moins de " + reglages.delai + " mois" : "";
       var tr = el("tr", [l.visee ? "" : "hors", raison ? "ok-ligne" : "", l.partiel ? "partiel" : "", l.type === "od" ? "od" : "", l.type === "an" ? "an" : ""].join(" ").trim());
       [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
         var td = el("td", k >= 4 ? "droite" : (k === 3 ? "lib" : ""), t);
@@ -1351,34 +1392,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     a.appendChild(tableLignes(f));
     if (f.okPartiel) a.appendChild(el("p", "ok-partiel", f.okPartiel));
 
-    f.rapprochements.forEach(function (r) {
-      var etat = choix.decisions[r.cle] === "valide" ? "valide" : "propose";
-      var d = el("div", "rappro" + (etat === "valide" ? " valide" : ""));
-      d.appendChild(el("div", "", "Rapprochement proposé : " + texteRappro(f, r)));
-      var act = el("div", "actions");
-      var valider = el("button", "btn ghost", etat === "valide" ? "Validé" : "Valider");
-      valider.setAttribute("aria-pressed", String(etat === "valide"));
-      valider.addEventListener("click", function () {
-        if (etat === "valide") delete choix.decisions[r.cle]; else choix.decisions[r.cle] = "valide";
-        rafraichitFiche(f);
-      });
-      var rejeter = el("button", "btn ghost", "Rejeter");
-      rejeter.addEventListener("click", function () { choix.decisions[r.cle] = "rejete"; reanalyseCompte(f); });
-      act.appendChild(valider);
-      act.appendChild(rejeter);
-      act.appendChild(el("span", "etat-rappro", etat === "valide" ? "Validé : le client le confirmera dans le PDF." : "À valider : sinon, il figure tout de même dans le PDF, à confirmer par le client."));
-      d.appendChild(act);
-      a.appendChild(d);
-    });
-    (f.rejetes || []).forEach(function (r) {
-      var d = el("div", "rappro rejete");
-      d.appendChild(el("div", "", "Rapprochement rejeté : " + texteRappro(f, r)));
-      var act = el("div", "actions"), retablir = el("button", "btn ghost", "Rétablir");
-      retablir.addEventListener("click", function () { delete choix.decisions[r.cle]; reanalyseCompte(f); });
-      act.appendChild(retablir);
-      d.appendChild(act);
-      a.appendChild(d);
-    });
+    blocsRappro(f, a);
     if (f.blocs.litige) a.appendChild(el("p", "bloc-info", "Le PDF ajoute les cases « litige sur " + (f.blocs.litige.lignes.length > 1 ? "ces factures" : "cette facture") + " ? » et « ce litige fait-il courir un risque à la société ? » (factures de plus de " + reglages.seuilLitige + " mois)."));
     if (f.blocs.douteuse) a.appendChild(el("p", "bloc-info", "Le PDF ajoute le bloc créance douteuse : recouvrement incertain, et risque de non-paiement de 25, 50, 75 ou 100 %."));
 
@@ -1626,7 +1640,10 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       var question = questionDe(f);
       // Champs du PDF en corps 10 fixe (le texte à remplir s'affichait trop grand en corps automatique).
       var lignesQ = P.couper(question, W - 5, 10).length, hq = Math.max(28, Math.ceil(lignesQ * 11.5 + 7));
-      var rapproTextes = f.rapprochements.map(function (r) { return P.couper("Rapprochement proposé : " + texteRappro(f, r), W, 8.5).length; });
+      // Rapprochements à confirmer par le client : ceux qui ne sont pas validés (un rapprochement
+      // validé dans le même compte est à lettrer, sans question).
+      var aConfirmer = f.rapprochements.filter(function (r) { return !(r.valide && !r.autreCompte); });
+      var rapproTextes = aConfirmer.map(function (r) { return P.couper("Rapprochement proposé : " + texteRappro(f, r), W, 8.5).length; });
       var hauteur = 30 + (f.okPartiel ? 13 : 0) + 16 + f.ouvertes.length * 14 + rapproTextes.reduce(function (t, n) { return t + n * 11 + 20; }, 0) +
                     16 + hq + (f.blocs.litige ? 38 : 0) + (f.blocs.douteuse ? 38 : 0) + 16 + 58 + 14;
       if (y + hauteur > BAS && hauteur <= BAS - 58) saut();
@@ -1657,7 +1674,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         doc.trait(G, y + 4, D, y + 4);
       });
       // Rapprochements proposés, avec la case de confirmation du client.
-      f.rapprochements.forEach(function (r, k) {
+      aConfirmer.forEach(function (r, k) {
         place(40);
         y += 16;
         y = doc.paragraphe(G, y, W, "Rapprochement proposé : " + texteRappro(f, r), { taille: 8.5, interligne: 11 }) - 11;
@@ -1719,7 +1736,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       var fond = rouge ? "rougeFond" : "vertFond", trait = rouge ? "rouge" : "vert";
       var sup = supervision(f).trim().replace(/\s+/g, " ");
       var lignesSup = sup ? P.couper("Supervision : " + sup, W - 16, 8.5).length : 0;
-      var hauteur = 14 + 22 + 14 + f.ouvertes.length * 14 + (sup ? lignesSup * 11 + 12 : 0);
+      var hauteur = 14 + 22 + 14 + f.ouvertes.length * 14 + (sup ? lignesSup * 11 + 12 : 0) + (f.aLettrer || []).length * 30;
       if (y + hauteur > BAS && hauteur <= BAS - 58) saut();
       y += 14;
       place(60);
@@ -1745,6 +1762,15 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
           doc.texte(bords[k] + (k === 0 ? 4 : 0) - (COLS[k].droite ? 4 : 0), y, ajuste(t, COLS[k].l - 8, 8.5), { taille: 8.5, couleur: "encre", align: COLS[k].droite ? "droite" : "" });
         });
         y += 4;
+      });
+      // Pièces à lettrer (rapprochement validé, paiements multiples, compte soldé non lettré).
+      (f.aLettrer || []).forEach(function (g) {
+        var t = "À lettrer (" + g.motif + ") : " + g.lignes.map(function (l) { return (l.piece || l.facture || "") + " du " + M.dateFr(l.date) + " (" + M.affiche(Math.abs(l.v)) + " €)"; }).join(", ") + ".";
+        var hl = P.couper(t, W - 16, 8.5).length * 11 + 8;
+        place(hl);
+        doc.rectangle(G, y, W, hl, fond);
+        doc.paragraphe(G + 8, y + 10, W - 16, t, { taille: 8.5, couleur: trait, interligne: 11 });
+        y += hl;
       });
       if (sup) {
         var hs = lignesSup * 11 + 8;

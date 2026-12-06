@@ -52,6 +52,8 @@
   --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
+/* Safari sur iPhone grossit de lui-même le texte des blocs plus larges que l'écran (tableaux défilants) : on le lui interdit. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 [hidden] { display: none !important; }
 body {
   margin: 0;

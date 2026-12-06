@@ -131,6 +131,12 @@ body.sans-defilement { overflow: hidden; }
 #panneauRepartition.inactif .rep-zone, #panneauRepartition.inactif .rep-actions { opacity: .4; pointer-events: none; }
 #repPhrase:empty { display: none; }
 #repPhrase { margin: 14px 0 0; font-size: 14px; line-height: 1.55; background: #F6F1E4; border-left: 3px solid var(--blue); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+/* Sur téléphone, le tableau défile de côté : texte un peu plus petit et colonnes plus étroites pour en voir davantage. */
+@media (max-width: 820px) {
+  table.modes { min-width: 600px; } table.modes th:first-child { width: 30%; }
+  #tModes td { font-size: 12px; }
+  #tModes tr.groupe td { font-size: 10.5px; }
+}
 </style>
 </head>
 <body>

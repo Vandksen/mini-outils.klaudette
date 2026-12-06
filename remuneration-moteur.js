@@ -157,6 +157,17 @@
     for (var i = 0; i < B.ir.length; i++) if (q <= B.ir[i][0]) return B.ir[i][1];
     return B.ir[B.ir.length - 1][1];
   }
+  // Tranche où tombe le revenu imposable du foyer : taux, bornes pour le foyer (borne par part ×
+  // parts), taux de la tranche suivante et marge avant d'y entrer (null dans la dernière tranche).
+  function trancheDetail(revenu, parts) {
+    var q = Math.max(0, revenu) * 100 / parts, i = 0;
+    while (i < B.ir.length - 1 && q > B.ir[i][0]) i++;
+    var foyer = function (borneParPart) { return Math.round(borneParPart * parts / 100); };
+    var t = { taux: B.ir[i][1], bas: i ? foyer(B.ir[i - 1][0]) : 0, haut: B.ir[i][0] === Infinity ? null : foyer(B.ir[i][0]) };
+    t.suivant = i < B.ir.length - 1 ? B.ir[i + 1][1] : null;
+    t.marge = t.haut === null ? null : Math.max(0, t.haut - Math.max(0, revenu));
+    return t;
+  }
   function hautsRevenus(revenuReference, couple) {
     var s = couple ? B.cehr.couple : B.cehr.seul, r = Math.max(0, revenuReference);
     return taux(borne(r - s[0], 0, s[1] - s[0]), B.cehr.taux[0]) + taux(Math.max(0, r - s[1]), B.cehr.taux[1]);
@@ -362,6 +373,7 @@
     s.irAutres = impotRevenu(autres, p.parts, p.couple);
     s.imposable = Math.max(0, imposable + (s.bareme ? dividendeImposable : 0));
     s.tmi = tauxMarginal(s.imposable, p.parts);
+    s.tranche = trancheDetail(s.imposable, p.parts);
     s.irForfait = auForfait;
     s.irBareme = auBareme;
     s.net = s.remuneration + s.dividende - s.cotisationsPersonnelles - s.ps - s.ir;
@@ -537,7 +549,7 @@
     return r;
   }
 
-  var api = { BAREMES: B, taux: taux, tauxProgressif: tauxProgressif, impotRevenu: impotRevenu, impotDetail: impotDetail, tauxMarginal: tauxMarginal, hautsRevenus: hautsRevenus, impotSocietes: impotSocietes,
+  var api = { BAREMES: B, taux: taux, tauxProgressif: tauxProgressif, impotRevenu: impotRevenu, impotDetail: impotDetail, tauxMarginal: tauxMarginal, trancheDetail: trancheDetail, hautsRevenus: hautsRevenus, impotSocietes: impotSocietes,
               assietteTNS: assietteTNS, cotisationsTNS: cotisationsTNS, bulletin: bulletin, bulletinPourCout: bulletinPourCout,
               repartition: repartition, scenario: scenario, droits: droits, point: point, analyse: analyse, etude: etude, STRATEGIES: STRATEGIES };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

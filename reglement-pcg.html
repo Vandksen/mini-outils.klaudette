@@ -27,7 +27,10 @@
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* ---------- Second menu : recherche, résultats et sommaire ---------- */
-#filtres .defile { padding-top: 14px; }
+/* La recherche reste fixe en haut du menu ; seuls les résultats et le sommaire défilent. */
+.rpcg-cherche { flex: none; padding: 14px 14px 12px; border-bottom: 1px solid var(--line); }
+.rpcg-cherche .titre { margin-top: 0; }
+#filtres .defile { padding-top: 4px; }
 .rpcg-aide { margin: 8px 8px 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
 .rpcg-aide kbd { font-family: var(--mono); font-size: 11px; padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; background: var(--cream); }
 #resultats { margin-top: 10px; }
@@ -69,7 +72,7 @@
 /* ---------- Barre de lecture, figée en haut ---------- */
 .rpcg-barre { position: sticky; top: 0; z-index: 20; margin: 18px 0 0; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
   background: var(--blue); color: var(--on-blue); border-radius: 12px; box-shadow: 0 8px 22px rgba(8, 20, 90, .25); }
-.rpcg-barre::before { content: ""; position: absolute; left: -2px; right: -2px; bottom: 100%; height: 14px; background: var(--cream); }
+.rpcg-barre::before { content: ""; position: absolute; left: -2px; right: -2px; bottom: 100%; height: 12px; background: var(--cream); }
 .rpcg-fil { flex: 1 1 320px; min-width: 0; font-size: 13px; line-height: 1.35; }
 .rpcg-fil .haut { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--on-blue-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rpcg-fil .bas { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -110,7 +113,6 @@
 @media (max-width: 1180px) { .rpcg-pg .num-page { right: auto; left: 8px; top: -18px; } }
 @media (max-width: 820px) {
   .rpcg-barre { border-radius: 10px; padding: 8px 10px; }
-  .rpcg-barre::before { display: none; }
   .rpcg-fil { flex-basis: 100%; }
   .rpcg-zoom { display: none; }
 }
@@ -126,10 +128,12 @@
     <div><span class="eyebrow">Règlement ANC 2014-03</span><span class="etat" id="compteur" role="status"></span></div>
     <strong>Plan comptable général</strong>
   </header>
-  <div class="defile" id="defileMenu">
-    <label class="titre" for="recherche" style="margin-top:6px">Rechercher</label>
+  <div class="rpcg-cherche">
+    <label class="titre" for="recherche">Rechercher</label>
     <input id="recherche" type="search" autocomplete="off" spellcheck="false" placeholder="Art. 214-9, 6226, prudence…">
     <p class="rpcg-aide" id="aideRecherche">Un numéro d'article (<em>214-9</em>), un compte (<em>401</em>), un mot ou une expression. <kbd>Entrée</kbd> : résultat suivant ; <kbd>/</kbd> : revenir ici.</p>
+  </div>
+  <div class="defile" id="defileMenu">
     <div id="resultats" hidden></div>
     <p class="titre" id="titreSommaire">Sommaire</p>
     <ul id="sommaire" aria-labelledby="titreSommaire"></ul>
@@ -370,9 +374,11 @@
     if (!m || getComputedStyle(m).position !== "sticky") return 0;
     return m.getBoundingClientRect().height;
   }
-  function placeBarre() { $("barre").style.top = (hautMobile() / z()) + "px"; }
+  // Petit espace entre le haut de la fenêtre (ou l'en-tête mobile) et la barre collée.
+  var ECART_BARRE = 12;
+  function placeBarre() { $("barre").style.top = (hautMobile() / z() + ECART_BARRE) + "px"; }
   placeBarre();
-  function hauteurBarre() { return hautMobile() + $("barre").getBoundingClientRect().height + 16 * z(); }
+  function hauteurBarre() { return hautMobile() + $("barre").getBoundingClientRect().height + (16 + ECART_BARRE) * z(); }
   function pageCourante() {
     var y = hauteurBarre() + 40 * z(), n = 1;
     for (var i = 0; i < cadres.length; i++) {

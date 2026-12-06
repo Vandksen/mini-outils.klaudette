@@ -81,6 +81,56 @@ body.sans-defilement { overflow: hidden; }
 /* Recommandation : ce que désigne le grand chiffre, puis la conclusion rédigée. */
 .sous-resultat { margin: 10px 0 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 #conclusion { margin-bottom: 18px; }
+/* Votre répartition : deux montants face à face, le curseur, la bande des tranches et les seuils,
+   puis les chiffres de la position. Les repères suivent la course du pouce (rayon --r de chaque côté). */
+.rep-deux { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-top: 4px; }
+.rep-bloc { flex: 1 1 260px; min-width: 0; }
+.rep-bloc.droite { text-align: right; }
+.rep-lib { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.rep-mt { font-size: clamp(24px, 3.2vw, 32px); font-weight: 600; margin: 2px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rep-pc { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--blue); margin: 0 6px; }
+.rep-bloc.droite .rep-pc { color: #8A6D1E; }
+.rep-det { white-space: pre-line; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.rep-zone { --r: 14px; position: relative; height: 118px; margin: 22px 0 4px; }
+.rep-zone .x { position: absolute; left: calc(var(--r) + (100% - 2 * var(--r)) * var(--x)); }
+.rep-scen { top: 14px; transform: translateX(-50%); font-family: var(--mono); font-size: 11px; color: var(--blue); white-space: nowrap; }
+.rep-scen.haut { top: 0; }
+.rep-scen.bord-g { transform: translateX(calc(-1 * var(--r))); }
+.rep-scen.bord-d { transform: translateX(calc(-100% + var(--r))); }
+.rep-fleche { top: 30px; width: 0; height: 0; margin-left: -5px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--blue); }
+.rep-scen.retenu { font-weight: 700; }
+#curseur { position: absolute; left: 0; right: 0; top: 40px; width: 100%; height: 28px; margin: 0; padding: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+#curseur::-webkit-slider-runnable-track { height: 12px; border-radius: 99px; border: 1px solid var(--line);
+  background: linear-gradient(to right, var(--blue) 0, var(--blue) calc(var(--r, 14px) + (100% - 2 * var(--r, 14px)) * var(--pos, 0)), #E9DFC2 0); }
+#curseur::-moz-range-track { height: 12px; border-radius: 99px; border: 1px solid var(--line); background: #E9DFC2; }
+#curseur::-moz-range-progress { height: 12px; border-radius: 99px; background: var(--blue); }
+#curseur::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); box-shadow: 0 2px 8px rgba(17, 54, 219, .35); }
+#curseur::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); box-shadow: 0 2px 8px rgba(17, 54, 219, .35); }
+#curseur:focus-visible { outline: none; }
+#curseur:focus-visible::-webkit-slider-thumb { outline: 3px solid rgba(17, 54, 219, .35); outline-offset: 2px; }
+.rep-bande { position: absolute; left: var(--r); right: var(--r); top: 74px; height: 9px; display: flex; border-radius: 4px; overflow: hidden; }
+.rep-bande span { height: 100%; }
+.t0 { background: #E4E1D8; } .t1100 { background: #CFE3D2; } .t3000 { background: #F2C9A8; } .t4100 { background: #E8A08B; } .t4500 { background: #D9796A; }
+.rep-seuil { top: 88px; transform: translateX(-50%); font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.rep-seuil.bas { top: 102px; }
+.rep-seuil::before { content: ""; position: absolute; left: 50%; top: -48px; height: 46px; border-left: 1px dashed #B9AF95; }
+.rep-legende { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+.rep-legende i { display: inline-block; width: 18px; height: 9px; border-radius: 3px; vertical-align: middle; margin-right: 5px; }
+.rep-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+.rep-actions label { font-size: 13px; color: var(--muted); }
+.rep-actions input { width: 130px; height: 34px; box-sizing: border-box; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+                     font-family: var(--mono); font-size: 13px; text-align: right; color: var(--ink); }
+.rep-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.rep-kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.rep-kpi .l { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.rep-kpi .v { font-size: 19px; font-weight: 600; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.rep-kpi .e { font-family: var(--mono); font-size: 11.5px; margin-top: 2px; color: var(--muted); }
+.rep-kpi .e.moins, .rep-kpi.manque .v { color: var(--rouge); }
+.rep-kpi .e.plus { color: #2E7D32; }
+.rep-kpi.manque { border-color: var(--rouge); }
+#panneauRepartition.inactif .rep-zone, #panneauRepartition.inactif .rep-actions { opacity: .4; pointer-events: none; }
+#repPhrase:empty { display: none; }
+#repPhrase { margin: 14px 0 0; font-size: 14px; line-height: 1.55; background: #F6F1E4; border-left: 3px solid var(--blue); padding: 10px 14px; border-radius: 0 8px 8px 0; }
 </style>
 </head>
 <body>
@@ -115,8 +165,8 @@ body.sans-defilement { overflow: hidden; }
           <div class="champ pleine">
             <label for="perimetre">Forme de la société</label>
             <select id="perimetre" class="segments">
-              <option value="sarl">SARL</option>
-              <option value="sas">SAS</option>
+              <option value="sarl">Gérant majoritaire</option>
+              <option value="sas">Président SAS</option>
             </select>
           </div>
           <div class="champ pleine">
@@ -149,6 +199,10 @@ body.sans-defilement { overflow: hidden; }
           <div class="champ">
             <label for="autres">Autres revenus imposables du foyer<span class="aide">Nets imposables, 0 si vide</span></label>
             <input id="autres" class="droite" type="text" inputmode="decimal" placeholder="0,00" value="">
+          </div>
+          <div class="champ">
+            <label for="per">Versement PER annuel<span class="aide">Plan d'épargne retraite individuel du dirigeant, déductible dans la limite de son plafond. 0 si vide</span></label>
+            <input id="per" class="droite" type="text" inputmode="decimal" placeholder="0,00" value="">
           </div>
           <div class="champ pleine">
             <label for="imposition">Imposition des dividendes</label>
@@ -186,9 +240,43 @@ body.sans-defilement { overflow: hidden; }
           <div class="champ"><span class="etiquette">Droits acquis sur l'année</span><span class="valeur droite" id="vDroits"></span></div>
         </section>
 
+        <section class="panel" id="panneauRepartition">
+          <div class="barre">
+            <p class="eyebrow">03 — Votre répartition</p>
+            <div class="actions"><button class="btn ghost" id="repRetenu" type="button">Revenir au scénario retenu</button></div>
+          </div>
+          <div class="rep-deux">
+            <div class="rep-bloc">
+              <div class="rep-lib" id="repLibGauche">Rémunération, cotisations comprises</div>
+              <div class="rep-mt"><span id="repGauche">—</span><span class="rep-pc" id="repPcGauche"></span></div>
+              <div class="rep-det" id="repDetGauche"></div>
+            </div>
+            <div class="rep-bloc droite">
+              <div class="rep-lib">Bénéfice, puis dividendes</div>
+              <div class="rep-mt"><span class="rep-pc" id="repPcDroite"></span><span id="repDroite">—</span></div>
+              <div class="rep-det" id="repDetDroite"></div>
+            </div>
+          </div>
+          <div class="rep-zone" id="repZone">
+            <div id="repScenarios"></div>
+            <input id="curseur" type="range" min="0" max="1000" step="1" value="500" aria-label="Part de la somme consacrée au dirigeant versée en rémunération">
+            <div class="rep-bande" id="repBande"></div>
+            <div id="repSeuils"></div>
+          </div>
+          <div class="rep-legende" id="repLegende"></div>
+          <div class="rep-actions">
+            <label for="repMontant" id="repLibMontant">Rémunération décidée</label>
+            <input id="repMontant" type="text" inputmode="decimal">
+            <button class="btn ghost" id="repMoins" type="button">− 1 %</button>
+            <button class="btn ghost" id="repPlus" type="button">+ 1 %</button>
+          </div>
+          <div class="rep-kpis" id="repKpis"></div>
+          <p id="repPhrase"></p>
+        </section>
+
         <section class="panel" id="panneauModes">
           <div class="barre">
-            <p class="eyebrow">03 — Trois scénarios</p>
+            <p class="eyebrow">04 — Trois scénarios et votre répartition</p>
             <div class="actions">
               <span class="etat" id="etat" role="status"></span>
               <button class="btn ghost" id="pleinEcran" type="button" aria-pressed="false">Plein écran</button>
@@ -205,7 +293,7 @@ body.sans-defilement { overflow: hidden; }
         </section>
 
         <section class="panel" id="panneauTns">
-          <p class="eyebrow">04 — Cotisations du gérant majoritaire, tout en rémunération</p>
+          <p class="eyebrow">05 — Cotisations du gérant majoritaire, tout en rémunération</p>
           <div class="cadre-table">
             <table>
               <thead><tr><th>Cotisation</th><th class="droite">Montant</th><th class="droite">En % de l'assiette</th></tr></thead>
@@ -215,7 +303,7 @@ body.sans-defilement { overflow: hidden; }
         </section>
 
         <section class="panel" id="panneauSas">
-          <p class="eyebrow">05 — Bulletin du président de SAS, tout en salaire</p>
+          <p class="eyebrow">06 — Bulletin du président de SAS, tout en salaire</p>
           <div class="cadre-table">
             <table>
               <thead><tr><th>Cotisation</th><th class="droite">Base</th><th class="droite">Part patronale</th><th class="droite">Part salariale</th></tr></thead>
@@ -226,7 +314,7 @@ body.sans-defilement { overflow: hidden; }
 
         <section class="panel">
           <div class="barre">
-            <p class="eyebrow">06 — Note</p>
+            <p class="eyebrow">07 — Note</p>
             <div class="actions">
               <span class="etat" id="etatNote" role="status"></span>
               <button class="btn ghost" id="copierNote" type="button">Copier la note</button>
@@ -273,8 +361,11 @@ body.sans-defilement { overflow: hidden; }
   "use strict";
   var M = window.MiniOutils, $ = M.$, R = window.MoteurRemuneration;
   var TAB = String.fromCharCode(9);
-  var ids = ["dossier", "perimetre", "question", "cible", "enveloppe", "base", "parts", "couple", "autres", "imposition", "isReduit", "prevoyance", "tauxAT"];
-  var copie = "", note = "", dernier = null;   // dernier : dernière étude valide, reprise par le justificatif PDF
+  var ids = ["dossier", "perimetre", "question", "cible", "enveloppe", "base", "parts", "couple", "autres", "per", "imposition", "isReduit", "prevoyance", "tauxAT"];
+  var copie = "", note = "", dernier = null;
+  // Curseur de « Votre répartition » : rémunération décidée, en centimes (null : celle du scénario retenu).
+  // L'étude est gardée tant que la configuration ne change pas ; une nouvelle configuration remet le curseur sur le retenu.
+  var curseur = null, cleEtude = null, etudeCache = null;   // dernier : dernière étude valide, reprise par le justificatif PDF
 
   var BA = R.BAREMES;
   function euro(c) { return M.affiche(c) + " €"; }
@@ -582,6 +673,7 @@ body.sans-defilement { overflow: hidden; }
                    (s.deduction ? " − déduction de 10 % " + a(s.deduction) : "");
       if (s.dividendeImposable) revenu += " + dividendes imposables " + a(s.dividendeImposable);
       if (p.autres) revenu += " + autres revenus du foyer " + a(p.autres);
+      if (s.per.deductible) revenu += " − versement PER déductible " + a(s.per.deductible);
       l.push(revenu + " = " + a(s.imposable));
       var bareme = R.impotDetail(s.imposable, p.parts, p.couple).impot;
       l.push("Barème : " + baremeTexte(s.imposable, p.parts, p.couple));
@@ -610,11 +702,39 @@ body.sans-defilement { overflow: hidden; }
       return "Fin de la tranche à " + pct(t.taux) + " " + a(t.haut) + " − revenu imposable du foyer " + a(s.imposable) + " = " + a(t.marge) + "\n" +
              "Au-delà, chaque euro imposable de plus est taxé à " + pct(t.suivant);
     },
+    perPlafond: function (s) {
+      var P = s.per, act = "Revenu d'activité net de frais : " + (s.imposableRemuneration < 0 ? "cotisations déductibles " : "rémunération imposable ") + a(s.imposableRemuneration) +
+                           (s.deduction ? " − déduction de 10 % " + a(s.deduction) : "") + " = " + a(P.activite);
+      if (s.forme === "sarl") {
+        var pass = BA.pass, r = Math.max(0, P.activite);
+        return act + "\nGérant, indépendant (CGI, art. 154 bis) : 10 % de " + a(Math.min(r, 8 * pass)) + " + 15 % de la part entre 1 et 8 PASS " + a(Math.max(0, Math.min(r, 8 * pass) - pass)) +
+               ", au moins 10 % du PASS " + a(pass) + " = " + a(P.plafond);
+      }
+      var q = BA.per.passPrecedent;
+      return act + "\nPrésident, assimilé salarié (CGI, art. 163 quatervicies) : 10 % des revenus d'activité de l'année précédente, supposés égaux, dans la limite de 8 PASS " +
+             a(8 * q) + ", au moins 10 % du PASS 2025 " + a(q) + " = " + a(P.plafond);
+    },
+    perVersement: function (s) {
+      var P = s.per;
+      return "Versement " + a(P.versement) + ", plafond " + a(P.plafond) + " : déductible " + a(P.deductible) +
+             (P.versement > P.plafond ? ", " + a(P.versement - P.plafond) + " versés au-delà du plafond ne sont pas déductibles" : "") +
+             "\nImpôt sur le revenu sans le versement " + a(s.ir + P.economie) + " − avec " + a(s.ir) + " = économie " + a(P.economie) +
+             "\nLe versement reste épargné sur le plan ; il est retiré du revenu disponible de l'année.";
+    },
+    perTranche: function (s) {
+      var t = s.per.versTranche;
+      if (!t) return s.tranche.taux ? "Même avec un versement, le foyer ne descend pas de tranche (dividendes basculant au barème)" : "Le foyer est déjà dans la tranche à 0 %";
+      return "Revenu imposable du foyer " + a(s.imposable) + " − début de la tranche à " + pct(s.tranche.taux) + " " + a(s.tranche.bas) + " = " + a(t.enPlus) + " à déduire en plus" +
+             (s.per.deductible ? "\nVersement déductible actuel " + a(s.per.deductible) + " + " + a(t.enPlus) + " = " + a(t.total) : "") +
+             "\nImpôt sur le revenu en moins : " + a(t.economie) + ", le foyer passant à la tranche à " + pct(t.taux) +
+             "\n" + (t.dansPlafond ? "Dans le plafond de déduction de " + a(s.per.plafond) : "Au-delà du plafond de déduction de " + a(s.per.plafond) + " : seule une partie serait déductible");
+    },
     option: function (s) { return s.dividende ? "Impôt sur le revenu avec les dividendes au forfait " + a(s.irForfait) + " — au barème " + a(s.irBareme) + " : le moins élevé est retenu, sauf choix imposé" : ""; },
     net: function (s) {
       return ["Rémunération nette " + a(s.remuneration), s.dividende ? "+ dividende brut " + a(s.dividende) : "",
               s.cotisationsPersonnelles ? "− cotisations payées par le gérant " + a(s.cotisationsPersonnelles) : "",
-              s.ps ? "− prélèvements sociaux " + a(s.ps) : "", "− impôt sur le revenu " + a(s.ir), "= " + a(s.net)].filter(Boolean).join(" ");
+              s.ps ? "− prélèvements sociaux " + a(s.ps) : "", "− impôt sur le revenu " + a(s.ir),
+              s.per.versement ? "− versement PER " + a(s.per.versement) : "", "= " + a(s.net)].filter(Boolean).join(" ");
     },
     mois: function (s) { return "Revenu disponible " + a(s.net) + " / 12 = " + a(Math.round(s.net / 12)); },
     reserve: function (s, p) {
@@ -708,6 +828,18 @@ body.sans-defilement { overflow: hidden; }
     ["marge avant la tranche suivante", function (s) { return s.tranche.marge === null ? "—" : M.affiche(s.tranche.marge); }, "sous",
      "Revenu imposable que le foyer peut encore ajouter sans entrer dans la tranche suivante. Une hausse de rémunération ne s'y retrouve pas à l'euro près : " +
      "seule sa part imposable compte, après cotisations et déduction de 10 %.", CALCULS.marge],
+    "Plan d'épargne retraite",
+    ["Plafond de déduction", function (s) { return M.affiche(s.per.plafond); }, "",
+     "Montant des versements sur un plan d'épargne retraite individuel que le dirigeant peut déduire de son revenu imposable cette année. " +
+     "Non comptés : plafonds non utilisés des trois années précédentes, mutualisation avec le conjoint, versements de l'entreprise sur un plan de retraite.", CALCULS.perPlafond],
+    ["Versement PER", function (s) { return M.affiche(s.per.versement); }, "",
+     "Versement saisi dans la configuration. Il sort du revenu disponible de l'année et reste épargné sur le plan, disponible à la retraite (ou pour l'achat de la résidence principale).",
+     CALCULS.perVersement, function (p) { return p.per > 0; }],
+    ["dont déductible", function (s) { return M.affiche(s.per.deductible); }, "sous", "", CALCULS.perVersement, function (p) { return p.per > 0; }],
+    ["économie d'impôt", function (s) { return M.affiche(s.per.economie); }, "sous", "", CALCULS.perVersement, function (p) { return p.per > 0; }],
+    ["Versement pour la tranche inférieure", function (s) { var t = s.per.versTranche; return t ? M.affiche(t.total) : "—"; }, "",
+     "Versement déductible total qui ramènerait le revenu imposable au début de sa tranche, et le foyer dans la tranche inférieure.", CALCULS.perTranche],
+    ["impôt en moins", function (s) { var t = s.per.versTranche; return t ? M.affiche(t.economie) : "—"; }, "sous", "", CALCULS.perTranche],
     "Ce qu'il reste",
     ["Revenu disponible", function (s) { return M.affiche(s.net); }, "resultat-ligne", "", CALCULS.net],
     ["soit par mois", function (s) { return M.affiche(Math.round(s.net / 12)); }, "sous", "", CALCULS.mois],
@@ -737,6 +869,10 @@ body.sans-defilement { overflow: hidden; }
 
   // Explication de chaque scénario, dans une bulle d'info sur le titre de sa colonne.
   function infoScenario(s, p) {
+    if (s.strategie === "libre") {
+      return "Répartition choisie avec le curseur du bloc 03 : " + decrit(s) + ". Elle se recalcule à chaque déplacement ; " +
+             "« Revenir au scénario retenu » la replace sur la recommandation.";
+    }
     var suite = "";
     if (s.ecartOptimum !== undefined && s.optimum) suite += "\n\nRépartition simplifiée : l'optimum exact (" + decrit(s.optimum) + ") ne rapporte que " + euro(s.ecartOptimum) + " de plus, moins de 100 €.";
     if (s.domineePar) suite += "\n\nScénario dominé : un autre fait au moins aussi bien sur le revenu, les trimestres, la pension et l'indemnité journalière, et mieux sur l'un d'eux. À écarter.";
@@ -847,21 +983,196 @@ body.sans-defilement { overflow: hidden; }
             (t.haut === null ? ", la dernière" : ", à " + E(t.marge) + " de revenu imposable de la tranche à " + pct(t.suivant)) +
             (!s.bareme && s.dividende ? " (dividendes au forfait, hors de ce revenu)" : "");
     if (plusDix && plusDix.tranche.taux > t.taux) r += " ; dix points de rémunération en plus le feraient passer à " + pct(plusDix.tranche.taux);
-    return r + ".";
+    r += ".";
+    var P = s.per, v = P.versTranche;
+    if (P.versement) r += " Le versement PER de " + E(P.versement) + " est déductible pour " + E(P.deductible) + " et réduit l'impôt sur le revenu de " + E(P.economie) + ".";
+    if (v && v.dansPlafond) r += " Un versement PER de " + E(v.enPlus) + (P.deductible ? " de plus" : "") + " ramènerait le foyer dans la tranche à " + pct(v.taux) +
+                               ", pour " + E(v.economie) + " d'impôt en moins.";
+    return r;
   }
   // Effet de seuil : le revenu imposable est à moins de 5 % de la fin de sa tranche.
   function presDuSeuil(s) { var t = s.tranche; return t.haut !== null && t.taux > 0 && t.marge * 20 < t.haut; }
+
+  // ---------- Votre répartition ----------
+  function copieObjet(o) { var c = {}; for (var k in o) c[k] = o[k]; return c; }
+  // Rémunération décidée : le coût de la rémunération, sans les cotisations sur dividendes prises en charge par la société.
+  function decidee(s) { return s.cout - (s.priseEnCharge || 0); }
+  function entier(c) { return M.affiche(Math.round(c / 100) * 100).replace(/,00$/, "") + " €"; }
+  function ecart(v, ref, suffixe) {
+    var d = Math.round((v - ref) / 100) * 100;
+    if (!d) return { t: "= scénario retenu", c: "" };
+    return { t: (d > 0 ? "+" : "−") + entier(Math.abs(d)) + suffixe, c: d > 0 ? "plus" : "moins" };
+  }
+  function videRepartition() {
+    ["repGauche", "repDroite"].forEach(function (id) { $(id).textContent = "—"; });
+    ["repPcGauche", "repPcDroite", "repDetGauche", "repDetDroite", "repScenarios", "repBande", "repSeuils", "repLegende", "repKpis", "repPhrase"].forEach(function (id) { $(id).textContent = ""; });
+    $("repMontant").value = "";
+    $("panneauRepartition").classList.add("inactif");
+  }
+  // Repère placé sur la course du curseur, x entre 0 et 1.
+  function repere(parent, classe, x, texte) {
+    var d = document.createElement("div");
+    d.className = "x " + classe;
+    d.style.setProperty("--x", Math.max(0, Math.min(1, x)));
+    d.textContent = texte;
+    parent.appendChild(d);
+    return d;
+  }
+  // an : analyse de la forme retenue ; s : la répartition au curseur.
+  function afficheRepartition(an, p, retenu, s) {
+    var env = p.enveloppe, sas = s.forme === "sas", dec = curseur, x = env ? dec / env : 0;
+    $("panneauRepartition").classList.remove("inactif");
+    $("repLibGauche").textContent = (sas ? "Salaire" : "Rémunération") + ", cotisations comprises";
+    $("repLibMontant").textContent = sas ? "Salaire décidé" : "Rémunération décidée";
+    $("repGauche").textContent = euro(dec);
+    $("repDroite").textContent = euro(env - dec);
+    $("repPcGauche").textContent = partTexte(x * 100);
+    $("repPcDroite").textContent = partTexte(100 - x * 100);
+    var g = sas ? "salaire brut " + euro(s.brut) + " · net versé " + euro(s.remuneration) + " · cotisations " + euro(s.cotisations)
+                : "net versé " + euro(s.remuneration) + " · cotisations " + euro(s.cotisations);
+    if (s.priseEnCharge) g += "\ndont " + euro(s.priseEnCharge) + " sur les dividendes, payées par la société";
+    $("repDetGauche").textContent = g;
+    $("repDetDroite").textContent = ((s.priseEnCharge ? "cotisations sur dividendes " + euro(s.priseEnCharge) + " · " : "") + "impôt sur les sociétés " + euro(s.is) + "\n" +
+                  "dividende brut " + euro(s.dividende) + (p.cible ? " · laissé dans la société " + euro(s.reserve) : ""));
+    var r = $("curseur");
+    r.value = String(Math.round(x * 1000));
+    r.style.setProperty("--pos", x);
+    $("repMontant").value = M.affiche(dec);
+
+    // Scénarios calculés : un repère par position, les noms réunis quand ils tombent au même endroit.
+    var groupes = [];
+    R.STRATEGIES.forEach(function (st) {
+      var sc = an.scenarios[st.cle];
+      if (sc.horsPortee) return;
+      var pos = env ? decidee(sc) / env : 0, g2 = null;
+      groupes.forEach(function (gr) { if (Math.abs(gr.pos - pos) < 0.005) g2 = gr; });
+      if (!g2) { g2 = { pos: pos, noms: [], courts: [], retenu: false }; groupes.push(g2); }
+      g2.noms.push(sc.nom);
+      g2.courts.push({ net: p.cible ? "moindre coût" : "max. net", trimestres: "4 trim.", plafond: "plafond" }[st.cle]);
+      if (decidee(sc) === decidee(retenu)) g2.retenu = true;
+    });
+    groupes.sort(function (a, b) { return a.pos - b.pos; });
+    $("repScenarios").textContent = "";
+    // Étiquette courte au-dessus de la piste ; si elle touche la précédente, elle monte d'un cran.
+    var precedente = null;
+    groupes.forEach(function (gr) {
+      repere($("repScenarios"), "rep-fleche", gr.pos, "");
+      var bord = gr.pos < 0.12 ? " bord-g" : gr.pos > 0.88 ? " bord-d" : "";
+      var d = repere($("repScenarios"), "rep-scen" + (gr.retenu ? " retenu" : "") + bord, gr.pos, ((gr.retenu ? "retenu · " : "") + gr.courts.join(" · ")).replace(/^./, function (c) { return c.toUpperCase(); }));
+      d.title = gr.noms.join(", ") + " : " + partTexte(gr.pos * 100) + " en " + nomRem(s);
+      if (precedente && !precedente.classList.contains("haut") && d.getBoundingClientRect().left < precedente.getBoundingClientRect().right + 8) d.classList.add("haut");
+      precedente = d;
+    });
+
+    // Bande des tranches et seuils, lus sur les points de l'analyse (une rémunération décidée par point).
+    var pts = an.points, n = pts.length - 1, bande = $("repBande"), seuils = $("repSeuils"), tranches = {}, vus = [];
+    bande.textContent = ""; seuils.textContent = "";
+    var debut = 0;
+    for (var i = 1; i <= n + 1; i++) {
+      if (i <= n && pts[i].tranche.taux === pts[debut].tranche.taux) continue;
+      var sp = document.createElement("span"), t = pts[debut].tranche.taux;
+      sp.className = "t" + t;
+      sp.style.width = ((i === n + 1 ? n : i) - debut) * 100 / n + "%";
+      sp.title = "Tranche à " + pct(t);
+      bande.appendChild(sp);
+      tranches[t] = true;
+      debut = i;
+    }
+    var dernierSeuil = -1, bas = false;
+    var ajoute = function (pos, court, nom) {
+      bas = pos - dernierSeuil < 0.08 ? !bas : false;
+      dernierSeuil = pos;
+      repere(seuils, "rep-seuil" + (bas ? " bas" : ""), pos, court).title = nom;
+      if (vus.indexOf(nom) < 0) vus.push(nom);
+    };
+    for (i = 1; i <= n; i++) {
+      var a = pts[i - 1], b = pts[i], pos = i / n;
+      if (p.isReduit && env - a.cout > BA.is.plafondReduit && env - b.cout <= BA.is.plafondReduit) ajoute(pos, "IS 15 %", "bénéfice sous " + entier(BA.is.plafondReduit) + " (impôt sur les sociétés à 15 %)");
+      if (a.droits.trimestres < 4 && b.droits.trimestres >= 4) ajoute(pos, "4 trim.", "quatre trimestres de retraite validés");
+      if (!a.droits.auPlafond && b.droits.auPlafond) ajoute(pos, "PASS", "plafond de la sécurité sociale atteint");
+      if (a.soumis > 0 && b.soumis === 0) ajoute(pos, "10 %", "dividendes sous le seuil de 10 %");
+    }
+    var leg = $("repLegende");
+    leg.textContent = "";
+    BA.ir.forEach(function (tr) {
+      if (!tranches[tr[1]]) return;
+      var sp = document.createElement("span"), ic = document.createElement("i");
+      ic.className = "t" + tr[1];
+      sp.appendChild(ic);
+      sp.appendChild(document.createTextNode("Tranche à " + pct(tr[1])));
+      leg.appendChild(sp);
+    });
+    if (vus.length) { var sv = document.createElement("span"); sv.textContent = "┆ seuils : " + vus.join(", "); leg.appendChild(sv); }
+
+    // Chiffres de la position, avec l'écart au scénario retenu.
+    var visee = p.cible && s.atteint && retenu.atteint, kpis = [];
+    var dNet = ecart(s.net, retenu.net, "");
+    kpis.push({ l: "Revenu disponible", v: entier(s.net), e: p.cible ? (s.atteint ? entier(s.net / 12) + " / mois · visé atteint" : "revenu visé non atteint") : dNet.t,
+                c: p.cible ? "" : dNet.c, manque: p.cible && !s.atteint });
+    if (p.cible) { var dR = ecart(s.reserveNette, retenu.reserveNette, " nets vs retenu"); kpis.push({ l: "Laissé dans la société", v: entier(s.reserve), e: dR.t, c: dR.c }); }
+    else kpis.push({ l: "Prélevé", v: Math.round(s.preleve / 100) + " %", e: "retenu : " + Math.round(retenu.preleve / 100) + " %", c: "" });
+    var tr0 = s.tranche;
+    kpis.push({ l: "Tranche marginale", v: pct(tr0.taux), e: tr0.haut === null ? "dernière tranche" : entier(tr0.marge) + " avant " + pct(tr0.suivant), c: presDuSeuil(s) ? "moins" : "",
+                e2: s.per.versTranche && s.per.versTranche.dansPlafond ? "PER de " + entier(s.per.versTranche.enPlus) + (s.per.deductible ? " de plus" : "") + " → " + pct(s.per.versTranche.taux) : "" });
+    var dP = ecart(s.droits.pension, retenu.droits.pension, " / an");
+    kpis.push({ l: "Trimestres · pension", v: s.droits.trimestres + " · " + entier(s.droits.pension) + "/an", e: dP.t, c: dP.c });
+    kpis.push({ l: "Indemnité journalière", v: s.droits.ij ? entier(s.droits.ij) + "/jour" : "aucune", e: "retenu : " + (retenu.droits.ij ? entier(retenu.droits.ij) : "aucune"), c: "" });
+    var zone = $("repKpis");
+    zone.textContent = "";
+    kpis.forEach(function (k) {
+      var d = document.createElement("div");
+      d.className = "rep-kpi" + (k.manque ? " manque" : "");
+      [["l", k.l], ["v", k.v], ["e " + (k.c || ""), k.e], ["e", k.e2]].filter(function (y) { return y[1]; }).forEach(function (y) {
+        var e2 = document.createElement("div");
+        e2.className = y[0];
+        e2.textContent = y[1];
+        d.appendChild(e2);
+      });
+      zone.appendChild(d);
+    });
+
+    // La phrase : la position, puis ce qu'elle change par rapport au scénario retenu.
+    var ph = "À " + partTexte(x * 100) + " en " + nomRem(s) + ", ";
+    if (p.cible) ph += s.atteint ? "le revenu visé est atteint" : "le revenu visé n'est pas atteint : il manque " + entier((p.cible - s.net) / 12) + " par mois";
+    else ph += "le dirigeant dispose de " + entier(s.net);
+    ph += ", et le foyer est dans la tranche à " + pct(tr0.taux) + ".";
+    if (!s.differe) ph += " C'est le scénario retenu.";
+    else {
+      var gain = visee ? s.reserveNette - retenu.reserveNette : s.net - retenu.net, dp = s.droits.pension - retenu.droits.pension;
+      ph += " Par rapport au scénario retenu, " + (visee ? "la société garde " : "le dirigeant dispose de ") +
+            (Math.abs(gain) < 100 ? "autant" : entier(Math.abs(gain)) + (gain > 0 ? " de plus" : " de moins")) + (visee ? " en valeur nette" : "") +
+            (Math.abs(dp) < 100 ? ", pour la même pension." : ", pour " + entier(Math.abs(dp)) + " de pension par an " + (dp > 0 ? "en plus." : "en moins."));
+      if (s.droits.trimestres !== retenu.droits.trimestres) ph += " Trimestres validés : " + s.droits.trimestres + " au lieu de " + retenu.droits.trimestres + ".";
+    }
+    $("repPhrase").textContent = ph;
+  }
+  // Commandes du curseur : glisser (ou flèches du clavier), saisie du montant, pas de 1 %, retour au retenu.
+  function enveloppeCourante() { return dernier ? dernier.p.enveloppe : 0; }
+  $("curseur").addEventListener("input", function () {
+    if (!dernier) return;
+    curseur = Math.round(Number(this.value) * enveloppeCourante() / 1000);
+    calcule();
+  });
+  function saisieCurseur() {
+    var c = M.centimes($("repMontant").value.trim());
+    if (dernier && !isNaN(c)) { curseur = c; calcule(); }
+  }
+  $("repMontant").addEventListener("change", saisieCurseur);
+  $("repMontant").addEventListener("keydown", function (e) { if (e.key === "Enter") saisieCurseur(); });
+  $("repMoins").addEventListener("click", function () { if (dernier) { curseur -= Math.round(enveloppeCourante() / 100); calcule(); } });
+  $("repPlus").addEventListener("click", function () { if (dernier) { curseur += Math.round(enveloppeCourante() / 100); calcule(); } });
+  $("repRetenu").addEventListener("click", function () { curseur = null; calcule(); });
 
   function calcule() {
     var v = {};
     ids.forEach(function (id) { v[id] = $(id).value.trim(); });
     var vise = v.question === "vise", mensuel = M.centimes(v.cible);
-    var p = { enveloppe: M.centimes(v.enveloppe), base: montantOuZero("base"), autres: montantOuZero("autres"),
+    var p = { enveloppe: M.centimes(v.enveloppe), base: montantOuZero("base"), autres: montantOuZero("autres"), per: montantOuZero("per"),
               parts: v.parts === "" ? 100 : M.centimes(v.parts), couple: $("couple").checked, imposition: v.imposition,
               isReduit: $("isReduit").checked, cotisDivSociete: true, prevoyance: $("prevoyance").checked, tauxAccidents: M.centimes(v.tauxAT), cible: vise ? mensuel * 12 : 0 };
     var formes = [v.perimetre];
     var bon = {
-      enveloppe: !isNaN(p.enveloppe) && p.enveloppe > 0, base: !isNaN(p.base) && p.base >= 0, autres: !isNaN(p.autres) && p.autres >= 0,
+      enveloppe: !isNaN(p.enveloppe) && p.enveloppe > 0, base: !isNaN(p.base) && p.base >= 0, autres: !isNaN(p.autres) && p.autres >= 0, per: !isNaN(p.per) && p.per >= 0,
       parts: !isNaN(p.parts) && p.parts >= 100 && p.parts <= 2000, tauxAT: !isNaN(p.tauxAccidents) && p.tauxAccidents >= 0 && v.tauxAT !== "",
       cible: !vise || (!isNaN(mensuel) && mensuel > 0)
     };
@@ -879,20 +1190,31 @@ body.sans-defilement { overflow: hidden; }
     else if (!bon.enveloppe) blocage = "La somme consacrée au dirigeant doit être un nombre positif, par exemple 80000,00.";
     else if (!bon.cible) blocage = "Renseignez le revenu net visé par mois, par exemple 3000,00.";
     else if (!bon.parts) blocage = "Le nombre de parts du foyer doit être compris entre 1 et 20.";
-    else if (!bon.base || !bon.autres) blocage = "Un montant de la configuration n'est pas un nombre valide.";
+    else if (!bon.base || !bon.autres || !bon.per) blocage = "Un montant de la configuration n'est pas un nombre valide.";
     else if (!bon.tauxAT) blocage = "Renseignez le taux d'accidents du travail.";
 
     ["tTete", "tModes", "tTns", "tSas"].forEach(function (id) { $(id).textContent = ""; });
     copie = ""; note = ""; dernier = null;
     var phrases = [];
     if (!blocage) {
-      var e = R.etude(p);
+      var cle = JSON.stringify(p) + "|" + formes.join(",");
+      if (cle !== cleEtude) { etudeCache = R.etude(p); if (cleEtude !== null) curseur = null; cleEtude = cle; }
+      var e = etudeCache;
       var colonnes = [];
       formes.forEach(function (f) {
         R.STRATEGIES.forEach(function (st) { var s = e[f].scenarios[st.cle]; colonnes.push({ nom: (formes.length > 1 ? NOM[f] + " — " : "") + s.nom, s: s }); });
       });
       var retenu = choix(e[formes[0]], p);
       if (formes.length > 1 && vaut(choix(e[formes[1]], p), p) > vaut(retenu, p)) retenu = choix(e[formes[1]], p);
+      // Votre répartition : la rémunération décidée au curseur ; sans choix, celle du scénario retenu.
+      if (curseur === null) curseur = decidee(retenu);
+      curseur = Math.max(0, Math.min(p.enveloppe, Math.round(curseur)));
+      var libre = copieObjet(R.point(retenu.forme, curseur, p));
+      libre.strategie = "libre";
+      libre.nom = "Votre répartition";
+      libre.differe = Math.abs(curseur - decidee(retenu)) >= 100;
+      colonnes.push({ nom: "Votre répartition", s: libre });
+      afficheRepartition(e[retenu.forme], p, retenu, libre);
       var forte = 1;
       colonnes.forEach(function (c, k) { if (c.s === retenu) forte = k + 1; });
       var visee = p.cible && retenu.atteint;
@@ -941,16 +1263,19 @@ body.sans-defilement { overflow: hidden; }
                (s.cotisationsDividendes ? " et " + M.affiche(s.cotisationsDividendes) + " Euros liés aux dividendes au-delà du seuil de 10 %" : "") +
                " ; impôt sur les sociétés " + M.affiche(s.is) + " Euros ; prélèvements sociaux " + M.affiche(s.ps) + " Euros ; impôt sur le revenu " + M.affiche(s.ir) +
                " Euros" + (s.dividende ? ", dividendes imposés " + (s.bareme ? "au barème" : "au forfait de " + pct(BA.dividendes.pfu)) : "") +
+               (s.per.versement ? ", après un versement PER de " + M.affiche(s.per.versement) + " Euros, déductible pour " + M.affiche(s.per.deductible) + " Euros (économie d'impôt " + M.affiche(s.per.economie) + " Euros)" : "") +
                ", tranche marginale " + pct(s.tranche.taux) + (s.tranche.marge === null ? "" : " à " + M.affiche(s.tranche.marge) + " Euros de la tranche à " + pct(s.tranche.suivant)) +
                " ; revenu disponible " + M.affiche(s.net) + " Euros" + (p.cible ? " ; laissé dans la société " + M.affiche(s.reserve) + " Euros, soit " + M.affiche(s.reserveNette) + " Euros nets une fois distribués" : "") +
                " ; " + pluriel(s.droits.trimestres, "trimestre") + ", pension estimée " + M.affiche(s.droits.pension) + " Euros par an.";
       };
       var nbParts = pct(p.parts).replace(" %", "");
-      var autres = colonnes.filter(function (c) { return c.s !== retenu; }).map(function (c) { return detail(c.s); });
+      var autres = colonnes.filter(function (c) { return c.s !== retenu && (c.s.strategie !== "libre" || c.s.differe); }).map(function (c) { return detail(c.s); });
       note = (v.dossier ? v.dossier + " - " : "") + "Rémunération du dirigeant. " + phrases.join(" ") + " " +
+             (libre.differe ? "Votre répartition : " + $("repPhrase").textContent.replace(/ €/g, " Euros") + " " : "") +
              "Hypothèses : " + M.affiche(p.enveloppe) + " Euros de résultat avant rémunération du dirigeant et avant impôt sur les sociétés, " +
              nbParts + " part" + (p.parts > 100 ? "s" : "") + " de quotient familial" + (p.couple ? ", imposition commune" : "") +
              (p.autres ? ", " + M.affiche(p.autres) + " Euros d'autres revenus imposables" : "") +
+             (p.per ? ", versement PER annuel de " + M.affiche(p.per) + " Euros" : "") +
              (formes.indexOf("sarl") >= 0 ? ", " + M.affiche(p.base) + " Euros de capital, primes et compte courant détenus par le gérant" : "") +
              ", impôt sur les sociétés à " + (p.isReduit ? "15 % jusqu'à 42.500 Euros puis 25 %" : "25 %") + ", prélèvements sociaux de " + pct(BA.dividendes.ps) +
              (formes.indexOf("sarl") >= 0 ? ", cotisations sur les dividendes au-delà du seuil de 10 % prises en charge par la société" : "") +
@@ -983,6 +1308,8 @@ body.sans-defilement { overflow: hidden; }
       ligne($("tSas"), ["Total des cotisations", "", M.affiche(b.patronales), M.affiche(b.salariales)], "total");
       ligne($("tSas"), ["Salaire net", M.affiche(b.net), "", ""], "total");
 
+      if (retenu.per.versement > retenu.per.plafond) alertes.push("PER : " + euro(retenu.per.versement - retenu.per.plafond) + " versés au-delà du plafond de déduction de " + euro(retenu.per.plafond) +
+        " ne réduisent pas l'impôt cette année (hors plafonds non utilisés des années précédentes).");
       if (presDuSeuil(retenu)) alertes.push("Effet de seuil : le revenu imposable du foyer n'est qu'à " + euro(retenu.tranche.marge) + " de la tranche à " + pct(retenu.tranche.suivant) +
         ". Une prime, un dividende au barème ou un autre revenu du foyer en plus serait imposé à " + pct(retenu.tranche.suivant) + " au lieu de " + pct(retenu.tranche.taux) + ".");
       if (retenu.forme === "sas" && !retenu.droits.ij) alertes.push("SAS : avec ce salaire, le président n'a pas droit aux indemnités journalières de maladie. Une prévoyance facultative peut couvrir ce risque.");
@@ -996,9 +1323,10 @@ body.sans-defilement { overflow: hidden; }
       });
       if (retenu.forme === "sarl") alertes.push("SARL : les cotisations du gérant sont appelées sur le revenu de l'année précédente puis régularisées. La première année, la trésorerie ne suit pas ce calcul.");
       alertes.push("Droits estimés : pension pour une carrière complète au taux plein, aux valeurs du point de l'année ; indemnité journalière si le revenu se maintient.");
-      alertes.push("Non calculés : plafonds particuliers du quotient familial (parent isolé, invalidité), réserve légale, prévoyance et retraite facultatives, taxe sur les salaires.");
+      alertes.push("Non calculés : plafonds particuliers du quotient familial (parent isolé, invalidité), plafonds PER non utilisés des années précédentes et mutualisation avec le conjoint, réserve légale, prévoyance et retraite facultatives, taxe sur les salaires.");
     } else {
       ["resultat", "vRetenu", "vNet", "vReserve", "vDroits"].forEach(function (id) { $(id).textContent = "—"; });
+      videRepartition();
       $("lResultat").textContent = "";
     }
     $("vide").hidden = !blocage;
@@ -1034,6 +1362,7 @@ body.sans-defilement { overflow: hidden; }
     if (d.formes.indexOf("sarl") >= 0) f.ligne("Capital, primes et compte courant du gérant", euro(p.base));
     f.ligne("Parts du foyer fiscal", d.nbParts + (p.couple ? ", imposition commune" : ""))
      .ligne("Autres revenus imposables du foyer", euro(p.autres))
+     .ligne("Versement PER annuel", euro(p.per))
      .ligne("Imposition des dividendes", p.imposition === "mieux" ? "La plus favorable du forfait et du barème" : (p.imposition === "bareme" ? "Barème progressif" : "Forfait de " + pct(BA.dividendes.pfu)))
      .ligne("Impôt sur les sociétés", p.isReduit ? "15 % jusqu'à 42 500 €, puis 25 %" : "25 %")
      .ligne("Cotisations", "Barème " + BA.annee + (d.formes.indexOf("sas") >= 0 ? ", accidents du travail " + pct(p.tauxAccidents) + ", " + (p.prevoyance ? "avec" : "sans") + " prévoyance des cadres" : ""));
@@ -1044,9 +1373,12 @@ body.sans-defilement { overflow: hidden; }
                    "Rémunération, cotisations comprises": "Rémunération et cotisations", "Trimestres de retraite validés": "Trimestres validés",
                    "Points de retraite complémentaire": "Points complémentaires", "Indemnité journalière de maladie": "Indemnité journalière" };
     var deux = d.formes.length > 1;
-    var NOMS = { net: p.cible ? (deux ? "coût min." : "Moindre coût") : (deux ? "max. net" : "Maximum de net"), trimestres: deux ? "4 trim." : "Quatre trimestres", plafond: deux ? "plafond" : "Jusqu'au plafond" };
-    var large = deux ? 57 : 114;
-    var colonnes = [{ nom: "", largeur: 157, taille: 8 }].concat(d.colonnes.map(function (c) {
+    var NOMS = { net: p.cible ? (deux ? "coût min." : "Moindre coût") : (deux ? "max. net" : "Maximum de net"), trimestres: deux ? "4 trim." : "Quatre trimestres", plafond: deux ? "plafond" : "Jusqu'au plafond",
+                 libre: deux ? "choisie" : "Votre répartition" };
+    // Votre répartition n'entre dans le PDF que si elle s'écarte du scénario retenu.
+    var cols = d.colonnes.filter(function (c) { return c.s.strategie !== "libre" || c.s.differe; });
+    var large = Math.floor(342 / cols.length);
+    var colonnes = [{ nom: "", largeur: 157, taille: 8 }].concat(cols.map(function (c) {
       return { nom: (deux ? NOM[c.s.forme] + " " : "") + NOMS[c.s.strategie], largeur: large, droite: true, taille: 8 };
     }));
     var lignes = [];
@@ -1055,7 +1387,7 @@ body.sans-defilement { overflow: hidden; }
       if (typeof l === "string") { x = [COURTS[l] || l]; x.gras = true; }
       else {
         if (l[5] && !l[5](p)) return;
-        x = [typeof l[0] === "function" ? l[0](p) : l[0]].concat(d.colonnes.map(function (c) { return l[1](c.s, p); }));
+        x = [typeof l[0] === "function" ? l[0](p) : l[0]].concat(cols.map(function (c) { return l[1](c.s, p); }));
         x[0] = (COURTS[x[0]] || x[0]).replace("Impôt sur les sociétés", "Impôt sociétés");
         x.gras = l[2] === "resultat-ligne";
         if (l[2] === "sous") x[0] = "  " + x[0];
@@ -1063,6 +1395,7 @@ body.sans-defilement { overflow: hidden; }
       lignes.push(x);
     });
     f.tableau(colonnes, lignes);
+    if (cols.length > d.colonnes.length - 1) f.texte(moins("Votre répartition : " + $("repPhrase").textContent));
     if (p.cible && r.atteint) f.total("Scénario retenu : " + NOM[r.forme] + ", " + decrit(r) + " — reste dans la société", euro(r.reserve));
     else f.total("Scénario retenu : " + NOM[r.forme] + ", " + decrit(r) + " — revenu disponible", euro(r.net));
     var g = e.modes[2].s, b = e.modes[0].s.detail;

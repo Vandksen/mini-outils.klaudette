@@ -98,7 +98,7 @@ body.sans-defilement { overflow: hidden; }
     <p class="eyebrow">Simulation — dirigeant de SARL ou de SAS</p>
     <h1>Rémunération <em>du dirigeant.</em></h1>
     <p class="lead"><strong>But de la page :</strong> dire quelle rémunération retenir pour le dirigeant, et pourquoi. La page part du revenu net dont il a besoin, cherche la répartition entre rémunération et dividendes qui le fournit au moindre coût, et montre ce qui reste dans la société.</p>
-    <p class="lead">Trois scénarios sont chiffrés pour chaque forme de société, avec les droits acquis en face des cotisations : trimestres, points, pension estimée, indemnité journalière. Barème 2026, calcul refait à chaque saisie.</p>
+    <p class="lead">Trois scénarios sont chiffrés pour la forme de société choisie, avec les droits acquis en face des cotisations : trimestres, points, pension estimée, indemnité journalière. Barème 2026, calcul refait à chaque saisie.</p>
 
     <!-- Outil PRO : l'outil reste visible, flouté, derrière le cadre de connexion (compte.js, verrouPro). -->
     <div class="zone-pro" id="zonePro">
@@ -115,7 +115,6 @@ body.sans-defilement { overflow: hidden; }
           <div class="champ pleine">
             <label for="perimetre">Forme de la société</label>
             <select id="perimetre" class="segments">
-              <option value="deux">Je compare</option>
               <option value="sarl">SARL</option>
               <option value="sas">SAS</option>
             </select>
@@ -723,7 +722,7 @@ body.sans-defilement { overflow: hidden; }
     ["valeur nette pour le dirigeant", function (s) { return M.affiche(s.reserveNette); }, "sous",
      "Ce que le dirigeant toucherait de cette réserve, une fois distribuée : impôt sur le revenu et prélèvements sociaux retirés, " +
      "et en SARL les cotisations sociales sur la part des dividendes au-delà du seuil de 10 %. Calcul fait comme si elle était distribuée cette année, " +
-     "avec la même rémunération. C'est sur cette valeur que les scénarios et les deux formes sont classés.", CALCULS.reserveNette,
+     "avec la même rémunération. C'est sur cette valeur que les scénarios sont classés.", CALCULS.reserveNette,
      function (p) { return !!p.cible; }],
     ["Prélevé", function (s) { return Math.round(s.preleve / 100) + " %"; }, "",
      "Cotisations, impôt sur les sociétés, prélèvements sociaux et impôt sur le revenu, rapportés à la somme consacrée au dirigeant.", CALCULS.preleve],
@@ -864,7 +863,7 @@ body.sans-defilement { overflow: hidden; }
     var p = { enveloppe: M.centimes(v.enveloppe), base: montantOuZero("base"), autres: montantOuZero("autres"),
               parts: v.parts === "" ? 100 : M.centimes(v.parts), couple: $("couple").checked, imposition: v.imposition,
               isReduit: $("isReduit").checked, cotisDivSociete: $("cotisDivSociete").checked, prevoyance: $("prevoyance").checked, tauxAccidents: M.centimes(v.tauxAT), cible: vise ? mensuel * 12 : 0 };
-    var formes = v.perimetre === "deux" ? ["sas", "sarl"] : [v.perimetre];
+    var formes = [v.perimetre];
     var bon = {
       enveloppe: !isNaN(p.enveloppe) && p.enveloppe > 0, base: !isNaN(p.base) && p.base >= 0, autres: !isNaN(p.autres) && p.autres >= 0,
       parts: !isNaN(p.parts) && p.parts >= 100 && p.parts <= 2000, tauxAT: !isNaN(p.tauxAccidents) && p.tauxAccidents >= 0 && v.tauxAT !== "",

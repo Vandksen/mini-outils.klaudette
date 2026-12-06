@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1136DB">
+<meta name="description" content="Veille comptable et fiscale quotidienne : au plus 6 fiches par jour, choisies parmi 50 sources officielles et professionnelles, chacune en 4 lignes (ce qui change, qui est concerné, à partir de quand, ce qu'il faut faire) avec le lien vers la source et le texte officiel.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-m-180.png">
+<title>Veille comptable et fiscale — Mini-outils</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mini-outils">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Veille comptable et fiscale — Mini-outils">
+<meta property="og:description" content="Chaque jour, au plus 6 actualités comptables et fiscales en 4 lignes, avec la source et le texte officiel.">
+<meta property="og:url" content="https://mini-outils.fr/veille.html">
+<link rel="canonical" href="https://mini-outils.fr/veille.html">
+<meta property="og:image" content="https://mini-outils.fr/images/og-tempete.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un navire dans la tempête, avec le slogan « Quand la période fiscale se déchaîne, gardez le cap. »">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="commun.css">
+<!-- Polices de tout écran, demandées dès l'en-tête plutôt qu'après la lecture du style. -->
+<link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+.filtres-veille { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px; margin: 26px 0 8px; }
+.filtres-veille label { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); margin-bottom: 6px; }
+.filtres-veille input, .filtres-veille select { height: 38px; padding: 0 12px; font-family: var(--sans); font-size: 14px; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+.filtres-veille input { width: 260px; max-width: 100%; }
+.filtres-veille input:focus, .filtres-veille select:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.choix-theme { display: inline-flex; border: 1px solid var(--blue); border-radius: 9999px; overflow: hidden; }
+.choix-theme button { height: 36px; padding: 0 16px; font-family: var(--sans); font-size: 14px; background: transparent; color: var(--blue); border: 0; cursor: pointer; }
+.choix-theme button + button { border-left: 1px solid rgba(17, 54, 219, .35); }
+.choix-theme button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
+.choix-theme button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.compte-veille { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+
+.jour-veille { margin: 34px 0 0; }
+.jour-veille h2 { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; font-size: 13px; font-family: var(--mono); font-weight: 500;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+.jour-veille h2::after { content: ""; flex: 1; height: 1px; background: rgba(17, 54, 219, .25); }
+.fiches { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.fiche { display: flex; flex-direction: column; gap: 10px; padding: 18px 22px 18px; background: var(--paper); border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, .8); border-left: 4px solid var(--blue);
+  box-shadow: 0 20px 40px -28px rgba(17, 54, 219, .32), 0 2px 6px rgba(27, 36, 80, .05); }
+.fiche.comptabilite { border-left-color: var(--ink); }
+.fiche-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; }
+.fiche-tete .theme { text-transform: uppercase; font-weight: 700; color: var(--blue); }
+.fiche.comptabilite .fiche-tete .theme { color: var(--ink); }
+.fiche-tete .etiquette { padding: 2px 8px; border-radius: 9999px; background: var(--chip); color: var(--ink); }
+.fiche-tete .impact { margin-left: auto; padding: 2px 8px; border-radius: 9999px; box-shadow: inset 0 0 0 1px currentColor; color: var(--muted); }
+.fiche-tete .impact.fort { color: var(--rouge); }
+.fiche-tete .impact.suivre { color: var(--blue); }
+.fiche h3 { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); }
+.fiche ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.45; }
+.fiche li strong { font-weight: 500; color: var(--blue); }
+.fiche-pied { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: auto; padding-top: 6px; }
+.fiche-pied .source { font-size: 12.5px; color: var(--muted); margin-right: auto; }
+.fiche-pied .btn.ghost { height: 30px; padding: 0 12px; font-size: 12.5px; display: inline-flex; align-items: center; text-decoration: none; }
+.rien-veille { margin: 0; padding: 16px 20px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 14.5px; }
+.vide-veille { margin: 30px 0 0; color: var(--muted); }
+.plus-veille { margin: 30px 0 0; text-align: center; }
+@media (max-width: 520px) { .fiches { grid-template-columns: minmax(0, 1fr); } .filtres-veille input { width: 100%; } }
+</style>
+</head>
+<body>
+
+<nav id="menu" aria-label="Outils"></nav>
+<div id="fond"></div>
+<div id="contenu">
+<div id="barre-mobile">
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <span>MINI-OUTILS</span>
+</div>
+
+<main>
+  <div class="conteneur prose">
+    <p class="eyebrow">Référentiel</p>
+    <h1>Veille <em>comptable et fiscale.</em></h1>
+    <p class="lead"><strong>But de la page :</strong> savoir chaque matin ce qui change en comptabilité et en fiscalité, sans lire cinquante sites.</p>
+    <p>Chaque jour, au plus <strong>6 fiches</strong> sont retenues parmi 50 sources : textes officiels (Journal officiel, BOFiP, ANC, CNCC, juridictions), éditeurs et revues professionnelles, cabinets d'avocats fiscalistes. Une fiche tient en 4 lignes : ce qui change, qui est concerné, à partir de quand, ce qu'il faut faire au cabinet. Elle renvoie à l'article où le sujet a été repéré et, quand il existe, au texte officiel. Un jour sans actualité utile reste vide : la sélection prime sur le volume.</p>
+    <p class="aide-bloc">Les fiches sont des résumés rédigés pour la veille, pas des analyses : avant d'appliquer une mesure, lisez le texte officiel.</p>
+
+    <div class="filtres-veille" role="search">
+      <div>
+        <label id="libelleTheme">Domaine</label>
+        <div class="choix-theme" role="group" aria-labelledby="libelleTheme">
+          <button type="button" data-theme="" aria-pressed="true">Tout</button>
+          <button type="button" data-theme="Comptabilité" aria-pressed="false">Comptabilité</button>
+          <button type="button" data-theme="Fiscalité" aria-pressed="false">Fiscalité</button>
+        </div>
+      </div>
+      <div>
+        <label for="etiquette">Sujet</label>
+        <select id="etiquette"><option value="">Tous les sujets</option></select>
+      </div>
+      <div>
+        <label for="cherche">Rechercher</label>
+        <input id="cherche" type="search" placeholder="TVA, CFE, règlement ANC…" autocomplete="off">
+      </div>
+    </div>
+    <p class="compte-veille" id="compte" role="status"></p>
+
+    <div id="journal"></div>
+    <p class="plus-veille" hidden><button class="btn ghost" type="button" id="plus">Afficher les jours précédents</button></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="conteneur">
+    <span>Veille mise à jour chaque jour, 7 jours sur 7</span>
+    <span id="maj"></span>
+  </div>
+</footer>
+</div>
+
+<script src="commun.js"></script>
+<script>
+(function () {
+  "use strict";
+  var M = window.MiniOutils, $ = M.$;
+  var JOURS_PAR_PAGE = 7;
+  var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  var IMPACT = { fort: "Impact fort", suivre: "À suivre", info: "Pour information" };
+  var donnees = { jours: [] }, filtre = { theme: "", etiquette: "", texte: "" }, affiches = JOURS_PAR_PAGE;
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function sansAccent(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function jourLong(iso) {
+    var p = iso.split("-").map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    return JOURS[d.getUTCDay()] + " " + (p[2] === 1 ? "1er" : p[2]) + " " + MOIS[p[1] - 1] + " " + p[0];
+  }
+  function lienSur(url) { return /^https:\/\//.test(url || "") ? url : ""; }
+
+  // Une ligne « Libellé : texte » : le libellé en bleu, le reste tel quel.
+  function ligne(l) {
+    var i = l.indexOf(" : ");
+    return i > 0 && i < 30 ? "<li><strong>" + esc(l.slice(0, i)) + " :</strong> " + esc(l.slice(i + 3)) + "</li>" : "<li>" + esc(l) + "</li>";
+  }
+  function fiche(f) {
+    var src = f.source || {}, off = f.officiel, liens = "";
+    if (lienSur(src.url)) liens += '<a class="btn ghost" href="' + esc(src.url) + '" target="_blank" rel="noopener">Lire l\'article</a>';
+    if (off && lienSur(off.url)) liens += '<a class="btn ghost" href="' + esc(off.url) + '" target="_blank" rel="noopener" title="' + esc(off.nom) + '">Texte officiel</a>';
+    return '<article class="fiche ' + (f.theme === "Comptabilité" ? "comptabilite" : "fiscalite") + '">' +
+      '<div class="fiche-tete"><span class="theme">' + esc(f.theme) + '</span><span class="etiquette">' + esc(f.etiquette) + "</span>" +
+      '<span class="impact ' + esc(f.impact) + '">' + esc(IMPACT[f.impact] || "") + "</span></div>" +
+      "<h3>" + esc(f.titre) + "</h3>" +
+      "<ul>" + (f.lignes || []).map(ligne).join("") + "</ul>" +
+      '<div class="fiche-pied"><span class="source">' + esc(src.nom) + "</span>" + liens + "</div>" +
+      "</article>";
+  }
+  function retenue(f) {
+    if (filtre.theme && f.theme !== filtre.theme) return false;
+    if (filtre.etiquette && f.etiquette !== filtre.etiquette) return false;
+    if (filtre.texte) {
+      var tout = sansAccent([f.titre, f.etiquette, (f.lignes || []).join(" "), (f.source || {}).nom, (f.officiel || {}).nom].join(" "));
+      return filtre.texte.split(/\s+/).every(function (m) { return tout.indexOf(m) >= 0; });
+    }
+    return true;
+  }
+
+  function affiche() {
+    var filtrant = filtre.theme || filtre.etiquette || filtre.texte;
+    var html = "", total = 0, jours = 0, restants = 0;
+    donnees.jours.forEach(function (j) {
+      var fiches = (j.fiches || []).filter(retenue);
+      total += fiches.length;
+      if (filtrant && !fiches.length) return;
+      if (jours >= affiches) { restants++; return; }
+      jours++;
+      html += '<section class="jour-veille"><h2>' + esc(jourLong(j.date)) + "</h2>" +
+        (fiches.length ? '<div class="fiches">' + fiches.map(fiche).join("") + "</div>" :
+          '<p class="rien-veille">Rien de notable aujourd\'hui : aucune publication du jour ne justifiait une fiche.</p>') +
+        "</section>";
+    });
+    $("journal").innerHTML = html || '<p class="vide-veille">' + (donnees.jours.length ? "Aucune fiche ne correspond à ces critères." : "La veille démarre : les premières fiches arrivent demain matin.") + "</p>";
+    var n = donnees.jours.length, nJours = n + " jour" + (n > 1 ? "s" : ""), nFiches = total + " fiche" + (total > 1 ? "s" : "");
+    $("compte").textContent = filtrant ? nFiches + " sur " + nJours : n ? nJours + " de veille, " + nFiches : "";
+    document.querySelector(".plus-veille").hidden = !restants;
+  }
+
+  function remplitEtiquettes() {
+    var vues = {};
+    donnees.jours.forEach(function (j) { (j.fiches || []).forEach(function (f) { if (f.etiquette) vues[f.etiquette] = 1; }); });
+    $("etiquette").insertAdjacentHTML("beforeend", Object.keys(vues).sort(function (a, b) { return a.localeCompare(b, "fr"); })
+      .map(function (e) { return '<option value="' + esc(e) + '">' + esc(e) + "</option>"; }).join(""));
+  }
+
+  document.querySelectorAll(".choix-theme button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".choix-theme button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      filtre.theme = b.getAttribute("data-theme");
+      affiches = JOURS_PAR_PAGE; affiche();
+    });
+  });
+  $("etiquette").addEventListener("change", function () { filtre.etiquette = this.value; affiches = JOURS_PAR_PAGE; affiche(); });
+  $("cherche").addEventListener("input", function () { filtre.texte = sansAccent(this.value.trim()); affiches = JOURS_PAR_PAGE; affiche(); });
+  $("plus").addEventListener("click", function () { affiches += JOURS_PAR_PAGE; affiche(); });
+
+  // veille.json change chaque jour sans changement de version : il est toujours redemandé au serveur.
+  fetch("veille.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      donnees = d && Array.isArray(d.jours) ? d : { jours: [] };
+      if (d.maj) {
+        var t = new Date(d.maj);
+        if (!isNaN(t)) $("maj").textContent = "Dernière mise à jour : " + t.toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "short" });
+      }
+      remplitEtiquettes();
+      affiche();
+    })
+    .catch(function () {
+      $("journal").innerHTML = '<p class="vide-veille">La veille n\'a pas pu être chargée. Vérifiez la connexion puis rechargez la page.</p>';
+    });
+})();
+</script>
+</body>
+</html>

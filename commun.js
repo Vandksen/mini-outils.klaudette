@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.73.1";
+  var VERSION = "1.74.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -93,6 +93,7 @@ window.MiniOutils = (function () {
     { fichier: "questions-clients.html", nom: "Questions aux clients" },
     { fichier: "taux-interets.html", nom: "Taux d'intérêts déductibles" },
     { fichier: "taux-interet-legal.html", nom: "Taux de l'intérêt légal" },
+    { fichier: "veille.html", nom: "Veille comptable et fiscale" },
     { fichier: "ventes-immobilieres.html", nom: "Ventes immobilières", pro: true }
   ];
   // Icône du site : le « M » du logo, agrandi deux fois, avec son ombre dure, sur une

@@ -1,0 +1,70 @@
+{
+  "maj": "2026-12-06T21:31:49+01:00",
+  "jours": [
+    {
+      "date": "2026-12-06",
+      "fiches": [
+        {
+          "id": "2026-12-06-tva-fin-rsi",
+          "theme": "Fiscalité",
+          "etiquette": "TVA",
+          "impact": "fort",
+          "titre": "TVA : le régime simplifié disparaît au 1er janvier 2027, avec une bascule automatique vers la CA3",
+          "lignes": [
+            "Ce qui change : le régime simplifié de TVA est supprimé ; les redevables passent au réel normal (CA3), trimestriel jusqu'à 1 000 000 € de chiffre d'affaires, mensuel au-delà.",
+            "Qui est concerné : toutes les entreprises aujourd'hui au régime simplifié de TVA (CA12), sauf les exploitants agricoles, qui gardent leur régime.",
+            "À partir de quand : 1er janvier 2027 ; dernière CA12 au plus tard le 4 mai 2027 pour un exercice clos le 31 décembre 2026, sans acompte en juillet ni en décembre 2027.",
+            "À faire au cabinet : recenser les dossiers au CA12, contrôler la périodicité attribuée d'office par la DGFiP et préparer la première CA3 de janvier ou du 1er trimestre 2027."
+          ],
+          "source": { "nom": "impots.gouv.fr — professionnels", "url": "https://www.impots.gouv.fr/actualite/le-regime-simplifie-dimposition-la-tva-est-supprime-compter-du-1er-janvier-2027" },
+          "officiel": null
+        },
+        {
+          "id": "2026-12-06-cfe-ifer-15-decembre",
+          "theme": "Fiscalité",
+          "etiquette": "Impôts locaux",
+          "impact": "fort",
+          "titre": "CFE et IFER 2026 : les avis sont en ligne, paiement au plus tard le 15 décembre 2026",
+          "lignes": [
+            "Ce qui change : les avis de CFE et d'IFER 2026 sont consultables dans l'espace professionnel ; le paiement se fait obligatoirement en ligne ou par prélèvement.",
+            "Qui est concerné : les entreprises redevables de la CFE ou de l'IFER sans prélèvement automatique ; l'adhésion au prélèvement à l'échéance était possible jusqu'au 30 novembre.",
+            "À partir de quand : le paiement en ligne doit être validé au plus tard le 15 décembre 2026 inclus.",
+            "À faire au cabinet : relancer les clients sans prélèvement, vérifier qu'ils ont accès à leur espace professionnel et contrôler le montant de l'avis (base minimum, exonérations)."
+          ],
+          "source": { "nom": "impots.gouv.fr — professionnels", "url": "https://www.impots.gouv.fr/actualite/cfe-etou-ifer-2026-date-limite-de-paiement-des-avis-dimpot-le-15-decembre-2026-inclus" },
+          "officiel": null
+        },
+        {
+          "id": "2026-12-06-taux-interets-deductibles",
+          "theme": "Fiscalité",
+          "etiquette": "IS / BIC",
+          "impact": "info",
+          "titre": "Comptes courants d'associés : le taux maximum des intérêts déductibles est publié pour les clôtures de fin 2026",
+          "lignes": [
+            "Ce qui change : le BOFiP actualise le taux de référence de l'article 39, 1-3° du CGI pour les exercices de douze mois clos du 30 septembre au 30 décembre 2026.",
+            "Qui est concerné : les sociétés qui rémunèrent les avances de leurs associés en compte courant ; les intérêts versés au-delà du taux maximum ne sont pas déductibles.",
+            "À partir de quand : exercices de douze mois clos entre le 30 septembre et le 30 décembre 2026, avec un taux de 4,40 % à 4,45 % selon le mois de clôture.",
+            "À faire au cabinet : comparer le taux servi au taux du mois de clôture et réintégrer l'excédent ; le détail par mois figure dans l'outil « Taux d'intérêts déductibles »."
+          ],
+          "source": { "nom": "BOFiP-Impôts", "url": "https://bofip.impots.gouv.fr/bofip/15229-PGP.html/ACTU-2026-00171" },
+          "officiel": null
+        },
+        {
+          "id": "2026-12-06-plf-2027-senat-recettes",
+          "theme": "Fiscalité",
+          "etiquette": "Loi de finances",
+          "impact": "suivre",
+          "titre": "PLF 2027 : le Sénat adopte la partie recettes, avec plusieurs mesures pour les entreprises",
+          "lignes": [
+            "Ce qui change : le Sénat a voté la première partie du PLF 2027, dont la reconduction en 2027 de la contribution exceptionnelle sur l'IS et l'imposition des indemnités de rupture au-delà de 48 060 €.",
+            "Qui est concerné : les grandes entreprises (contribution sur l'IS), les employeurs et salariés en rupture de contrat, les propriétaires de locaux (valeur locative revue à chaque mutation).",
+            "À partir de quand : rien n'est définitif ; la partie dépenses est examinée jusqu'au 9 décembre, puis une commission mixte paritaire doit concilier les deux assemblées.",
+            "À faire au cabinet : attendre le texte de la commission mixte paritaire avant de conseiller les clients, en particulier pour les ruptures de contrat prévues début 2027."
+          ],
+          "source": { "nom": "Légifiscal", "url": "https://www.legifiscal.fr/actualites-fiscales/4754-plf-2027-senat-adopte-partie-recettes-deficit-porte-51-pib.html" },
+          "officiel": { "nom": "Sénat — dossier du projet de loi de finances pour 2027", "url": "https://www.senat.fr/actualite/projet-de-loi-de-finances-pour-2027-8662.html" }
+        }
+      ]
+    }
+  ]
+}

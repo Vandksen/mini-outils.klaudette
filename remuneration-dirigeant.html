@@ -200,6 +200,10 @@ body.sans-defilement { overflow: hidden; }
             <label for="autres">Autres revenus imposables du foyer<span class="aide">Nets imposables, 0 si vide</span></label>
             <input id="autres" class="droite" type="text" inputmode="decimal" placeholder="0,00" value="">
           </div>
+          <div class="champ">
+            <label for="per">Versement PER annuel<span class="aide">Plan d'épargne retraite individuel du dirigeant, déductible dans la limite de son plafond. 0 si vide</span></label>
+            <input id="per" class="droite" type="text" inputmode="decimal" placeholder="0,00" value="">
+          </div>
           <div class="champ pleine">
             <label for="imposition">Imposition des dividendes</label>
             <select id="imposition" class="segments">
@@ -357,7 +361,7 @@ body.sans-defilement { overflow: hidden; }
   "use strict";
   var M = window.MiniOutils, $ = M.$, R = window.MoteurRemuneration;
   var TAB = String.fromCharCode(9);
-  var ids = ["dossier", "perimetre", "question", "cible", "enveloppe", "base", "parts", "couple", "autres", "imposition", "isReduit", "prevoyance", "tauxAT"];
+  var ids = ["dossier", "perimetre", "question", "cible", "enveloppe", "base", "parts", "couple", "autres", "per", "imposition", "isReduit", "prevoyance", "tauxAT"];
   var copie = "", note = "", dernier = null;
   // Curseur de « Votre répartition » : rémunération décidée, en centimes (null : celle du scénario retenu).
   // L'étude est gardée tant que la configuration ne change pas ; une nouvelle configuration remet le curseur sur le retenu.
@@ -669,6 +673,7 @@ body.sans-defilement { overflow: hidden; }
                    (s.deduction ? " − déduction de 10 % " + a(s.deduction) : "");
       if (s.dividendeImposable) revenu += " + dividendes imposables " + a(s.dividendeImposable);
       if (p.autres) revenu += " + autres revenus du foyer " + a(p.autres);
+      if (s.per.deductible) revenu += " − versement PER déductible " + a(s.per.deductible);
       l.push(revenu + " = " + a(s.imposable));
       var bareme = R.impotDetail(s.imposable, p.parts, p.couple).impot;
       l.push("Barème : " + baremeTexte(s.imposable, p.parts, p.couple));
@@ -697,11 +702,39 @@ body.sans-defilement { overflow: hidden; }
       return "Fin de la tranche à " + pct(t.taux) + " " + a(t.haut) + " − revenu imposable du foyer " + a(s.imposable) + " = " + a(t.marge) + "\n" +
              "Au-delà, chaque euro imposable de plus est taxé à " + pct(t.suivant);
     },
+    perPlafond: function (s) {
+      var P = s.per, act = "Revenu d'activité net de frais : " + (s.imposableRemuneration < 0 ? "cotisations déductibles " : "rémunération imposable ") + a(s.imposableRemuneration) +
+                           (s.deduction ? " − déduction de 10 % " + a(s.deduction) : "") + " = " + a(P.activite);
+      if (s.forme === "sarl") {
+        var pass = BA.pass, r = Math.max(0, P.activite);
+        return act + "\nGérant, indépendant (CGI, art. 154 bis) : 10 % de " + a(Math.min(r, 8 * pass)) + " + 15 % de la part entre 1 et 8 PASS " + a(Math.max(0, Math.min(r, 8 * pass) - pass)) +
+               ", au moins 10 % du PASS " + a(pass) + " = " + a(P.plafond);
+      }
+      var q = BA.per.passPrecedent;
+      return act + "\nPrésident, assimilé salarié (CGI, art. 163 quatervicies) : 10 % des revenus d'activité de l'année précédente, supposés égaux, dans la limite de 8 PASS " +
+             a(8 * q) + ", au moins 10 % du PASS 2025 " + a(q) + " = " + a(P.plafond);
+    },
+    perVersement: function (s) {
+      var P = s.per;
+      return "Versement " + a(P.versement) + ", plafond " + a(P.plafond) + " : déductible " + a(P.deductible) +
+             (P.versement > P.plafond ? ", " + a(P.versement - P.plafond) + " versés au-delà du plafond ne sont pas déductibles" : "") +
+             "\nImpôt sur le revenu sans le versement " + a(s.ir + P.economie) + " − avec " + a(s.ir) + " = économie " + a(P.economie) +
+             "\nLe versement reste épargné sur le plan ; il est retiré du revenu disponible de l'année.";
+    },
+    perTranche: function (s) {
+      var t = s.per.versTranche;
+      if (!t) return s.tranche.taux ? "Même avec un versement, le foyer ne descend pas de tranche (dividendes basculant au barème)" : "Le foyer est déjà dans la tranche à 0 %";
+      return "Revenu imposable du foyer " + a(s.imposable) + " − début de la tranche à " + pct(s.tranche.taux) + " " + a(s.tranche.bas) + " = " + a(t.enPlus) + " à déduire en plus" +
+             (s.per.deductible ? "\nVersement déductible actuel " + a(s.per.deductible) + " + " + a(t.enPlus) + " = " + a(t.total) : "") +
+             "\nImpôt sur le revenu en moins : " + a(t.economie) + ", le foyer passant à la tranche à " + pct(t.taux) +
+             "\n" + (t.dansPlafond ? "Dans le plafond de déduction de " + a(s.per.plafond) : "Au-delà du plafond de déduction de " + a(s.per.plafond) + " : seule une partie serait déductible");
+    },
     option: function (s) { return s.dividende ? "Impôt sur le revenu avec les dividendes au forfait " + a(s.irForfait) + " — au barème " + a(s.irBareme) + " : le moins élevé est retenu, sauf choix imposé" : ""; },
     net: function (s) {
       return ["Rémunération nette " + a(s.remuneration), s.dividende ? "+ dividende brut " + a(s.dividende) : "",
               s.cotisationsPersonnelles ? "− cotisations payées par le gérant " + a(s.cotisationsPersonnelles) : "",
-              s.ps ? "− prélèvements sociaux " + a(s.ps) : "", "− impôt sur le revenu " + a(s.ir), "= " + a(s.net)].filter(Boolean).join(" ");
+              s.ps ? "− prélèvements sociaux " + a(s.ps) : "", "− impôt sur le revenu " + a(s.ir),
+              s.per.versement ? "− versement PER " + a(s.per.versement) : "", "= " + a(s.net)].filter(Boolean).join(" ");
     },
     mois: function (s) { return "Revenu disponible " + a(s.net) + " / 12 = " + a(Math.round(s.net / 12)); },
     reserve: function (s, p) {
@@ -795,6 +828,18 @@ body.sans-defilement { overflow: hidden; }
     ["marge avant la tranche suivante", function (s) { return s.tranche.marge === null ? "—" : M.affiche(s.tranche.marge); }, "sous",
      "Revenu imposable que le foyer peut encore ajouter sans entrer dans la tranche suivante. Une hausse de rémunération ne s'y retrouve pas à l'euro près : " +
      "seule sa part imposable compte, après cotisations et déduction de 10 %.", CALCULS.marge],
+    "Plan d'épargne retraite",
+    ["Plafond de déduction", function (s) { return M.affiche(s.per.plafond); }, "",
+     "Montant des versements sur un plan d'épargne retraite individuel que le dirigeant peut déduire de son revenu imposable cette année. " +
+     "Non comptés : plafonds non utilisés des trois années précédentes, mutualisation avec le conjoint, versements de l'entreprise sur un plan de retraite.", CALCULS.perPlafond],
+    ["Versement PER", function (s) { return M.affiche(s.per.versement); }, "",
+     "Versement saisi dans la configuration. Il sort du revenu disponible de l'année et reste épargné sur le plan, disponible à la retraite (ou pour l'achat de la résidence principale).",
+     CALCULS.perVersement, function (p) { return p.per > 0; }],
+    ["dont déductible", function (s) { return M.affiche(s.per.deductible); }, "sous", "", CALCULS.perVersement, function (p) { return p.per > 0; }],
+    ["économie d'impôt", function (s) { return M.affiche(s.per.economie); }, "sous", "", CALCULS.perVersement, function (p) { return p.per > 0; }],
+    ["Versement pour la tranche inférieure", function (s) { var t = s.per.versTranche; return t ? M.affiche(t.total) : "—"; }, "",
+     "Versement déductible total qui ramènerait le revenu imposable au début de sa tranche, et le foyer dans la tranche inférieure.", CALCULS.perTranche],
+    ["impôt en moins", function (s) { var t = s.per.versTranche; return t ? M.affiche(t.economie) : "—"; }, "sous", "", CALCULS.perTranche],
     "Ce qu'il reste",
     ["Revenu disponible", function (s) { return M.affiche(s.net); }, "resultat-ligne", "", CALCULS.net],
     ["soit par mois", function (s) { return M.affiche(Math.round(s.net / 12)); }, "sous", "", CALCULS.mois],
@@ -938,7 +983,12 @@ body.sans-defilement { overflow: hidden; }
             (t.haut === null ? ", la dernière" : ", à " + E(t.marge) + " de revenu imposable de la tranche à " + pct(t.suivant)) +
             (!s.bareme && s.dividende ? " (dividendes au forfait, hors de ce revenu)" : "");
     if (plusDix && plusDix.tranche.taux > t.taux) r += " ; dix points de rémunération en plus le feraient passer à " + pct(plusDix.tranche.taux);
-    return r + ".";
+    r += ".";
+    var P = s.per, v = P.versTranche;
+    if (P.versement) r += " Le versement PER de " + E(P.versement) + " est déductible pour " + E(P.deductible) + " et réduit l'impôt sur le revenu de " + E(P.economie) + ".";
+    if (v && v.dansPlafond) r += " Un versement PER de " + E(v.enPlus) + (P.deductible ? " de plus" : "") + " ramènerait le foyer dans la tranche à " + pct(v.taux) +
+                               ", pour " + E(v.economie) + " d'impôt en moins.";
+    return r;
   }
   // Effet de seuil : le revenu imposable est à moins de 5 % de la fin de sa tranche.
   function presDuSeuil(s) { var t = s.tranche; return t.haut !== null && t.taux > 0 && t.marge * 20 < t.haut; }
@@ -1062,7 +1112,8 @@ body.sans-defilement { overflow: hidden; }
     if (p.cible) { var dR = ecart(s.reserveNette, retenu.reserveNette, " nets vs retenu"); kpis.push({ l: "Laissé dans la société", v: entier(s.reserve), e: dR.t, c: dR.c }); }
     else kpis.push({ l: "Prélevé", v: Math.round(s.preleve / 100) + " %", e: "retenu : " + Math.round(retenu.preleve / 100) + " %", c: "" });
     var tr0 = s.tranche;
-    kpis.push({ l: "Tranche marginale", v: pct(tr0.taux), e: tr0.haut === null ? "dernière tranche" : entier(tr0.marge) + " avant " + pct(tr0.suivant), c: presDuSeuil(s) ? "moins" : "" });
+    kpis.push({ l: "Tranche marginale", v: pct(tr0.taux), e: tr0.haut === null ? "dernière tranche" : entier(tr0.marge) + " avant " + pct(tr0.suivant), c: presDuSeuil(s) ? "moins" : "",
+                e2: s.per.versTranche && s.per.versTranche.dansPlafond ? "PER de " + entier(s.per.versTranche.enPlus) + (s.per.deductible ? " de plus" : "") + " → " + pct(s.per.versTranche.taux) : "" });
     var dP = ecart(s.droits.pension, retenu.droits.pension, " / an");
     kpis.push({ l: "Trimestres · pension", v: s.droits.trimestres + " · " + entier(s.droits.pension) + "/an", e: dP.t, c: dP.c });
     kpis.push({ l: "Indemnité journalière", v: s.droits.ij ? entier(s.droits.ij) + "/jour" : "aucune", e: "retenu : " + (retenu.droits.ij ? entier(retenu.droits.ij) : "aucune"), c: "" });
@@ -1071,7 +1122,7 @@ body.sans-defilement { overflow: hidden; }
     kpis.forEach(function (k) {
       var d = document.createElement("div");
       d.className = "rep-kpi" + (k.manque ? " manque" : "");
-      [["l", k.l], ["v", k.v], ["e " + (k.c || ""), k.e]].forEach(function (y) {
+      [["l", k.l], ["v", k.v], ["e " + (k.c || ""), k.e], ["e", k.e2]].filter(function (y) { return y[1]; }).forEach(function (y) {
         var e2 = document.createElement("div");
         e2.className = y[0];
         e2.textContent = y[1];
@@ -1116,12 +1167,12 @@ body.sans-defilement { overflow: hidden; }
     var v = {};
     ids.forEach(function (id) { v[id] = $(id).value.trim(); });
     var vise = v.question === "vise", mensuel = M.centimes(v.cible);
-    var p = { enveloppe: M.centimes(v.enveloppe), base: montantOuZero("base"), autres: montantOuZero("autres"),
+    var p = { enveloppe: M.centimes(v.enveloppe), base: montantOuZero("base"), autres: montantOuZero("autres"), per: montantOuZero("per"),
               parts: v.parts === "" ? 100 : M.centimes(v.parts), couple: $("couple").checked, imposition: v.imposition,
               isReduit: $("isReduit").checked, cotisDivSociete: true, prevoyance: $("prevoyance").checked, tauxAccidents: M.centimes(v.tauxAT), cible: vise ? mensuel * 12 : 0 };
     var formes = [v.perimetre];
     var bon = {
-      enveloppe: !isNaN(p.enveloppe) && p.enveloppe > 0, base: !isNaN(p.base) && p.base >= 0, autres: !isNaN(p.autres) && p.autres >= 0,
+      enveloppe: !isNaN(p.enveloppe) && p.enveloppe > 0, base: !isNaN(p.base) && p.base >= 0, autres: !isNaN(p.autres) && p.autres >= 0, per: !isNaN(p.per) && p.per >= 0,
       parts: !isNaN(p.parts) && p.parts >= 100 && p.parts <= 2000, tauxAT: !isNaN(p.tauxAccidents) && p.tauxAccidents >= 0 && v.tauxAT !== "",
       cible: !vise || (!isNaN(mensuel) && mensuel > 0)
     };
@@ -1139,7 +1190,7 @@ body.sans-defilement { overflow: hidden; }
     else if (!bon.enveloppe) blocage = "La somme consacrée au dirigeant doit être un nombre positif, par exemple 80000,00.";
     else if (!bon.cible) blocage = "Renseignez le revenu net visé par mois, par exemple 3000,00.";
     else if (!bon.parts) blocage = "Le nombre de parts du foyer doit être compris entre 1 et 20.";
-    else if (!bon.base || !bon.autres) blocage = "Un montant de la configuration n'est pas un nombre valide.";
+    else if (!bon.base || !bon.autres || !bon.per) blocage = "Un montant de la configuration n'est pas un nombre valide.";
     else if (!bon.tauxAT) blocage = "Renseignez le taux d'accidents du travail.";
 
     ["tTete", "tModes", "tTns", "tSas"].forEach(function (id) { $(id).textContent = ""; });
@@ -1212,6 +1263,7 @@ body.sans-defilement { overflow: hidden; }
                (s.cotisationsDividendes ? " et " + M.affiche(s.cotisationsDividendes) + " Euros liés aux dividendes au-delà du seuil de 10 %" : "") +
                " ; impôt sur les sociétés " + M.affiche(s.is) + " Euros ; prélèvements sociaux " + M.affiche(s.ps) + " Euros ; impôt sur le revenu " + M.affiche(s.ir) +
                " Euros" + (s.dividende ? ", dividendes imposés " + (s.bareme ? "au barème" : "au forfait de " + pct(BA.dividendes.pfu)) : "") +
+               (s.per.versement ? ", après un versement PER de " + M.affiche(s.per.versement) + " Euros, déductible pour " + M.affiche(s.per.deductible) + " Euros (économie d'impôt " + M.affiche(s.per.economie) + " Euros)" : "") +
                ", tranche marginale " + pct(s.tranche.taux) + (s.tranche.marge === null ? "" : " à " + M.affiche(s.tranche.marge) + " Euros de la tranche à " + pct(s.tranche.suivant)) +
                " ; revenu disponible " + M.affiche(s.net) + " Euros" + (p.cible ? " ; laissé dans la société " + M.affiche(s.reserve) + " Euros, soit " + M.affiche(s.reserveNette) + " Euros nets une fois distribués" : "") +
                " ; " + pluriel(s.droits.trimestres, "trimestre") + ", pension estimée " + M.affiche(s.droits.pension) + " Euros par an.";
@@ -1223,6 +1275,7 @@ body.sans-defilement { overflow: hidden; }
              "Hypothèses : " + M.affiche(p.enveloppe) + " Euros de résultat avant rémunération du dirigeant et avant impôt sur les sociétés, " +
              nbParts + " part" + (p.parts > 100 ? "s" : "") + " de quotient familial" + (p.couple ? ", imposition commune" : "") +
              (p.autres ? ", " + M.affiche(p.autres) + " Euros d'autres revenus imposables" : "") +
+             (p.per ? ", versement PER annuel de " + M.affiche(p.per) + " Euros" : "") +
              (formes.indexOf("sarl") >= 0 ? ", " + M.affiche(p.base) + " Euros de capital, primes et compte courant détenus par le gérant" : "") +
              ", impôt sur les sociétés à " + (p.isReduit ? "15 % jusqu'à 42.500 Euros puis 25 %" : "25 %") + ", prélèvements sociaux de " + pct(BA.dividendes.ps) +
              (formes.indexOf("sarl") >= 0 ? ", cotisations sur les dividendes au-delà du seuil de 10 % prises en charge par la société" : "") +
@@ -1255,6 +1308,8 @@ body.sans-defilement { overflow: hidden; }
       ligne($("tSas"), ["Total des cotisations", "", M.affiche(b.patronales), M.affiche(b.salariales)], "total");
       ligne($("tSas"), ["Salaire net", M.affiche(b.net), "", ""], "total");
 
+      if (retenu.per.versement > retenu.per.plafond) alertes.push("PER : " + euro(retenu.per.versement - retenu.per.plafond) + " versés au-delà du plafond de déduction de " + euro(retenu.per.plafond) +
+        " ne réduisent pas l'impôt cette année (hors plafonds non utilisés des années précédentes).");
       if (presDuSeuil(retenu)) alertes.push("Effet de seuil : le revenu imposable du foyer n'est qu'à " + euro(retenu.tranche.marge) + " de la tranche à " + pct(retenu.tranche.suivant) +
         ". Une prime, un dividende au barème ou un autre revenu du foyer en plus serait imposé à " + pct(retenu.tranche.suivant) + " au lieu de " + pct(retenu.tranche.taux) + ".");
       if (retenu.forme === "sas" && !retenu.droits.ij) alertes.push("SAS : avec ce salaire, le président n'a pas droit aux indemnités journalières de maladie. Une prévoyance facultative peut couvrir ce risque.");
@@ -1268,7 +1323,7 @@ body.sans-defilement { overflow: hidden; }
       });
       if (retenu.forme === "sarl") alertes.push("SARL : les cotisations du gérant sont appelées sur le revenu de l'année précédente puis régularisées. La première année, la trésorerie ne suit pas ce calcul.");
       alertes.push("Droits estimés : pension pour une carrière complète au taux plein, aux valeurs du point de l'année ; indemnité journalière si le revenu se maintient.");
-      alertes.push("Non calculés : plafonds particuliers du quotient familial (parent isolé, invalidité), réserve légale, prévoyance et retraite facultatives, taxe sur les salaires.");
+      alertes.push("Non calculés : plafonds particuliers du quotient familial (parent isolé, invalidité), plafonds PER non utilisés des années précédentes et mutualisation avec le conjoint, réserve légale, prévoyance et retraite facultatives, taxe sur les salaires.");
     } else {
       ["resultat", "vRetenu", "vNet", "vReserve", "vDroits"].forEach(function (id) { $(id).textContent = "—"; });
       videRepartition();
@@ -1307,6 +1362,7 @@ body.sans-defilement { overflow: hidden; }
     if (d.formes.indexOf("sarl") >= 0) f.ligne("Capital, primes et compte courant du gérant", euro(p.base));
     f.ligne("Parts du foyer fiscal", d.nbParts + (p.couple ? ", imposition commune" : ""))
      .ligne("Autres revenus imposables du foyer", euro(p.autres))
+     .ligne("Versement PER annuel", euro(p.per))
      .ligne("Imposition des dividendes", p.imposition === "mieux" ? "La plus favorable du forfait et du barème" : (p.imposition === "bareme" ? "Barème progressif" : "Forfait de " + pct(BA.dividendes.pfu)))
      .ligne("Impôt sur les sociétés", p.isReduit ? "15 % jusqu'à 42 500 €, puis 25 %" : "25 %")
      .ligne("Cotisations", "Barème " + BA.annee + (d.formes.indexOf("sas") >= 0 ? ", accidents du travail " + pct(p.tauxAccidents) + ", " + (p.prevoyance ? "avec" : "sans") + " prévoyance des cadres" : ""));

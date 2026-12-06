@@ -31,6 +31,14 @@
     // Contribution exceptionnelle sur les hauts revenus (CGI, art. 223 sexies) : 3 % puis 4 %.
     cehr: { seul: [25000000, 50000000], couple: [50000000, 100000000], taux: [300, 400] },
 
+    // Plan d'épargne retraite individuel du dirigeant : versements déductibles du revenu imposable dans
+    // la limite d'un plafond. Assimilé salarié (CGI, art. 163 quatervicies) : 10 % des revenus d'activité
+    // de l'année précédente, plafonnés à 8 PASS de cette année-là, au moins 10 % de ce PASS (PASS 2025 :
+    // 47 100 €). Indépendant (CGI, art. 154 bis) : 10 % du bénéfice de l'année dans la limite de 8 PASS,
+    // plus 15 % de la part comprise entre 1 et 8 PASS, au moins 10 % du PASS de l'année.
+    // Le revenu de l'année précédente est supposé égal à celui de l'année.
+    per: { taux: 1000, tauxTns: 1500, plafondPass: 8, passPrecedent: 4710000 },
+
     // Impôt sur les sociétés (CGI, art. 219) : 15 % jusqu'à 42 500 € pour les PME qui y ont droit, puis 25 %.
     is: { reduit: 1500, plafondReduit: 4250000, normal: 2500 },
 
@@ -176,6 +184,17 @@
     if (benefice <= 0) return 0;
     var tranche = reduit ? Math.min(benefice, B.is.plafondReduit) : 0;
     return taux(tranche, B.is.reduit) + taux(benefice - tranche, B.is.normal);
+  }
+  // Plafond de déduction des versements sur un plan d'épargne retraite individuel, pour un revenu
+  // d'activité net de frais professionnels.
+  function plafondPER(forme, activite) {
+    var t = B.per, r = Math.max(0, activite);
+    if (forme === "sarl") {
+      var P = B.pass;
+      return Math.max(taux(Math.min(r, t.plafondPass * P), t.taux) + taux(borne(r - P, 0, (t.plafondPass - 1) * P), t.tauxTns), taux(P, t.taux));
+    }
+    var Q = t.passPrecedent;
+    return Math.max(taux(Math.min(r, t.plafondPass * Q), t.taux), taux(Q, t.taux));
   }
   function deductionFrais(remuneration) {
     if (remuneration <= 0) return 0;
@@ -356,14 +375,33 @@
     // Impôt sur le revenu : prélèvement forfaitaire ou barème pour les dividendes ; « mieux » retient
     // le moins élevé des deux (l'option pour le barème vaut pour tous les revenus de capitaux du foyer).
     var autres = p.autres || 0;
-    var imposable = autres + imposableRemuneration - deductionFrais(imposableRemuneration);
+    var activite = imposableRemuneration - deductionFrais(imposableRemuneration);   // revenu d'activité net de frais
+    var imposable = autres + activite;
+    // La contribution sur les hauts revenus porte sur le revenu fiscal de référence, où les versements
+    // sur un plan d'épargne retraite déduits sont réintégrés : elle se calcule sans eux.
     s.cehr = hautsRevenus(imposable + s.dividende, p.couple) - hautsRevenus(autres, p.couple);
     var socle = s.cehr - impotRevenu(autres, p.parts, p.couple);
-    var auForfait = impotRevenu(imposable, p.parts, p.couple) + taux(s.dividende, d.pfu) + socle;
     var dividendeImposable = Math.max(0, s.dividende - taux(s.dividende, d.abattement) - taux(basePS, d.csgDeductible));
-    var auBareme = impotRevenu(imposable + dividendeImposable, p.parts, p.couple) + socle;
-    s.bareme = p.imposition === "bareme" || (p.imposition === "mieux" && auBareme < auForfait);
-    s.ir = s.bareme ? auBareme : auForfait;
+    // Impôt sur le revenu pour une déduction donnée au titre du plan d'épargne retraite.
+    var calculeIR = function (ded) {
+      var base = imposable - ded, r = {};
+      r.auForfait = impotRevenu(base, p.parts, p.couple) + taux(s.dividende, d.pfu) + socle;
+      r.auBareme = impotRevenu(base + dividendeImposable, p.parts, p.couple) + socle;
+      r.bareme = p.imposition === "bareme" || (p.imposition === "mieux" && r.auBareme < r.auForfait);
+      r.ir = r.bareme ? r.auBareme : r.auForfait;
+      r.imposable = Math.max(0, base + (r.bareme ? dividendeImposable : 0));
+      return r;
+    };
+    // Plan d'épargne retraite : le versement sort du revenu disponible en entier, sa part déductible
+    // réduit le revenu imposable.
+    var per = { versement: Math.max(0, Math.round(p.per || 0)), plafond: plafondPER(forme, activite), activite: activite };
+    per.deductible = Math.min(per.versement, per.plafond);
+    var ir = calculeIR(per.deductible);
+    per.economie = calculeIR(0).ir - ir.ir;
+    s.per = per;
+    s.bareme = ir.bareme;
+    s.ir = ir.ir;
+    var auForfait = ir.auForfait, auBareme = ir.auBareme;
     // Éléments du calcul, pour l'affichage : base des prélèvements sociaux, revenu soumis au barème
     // (autres revenus du foyer compris) et impôt dans chacune des deux options.
     s.basePS = basePS;
@@ -371,13 +409,23 @@
     s.deduction = deductionFrais(imposableRemuneration);
     s.dividendeImposable = s.bareme ? dividendeImposable : 0;
     s.irAutres = impotRevenu(autres, p.parts, p.couple);
-    s.imposable = Math.max(0, imposable + (s.bareme ? dividendeImposable : 0));
+    s.imposable = ir.imposable;
     s.tmi = tauxMarginal(s.imposable, p.parts);
     s.tranche = trancheDetail(s.imposable, p.parts);
+    // Versement qui ramènerait le foyer dans la tranche inférieure : déduction en plus pour descendre
+    // au début de la tranche, et l'impôt qu'elle économise.
+    if (s.tranche.taux > 0 && s.imposable > s.tranche.bas) {
+      var enPlus = s.imposable - s.tranche.bas, apres = calculeIR(per.deductible + enPlus);
+      if (trancheDetail(apres.imposable, p.parts).taux < s.tranche.taux) {
+        per.versTranche = { enPlus: enPlus, total: per.deductible + enPlus, taux: trancheDetail(apres.imposable, p.parts).taux,
+                            economie: s.ir - apres.ir, dansPlafond: per.deductible + enPlus <= per.plafond };
+      }
+    }
     s.irForfait = auForfait;
     s.irBareme = auBareme;
-    s.net = s.remuneration + s.dividende - s.cotisationsPersonnelles - s.ps - s.ir;
-    s.preleve = p.enveloppe ? (p.enveloppe - s.net - s.reserve) * 10000 / p.enveloppe : 0;
+    s.net = s.remuneration + s.dividende - s.cotisationsPersonnelles - s.ps - s.ir - per.versement;
+    // Prélevé : le versement sur le plan d'épargne retraite reste au dirigeant, il n'est pas prélevé.
+    s.preleve = p.enveloppe ? (p.enveloppe - s.net - per.versement - s.reserve) * 10000 / p.enveloppe : 0;
     s.droits = droits(s);
     return s;
   }
@@ -549,7 +597,7 @@
     return r;
   }
 
-  var api = { BAREMES: B, taux: taux, tauxProgressif: tauxProgressif, impotRevenu: impotRevenu, impotDetail: impotDetail, tauxMarginal: tauxMarginal, trancheDetail: trancheDetail, hautsRevenus: hautsRevenus, impotSocietes: impotSocietes,
+  var api = { BAREMES: B, taux: taux, tauxProgressif: tauxProgressif, impotRevenu: impotRevenu, impotDetail: impotDetail, tauxMarginal: tauxMarginal, trancheDetail: trancheDetail, hautsRevenus: hautsRevenus, impotSocietes: impotSocietes, plafondPER: plafondPER,
               assietteTNS: assietteTNS, cotisationsTNS: cotisationsTNS, bulletin: bulletin, bulletinPourCout: bulletinPourCout,
               repartition: repartition, scenario: scenario, droits: droits, point: point, analyse: analyse, etude: etude, STRATEGIES: STRATEGIES };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

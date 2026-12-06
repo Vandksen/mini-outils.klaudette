@@ -137,6 +137,37 @@ verifie("Tranche : revenu pile à la borne, reste dans la tranche avec une marge
 var rt = M.repartition("sas", 4000000, { enveloppe: 8000000, base: 0, parts: 100, couple: false, autres: 0, imposition: "mieux", isReduit: true, tauxAccidents: 100 }, 0);
 verifie("Répartition : la tranche suivie est celle du taux marginal", rt.tranche.taux, rt.tmi);
 
+// Plan d'épargne retraite individuel.
+verifie("PER, président : plancher de 10 % du PASS 2025", M.plafondPER("sas", 1000000), 471000);
+verifie("PER, président : 10 % de 60 000 €", M.plafondPER("sas", 6000000), 600000);
+verifie("PER, président : plafonné à 10 % de 8 PASS 2025", M.plafondPER("sas", 50000000), 3768000);
+verifie("PER, gérant : 10 % de 60 000 € + 15 % de (60 000 € − 48 060 €)", M.plafondPER("sarl", 6000000), 600000 + 179100);
+verifie("PER, gérant : plancher de 10 % du PASS 2026", M.plafondPER("sarl", 1000000), 480600);
+verifie("PER, gérant : plafonné à 8 PASS (10 % de 8 PASS + 15 % de 7 PASS)", M.plafondPER("sarl", 100000000), 3844800 + 5046300);
+var pPer = { enveloppe: 12000000, base: 0, parts: 100, couple: false, autres: 0, imposition: "mieux", isReduit: true, tauxAccidents: 100, per: 300000 };
+["sas", "sarl"].forEach(function (forme) {
+  var sp = M.repartition(forme, 7000000, pPer, 0), s0 = M.repartition(forme, 7000000, Object.assign({}, pPer, { per: 0 }), 0);
+  verifie("PER " + forme + " : net + cotisations + IS + PS + IR + versement = enveloppe", sp.net + sp.cotisations + sp.is + sp.ps + sp.ir + sp.per.versement, pPer.enveloppe);
+  verifie("PER " + forme + " : 3 000 € versés, déductibles en entier, l'impôt baisse de l'économie annoncée", [sp.per.deductible, s0.ir - sp.ir].join("/"), [300000, sp.per.economie].join("/"));
+  verifie("PER " + forme + " : le revenu imposable baisse du versement déductible", s0.imposable - sp.imposable, sp.bareme === s0.bareme ? 300000 : s0.imposable - sp.imposable);
+  var t = sp.per.versTranche;
+  if (t && t.dansPlafond) {
+    var sT = M.repartition(forme, 7000000, Object.assign({}, pPer, { per: t.total }), 0);
+    verifie("PER " + forme + " : le versement suggéré ramène à la tranche à " + t.taux / 100 + " %", sT.tranche.taux, t.taux);
+  }
+});
+// Suggestion dans le plafond : président à 150 000 € de salaire, tranche à 30 % près de son début.
+var pHaut = { enveloppe: 20000000, base: 0, parts: 100, couple: false, autres: 0, imposition: "mieux", isReduit: true, tauxAccidents: 100, per: 0 };
+var sh = M.repartition("sas", 6000000, pHaut, 0), vt = sh.per.versTranche;
+verifie("PER : une suggestion existe pour quitter la tranche à " + sh.tranche.taux / 100 + " %", !!vt, true);
+if (vt) {
+  var sh2 = M.repartition("sas", 6000000, Object.assign({}, pHaut, { per: vt.total }), 0);
+  verifie("PER : le versement suggéré (" + euros(vt.total) + " €) fait passer à la tranche annoncée", sh2.tranche.taux, vt.taux);
+  verifie("PER : l'économie annoncée est celle du calcul complet", sh.ir - sh2.ir, vt.economie);
+}
+var pGros = Object.assign({}, pPer, { per: 10000000 }), sg = M.repartition("sas", 7000000, pGros, 0);
+verifie("PER : au-delà du plafond, le versement n'est déductible qu'à hauteur du plafond", sg.per.deductible, sg.per.plafond);
+
 // --- 3. Hypothèses de la présentation (1 part, pas d'autre revenu, impôt sur les sociétés à 25 %,
 // dividendes imposés au plus favorable du forfait et du barème) ---
 var REFERENCE = {   // revenu disponible puis cotisation retraite, valeurs 2023 de la présentation

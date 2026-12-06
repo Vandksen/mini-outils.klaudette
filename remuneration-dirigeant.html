@@ -163,10 +163,6 @@ body.sans-defilement { overflow: hidden; }
             <input id="isReduit" type="checkbox" class="bascule" role="switch" checked>
           </div>
           <div class="champ">
-            <label for="cotisDivSociete">SARL : cotisations sur dividendes payées par la société<span class="aide">Au-delà du seuil de 10 %. Sinon, le gérant les paie lui-même</span></label>
-            <input id="cotisDivSociete" type="checkbox" class="bascule" role="switch">
-          </div>
-          <div class="champ">
             <label for="prevoyance">SAS : prévoyance des cadres<span class="aide">1,50 % patronal jusqu'au plafond : obligatoire pour un cadre salarié, discutée pour un président sans contrat de travail</span></label>
             <input id="prevoyance" type="checkbox" class="bascule" role="switch" checked>
           </div>
@@ -277,7 +273,7 @@ body.sans-defilement { overflow: hidden; }
   "use strict";
   var M = window.MiniOutils, $ = M.$, R = window.MoteurRemuneration;
   var TAB = String.fromCharCode(9);
-  var ids = ["dossier", "perimetre", "question", "cible", "enveloppe", "base", "parts", "couple", "autres", "imposition", "isReduit", "cotisDivSociete", "prevoyance", "tauxAT"];
+  var ids = ["dossier", "perimetre", "question", "cible", "enveloppe", "base", "parts", "couple", "autres", "imposition", "isReduit", "prevoyance", "tauxAT"];
   var copie = "", note = "", dernier = null;   // dernier : dernière étude valide, reprise par le justificatif PDF
 
   var BA = R.BAREMES;
@@ -862,7 +858,7 @@ body.sans-defilement { overflow: hidden; }
     var vise = v.question === "vise", mensuel = M.centimes(v.cible);
     var p = { enveloppe: M.centimes(v.enveloppe), base: montantOuZero("base"), autres: montantOuZero("autres"),
               parts: v.parts === "" ? 100 : M.centimes(v.parts), couple: $("couple").checked, imposition: v.imposition,
-              isReduit: $("isReduit").checked, cotisDivSociete: $("cotisDivSociete").checked, prevoyance: $("prevoyance").checked, tauxAccidents: M.centimes(v.tauxAT), cible: vise ? mensuel * 12 : 0 };
+              isReduit: $("isReduit").checked, cotisDivSociete: true, prevoyance: $("prevoyance").checked, tauxAccidents: M.centimes(v.tauxAT), cible: vise ? mensuel * 12 : 0 };
     var formes = [v.perimetre];
     var bon = {
       enveloppe: !isNaN(p.enveloppe) && p.enveloppe > 0, base: !isNaN(p.base) && p.base >= 0, autres: !isNaN(p.autres) && p.autres >= 0,
@@ -877,7 +873,6 @@ body.sans-defilement { overflow: hidden; }
     $("base").closest(".champ").hidden = formes.indexOf("sarl") < 0;
     $("tauxAT").closest(".champ").hidden = formes.indexOf("sas") < 0;
     $("prevoyance").closest(".champ").hidden = formes.indexOf("sas") < 0;
-    $("cotisDivSociete").closest(".champ").hidden = formes.indexOf("sarl") < 0;
 
     var alertes = [], blocage = "";
     if (v.enveloppe === "") blocage = "Renseignez la somme consacrée au dirigeant.";
@@ -958,7 +953,7 @@ body.sans-defilement { overflow: hidden; }
              (p.autres ? ", " + M.affiche(p.autres) + " Euros d'autres revenus imposables" : "") +
              (formes.indexOf("sarl") >= 0 ? ", " + M.affiche(p.base) + " Euros de capital, primes et compte courant détenus par le gérant" : "") +
              ", impôt sur les sociétés à " + (p.isReduit ? "15 % jusqu'à 42.500 Euros puis 25 %" : "25 %") + ", prélèvements sociaux de " + pct(BA.dividendes.ps) +
-             (formes.indexOf("sarl") >= 0 ? ", cotisations sur les dividendes au-delà du seuil de 10 % " + (p.cotisDivSociete ? "prises en charge par la société" : "payées par le gérant") : "") +
+             (formes.indexOf("sarl") >= 0 ? ", cotisations sur les dividendes au-delà du seuil de 10 % prises en charge par la société" : "") +
              (formes.indexOf("sas") >= 0 ? ", " + (p.prevoyance ? "avec" : "sans") + " prévoyance des cadres pour le président" : "") +
              (p.cible ? ", réserve évaluée nette d'impôt et de prélèvements comme si elle était distribuée cette année" : "") +
              ", cotisations au barème " + BA.annee + " (" + formes.map(function (f) {
@@ -992,8 +987,7 @@ body.sans-defilement { overflow: hidden; }
         ". Une prime, un dividende au barème ou un autre revenu du foyer en plus serait imposé à " + pct(retenu.tranche.suivant) + " au lieu de " + pct(retenu.tranche.taux) + ".");
       if (retenu.forme === "sas" && !retenu.droits.ij) alertes.push("SAS : avec ce salaire, le président n'a pas droit aux indemnités journalières de maladie. Une prévoyance facultative peut couvrir ce risque.");
       if (retenu.forme === "sarl" && retenu.soumis) alertes.push("SARL : " + euro(retenu.soumis) + " de dividendes dépassent le seuil de 10 % et supportent les cotisations sociales" +
-        (p.cotisDivSociete ? ", prises en charge par la société (" + euro(retenu.priseEnCharge) + ") : un complément de rémunération, déductible de l'impôt sur les sociétés et soumis lui aussi aux cotisations."
-                           : ", payées par le gérant et déduites de sa rémunération imposable."));
+        ", prises en charge par la société (" + euro(retenu.priseEnCharge) + ") : un complément de rémunération, déductible de l'impôt sur les sociétés et soumis lui aussi aux cotisations.");
       formes.forEach(function (f) {
         R.STRATEGIES.forEach(function (st) {
           var s = e[f].scenarios[st.cle];
@@ -1043,7 +1037,7 @@ body.sans-defilement { overflow: hidden; }
      .ligne("Imposition des dividendes", p.imposition === "mieux" ? "La plus favorable du forfait et du barème" : (p.imposition === "bareme" ? "Barème progressif" : "Forfait de " + pct(BA.dividendes.pfu)))
      .ligne("Impôt sur les sociétés", p.isReduit ? "15 % jusqu'à 42 500 €, puis 25 %" : "25 %")
      .ligne("Cotisations", "Barème " + BA.annee + (d.formes.indexOf("sas") >= 0 ? ", accidents du travail " + pct(p.tauxAccidents) + ", " + (p.prevoyance ? "avec" : "sans") + " prévoyance des cadres" : ""));
-    if (d.formes.indexOf("sarl") >= 0) f.ligne("Cotisations sur dividendes au-delà de 10 %", p.cotisDivSociete ? "Prises en charge par la société" : "Payées par le gérant");
+    if (d.formes.indexOf("sarl") >= 0) f.ligne("Cotisations sur dividendes au-delà de 10 %", "Prises en charge par la société");
     f.section("Trois scénarios" + (d.formes.length > 1 ? " par forme" : ""));
     // Libellés raccourcis : la colonne du PDF est plus étroite que celle de l'écran.
     var COURTS = { "Ce que reçoit le dirigeant avant impôt": "Reçu avant impôt", "Droits acquis sur l'année, estimation": "Droits acquis (estimation)",

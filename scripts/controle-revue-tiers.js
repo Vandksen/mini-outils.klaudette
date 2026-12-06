@@ -156,6 +156,65 @@ var b = analyse([
 ], { rejets: (function () { var o = {}; o[cle] = true; return o; })() });
 verifie("rapprochement rejeté -> 33", resume(b.fiches[0]).codes, ["C13"]);
 
+// 21 — Dates : un paiement n'est pas rapproché de factures postérieures (acompte de mars,
+// factures d'octobre).
+var dt = analyse([
+  ["401DATE", ""],
+  ["15/03/2026", "BQ", "1", "", "Virement acompte", "300,00", "", "", ""],
+  ["10/10/2026", "AC", "2", "", "Facture Q1", "", "", "100,00", ""],
+  ["12/10/2026", "AC", "3", "", "Facture Q2", "", "", "200,00", ""]
+]);
+verifie("21 facture postérieure au paiement : pas de rapprochement", dt.fiches[0].rapprochements.length, 0);
+
+// 22 — Ordre : le paiement du 15/11 solde exactement Q1 + Q2 ; celui du 01/10 (même montant
+// qu'une facture plus ancienne) ne les lui prend plus.
+var od = analyse([
+  ["401ORDRE", ""],
+  ["01/09/2026", "AC", "1", "", "Facture ancienne", "", "", "300,00", ""],
+  ["01/10/2026", "BQ", "2", "", "Virement", "300,00", "", "", ""],
+  ["10/10/2026", "AC", "3", "", "Facture Q1", "", "", "100,00", ""],
+  ["12/10/2026", "AC", "4", "", "Facture Q2", "", "", "200,00", ""],
+  ["15/11/2026", "BQ", "5", "", "Virement Q1 Q2", "300,00", "", "", ""]
+]);
+verifie("22 deux paiements de 300 : chacun ses factures", od.fiches[0].rapprochements.map(function (r) { return [r.reglement.piece, r.lignes.map(function (l) { return l.piece; })]; }),
+  [["2", ["1"]], ["5", ["3", "4"]]]);
+
+// 23 — Compte soldé mais non lettré : à nouveau de 2 100 soldé par deux virements de 1 050.
+var sl = analyse([
+  ["401SOLDENL", ""],
+  ["01/01/2026", "AN", "AN1", "", "A nouveau", "", "", "2 100,00", ""],
+  ["15/02/2026", "BQ", "1", "", "Virement", "1 050,00", "", "", ""],
+  ["15/03/2026", "BQ", "2", "", "Virement", "1 050,00", "", "", ""]
+]);
+verifie("23 soldé non lettré : OK à lettrer, sans question", [sl.fiches[0].ok, sl.fiches[0].codes, sl.fiches[0].motifOk], [true, [], "OK : 3 pièces à lettrer"]);
+// 23 — Facture réglée en deux fois, avec une autre facture récente à côté.
+var dx = analyse([
+  ["401DEUXFOIS", ""],
+  ["10/06/2026", "AC", "1", "", "Facture", "", "", "1 000,00", ""],
+  ["10/07/2026", "BQ", "2", "", "Virement", "600,00", "", "", ""],
+  ["10/08/2026", "BQ", "3", "", "Virement", "400,00", "", "", ""],
+  ["20/12/2026", "AC", "4", "", "Facture", "", "", "50,00", ""]
+]);
+verifie("23 facture soldée par deux paiements : à lettrer", [dx.fiches[0].ok, dx.fiches[0].aLettrer.map(function (g) { return g.lignes.map(function (l) { return l.piece; }); })], [true, [["1", "2", "3"]]]);
+// 23 — Un paiement rejeté par le collaborateur n'est pas lettré d'office.
+var rj = analyse([
+  ["401RAPPRO", ""],
+  ["15/11/2026", "AC", "9", "", "Facture", "", "", "100,00", ""],
+  ["16/11/2026", "AC", "10", "", "Facture", "", "", "250,00", ""],
+  ["20/12/2026", "BQ", "11", "", "Virement", "350,00", "", "", ""]
+], { rejets: (function () { var o = {}; o[cle] = true; return o; })() });
+verifie("23 rapprochement rejeté : pas de lettrage d'office", [rj.fiches[0].ok, rj.fiches[0].aLettrer.length], [false, 0]);
+
+// 36 — Rapprochement validé : pièces à lettrer, plus de question au client.
+var vl = analyse([
+  ["401RAPPRO", ""],
+  ["15/11/2026", "AC", "9", "", "Facture", "", "", "100,00", ""],
+  ["16/11/2026", "AC", "10", "", "Facture", "", "", "250,00", ""],
+  ["20/12/2026", "BQ", "11", "", "Virement", "350,00", "", "", ""],
+  ["21/12/2026", "BQ", "12", "", "Virement", "40,00", "", "", ""]
+], { valides: (function () { var o = {}; o[cle] = true; return o; })() });
+verifie("36 rapprochement validé : à lettrer, reste la question du paiement seul", [vl.fiches[0].codes, vl.fiches[0].aLettrer[0].lignes.map(function (l) { return l.piece; })], [["C10"], ["9", "10", "11"]]);
+
 // Deux combinaisons possibles : aucune proposition.
 var c = analyse([
   ["401DOUBLE", ""],

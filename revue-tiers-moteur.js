@@ -469,6 +469,8 @@
       ? "Merci de me confirmer que " + sujet + " " + accord + ". Dans l'affirmative, veillez à " + pronom + " faire déduire des prochains règlements ou à envisager un remboursement."
       : "Merci de me confirmer que " + sujet + " " + accord + ".\nDans l'affirmative, veillez à " + pronom + " déduire des prochains paiements ou à en demander le remboursement.";
   }
+  // Rapprochement validé dans le même compte : ses pièces sont à lettrer, plus de question au client.
+  function aLettrerRappro(r) { return !!r.valide && !r.autreCompte; }
   // Clé stable d'un rapprochement (pour garder la décision du collaborateur) : compte, date,
   // pièce et montant du règlement.
   function cleRapprochement(compte, p) { return [compte, rang(p.date), p.piece, p.v].join("|"); }
@@ -479,9 +481,9 @@
   // anciennes / recentes : factures de plus ou de moins du délai de retard.
   var SITUATIONS = [
     { numero: { fournisseurs: 34, clients: 44 }, nom: "Rapprochement proposé",
-      teste: function (f) { return f.rapprochements.length > 0; },
+      teste: function (f) { return f.rapprochements.some(function (r) { return !aLettrerRappro(r); }); },
       applique: function (f, x) {
-        f.rapprochements.forEach(function (r) {
+        f.rapprochements.filter(function (r) { return !aLettrerRappro(r); }).forEach(function (r) {
           f.parties.push({ code: x.clients ? "E13" : "C14", texte: question(x.clients ? "E13" : "C14", { montant: affiche(Math.abs(r.reglement.v)), date: datePoints(r.reglement.date) }) });
         });
       } },
@@ -528,7 +530,8 @@
 
   // reglages : { sens: "fournisseurs" | "clients", dateAnalyse: { a, m, j }, delai: 3, seuilLitige: 6,
   //   journaux: { CODE: "achats" | "ventes" | "banque" | "od" | "an" }, referentiel: lireJournaux(…), maxPieces: 6, tolerance: 0 (centimes),
-  //   autresComptes: false, rejets: { cle: true } (rapprochements rejetés par le collaborateur) }.
+  //   autresComptes: false, rejets: { cle: true } (rapprochements rejetés par le collaborateur),
+  //   valides: { cle: true } (rapprochements validés : leurs pièces sont « à lettrer », sans question) }.
   // Renvoie { fiches: [...], recap } ; une fiche par compte qui a des lignes ouvertes à la date
   // d'analyse, dans l'ordre du grand livre :
   //   { numero, nom, solde, ouvertes: [lignes], situations: [{ numero, nom }], ok (pas de question),
@@ -540,7 +543,7 @@
     var x = {
       clients: reglages.sens === "clients", date: reglages.dateAnalyse, delai: reglages.delai || 3,
       seuil: reglages.seuilLitige || 6, journaux: reglages.journaux || {}, maxPieces: reglages.maxPieces || 6,
-      tolerance: reglages.tolerance || 0, rejets: reglages.rejets || {}
+      tolerance: reglages.tolerance || 0, rejets: reglages.rejets || {}, valides: reglages.valides || {}
     };
     // Recherche des combinaisons du lettrage automatique : au plus ESSAIS_REGLEMENT essais par
     // règlement et ESSAIS_ANALYSE pour toute l'analyse, pour que la page reste fluide sur 150
@@ -601,20 +604,39 @@
 
     // Lettrage automatique : chaque règlement ouvert est rapproché des factures et avoirs ouverts
     // du compte dont le total le solde, quand une seule combinaison convient.
+    //   * Dates : seules les pièces datées au plus tard du jour du paiement sont candidates (un
+    //     paiement ne règle pas une facture postérieure ; un acompte n'est pas rapproché).
+    //   * Ordre : par tours. À chaque tour, chaque paiement restant cherche ses combinaisons parmi
+    //     les pièces encore libres ; ceux qui n'en ont qu'une, sans partager de pièce avec un autre,
+    //     sont retenus et prennent leurs pièces ; les autres sont rejugés au tour suivant. Un
+    //     paiement ancien ne prend plus les factures qu'un paiement plus récent soldait exactement.
     fiches.forEach(function (f) {
       var pris = [];
-      f.ouvertes.filter(function (l) { return !l.regleApres && l.nature === "reglement"; })
-        .sort(function (a, b) { return rang(a.date) - rang(b.date) || a.ordre - b.ordre; })
-        .forEach(function (p) {
-          var cle = cleRapprochement(f.numero, p);
-          var libres = f.ouvertes.filter(function (l) { return !l.regleApres && l.nature !== "reglement" && pris.indexOf(l) === -1; });
+      var restants = f.ouvertes.filter(function (l) { return !l.regleApres && l.nature === "reglement"; })
+        .sort(function (a, b) { return rang(a.date) - rang(b.date) || a.ordre - b.ordre; });
+      var avance = true;
+      while (avance && restants.length) {
+        avance = false;
+        var uniques = [];
+        restants.forEach(function (p) {
+          var libres = f.ouvertes.filter(function (l) { return !l.regleApres && l.nature !== "reglement" && pris.indexOf(l) === -1 && rang(l.dateRef) <= rang(p.date); });
           var res = cherche(f, libres, -p.v);
-          if (res.trouvees.length !== 1 || res.arret) return;
-          var r = { cle: cle, reglement: p, lignes: res.trouvees[0].lignes.slice().sort(function (a, b) { return a.ordre - b.ordre; }), rejete: !!x.rejets[cle] };
+          if (res.trouvees.length === 1 && !res.arret) uniques.push({ p: p, lignes: res.trouvees[0].lignes });
+        });
+        uniques.forEach(function (u) {
+          u.conflit = uniques.some(function (w) { return w !== u && w.lignes.some(function (l) { return u.lignes.indexOf(l) !== -1; }); });
+        });
+        uniques.filter(function (u) { return !u.conflit; }).forEach(function (u) {
+          var cle = cleRapprochement(f.numero, u.p);
+          var r = { cle: cle, reglement: u.p, lignes: u.lignes.slice().sort(function (a, b) { return a.ordre - b.ordre; }), rejete: !!x.rejets[cle], valide: !!x.valides[cle] };
+          restants.splice(restants.indexOf(u.p), 1);
+          avance = true;
           if (r.rejete) { f.rejetes = (f.rejetes || []).concat([r]); return; }
           pris = pris.concat(r.lignes);
           f.rapprochements.push(r);
         });
+      }
+      f.rapprochements.sort(function (a, b) { return rang(a.reglement.date) - rang(b.reglement.date) || a.reglement.ordre - b.reglement.ordre; });
     });
 
     // Recherche dans les autres comptes (facultative) : une facture restée seule face à un
@@ -628,7 +650,7 @@
         var utilisees = [];
         f.rapprochements.forEach(function (r) { utilisees = utilisees.concat(r.lignes, [r.reglement]); });
         f.ouvertes.filter(function (l) { return l.nature === "facture" && !l.regleApres && utilisees.indexOf(l) === -1; }).forEach(function (fac) {
-          var candidats = seuls.filter(function (s) { return s.fiche !== f && !s.pris && Math.abs(s.ligne.v + fac.v) <= x.tolerance; });
+          var candidats = seuls.filter(function (s) { return s.fiche !== f && !s.pris && Math.abs(s.ligne.v + fac.v) <= x.tolerance && rang(fac.dateRef) <= rang(s.ligne.date); });
           if (candidats.length !== 1) return;
           var s = candidats[0], cle = cleRapprochement(s.fiche.numero, s.ligne) + "|" + f.numero;
           var r = { cle: cle, reglement: s.ligne, lignes: [fac], autreCompte: { numero: s.fiche.numero, nom: s.fiche.nom }, rejete: !!x.rejets[cle] };
@@ -643,9 +665,41 @@
 
     // Situations et question de chaque compte.
     fiches.forEach(function (f) {
+      // Rapprochements validés par le collaborateur : leurs pièces sont à lettrer, sans question
+      // (sauf un paiement enregistré sur un autre compte : c'est un reclassement, pas un lettrage).
+      f.aLettrer = [];
+      f.rapprochements.forEach(function (r) {
+        r.valide = !!x.valides[r.cle];
+        if (r.valide && !r.autreCompte) f.aLettrer.push({ lignes: r.lignes.concat([r.reglement]).sort(function (a, b) { return a.ordre - b.ordre; }), motif: "rapprochement validé" });
+      });
       var dansRappro = [];
-      f.rapprochements.forEach(function (r) { dansRappro = dansRappro.concat(r.lignes, r.autreCompte ? [] : [r.reglement]); });
-      var restent = f.ouvertes.filter(function (l) { return !l.regleApres && dansRappro.indexOf(l) === -1 && !(f.rapprocheAilleurs && l.nature === "reglement"); });
+      f.rapprochements.forEach(function (r) { if (!aLettrerRappro(r)) dansRappro = dansRappro.concat(r.lignes, r.autreCompte ? [] : [r.reglement]); });
+      var dejaLettrees = [];
+      f.aLettrer.forEach(function (g) { dejaLettrees = dejaLettrees.concat(g.lignes); });
+      var restent = f.ouvertes.filter(function (l) { return !l.regleApres && dansRappro.indexOf(l) === -1 && dejaLettrees.indexOf(l) === -1 && !(f.rapprocheAilleurs && l.nature === "reglement"); });
+      // Comptes soldés mais non lettrés : pièces à lettrer, sans question au client. Les paiements
+      // d'un rapprochement rejeté par le collaborateur n'y entrent pas.
+      var rejetes = (f.rejetes || []).map(function (r) { return r.reglement; });
+      var lettrables = function (l) { return rejetes.indexOf(l) === -1; };
+      //   * plusieurs paiements, postérieurs à la facture, qui la soldent exactement (une seule combinaison) ;
+      restent.filter(function (l) { return l.nature === "facture"; }).sort(function (a, b) { return rang(a.dateRef) - rang(b.dateRef) || a.ordre - b.ordre; }).forEach(function (fac) {
+        if (restent.indexOf(fac) === -1) return;
+        var paiements = restent.filter(function (l) { return l.nature === "reglement" && lettrables(l) && rang(l.date) >= rang(fac.dateRef); });
+        if (paiements.length < 2) return;
+        var res = cherche(f, paiements, -fac.v);
+        if (res.trouvees.length !== 1 || res.arret || res.trouvees[0].lignes.length < 2) return;
+        var groupe = [fac].concat(res.trouvees[0].lignes).sort(function (a, b) { return a.ordre - b.ordre; });
+        f.aLettrer.push({ lignes: groupe, motif: "facture soldée par plusieurs paiements" });
+        restent = restent.filter(function (l) { return groupe.indexOf(l) === -1; });
+      });
+      //   * pièces restantes qui se soldent entre elles (solde nul, au moins un débit et un crédit).
+      var total = restent.reduce(function (t, l) { return t + l.v; }, 0);
+      if (restent.length >= 2 && Math.abs(total) <= x.tolerance && restent.every(lettrables) &&
+          restent.some(function (l) { return l.v > 0; }) && restent.some(function (l) { return l.v < 0; })) {
+        f.aLettrer.push({ lignes: restent.slice(), motif: "pièces qui se soldent entre elles" });
+        restent = [];
+      }
+      f.aLettrer.forEach(function (g) { g.lignes.forEach(function (l) { l.aLettrer = true; }); });
       var s = {
         F: restent.filter(function (l) { return l.nature === "facture"; }),
         A: restent.filter(function (l) { return l.nature === "avoir"; }),
@@ -671,6 +725,8 @@
       var complements = [];
       if (reglees.length) complements.push(pluriel(reglees.length, "pièce réglée", "pièces réglées") + " après le " + dateFr(x.date));
       if (f.rapprocheAilleurs) complements.push("paiement rapproché d'une facture du compte " + f.rapprocheAilleurs.numero);
+      var nbLettrer = f.aLettrer.reduce(function (t, g) { return t + g.lignes.length; }, 0);
+      if (nbLettrer) complements.push(pluriel(nbLettrer, "pièce à lettrer", "pièces à lettrer"));
       if (!f.parties.length) {
         f.ok = true;
         f.situations.unshift({ numero: x.clients ? 41 : 31, nom: "Compte OK" });

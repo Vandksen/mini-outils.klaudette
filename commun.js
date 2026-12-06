@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.70.1";
+  var VERSION = "1.71.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -89,6 +89,7 @@ window.MiniOutils = (function () {
   // (compte.js) ; il porte une pastille « PRO » dans le menu, sur l'accueil et sur sa page.
   var REFERENTIEL = [
     { fichier: "pcg.html", nom: "Plan de comptes" },
+    { fichier: "reglement-pcg.html", nom: "Règlement du PCG" },
     { fichier: "questions-clients.html", nom: "Questions aux clients" },
     { fichier: "taux-interets.html", nom: "Taux d'intérêts déductibles" },
     { fichier: "taux-interet-legal.html", nom: "Taux de l'intérêt légal" },

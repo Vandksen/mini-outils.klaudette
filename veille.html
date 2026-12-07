@@ -64,9 +64,9 @@
 .fiche.ciblee { box-shadow: 0 0 0 3px var(--blue), 0 24px 44px -24px rgba(17, 54, 219, .45); }
 .prose .fiche h3 a { color: var(--ink); text-decoration: none; }
 .prose .fiche h3 a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
-.fiche-pied .lien-fiche { gap: 6px; }
-.fiche-pied .lien-fiche svg { width: 14px; height: 14px; }
-.fiche-pied .lien-fiche.copie-faite { background: var(--ink); border-color: var(--ink); color: var(--on-blue); }
+.fiche-pied .lien-fiche, .fiche-pied .teams-fiche { gap: 6px; }
+.fiche-pied .lien-fiche svg, .fiche-pied .teams-fiche svg { width: 14px; height: 14px; }
+.fiche-pied .lien-fiche.copie-faite, .fiche-pied .teams-fiche.copie-faite { background: var(--ink); border-color: var(--ink); color: var(--on-blue); }
 .rien-veille { margin: 0; padding: 16px 20px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 14.5px; }
 .vide-veille { margin: 30px 0 0; color: var(--muted); }
 .plus-veille { margin: 30px 0 0; text-align: center; }
@@ -134,6 +134,8 @@
   var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
   // Maillon de chaîne (Phosphor Link) du bouton « Lien » de chaque fiche.
   var ICONE_LIEN = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,88.23a54.43,54.43,0,0,1-16,37L189.25,160a54.27,54.27,0,0,1-38.63,16h-.05A54.63,54.63,0,0,1,96,119.84a8,8,0,0,1,16,.45A38.62,38.62,0,0,0,150.58,160h0a38.39,38.39,0,0,0,27.31-11.31l34.75-34.75a38.63,38.63,0,0,0-54.63-54.63l-11,11A8,8,0,0,1,135.7,59l11-11A54.65,54.65,0,0,1,224,48,54.86,54.86,0,0,1,240,88.23ZM109,185.66l-11,11A38.41,38.41,0,0,1,70.6,208h0a38.63,38.63,0,0,1-27.29-65.94L78,107.31A38.63,38.63,0,0,1,144,135.71a8,8,0,0,0,16,.45A54.86,54.86,0,0,0,144,96a54.65,54.65,0,0,0-77.27,0L32,130.75A54.62,54.62,0,0,0,70.56,224h0a54.28,54.28,0,0,0,38.64-16l11-11A8,8,0,0,0,109,185.66Z"/></svg>';
+  // Bulle de discussion (Phosphor Chat Text) du bouton « Teams ».
+  var ICONE_MESSAGE = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M168,112a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,112Zm-8,24H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm72-8A104,104,0,0,1,79.12,219.82L45.07,231.17a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Zm-16,0A88,88,0,1,0,51.81,172.06a8,8,0,0,1,.66,6.54L40,216,77.4,203.53a7.85,7.85,0,0,1,2.53-.42,8,8,0,0,1,4,1.08A88,88,0,0,0,216,128Z"/></svg>';
   var IMPACT = { fort: "Impact fort", suivre: "À suivre", info: "Pour information" };
   var donnees = { jours: [] }, filtre = { theme: "", etiquette: "", texte: "" }, affiches = JOURS_PAR_PAGE;
 
@@ -160,6 +162,7 @@
     if (off && lienSur(off.url)) liens += '<a class="btn ghost" href="' + esc(off.url) + '" target="_blank" rel="noopener" title="' + esc(off.nom) + '">Texte officiel</a>';
     var ancre = esc(f.id);
     liens += '<button class="btn ghost lien-fiche" type="button" data-fiche="' + ancre + '" title="Copier le lien direct vers cette fiche">' + ICONE_LIEN + "Lien</button>";
+    liens += '<button class="btn ghost teams-fiche" type="button" data-fiche="' + ancre + '" title="Copier un message prêt à coller dans Teams">' + ICONE_MESSAGE + "Teams</button>";
     return '<article class="fiche ' + (f.theme === "Comptabilité" ? "comptabilite" : "fiscalite") + '" id="' + ancre + '">' +
       '<div class="fiche-tete"><span class="theme">' + esc(f.theme) + '</span><span class="etiquette">' + esc(f.etiquette) + "</span>" +
       '<span class="impact ' + esc(f.impact) + '">' + esc(IMPACT[f.impact] || "") + "</span></div>" +
@@ -227,6 +230,45 @@
   }
   function idDuLien() { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } }
   window.addEventListener("hashchange", function () { montreFiche(idDuLien()); });
+
+  // Message Teams d'une fiche, au format de la note d'équipe : emoji et titre, accroche
+  // (ce qui change), « Ce qu'il faut retenir : » en puces, ligne « À prévoir », lien.
+  // Texte brut sans Markdown, pour que la mise en forme survive au copier-coller.
+  function sansLibelle(l) { var i = (l || "").indexOf(" : "); return i > 0 && i < 30 ? l.slice(i + 3) : (l || ""); }
+  function majuscule(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function point(s) { s = s.trim(); return /[.!?…]$/.test(s) ? s : s + "."; }
+  function messageTeams(f) {
+    var l = f.lignes || [], lien = (f.officiel && lienSur(f.officiel.url)) || lienSur((f.source || {}).url);
+    var emoji = f.impact === "fort" ? "⚠️" : "📌";
+    var texte = emoji + " " + f.titre + "\n\n" + point(majuscule(sansLibelle(l[0]))) + "\n\nCe qu'il faut retenir :\n" +
+      "• Qui est concerné : " + point(sansLibelle(l[1])) + "\n" +
+      "• À partir de quand : " + point(sansLibelle(l[2])) + "\n" +
+      "• Source : " + (f.source || {}).nom + (f.officiel && f.officiel.nom ? " ; texte officiel : " + f.officiel.nom : "") + "." +
+      (l[3] ? "\n\nÀ prévoir : " + point(sansLibelle(l[3])) : "") +
+      (lien ? "\n\n" + lien : "");
+    return texte;
+  }
+  function trouveFiche(id) {
+    for (var i = 0; i < donnees.jours.length; i++) {
+      var f = (donnees.jours[i].fiches || []).filter(function (x) { return x.id === id; })[0];
+      if (f) return f;
+    }
+    return null;
+  }
+  function confirmeCopie(b, libelle, fait) {
+    b.classList.add("copie-faite"); b.lastChild.textContent = fait;
+    setTimeout(function () { b.classList.remove("copie-faite"); b.lastChild.textContent = libelle; }, 1600);
+  }
+
+  // Bouton « Teams » : copie la fiche sous forme de message prêt à coller dans Teams.
+  $("journal").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".teams-fiche") : null;
+    if (!b) return;
+    var f = trouveFiche(b.getAttribute("data-fiche"));
+    if (!f) return;
+    M.pressePapiers(messageTeams(f), function () { confirmeCopie(b, "Teams", "Message copié"); },
+      function () { b.lastChild.textContent = "Copie impossible"; });
+  });
 
   // Bouton « Lien » : copie l'adresse directe de la fiche.
   $("journal").addEventListener("click", function (e) {

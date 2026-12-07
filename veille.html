@@ -239,7 +239,7 @@
   function point(s) { s = s.trim(); return /[.!?…]$/.test(s) ? s : s + "."; }
   function messageTeams(f) {
     var l = f.lignes || [], lien = (f.officiel && lienSur(f.officiel.url)) || lienSur((f.source || {}).url);
-    var emoji = f.impact === "fort" ? "⚠️" : "📌";
+    var emoji = "🟠";
     var texte = emoji + " " + f.titre + "\n\n" + point(majuscule(sansLibelle(l[0]))) + "\n\nCe qu'il faut retenir :\n" +
       "• Qui est concerné : " + point(sansLibelle(l[1])) + "\n" +
       "• À partir de quand : " + point(sansLibelle(l[2])) + "\n" +

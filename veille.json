@@ -1,6 +1,26 @@
 {
-  "maj": "2026-12-06T23:07:12+01:00",
+  "maj": "2026-12-07T06:47:30+01:00",
   "jours": [
+    {
+      "date": "2026-12-07",
+      "fiches": [
+        {
+          "id": "2026-12-07-acompte-is-decembre",
+          "theme": "Fiscalité",
+          "etiquette": "IS",
+          "impact": "info",
+          "titre": "Acompte d'IS du 15 décembre 2026 : son rang dépend de la date de clôture du dernier exercice",
+          "lignes": [
+            "Ce qui change : rien sur le fond ; le versement du 15 décembre 2026 est le 4e et dernier acompte pour une clôture au 31 décembre, et un acompte de rang 1 à 3 pour les autres clôtures.",
+            "Qui est concerné : les sociétés à l'IS tenues aux acomptes ; par exemple, une clôture entre le 20 août et le 19 novembre 2026 fait de ce versement le 1er acompte.",
+            "À partir de quand : paiement au plus tard le mardi 15 décembre 2026.",
+            "À faire au cabinet : déterminer pour chaque client à l'IS le rang de l'acompte selon sa date de clôture, contrôler le montant et programmer le télérèglement avant l'échéance."
+          ],
+          "source": { "nom": "Légifiscal", "url": "https://www.legifiscal.fr/actualites-fiscales/4739-acompte-is-15-decembre-2026.html" },
+          "officiel": null
+        }
+      ]
+    },
     {
       "date": "2026-12-06",
       "fiches": [

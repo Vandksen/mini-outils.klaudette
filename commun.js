@@ -54,7 +54,7 @@ window.MiniOutils = (function () {
     { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail" },
     { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", type: "detail" },
     { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", type: "detail", beta: true },
-    { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", pro: true, mobile: true },
+    { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", mobile: true },
     { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true },
     { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul", mobile: true }
   ];

@@ -156,9 +156,6 @@ body.sans-defilement { overflow: hidden; }
     <p class="lead"><strong>But de la page :</strong> dire quelle rémunération retenir pour le dirigeant, et pourquoi. La page part du revenu net dont il a besoin, cherche la répartition entre rémunération et dividendes qui le fournit au moindre coût, et montre ce qui reste dans la société.</p>
     <p class="lead">Trois scénarios sont chiffrés pour la forme de société choisie, avec les droits acquis en face des cotisations : trimestres, points, pension estimée, indemnité journalière. Barème 2026, calcul refait à chaque saisie.</p>
 
-    <!-- Outil PRO : l'outil reste visible, flouté, derrière le cadre de connexion (compte.js, verrouPro). -->
-    <div class="zone-pro" id="zonePro">
-    <div class="contenu-pro">
     <div class="grille">
 
       <div class="colonne">
@@ -332,17 +329,6 @@ body.sans-defilement { overflow: hidden; }
       </div>
 
     </div>
-    </div>
-
-    <div class="verrou-pro" hidden>
-      <div class="panel carte-compte">
-        <span class="logo-compte" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor"><path id="traceLogo"/></svg></span>
-        <p class="eyebrow">Outil PRO</p>
-        <p class="titre-verrou"></p>
-        <a class="btn" href="connexion.html">Se connecter</a>
-      </div>
-    </div>
-    </div>
   </div>
 </main>
 
@@ -359,7 +345,6 @@ body.sans-defilement { overflow: hidden; }
 <div id="calcul" hidden></div>
 
 <script src="commun.js"></script>
-<script src="compte.js"></script>
 <script src="pdf.js"></script>
 <script src="remuneration-moteur.js"></script>
 <script>
@@ -1460,11 +1445,6 @@ body.sans-defilement { overflow: hidden; }
     $(id).addEventListener("change", calcule);
   });
   calcule();
-
-  // Outil PRO : la page reste floutée tant que le compte connecté n'a pas l'accès
-  // « remuneration-dirigeant » (compte.js). Barrière d'affichage, pas une protection du calcul.
-  $("traceLogo").setAttribute("d", M.TRACE_COMPTE);
-  window.MiniCompte.verrouPro("remuneration-dirigeant", $("zonePro"), function () { $("enveloppe").focus({ preventScroll: true }); });
 })();
 </script>
 </body>

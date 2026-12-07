@@ -61,6 +61,13 @@
 .fiche-pied { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: auto; padding-top: 6px; }
 .fiche-pied .source { font-size: 12.5px; color: var(--muted); margin-right: auto; }
 .fiche-pied .btn.ghost { height: 30px; padding: 0 12px; font-size: 12.5px; display: inline-flex; align-items: center; text-decoration: none; }
+.fiche { scroll-margin-top: 80px; transition: box-shadow .3s; }
+.fiche.ciblee { box-shadow: 0 0 0 3px var(--blue), 0 24px 44px -24px rgba(17, 54, 219, .45); }
+.prose .fiche h3 a { color: var(--ink); text-decoration: none; }
+.prose .fiche h3 a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.fiche-pied .lien-fiche { gap: 6px; }
+.fiche-pied .lien-fiche svg { width: 14px; height: 14px; }
+.fiche-pied .lien-fiche.copie-faite { background: var(--ink); border-color: var(--ink); color: var(--on-blue); }
 .rien-veille { margin: 0; padding: 16px 20px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 14.5px; }
 .vide-veille { margin: 30px 0 0; color: var(--muted); }
 .plus-veille { margin: 30px 0 0; text-align: center; }
@@ -126,6 +133,8 @@
   var JOURS_PAR_PAGE = 7;
   var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  // Maillon de chaîne (Phosphor Link) du bouton « Lien » de chaque fiche.
+  var ICONE_LIEN = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M240,88.23a54.43,54.43,0,0,1-16,37L189.25,160a54.27,54.27,0,0,1-38.63,16h-.05A54.63,54.63,0,0,1,96,119.84a8,8,0,0,1,16,.45A38.62,38.62,0,0,0,150.58,160h0a38.39,38.39,0,0,0,27.31-11.31l34.75-34.75a38.63,38.63,0,0,0-54.63-54.63l-11,11A8,8,0,0,1,135.7,59l11-11A54.65,54.65,0,0,1,224,48,54.86,54.86,0,0,1,240,88.23ZM109,185.66l-11,11A38.41,38.41,0,0,1,70.6,208h0a38.63,38.63,0,0,1-27.29-65.94L78,107.31A38.63,38.63,0,0,1,144,135.71a8,8,0,0,0,16,.45A54.86,54.86,0,0,0,144,96a54.65,54.65,0,0,0-77.27,0L32,130.75A54.62,54.62,0,0,0,70.56,224h0a54.28,54.28,0,0,0,38.64-16l11-11A8,8,0,0,0,109,185.66Z"/></svg>';
   var IMPACT = { fort: "Impact fort", suivre: "À suivre", info: "Pour information" };
   var donnees = { jours: [] }, filtre = { theme: "", etiquette: "", texte: "" }, affiches = JOURS_PAR_PAGE;
 
@@ -150,10 +159,12 @@
     var src = f.source || {}, off = f.officiel, liens = "";
     if (lienSur(src.url)) liens += '<a class="btn ghost" href="' + esc(src.url) + '" target="_blank" rel="noopener">Lire l\'article</a>';
     if (off && lienSur(off.url)) liens += '<a class="btn ghost" href="' + esc(off.url) + '" target="_blank" rel="noopener" title="' + esc(off.nom) + '">Texte officiel</a>';
-    return '<article class="fiche ' + (f.theme === "Comptabilité" ? "comptabilite" : "fiscalite") + '">' +
+    var ancre = esc(f.id);
+    liens += '<button class="btn ghost lien-fiche" type="button" data-fiche="' + ancre + '" title="Copier le lien direct vers cette fiche">' + ICONE_LIEN + "Lien</button>";
+    return '<article class="fiche ' + (f.theme === "Comptabilité" ? "comptabilite" : "fiscalite") + '" id="' + ancre + '">' +
       '<div class="fiche-tete"><span class="theme">' + esc(f.theme) + '</span><span class="etiquette">' + esc(f.etiquette) + "</span>" +
       '<span class="impact ' + esc(f.impact) + '">' + esc(IMPACT[f.impact] || "") + "</span></div>" +
-      "<h3>" + esc(f.titre) + "</h3>" +
+      '<h3><a href="#' + ancre + '" title="Lien direct vers cette fiche">' + esc(f.titre) + "</a></h3>" +
       "<ul>" + (f.lignes || []).map(ligne).join("") + "</ul>" +
       '<div class="fiche-pied"><span class="source">' + esc(src.nom) + "</span>" + liens + "</div>" +
       "</article>";
@@ -195,6 +206,40 @@
       .map(function (e) { return '<option value="' + esc(e) + '">' + esc(e) + "</option>"; }).join(""));
   }
 
+  // Lien direct vers une fiche (veille.html#identifiant) : on retire les filtres, on affiche
+  // assez de jours pour qu'elle soit dans la page, puis on la fait défiler et on la souligne.
+  function montreFiche(id) {
+    if (!id) return;
+    var rang = -1;
+    donnees.jours.forEach(function (j, i) { if (rang < 0 && (j.fiches || []).some(function (f) { return f.id === id; })) rang = i; });
+    if (rang < 0) return;
+    if (filtre.theme || filtre.etiquette || filtre.texte) {
+      filtre = { theme: "", etiquette: "", texte: "" };
+      $("cherche").value = ""; $("etiquette").value = "";
+      document.querySelectorAll(".choix-theme button").forEach(function (x) { x.setAttribute("aria-pressed", String(!x.getAttribute("data-theme"))); });
+    }
+    if (rang >= affiches) affiches = (Math.floor(rang / JOURS_PAR_PAGE) + 1) * JOURS_PAR_PAGE;
+    affiche();
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.classList.add("ciblee");
+    setTimeout(function () { el.classList.remove("ciblee"); }, 2500);
+  }
+  function idDuLien() { try { return decodeURIComponent(location.hash.slice(1)); } catch (e) { return ""; } }
+  window.addEventListener("hashchange", function () { montreFiche(idDuLien()); });
+
+  // Bouton « Lien » : copie l'adresse directe de la fiche.
+  $("journal").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".lien-fiche") : null;
+    if (!b) return;
+    var adresse = location.href.split("#")[0] + "#" + encodeURIComponent(b.getAttribute("data-fiche"));
+    M.pressePapiers(adresse, function () {
+      b.classList.add("copie-faite"); b.lastChild.textContent = "Lien copié";
+      setTimeout(function () { b.classList.remove("copie-faite"); b.lastChild.textContent = "Lien"; }, 1600);
+    }, function () { location.hash = b.getAttribute("data-fiche"); });
+  });
+
   document.querySelectorAll(".choix-theme button").forEach(function (b) {
     b.addEventListener("click", function () {
       document.querySelectorAll(".choix-theme button").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
@@ -217,6 +262,7 @@
       }
       remplitEtiquettes();
       affiche();
+      montreFiche(idDuLien());
     })
     .catch(function () {
       $("journal").innerHTML = '<p class="vide-veille">La veille n\'a pas pu être chargée. Vérifiez la connexion puis rechargez la page.</p>';

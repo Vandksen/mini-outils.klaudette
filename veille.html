@@ -45,9 +45,8 @@
 .jour-veille h2::after { content: ""; flex: 1; height: 1px; background: rgba(17, 54, 219, .25); }
 .fiches { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
 .fiche { display: flex; flex-direction: column; gap: 10px; padding: 18px 22px 18px; background: var(--paper); border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, .8); border-left: 4px solid var(--blue);
+  border: 1px solid rgba(255, 255, 255, .8);
   box-shadow: 0 20px 40px -28px rgba(17, 54, 219, .32), 0 2px 6px rgba(27, 36, 80, .05); }
-.fiche.comptabilite { border-left-color: var(--ink); }
 .fiche-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; }
 .fiche-tete .theme { text-transform: uppercase; font-weight: 700; color: var(--blue); }
 .fiche.comptabilite .fiche-tete .theme { color: var(--ink); }

@@ -61,8 +61,10 @@
   --ombre-cadre: 0 30px 60px -30px color-mix(in srgb, var(--blue) 32%, transparent), 0 2px 6px color-mix(in srgb, var(--ink) 5%, transparent);
   --ombre-bulle: 0 10px 28px color-mix(in srgb, var(--ink) 18%, transparent);
   --ombre-flottant: 0 8px 22px color-mix(in srgb, var(--bleu-nuit) 30%, transparent);
-  /* Rayons : petit (champ dense), moyen (champ, encart), grand (bulle, fenêtre), pilule. */
-  --rayon-s: 6px; --rayon-m: 8px; --rayon-l: 10px; --rayon-pilule: 9999px;
+  /* Rayons : petit (champ dense), moyen (champ, encart), grand (bulle, fenêtre, bouton flottant) ; bouton, pour tout ce
+     qui se clique (boutons, sélecteurs, entrées de menu, recherches), et son intérieur (choix d'un sélecteur) ;
+     pilule, réservée à ce qui ne se clique pas (étiquettes, numéros, états) et aux interrupteurs. */
+  --rayon-s: 6px; --rayon-m: 8px; --rayon-l: 10px; --rayon-bouton: 7px; --rayon-bouton-int: 4px; --rayon-pilule: 9999px;
   /* Échelle des tailles de texte, sans demi-pixel : 11, 12, 13, 14, 15, 16, 18, 20, 24 ; graisses 400, 500 et 700. */
 }
 * { box-sizing: border-box; }
@@ -95,7 +97,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 @media (min-width: 821px) {
   #replier-menu {
     display: grid; place-items: center; position: absolute; z-index: 2; top: 75px; right: 14px; width: 32px; height: 32px; padding: 0;
-    border: 0; border-radius: 8px; background: transparent; color: var(--on-blue); cursor: pointer; opacity: .85; transition: background .15s, opacity .15s;
+    border: 0; border-radius: var(--rayon-bouton); background: transparent; color: var(--on-blue); cursor: pointer; opacity: .85; transition: background .15s, opacity .15s;
   }
   #replier-menu:hover { background: rgba(248, 243, 230, .14); opacity: 1; }
   #menu .recherche-menu { padding-right: 52px; }
@@ -148,10 +150,10 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .entree .num svg { display: block; width: 14px; height: 14px; position: relative; top: 2px; }
 /* Un nom de logiciel garde sa casse, même dans un libellé en majuscules. */
 .nom-propre { text-transform: none; }
-/* Recherche du menu : un champ en pilule sous le logo, qui filtre les entrées à la frappe. */
+/* Recherche du menu : un champ sous le logo, qui filtre les entrées à la frappe. */
 .recherche-menu { position: relative; padding: 0 20px 16px; }
 #recherche-menu {
-  display: block; width: 100%; height: 36px; padding: 0 38px 0 14px; border-radius: 9999px;
+  display: block; width: 100%; height: 36px; padding: 0 38px 0 14px; border-radius: var(--rayon-bouton);
   font-family: var(--mono); font-size: 12px; color: var(--on-blue);
   background: rgba(248, 243, 230, .10); border: 1px solid rgba(248, 243, 230, .30);
 }
@@ -178,7 +180,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   font-family: var(--mono); font-size: 11px; font-weight: 500; line-height: 1.4; letter-spacing: .14em; text-transform: uppercase;
 }
 .entree {
-  display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 7px 12px; border-radius: 9999px;
+  display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 7px 12px; border-radius: var(--rayon-bouton);
   color: rgba(248, 243, 230, .86); font-size: 14px; text-decoration: none; transition: background .15s, color .15s;
 }
 .entree .num { font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--on-blue-muted); width: 16px; flex: none; }
@@ -279,7 +281,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .pile-icone svg { display: block; width: 20px; height: 20px; }
 .pile-vider {
   display: grid; place-items: center; width: 30px; height: 30px; padding: 0; flex: none; cursor: pointer;
-  border-radius: 50%; border: 1px solid rgba(248, 243, 230, .35); background: transparent; color: var(--on-blue);
+  border-radius: var(--rayon-bouton); border: 1px solid rgba(248, 243, 230, .35); background: transparent; color: var(--on-blue);
   transition: background .15s, color .15s;
 }
 .pile-vider:hover { background: var(--cream); color: var(--blue); border-color: var(--cream); }
@@ -291,7 +293,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .pile-total { margin: 8px 0 10px; padding-top: 8px; border-top: 1px solid rgba(248, 243, 230, .16); font-family: var(--mono); font-size: 11px; color: var(--on-blue-muted); }
 .pile-total:empty { margin: 0 0 10px; padding: 0; border: 0; }
 .pile-copier {
-  display: block; width: 100%; height: 34px; padding: 0 14px; cursor: pointer; border: 0; border-radius: 9999px;
+  display: block; width: 100%; height: 34px; padding: 0 14px; cursor: pointer; border: 0; border-radius: var(--rayon-bouton);
   background: var(--cream); color: var(--blue); font-family: var(--sans); font-size: 13px; font-weight: 500;
 }
 .pile-copier:hover { background: #ffffff; }
@@ -303,7 +305,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   font-family: var(--mono); font-size: 10px; font-weight: 700; line-height: 1;
 }
 .pile-voir {
-  display: block; width: 100%; height: 32px; margin-bottom: 8px; padding: 0 14px; cursor: pointer; border-radius: 9999px;
+  display: block; width: 100%; height: 32px; margin-bottom: 8px; padding: 0 14px; cursor: pointer; border-radius: var(--rayon-bouton);
   border: 1px solid rgba(248, 243, 230, .45); background: transparent; color: var(--on-blue);
   font-family: var(--sans); font-size: 13px; font-weight: 500; transition: background .15s, color .15s;
 }
@@ -345,7 +347,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 #installer[hidden], [data-installer][hidden] { display: none; }
 #installer {
   display: block; width: 100%; height: 36px; margin: 0 0 12px; padding: 0 14px; cursor: pointer;
-  border-radius: 9999px; border: 1px solid rgba(248, 243, 230, .45); background: transparent; color: var(--on-blue);
+  border-radius: var(--rayon-bouton); border: 1px solid rgba(248, 243, 230, .45); background: transparent; color: var(--on-blue);
   font-family: var(--sans); font-size: 14px; font-weight: 500; transition: background .15s, color .15s;
 }
 .icone-installer { vertical-align: -3px; margin-right: 8px; }
@@ -405,7 +407,7 @@ body::before {
 #contenu { position: relative; }
 #copier-lien {
   position: absolute; z-index: 4; top: 24px; right: 32px; display: flex; align-items: center; justify-content: center; gap: 8px;
-  height: 40px; padding: 0 18px 0 14px; cursor: pointer; border-radius: 9999px;
+  height: 40px; padding: 0 18px 0 14px; cursor: pointer; border-radius: var(--rayon-bouton);
   font-family: var(--sans); font-size: 14px; font-weight: 500; white-space: nowrap;
   background: var(--paper); color: var(--blue); border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent);
   transition: background .15s, color .15s, border-color .15s;
@@ -478,12 +480,12 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 /* ---------- Bandeau « nouvelle version disponible » ---------- */
 .maj {
   position: fixed; z-index: 58; left: 50%; top: 20px; transform: translateX(-50%); max-width: calc(100vw - 32px);
-  display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 20px; border-radius: 9999px;
+  display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 20px; border-radius: var(--rayon-l);
   background: var(--ink); color: var(--on-blue); font-size: 14px; font-weight: 500;
   box-shadow: 0 18px 40px -12px color-mix(in srgb, var(--ink) 55%, transparent);
 }
 .maj button {
-  font: inherit; height: 32px; padding: 0 14px; border-radius: 9999px; border: 0; cursor: pointer;
+  font: inherit; height: 32px; padding: 0 14px; border-radius: var(--rayon-bouton); border: 0; cursor: pointer;
   background: var(--on-blue); color: var(--blue);
 }
 
@@ -492,7 +494,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 .champ .date-champ input { padding-right: 42px; }
 .cal-bouton {
   position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; padding: 7px;
-  border: 0; border-radius: 50%; background: transparent; color: var(--blue); cursor: pointer;
+  border: 0; border-radius: var(--rayon-bouton); background: transparent; color: var(--blue); cursor: pointer;
 }
 .cal-bouton:hover, .cal-bouton[aria-expanded="true"] { background: var(--blue); color: var(--on-blue); }
 .cal-bouton svg { display: block; width: 16px; height: 16px; }
@@ -507,7 +509,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 .cal-titre { font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.02em; color: var(--blue); text-transform: capitalize; white-space: nowrap; }
 .cal-titre em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: calc(1.12em * var(--serif-echelle)); letter-spacing: var(--serif-approche); }
 .cal-nav { display: flex; gap: 2px; }
-.cal-nav button { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; color: var(--blue); }
+.cal-nav button { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: var(--rayon-bouton); color: var(--blue); }
 .cal-nav button:hover { background: var(--chip); }
 .cal-grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .cal-jour-nom {
@@ -515,7 +517,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
   color: var(--muted); text-align: center; padding: 6px 0;
 }
 .cal .cal-jour {
-  height: 34px; border-radius: 9999px; font-family: var(--mono); font-size: 13px; color: var(--ink);
+  height: 34px; border-radius: var(--rayon-bouton); font-family: var(--mono); font-size: 13px; color: var(--ink);
   border: 1px solid transparent; transition: background .12s;
 }
 .cal .cal-jour:hover { background: var(--chip); }
@@ -553,9 +555,9 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 .champ.pleine { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 /* Ligne de résultat au libellé long (aide détaillée) : le libellé prend la largeur, le montant reste à droite. */
 .champ.libelle-large { grid-template-columns: minmax(0, 1fr) auto; }
-div.segments { display: flex; gap: 2px; padding: 3px; border-radius: 9999px; background: var(--cream); border: 1px solid var(--line); }
+div.segments { display: flex; gap: 2px; padding: 3px; border-radius: var(--rayon-bouton); background: var(--cream); border: 1px solid var(--line); }
 div.segments button {
-  flex: 1 1 0; min-width: 0; min-height: 30px; padding: 4px 10px; border: 0; border-radius: 9999px; cursor: pointer;
+  flex: 1 1 0; min-width: 0; min-height: 30px; padding: 4px 10px; border: 0; border-radius: var(--rayon-bouton-int); cursor: pointer;
   background: transparent; color: var(--ink); font-family: var(--sans); font-size: 13px; font-weight: 500; line-height: 1.2;
   overflow-wrap: break-word; transition: background .15s, color .15s; /* un libellé long passe sur deux lignes */
 }
@@ -564,8 +566,8 @@ div.segments button {
 div.segments button.avec-icone { display: flex; align-items: center; justify-content: center; gap: 6px; }
 div.segments button.avec-icone svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
 @media (max-width: 560px) {
-  div.segments:has(button.avec-icone) { border-radius: 14px; }
-  div.segments button.avec-icone { flex: 1 1 auto; flex-direction: column; gap: 2px; padding: 6px 4px; border-radius: 11px; font-size: 11px; } /* largeur selon le libellé */
+  div.segments:has(button.avec-icone) { border-radius: var(--rayon-bouton); }
+  div.segments button.avec-icone { flex: 1 1 auto; flex-direction: column; gap: 2px; padding: 6px 4px; border-radius: var(--rayon-bouton-int); font-size: 11px; } /* largeur selon le libellé */
 }
 div.segments button:hover { background: var(--chip); }
 div.segments button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
@@ -590,7 +592,7 @@ div.segments button:focus-visible { outline: 2px solid var(--blue); outline-offs
 .barre .actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .btn {
   font-family: var(--sans); font-size: 14px; font-weight: 500;
-  height: 38px; padding: 0 18px; border-radius: 9999px; cursor: pointer;
+  height: 38px; padding: 0 18px; border-radius: var(--rayon-bouton); cursor: pointer;
   background: var(--blue); color: var(--on-blue); border: 1px solid var(--blue);
   transition: background .15s, color .15s;
 }
@@ -609,7 +611,7 @@ div.segments button:focus-visible { outline: 2px solid var(--blue); outline-offs
 .journal-sage { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .journal-sage[hidden] { display: none; }
 .journal-sage input {
-  width: 58px; height: 38px; padding: 0 8px; border-radius: 9999px; border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent);
+  width: 58px; height: 38px; padding: 0 8px; border-radius: var(--rayon-bouton); border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent);
   background: transparent; color: var(--blue); text-align: center; font-family: var(--mono); font-size: 14px; text-transform: uppercase;
 }
 .journal-sage input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
@@ -646,7 +648,7 @@ dialog.fenetre::backdrop { background: color-mix(in srgb, var(--ink) 40%, transp
 .fenetre-corps .source-indices { margin: 12px 0 0; }
 .fenetre .fermer {
   display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0;
-  border-radius: var(--rayon-pilule); background: transparent; color: var(--blue); cursor: pointer;
+  border-radius: var(--rayon-bouton); background: transparent; color: var(--blue); cursor: pointer;
 }
 .fenetre .fermer:hover { color: var(--ink); }
 /* « Voir les indices publiés » : toute la largeur du cadre de configuration. */
@@ -877,7 +879,7 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
 #filtres input[type="search"], .pcg-recherche-haut input[type="search"] {
   display: block; width: 100%; height: 40px; padding: 0 14px;
   font-family: var(--mono); font-size: 13px; color: var(--ink);
-  background: var(--cream); border: 1px solid var(--line); border-radius: 9999px;
+  background: var(--cream); border: 1px solid var(--line); border-radius: var(--rayon-bouton);
 }
 #filtres input[type="search"]:focus, .pcg-recherche-haut input[type="search"]:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 #filtres input::placeholder, .pcg-recherche-haut input::placeholder { color: var(--muted); opacity: .7; }
@@ -885,7 +887,7 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
 #filtres header div { align-items: center; }
 #filtres .replier-filtres {
   display: grid; place-items: center; width: 28px; height: 28px; margin-left: 4px; padding: 0; flex: none;
-  border: 1px solid var(--line); border-radius: 9999px; background: transparent; color: var(--blue); cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--rayon-bouton); background: transparent; color: var(--blue); cursor: pointer;
 }
 #filtres .replier-filtres:hover { background: var(--chip); }
 #filtres #compteur { margin-left: auto; }
@@ -917,7 +919,7 @@ body.filtres-replies #filtres { display: none; }
 .recherche-ref .effacer-recherche:focus-visible { outline-color: var(--blue); }
 .pcg-categories { display: flex; flex-direction: column; gap: 2px; }
 .pcg-categorie {
-  display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 7px 12px; border: 0; border-radius: 9999px; cursor: pointer;
+  display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 7px 12px; border: 0; border-radius: var(--rayon-bouton); cursor: pointer;
   background: transparent; color: var(--ink); font-family: var(--sans); font-size: 14px; text-align: left;
   transition: background .15s, color .15s;
 }
@@ -966,7 +968,7 @@ body.filtres-replies #filtres { display: none; }
 .pcg tbody td.copie { width: 36px; padding: 0; }
 .pcg-copier {
   display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; cursor: pointer;
-  border: 1px solid transparent; border-radius: 50%; background: transparent; color: var(--blue);
+  border: 1px solid transparent; border-radius: var(--rayon-bouton); background: transparent; color: var(--blue);
   transition: background .15s, color .15s, border-color .15s;
 }
 .pcg-copier:hover { background: var(--chip); border-color: color-mix(in srgb, var(--blue) 35%, transparent); }
@@ -981,7 +983,7 @@ body.filtres-replies #filtres { display: none; }
 .questions .situation { display: block; margin-bottom: 3px; font-weight: 500; color: var(--blue); }
 .questions .question { display: block; white-space: pre-line; }
 #message-copie {
-  position: fixed; z-index: 30; right: 24px; top: 20px; max-width: min(420px, calc(100vw - 48px)); padding: 9px 16px; border-radius: 9999px;
+  position: fixed; z-index: 30; right: 24px; top: 20px; max-width: min(420px, calc(100vw - 48px)); padding: 9px 16px; border-radius: var(--rayon-bouton);
   background: var(--blue); color: var(--on-blue); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   box-shadow: 0 12px 34px color-mix(in srgb, var(--blue) 30%, transparent); opacity: 0; transform: translateY(-8px); transition: opacity .2s, transform .2s; pointer-events: none;
 }
@@ -1008,7 +1010,7 @@ body.filtres-replies #filtres { display: none; }
     color: var(--blue); font-weight: 500; letter-spacing: 0.06em;
   }
   #ouvrir {
-    display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; border: 0; cursor: pointer;
+    display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: var(--rayon-bouton); border: 0; cursor: pointer;
     background: var(--blue); color: var(--on-blue);
   }
   #barre-mobile > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -1020,7 +1022,7 @@ body.filtres-replies #filtres { display: none; }
   html:has(body.menu-ouvert) { overflow: hidden; }
   #fermer-menu {
     display: grid; place-items: center; position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; padding: 0; cursor: pointer;
-    border-radius: 50%; border: 1px solid rgba(248, 243, 230, .30); background: transparent; color: var(--on-blue);
+    border-radius: var(--rayon-bouton); border: 1px solid rgba(248, 243, 230, .30); background: transparent; color: var(--on-blue);
   }
   #menu .logo { justify-content: flex-start; padding: 22px 64px 22px 28px; }
   /* Le doigt demande des cibles plus hautes et un texte plus gros ; à 16 px, iOS ne zoome pas dans la recherche. */
@@ -1035,7 +1037,7 @@ body.filtres-replies #filtres { display: none; }
   .conteneur { padding: 0 16px; }
   main { padding: 36px 0 48px; }
   /* Téléphone : le bouton redevient un rond, avec l'icône seule. */
-  #copier-lien { top: 84px; right: 16px; width: 40px; padding: 0; border-radius: 50%; }
+  #copier-lien { top: 84px; right: 16px; width: 40px; padding: 0; border-radius: var(--rayon-bouton); }
   #copier-lien .texte { display: none; }
 
   /* Téléphone : une page d'outil n'affiche que sa présentation (surtitre, titre et texte
@@ -1060,7 +1062,7 @@ body.filtres-replies #filtres { display: none; }
   body.filtres-ouverts #filtres { transform: none; box-shadow: 0 0 60px color-mix(in srgb, var(--bleu-nuit) 50%, transparent); }
   body.filtres-ouverts #fond { display: block; position: fixed; z-index: 35; inset: 0; background: color-mix(in srgb, var(--ink) 35%, transparent); }
   #ouvrir-filtres {
-    display: block; margin-left: auto; height: 36px; padding: 0 16px; border-radius: 9999px; cursor: pointer;
+    display: block; margin-left: auto; height: 36px; padding: 0 16px; border-radius: var(--rayon-bouton); cursor: pointer;
     background: transparent; color: var(--blue); border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent);
     font-family: var(--sans); font-size: 14px; font-weight: 500; letter-spacing: 0;
   }
@@ -1162,7 +1164,7 @@ svg.icone { flex: none; vertical-align: -3px; }
 .btn.ghost.danger:hover:not(:disabled) { background: var(--rouge); border-color: var(--rouge); color: var(--on-blue); }
 .btn svg.icone, .pile-copier svg.icone { margin-right: 6px; }
 /* Bouton à icône seule (supprimer une ligne, fermer) : même taille partout. */
-.btn-icone-seule { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--rayon-pilule);
+.btn-icone-seule { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--rayon-bouton);
   background: transparent; color: var(--blue); cursor: pointer; }
 .btn-icone-seule:hover { color: var(--ink); }
 .btn-icone-seule.danger:hover { color: var(--rouge); }

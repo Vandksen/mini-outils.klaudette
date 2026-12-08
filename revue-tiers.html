@@ -263,6 +263,10 @@ body.revue-plein-ecran { overflow: hidden; }
 .rappro { margin-top: 12px; padding: 10px 12px; border-radius: var(--rayon-l); background: #E6ECFD; font-size: 14px; }
 .rappro.valide { box-shadow: inset 3px 0 0 var(--blue); }
 .rappro.rejete { opacity: .7; }
+.a-examiner { margin-top: 10px; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; color: #7A4300; background: #FDF3E6; border: 1px solid #E0A562; }
+.repere-rappro { display: inline-block; min-width: 22px; margin-right: 8px; padding: 0 6px; font: 700 11px/18px var(--mono); text-align: center; color: #fff; background: var(--blue); border-radius: 5px; vertical-align: 1px; }
+.fiche-tiers tr.ligne-rappro td:first-child { box-shadow: inset 3px 0 0 var(--blue); }
+.repere-examiner { margin-left: 10px; padding: 1px 8px; font: 600 11px var(--sans); color: #7A4300; background: #F8DDBC; border-radius: 999px; white-space: nowrap; }
 .a-lettrer { margin-top: 10px; padding: 8px 12px; border-radius: var(--rayon-l); font-size: 14px; color: #14532D; background: #EAF6EC; border: 1px solid #8FC79B; }
 .rappro .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
 .rappro .etat-rappro { font-size: 12px; color: var(--muted); }
@@ -1180,12 +1184,23 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (balise === "button") e.type = "button";
     return e;
   }
+  // Écriture d'OD venant en déduction (compensation, reclassement…) : examinée par le cabinet,
+  // jamais posée au client (même règle que le moteur).
+  function estOd(l) { return l.type === "od" && l.nature === "reglement"; }
+  // Numéro d'une pièce pour le texte : le numéro de facture quand il existe (celui que le client
+  // reconnaît), sinon la pièce comptable.
+  function numeroPiece(l) { return String(l.facture || l.piece || "").trim(); }
+  function listePieces(lignes) { return lignes.map(function (l) { return numeroPiece(l) + " du " + M.dateFr(l.date) + " (" + M.affiche(Math.abs(l.v)) + " €)"; }).join(", "); }
   function texteRappro(f, r) {
     var p = r.reglement;
-    return "Le " + (p.v < 0 ? "règlement" : "mouvement") + " du " + M.dateFr(p.date) + " de " + M.affiche(Math.abs(p.v)) + " €" +
+    return (estOd(p) ? "L'écriture d'OD" : "Le " + (p.v < 0 ? "règlement" : "mouvement")) + " du " + M.dateFr(p.date) + " de " + M.affiche(Math.abs(p.v)) + " €" +
            (p.piece ? " (pièce " + p.piece + ")" : "") + (r.autreCompte ? ", enregistré sur le compte " + r.autreCompte.numero + " " + r.autreCompte.nom + "," : "") +
-           " correspond " + (r.lignes.length > 1 ? "aux pièces " : "à la pièce ") +
-           r.lignes.map(function (l) { return (l.piece || l.facture || "") + " du " + M.dateFr(l.date) + " (" + M.affiche(Math.abs(l.v)) + " €)"; }).join(", ") + ".";
+           " correspond " + (r.lignes.length > 1 ? "aux pièces " : "à la pièce ") + listePieces(r.lignes) + ".";
+  }
+  // Repère de chaque rapprochement (R1, R2… ; « R » s'il est seul) et des pièces qui en font partie.
+  function repereRappro(f, r) { return f.rapprochements.length > 1 ? "R" + (f.rapprochements.indexOf(r) + 1) : "R"; }
+  function rapproDeLigne(f, l) {
+    return f.rapprochements.filter(function (r) { return r.lignes.indexOf(l) !== -1 || (!r.autreCompte && r.reglement === l); })[0] || null;
   }
 
   // Fiches à l'écran, par numéro de compte : une décision ne redessine que la fiche concernée.
@@ -1312,8 +1327,12 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   function blocsRappro(f, a) {
     f.rapprochements.forEach(function (r) {
       var etat = choix.decisions[r.cle] === "valide" ? "valide" : "propose";
+      var od = estOd(r.reglement);
       var d = el("div", "rappro" + (etat === "valide" ? " valide" : ""));
-      d.appendChild(el("div", "", (etat === "valide" ? "Rapprochement validé : " : "Rapprochement proposé : ") + texteRappro(f, r)));
+      var titre = el("div", "");
+      titre.appendChild(el("span", "repere-rappro", repereRappro(f, r)));
+      titre.appendChild(document.createTextNode((etat === "valide" ? "Rapprochement validé : " : od ? "Rapprochement d'OD proposé : " : "Rapprochement proposé : ") + texteRappro(f, r)));
+      d.appendChild(titre);
       var act = el("div", "actions");
       var valider = el("button", "btn ghost", etat === "valide" ? "Validé" : "Valider");
       valider.setAttribute("aria-pressed", String(etat === "valide"));
@@ -1327,7 +1346,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       rejeter.addEventListener("click", function () { choix.decisions[r.cle] = "rejete"; reanalyseCompte(f); });
       act.appendChild(valider);
       act.appendChild(rejeter);
-      act.appendChild(el("span", "etat-rappro", etat === "valide" ? (r.autreCompte ? "Validé : le client le confirmera dans le PDF." : "Validé : pièces à lettrer, plus de question au client.") : "À valider : sinon, il figure tout de même dans le PDF client, à confirmer par le client."));
+      act.appendChild(el("span", "etat-rappro", etat === "valide" ? (r.autreCompte ? "Validé : le client le confirmera dans le PDF." : "Validé : pièces à lettrer, plus de question au client.") :
+        od ? "Écriture d'OD : à valider ou rejeter par le cabinet ; aucune question au client." : "À valider : sinon, il figure tout de même dans le PDF client, à confirmer par le client."));
       d.appendChild(act);
       a.appendChild(d);
     });
@@ -1341,10 +1361,12 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       a.appendChild(d);
     });
     (f.aLettrer || []).forEach(function (g) {
-      a.appendChild(el("div", "a-lettrer", "À lettrer (" + g.motif + ") : " + g.lignes.map(function (l) {
-        return (l.piece || l.facture || "") + " du " + M.dateFr(l.date) + " (" + M.affiche(Math.abs(l.v)) + " €)";
-      }).join(", ") + "."));
+      a.appendChild(el("div", "a-lettrer", "À lettrer (" + g.motif + ") : " + listePieces(g.lignes) + "."));
     });
+    // Écritures d'OD : examinées par le cabinet (justifier, lettrer ou reclasser), sans question au client.
+    var seules = (f.aExaminer || []).filter(function (l) { return !rapproDeLigne(f, l); });
+    if (seules.length) a.appendChild(el("div", "a-examiner", (seules.length > 1 ? "Écritures d'OD à examiner par le cabinet" : "Écriture d'OD à examiner par le cabinet") +
+      " (aucune question au client) : " + seules.map(function (l) { return "pièce " + (l.piece || "—") + " du " + M.dateFr(l.date) + ", « " + l.libelle + " », " + M.affiche(Math.abs(l.v)) + " €"; }).join(" ; ") + "."));
   }
   // Compte OK : fiche dépliée sur fond vert, ses lignes ouvertes, le motif « OK » et sa supervision
   // (« Compte validé au … » d'office) ; ni question, ni « À demander », ni « Valider la fiche ».
@@ -1377,13 +1399,21 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   // (facture récente, réglée après la date d'analyse), surlignée en vert.
   function tableLignes(f) {
     var cadre = el("div", "cadre-table"), table = el("table"), corps = el("tbody");
-    table.innerHTML = "<thead><tr><th>Date</th><th>Jnl</th><th>Pièce</th><th>Libellé</th><th class=\"droite\">Débit</th><th class=\"droite\">Crédit</th></tr></thead>";
+    // Colonne « N° facture » dès qu'une ligne en porte un : c'est le numéro que le client reconnaît.
+    var avecFacture = f.ouvertes.some(function (l) { return String(l.facture || "").trim(); });
+    table.innerHTML = "<thead><tr><th>Date</th><th>Jnl</th><th>Pièce</th>" + (avecFacture ? "<th>N° facture</th>" : "") + "<th>Libellé</th><th class=\"droite\">Débit</th><th class=\"droite\">Crédit</th></tr></thead>";
     f.ouvertes.forEach(function (l) {
       var raison = l.visee || l.partiel ? "" : l.regleApres ? "OK · réglée le " + M.dateFr(l.regleApres) : l.aLettrer ? "OK · à lettrer" : l.nature === "facture" && !l.ancienne ? "OK · moins de " + reglages.delai + " mois" : "";
       var tr = el("tr", [l.visee ? "" : "hors", raison ? "ok-ligne" : "", l.partiel ? "partiel" : "", l.type === "od" ? "od" : "", l.type === "an" ? "an" : ""].join(" ").trim());
-      [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
-        var td = el("td", k >= 4 ? "droite" : (k === 3 ? "lib" : ""), t);
-        if (k === 3 && raison) { var rep = el("span", "repere-ligne-ok", raison); rep.insertAdjacentHTML("afterbegin", M.icone("valide", 12)); td.appendChild(rep); }
+      var r = rapproDeLigne(f, l);
+      if (r) tr.classList.add("ligne-rappro");
+      var cellules = [M.dateFr(l.date), l.journal, l.piece || (avecFacture ? "" : l.facture)].concat(avecFacture ? [l.facture || ""] : []).concat([libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""]);
+      var kLib = avecFacture ? 4 : 3;
+      cellules.forEach(function (t, k) {
+        var td = el("td", k > kLib ? "droite" : (k === kLib ? "lib" : ""), t);
+        if (k === kLib && r) td.insertBefore(el("span", "repere-rappro", repereRappro(f, r)), td.firstChild);
+        if (k === kLib && raison) { var rep = el("span", "repere-ligne-ok", raison); rep.insertAdjacentHTML("afterbegin", M.icone("valide", 12)); td.appendChild(rep); }
+        if (k === kLib && (f.aExaminer || []).indexOf(l) !== -1) td.appendChild(el("span", "repere-examiner", "OD · à examiner par le cabinet"));
         tr.appendChild(td);
       });
       corps.appendChild(tr);
@@ -1589,7 +1619,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var dateA = M.dateFr(reglages.dateAnalyse), client = $("client").value.trim();
     var titre = (supervisionPdf ? "Supervision de la revue " : "Revue des comptes ") + (clients ? "clients" : "fournisseurs");
     var retour = R.lireDate($("dateRetour").value);
-    var COLS = [{ nom: "Date", l: 52 }, { nom: "Jnl", l: 30 }, { nom: "Pièce", l: 62 }, { nom: "Libellé", l: 235 }, { nom: "Débit", l: 60, droite: true }, { nom: "Crédit", l: 60, droite: true }];
+    var COLS = [{ nom: "Date", l: 52 }, { nom: "Jnl", l: 30 }, { nom: "Facture / pièce", l: 62 }, { nom: "Libellé", l: 235 }, { nom: "Débit", l: 60, droite: true }, { nom: "Crédit", l: 60, droite: true }];
 
     // Marque blanche : ni logo ni lien Mini-outils ; le nom du cabinet, s'il est saisi, en tête.
     var blanche = $("marqueBlanche").checked, nomCabinet = $("cabinet").value.trim();
@@ -1690,8 +1720,10 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       var lignesQ = P.couper(question, W - 5, 10).length, hq = Math.max(28, Math.ceil(lignesQ * 11.5 + 7));
       // Rapprochements à confirmer par le client : ceux qui ne sont pas validés (un rapprochement
       // validé dans le même compte est à lettrer, sans question).
-      var aConfirmer = f.rapprochements.filter(function (r) { return !(r.valide && !r.autreCompte); });
-      var rapproTextes = aConfirmer.map(function (r) { return P.couper("Rapprochement proposé : " + texteRappro(f, r), W, 8.5).length; });
+      // Une écriture d'OD n'est jamais soumise au client.
+      var aConfirmer = f.rapprochements.filter(function (r) { return !(r.valide && !r.autreCompte) && !estOd(r.reglement); });
+      var titreRappro = function (r) { return "Rapprochement proposé (" + repereRappro(f, r) + ") : " + texteRappro(f, r); };
+      var rapproTextes = aConfirmer.map(function (r) { return P.couper(titreRappro(r), W, 8.5).length; });
       var hauteur = 30 + (f.okPartiel ? 13 : 0) + 16 + f.ouvertes.length * 14 + rapproTextes.reduce(function (t, n) { return t + n * 11 + 20; }, 0) +
                     16 + hq + (f.blocs.litige ? 38 : 0) + (f.blocs.douteuse ? 38 : 0) + 16 + 58 + 14;
       if (y + hauteur > BAS && hauteur <= BAS - 58) saut();
@@ -1715,7 +1747,9 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         if (y + 14 > BAS) { saut(); entete(); }
         y += 14;
         var couleur = l.partiel ? "rouge" : (l.visee ? "encre" : "gris");
-        [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
+        // Pièce d'un rapprochement soumis au client : son repère (R, R1, R2…) devant le libellé.
+        var rl = rapproDeLigne(f, l), marque = rl && aConfirmer.indexOf(rl) !== -1 ? repereRappro(f, rl) + " · " : "";
+        [M.dateFr(l.date), l.journal, numeroPiece(l), marque + libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
           if (!t) return;
           doc.texte(bords[k], y, ajuste(t, COLS[k].l - 6, 8.5, k === 1 && l.type === "od"), { taille: 8.5, couleur: couleur, gras: k === 1 && l.type === "od", align: COLS[k].droite ? "droite" : "" });
         });
@@ -1725,7 +1759,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       aConfirmer.forEach(function (r, k) {
         place(40);
         y += 16;
-        y = doc.paragraphe(G, y, W, "Rapprochement proposé : " + texteRappro(f, r), { taille: 8.5, interligne: 11 }) - 11;
+        y = doc.paragraphe(G, y, W, titreRappro(r), { taille: 8.5, interligne: 11 }) - 11;
         y += 15;
         cases(G, y, cle + "_rapprochement_" + (k + 1), ["Je confirme ce rapprochement"]);
       });
@@ -1805,7 +1839,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         if (y + 14 > BAS) { saut(); entete(); }
         doc.rectangle(G, y, W, 14, fond);
         y += 10;
-        [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
+        [M.dateFr(l.date), l.journal, numeroPiece(l), libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
           if (!t) return;
           doc.texte(bords[k] + (k === 0 ? 4 : 0) - (COLS[k].droite ? 4 : 0), y, ajuste(t, COLS[k].l - 8, 8.5), { taille: 8.5, couleur: "encre", align: COLS[k].droite ? "droite" : "" });
         });
@@ -1813,7 +1847,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       });
       // Pièces à lettrer (rapprochement validé, paiements multiples, compte soldé non lettré).
       (f.aLettrer || []).forEach(function (g) {
-        var t = "À lettrer (" + g.motif + ") : " + g.lignes.map(function (l) { return (l.piece || l.facture || "") + " du " + M.dateFr(l.date) + " (" + M.affiche(Math.abs(l.v)) + " €)"; }).join(", ") + ".";
+        var t = "À lettrer (" + g.motif + ") : " + listePieces(g.lignes) + ".";
         var hl = P.couper(t, W - 16, 8.5).length * 11 + 8;
         place(hl);
         doc.rectangle(G, y, W, hl, fond);

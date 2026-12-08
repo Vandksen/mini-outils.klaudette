@@ -215,6 +215,30 @@ var vl = analyse([
 ], { valides: (function () { var o = {}; o[cle] = true; return o; })() });
 verifie("36 rapprochement validé : à lettrer, reste la question du paiement seul", [vl.fiches[0].codes, vl.fiches[0].aLettrer[0].lignes.map(function (l) { return l.piece; })], [["C10"], ["9", "10", "11"]]);
 
+// 24 — OD au débit : jamais de question au client ; à examiner par le cabinet.
+var o1 = analyse([
+  ["401OD", ""],
+  ["20/11/2026", "AC", "1", "", "Facture", "", "", "100,00", ""],
+  ["15/12/2026", "OD", "2", "", "Compensation client", "40,00", "", "", ""]
+]);
+verifie("24 OD seule : pas de question, à examiner", [o1.fiches[0].ok, o1.fiches[0].codes, o1.fiches[0].situations.map(function (x) { return x.numero; }), o1.fiches[0].aExaminer.map(function (l) { return l.piece; })],
+  [false, [], [39], ["2"]]);
+var o2 = analyse([
+  ["401RECLASS", ""],
+  ["10/10/2026", "AC", "1", "", "Facture immo", "", "", "4 800,00", ""],
+  ["20/12/2026", "AC", "2", "", "Facture", "", "", "200,00", ""],
+  ["31/12/2026", "OD", "3", "", "Reclassement 404 immo", "4 800,00", "", "", ""]
+]);
+verifie("24 rapprochement d'OD : proposé, sans question au client", [o2.fiches[0].rapprochements.length, o2.fiches[0].codes, o2.fiches[0].aExaminer.map(function (l) { return l.piece; }), o2.fiches[0].ouvertes.filter(function (l) { return l.visee; }).length],
+  [1, [], ["3"], 0]);
+var o3 = analyse([
+  ["401RECLASS", ""],
+  ["10/10/2026", "AC", "1", "", "Facture immo", "", "", "4 800,00", ""],
+  ["20/12/2026", "AC", "2", "", "Facture", "", "", "200,00", ""],
+  ["31/12/2026", "OD", "3", "", "Reclassement 404 immo", "4 800,00", "", "", ""]
+], { valides: (function () { var v = {}; v[o2.fiches[0].rapprochements[0].cle] = true; return v; })() });
+verifie("24 rapprochement d'OD validé : à lettrer, compte OK", [o3.fiches[0].ok, o3.fiches[0].aExaminer.length], [true, 0]);
+
 // Deux combinaisons possibles : aucune proposition.
 var c = analyse([
   ["401DOUBLE", ""],

@@ -471,6 +471,9 @@
   }
   // Rapprochement validé dans le même compte : ses pièces sont à lettrer, plus de question au client.
   function aLettrerRappro(r) { return !!r.valide && !r.autreCompte; }
+  // Écriture d'OD qui vient en déduction du compte (compensation, reclassement…) : elle peut solder
+  // des factures, mais n'appelle jamais de question au client ; c'est au cabinet de l'examiner.
+  function estOd(l) { return l.type === "od" && l.nature === "reglement"; }
   // Clé stable d'un rapprochement (pour garder la décision du collaborateur) : compte, date,
   // pièce et montant du règlement.
   function cleRapprochement(compte, p) { return [compte, rang(p.date), p.piece, p.v].join("|"); }
@@ -522,9 +525,9 @@
   // anciennes / recentes : factures de plus ou de moins du délai de retard.
   var SITUATIONS = [
     { numero: { fournisseurs: 34, clients: 44 }, nom: "Rapprochement proposé",
-      teste: function (f) { return f.rapprochements.some(function (r) { return !aLettrerRappro(r); }); },
+      teste: function (f) { return f.rapprochements.some(function (r) { return !aLettrerRappro(r) && !estOd(r.reglement); }); },
       applique: function (f, x) {
-        f.rapprochements.filter(function (r) { return !aLettrerRappro(r); }).forEach(function (r) {
+        f.rapprochements.filter(function (r) { return !aLettrerRappro(r) && !estOd(r.reglement); }).forEach(function (r) {
           f.parties.push({ code: x.clients ? "E13" : "C14", texte: question(x.clients ? "E13" : "C14", { montant: affiche(Math.abs(r.reglement.v)), date: datePoints(r.reglement.date) }) });
         });
       } },
@@ -571,6 +574,9 @@
         s.anciennes.forEach(function (l) { l.visee = true; });
         if (x.clients) f.blocs.douteuse = true;
       } },
+    { numero: { fournisseurs: 39, clients: 49 }, nom: "Écriture d'OD à examiner par le cabinet",
+      teste: function (f) { return f.aExaminer.length > 0; },
+      applique: function () {} },
     { numero: { fournisseurs: 37, clients: null }, nom: "Dette ouverte depuis plus de {seuil} mois",
       teste: function (f, s, x) { return !x.clients && s.litige.length > 0; },
       applique: function (f, x, s) {
@@ -724,8 +730,15 @@
         r.valide = !!x.valides[r.cle];
         if (r.valide && !r.autreCompte) f.aLettrer.push({ lignes: r.lignes.concat([r.reglement]).sort(function (a, b) { return a.ordre - b.ordre; }), motif: "rapprochement validé" });
       });
-      var dansRappro = [];
-      f.rapprochements.forEach(function (r) { if (!aLettrerRappro(r)) dansRappro = dansRappro.concat(r.lignes, r.autreCompte ? [] : [r.reglement]); });
+      // Pièces des rapprochements en attente : hors des questions « mixtes » ; visées par la question
+      // du rapprochement, sauf celles d'une écriture d'OD (examinée par le cabinet, pas le client).
+      var dansRappro = [], viseesRappro = [];
+      f.rapprochements.forEach(function (r) {
+        if (aLettrerRappro(r)) return;
+        var pieces = r.lignes.concat(r.autreCompte ? [] : [r.reglement]);
+        dansRappro = dansRappro.concat(pieces);
+        if (!estOd(r.reglement)) viseesRappro = viseesRappro.concat(pieces);
+      });
       var dejaLettrees = [];
       f.aLettrer.forEach(function (g) { dejaLettrees = dejaLettrees.concat(g.lignes); });
       var restent = f.ouvertes.filter(function (l) { return !l.regleApres && dansRappro.indexOf(l) === -1 && dejaLettrees.indexOf(l) === -1 && !(f.rapprocheAilleurs && l.nature === "reglement"); });
@@ -752,6 +765,11 @@
         restent = [];
       }
       f.aLettrer.forEach(function (g) { g.lignes.forEach(function (l) { l.aLettrer = true; }); });
+      // Écritures d'OD restées seules, et celles d'un rapprochement d'OD non validé : à examiner
+      // par le cabinet, sans question au client.
+      f.aExaminer = restent.filter(estOd).concat(f.rapprochements.filter(function (r) { return !aLettrerRappro(r) && estOd(r.reglement); }).map(function (r) { return r.reglement; }))
+        .sort(function (a, b) { return a.ordre - b.ordre; });
+      restent = restent.filter(function (l) { return !estOd(l); });
       var doublons = chercheDoublons(f, restent);
       restent = restent.filter(function (l) { return doublons.indexOf(l) === -1; });
       f.doublons = doublons;
@@ -764,7 +782,7 @@
       s.anciennes = s.F.filter(function (l) { return l.ancienne; });
       s.recentes = s.F.filter(function (l) { return !l.ancienne; });
       s.litige = s.F.filter(function (l) { return l.litige; });
-      dansRappro.forEach(function (l) { l.visee = true; });
+      viseesRappro.forEach(function (l) { l.visee = true; });
       SITUATIONS.forEach(function (sit) {
         var numero = x.clients ? sit.numero.clients : sit.numero.fournisseurs;
         if (!numero || !sit.teste(f, s, x)) return;
@@ -783,7 +801,7 @@
       if (f.rapprocheAilleurs) complements.push("paiement rapproché d'une facture du compte " + f.rapprocheAilleurs.numero);
       var nbLettrer = f.aLettrer.reduce(function (t, g) { return t + g.lignes.length; }, 0);
       if (nbLettrer) complements.push(pluriel(nbLettrer, "pièce à lettrer", "pièces à lettrer"));
-      if (!f.parties.length) {
+      if (!f.parties.length && !f.aExaminer.length) {
         f.ok = true;
         f.situations.unshift({ numero: x.clients ? 41 : 31, nom: "Compte OK" });
         f.motifOk = "OK" + (recentesOk.length ? " : " + motif(recentesOk) : "") + (complements.length ? (recentesOk.length ? " ; " : " : ") + complements.join(" ; ") : "");

@@ -937,6 +937,17 @@ body.sans-defilement { overflow: hidden; }
     $("panneauRepartition").classList.add("inactif");
   }
   // Repère placé sur la course du curseur, x entre 0 et 1.
+  // Deux repères de seuil qui se chevauchent à l'écran (sur téléphone surtout) : le second
+  // descend d'un cran. Recalculé à chaque rendu et quand la fenêtre change de taille.
+  function decaleSeuils() {
+    var avant = null;
+    Array.prototype.forEach.call($("repSeuils").children, function (d) {
+      d.classList.remove("bas");
+      if (avant && !avant.classList.contains("bas") && d.getBoundingClientRect().left < avant.getBoundingClientRect().right + 6) d.classList.add("bas");
+      avant = d;
+    });
+  }
+  addEventListener("resize", decaleSeuils);
   function repere(parent, classe, x, texte) {
     var d = document.createElement("div");
     d.className = "x " + classe;
@@ -1005,11 +1016,8 @@ body.sans-defilement { overflow: hidden; }
       tranches[t] = true;
       debut = i;
     }
-    var dernierSeuil = -1, bas = false;
     var ajoute = function (pos, court, nom) {
-      bas = pos - dernierSeuil < 0.08 ? !bas : false;
-      dernierSeuil = pos;
-      repere(seuils, "rep-seuil" + (bas ? " bas" : ""), pos, court).title = nom;
+      repere(seuils, "rep-seuil", pos, court).title = nom;
       if (vus.indexOf(nom) < 0) vus.push(nom);
     };
     for (i = 1; i <= n; i++) {
@@ -1018,7 +1026,15 @@ body.sans-defilement { overflow: hidden; }
       if (a.droits.trimestres < 4 && b.droits.trimestres >= 4) ajoute(pos, "4 trim.", "quatre trimestres de retraite validés");
       if (!a.droits.auPlafond && b.droits.auPlafond) ajoute(pos, "PASS", "plafond de la sécurité sociale atteint");
       if (a.soumis > 0 && b.soumis === 0) ajoute(pos, "10 %", "dividendes sous le seuil de 10 %");
+      // Option d'imposition des dividendes la moins chère : quand elle change, le revenu imposable
+      // (et donc la tranche) change aussi, les dividendes au forfait n'y entrant pas.
+      if (a.dividende > 0 && b.dividende > 0 && a.bareme !== b.bareme)
+        ajoute(pos, b.bareme ? "Barème" : "Forfait", b.bareme
+          ? "dividendes au barème (ils entrent dans le revenu imposable, après l'abattement de " + pct(BA.dividendes.abattement) + ")"
+          : "dividendes au forfait de " + pct(BA.dividendes.pfu) + " (ils sortent du revenu imposable, d'où la tranche qui peut redescendre)");
     }
+    decaleSeuils();
+    requestAnimationFrame(decaleSeuils);   // une fois la page mise en page
     var leg = $("repLegende");
     leg.textContent = "";
     BA.ir.forEach(function (tr) {

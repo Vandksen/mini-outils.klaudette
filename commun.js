@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.80.1";
+  var VERSION = "1.80.2";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -201,8 +201,6 @@ window.MiniOutils = (function () {
       'shape-rendering="crispEdges" aria-hidden="true"><path fill="' + ombre + '" transform="translate(2 2)" d="' + trace + '"/>' +
       '<path fill="' + couleur + '" d="' + trace + '"/></svg>';
   })("#ffffff", "#0A1F8C");
-  // Le même nom en bleu, pour la barre du haut sur petit écran (fond crème).
-  var MOT_LOGO_BLEU = motPixel("MINI-", "OUTILS", "#1136DB", "#9BB0FF");
   // Dictionnaire des icônes du site : bibliothèque Phosphor (viewBox 256), graisse Fill, sauf
   // « menu » et « rond » en Regular (un trait seul, faute d'équivalent plein lisible).
   // Une signification = une icône : valider se dit toujours « valide » (check-circle), fermer ou
@@ -386,7 +384,7 @@ window.MiniOutils = (function () {
     var barre = document.querySelector("#barre-mobile > span");
     // Barre du haut sur petit écran : le nom du site dessiné comme dans le menu, lien vers l'accueil.
     if (barre && !barre.querySelector(".logo-barre")) {
-      barre.innerHTML = '<a class="logo-barre" href="index.html" title="Accueil" aria-label="Mini-outils, accueil">' + MOT_LOGO_BLEU + '</a>';
+      barre.innerHTML = '<a class="logo-barre" href="index.html" title="Accueil" aria-label="Mini-outils, accueil">' + MOT_LOGO + '</a>';
     }
     var page = location.pathname.split("/").pop() || "index.html";
     // Chaque catégorie du menu est un accordéon : son titre est un bouton qui déplie ses
@@ -521,7 +519,7 @@ window.MiniOutils = (function () {
     window.addEventListener("storage", function (e) { if (e.key === "mini-outils-compte") majCompte(); });
     window.addEventListener("mini-outils-compte", majCompte);
     majPile(false);
-    // Page posée en calques sur le menu (ordinateur, voir #feuilles dans commun.css) : décor seul.
+    // Page posée en calques sur le menu (ou sous la barre du haut sur téléphone, voir #feuilles dans commun.css) : décor seul.
     var feuilles = document.createElement("div");
     feuilles.id = "feuilles";
     feuilles.setAttribute("aria-hidden", "true");

@@ -354,7 +354,8 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
    le fond bleu du menu, visible aussi en haut et en bas. Ce décor fixe (ajouté par commun.js) passe
    devant la page : son masque ne garde que le pourtour (bande de gauche, bandes du haut et du bas,
    deux coins), la page défile dessous. Menu réduit : le même décor, tourné vers le haut (voir « Menu
-   réduit en bandeau »). Téléphone et impression : pas de décor.
+   réduit en bandeau ») ; de même sur téléphone, sous la barre du haut (voir « Feuilles sur téléphone »).
+   Impression : pas de décor.
    --feuille : ce qui dépasse de chaque feuille ; --jour : le bleu en haut et en bas ; --marche : le
    décalage en hauteur d'une feuille à l'autre. */
 #feuilles { display: none; }
@@ -462,6 +463,32 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   body.menu-replie.avec-filtres:not(.filtres-replies) #contenu { margin-left: 0; }
   /* Second menu (plan de comptes) : il commence sous le bandeau et les feuilles. */
   body.menu-replie #filtres { top: calc(var(--bandeau, 0px) + var(--barre)); height: calc(100vh - var(--bandeau, 0px) - var(--barre)); margin: var(--page) 0 0 var(--jour); }
+}
+/* ---------- Feuilles sur téléphone ----------
+   Même décor que sous le bandeau : la barre du haut passe en bleu, les feuilles dépassent dessous et le
+   bleu borde la page. --ligne : hauteur de la barre à l'écran ; la barre est dans #contenu, dont le zoom
+   (85,5 %) est compensé, et sa hauteur comprend les feuilles. */
+@media screen and (max-width: 820px) {
+  html { background: var(--blue); }
+  body { --feuille: 5px; --jour: 5px; --marche: 10px; --coin: 5px; --page: calc(2 * var(--feuille)); --trait-feuille: #8A8FA3; --ligne: 58px; }
+  #feuilles { display: block; position: fixed; z-index: 25; top: calc(var(--bandeau, 0px) + var(--ligne)); right: 0; bottom: 0; left: 0; pointer-events: none; }
+  .pile-feuilles {
+    position: absolute; inset: 0; background: var(--blue);
+    --plein: linear-gradient(#000, #000);
+    --decoupe:
+      var(--plein) 0 0 / 100% var(--page) no-repeat,
+      var(--plein) 0 0 / var(--jour) 100% no-repeat,
+      var(--plein) 100% 0 / var(--jour) 100% no-repeat,
+      radial-gradient(circle at 100% 100%, transparent calc(var(--coin) - .5px), #000 var(--coin)) var(--jour) var(--page) / var(--coin) var(--coin) no-repeat,
+      radial-gradient(circle at 0 100%, transparent calc(var(--coin) - .5px), #000 var(--coin)) calc(100% - var(--jour)) var(--page) / var(--coin) var(--coin) no-repeat;
+    -webkit-mask: var(--decoupe); mask: var(--decoupe);
+  }
+  .pile-feuilles i, .bord-page { position: absolute; bottom: 0; border: .5px solid var(--trait-feuille); border-bottom: 0; border-radius: var(--coin) var(--coin) 0 0; }
+  .pile-feuilles i:nth-child(1) { top: 0; left: calc(var(--jour) + 2 * var(--marche)); right: calc(var(--jour) + 2 * var(--marche)); background: color-mix(in srgb, var(--blue) 55%, #fff); }
+  .pile-feuilles i:nth-child(2) { top: var(--feuille); left: calc(var(--jour) + var(--marche)); right: calc(var(--jour) + var(--marche)); background: color-mix(in srgb, var(--blue) 25%, #fff); }
+  .bord-page { top: var(--page); left: var(--jour); right: var(--jour); }
+  #contenu { margin: 0 calc(var(--jour) / 0.855); }
+  #barre-mobile { height: calc((var(--ligne) + var(--page)) / 0.855); margin: 0 calc(var(--jour) / -0.855); }
 }
 /* Fenêtre étroite : le « M » seul à la place du nom, puis plus de flèches à côté des catégories. */
 @media screen and (min-width: 821px) and (max-width: 1080px) {
@@ -876,7 +903,7 @@ a.carte:hover { box-shadow: 0 24px 44px -24px color-mix(in srgb, var(--blue) 45%
 .suite-tempete svg { width: 18px; height: 18px; animation: suite-tempete 2.4s ease-in-out infinite; }
 @keyframes suite-tempete { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 @media (prefers-reduced-motion: reduce) { .suite-tempete svg { animation: none; } }
-@media (max-width: 820px) { .tete-tempete { height: calc(85svh / 0.855 - 76px); min-height: 420px; } }   /* sous la barre du haut, le titre reste visible */
+@media (max-width: 820px) { .tete-tempete { height: calc(85svh / 0.855 - 87px); min-height: 420px; } }   /* sous la barre du haut, le titre reste visible */
 .tete-tempete .eyebrow { color: var(--on-blue-muted); }
 .tete-tempete h1 { color: var(--on-blue); }
 .tete-tempete .lead { color: var(--on-blue); font-size: 20px; max-width: 620px; }
@@ -1083,14 +1110,15 @@ body.filtres-replies #filtres { display: none; }
   body.menu-ouvert #menu { transform: none; box-shadow: 0 0 60px color-mix(in srgb, var(--bleu-nuit) 50%, transparent); }
   body.menu-ouvert #fond { display: block; position: fixed; z-index: 35; inset: 0; background: color-mix(in srgb, var(--ink) 35%, transparent); }
   #barre-mobile {
-    display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line);
-    position: sticky; top: 0; z-index: 5; background: var(--cream);
-    color: var(--blue); font-weight: 500; letter-spacing: 0.06em;
+    display: flex; align-items: center; gap: 12px; padding: 0 16px calc(var(--page, 0px) / 0.855);
+    position: sticky; top: 0; z-index: 24; background: var(--blue);
+    color: var(--on-blue); font-weight: 500; letter-spacing: 0.06em;
   }
   #ouvrir {
-    display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: var(--rayon-bouton); border: 0; cursor: pointer;
-    background: var(--blue); color: var(--on-blue);
+    display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: var(--rayon-bouton); cursor: pointer;
+    border: 1px solid rgba(248, 243, 230, .30); background: transparent; color: var(--on-blue);
   }
+  #barre-mobile :focus-visible { outline: 2px solid var(--on-blue); outline-offset: 2px; }
   #barre-mobile > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .logo-barre { display: flex; align-items: center; min-height: 44px; }
   /* Une case vaut 3 px, comme dans le menu : le dessin reste net. */
@@ -1112,10 +1140,10 @@ body.filtres-replies #filtres { display: none; }
   #menu .groupe:not(.outil)[hidden] { display: block !important; }
   #menu h2:not(.outil) .rubrique { pointer-events: none; }
   #menu h2:not(.outil) .rubrique .chevron { display: none; }
-  .conteneur { padding: 0 16px; }
+  .conteneur { padding: 0 10px; }   /* avec le bleu du bord, aligné sur le bouton du menu */
   main { padding: 36px 0 48px; }
   /* Téléphone : le bouton redevient un rond, avec l'icône seule. */
-  #copier-lien { top: 84px; right: 16px; width: 40px; padding: 0; border-radius: var(--rayon-bouton); }
+  #copier-lien { top: 95px; right: 10px; width: 40px; padding: 0; border-radius: var(--rayon-bouton); }
   #copier-lien .texte { display: none; }
 
   /* Téléphone : une page d'outil n'affiche que sa présentation (surtitre, titre et texte
@@ -1134,14 +1162,14 @@ body.filtres-replies #filtres { display: none; }
   /* Téléphone : le second menu est un volet, comme le menu principal ; le bouton
      « Filtres » de la barre du haut l'ouvre. */
   body.avec-filtres, body.avec-filtres.filtres-replies { grid-template-columns: minmax(0, 1fr); }
-  body.avec-filtres .conteneur { padding: 0 16px; }
+  body.avec-filtres .conteneur { padding: 0 10px; }
   #filtres .replier-filtres { display: none; }
   #filtres { position: fixed; z-index: 40; inset: 0 auto 0 0; width: min(300px, 86vw); height: auto; transform: translateX(-102%); transition: transform .25s ease; }
   body.filtres-ouverts #filtres { transform: none; box-shadow: 0 0 60px color-mix(in srgb, var(--bleu-nuit) 50%, transparent); }
   body.filtres-ouverts #fond { display: block; position: fixed; z-index: 35; inset: 0; background: color-mix(in srgb, var(--ink) 35%, transparent); }
   #ouvrir-filtres {
     display: block; margin-left: auto; height: 36px; padding: 0 16px; border-radius: var(--rayon-bouton); cursor: pointer;
-    background: transparent; color: var(--blue); border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent);
+    background: transparent; color: var(--on-blue); border: 1px solid rgba(248, 243, 230, .30);
     font-family: var(--sans); font-size: 14px; font-weight: 500; letter-spacing: 0;
   }
   /* Téléphone : avis d'arrivée (avisMobile, commun.js), page bleue en plein écran au-dessus

@@ -393,9 +393,13 @@
   // Petit espace entre le haut de la fenêtre (ou l'en-tête mobile) et la barre collée.
   var ECART_BARRE = 12;
   // Menu réduit en bandeau (ordinateur) : la barre passe dessous ; --barre-page (commun.css) est nul sinon.
-  function placeBarre() { $("barre").style.top = "calc(var(--barre-page, 0px) + " + (hautMobile() / z() + ECART_BARRE) + "px)"; }
+  // De même sous le message de mesure d'audience, tant qu'il est affiché (--bandeau, consentement.js).
+  function placeBarre() { $("barre").style.top = "calc(var(--bandeau, 0px) / 0.855 + var(--barre-page, 0px) + " + (hautMobile() / z() + ECART_BARRE) + "px)"; }
   placeBarre();
-  function hautBandeau() { return parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0; }
+  function hautBandeau() {
+    var s = getComputedStyle(document.documentElement);
+    return (parseFloat(s.scrollPaddingTop) || 0) + (parseFloat(s.getPropertyValue("--bandeau")) || 0);
+  }
   function hauteurBarre() { return hautMobile() + hautBandeau() + $("barre").getBoundingClientRect().height + (16 + ECART_BARRE) * z(); }
   function pageCourante() {
     var y = hauteurBarre() + 40 * z(), n = 1;

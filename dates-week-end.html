@@ -25,10 +25,6 @@
 <link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-/* Jours de la semaine retenus dans la répartition. */
-#semaine tr.vise td { color: var(--blue); font-weight: 600; }
-</style>
 </head>
 <body>
 
@@ -36,7 +32,7 @@
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -274,7 +270,7 @@
     corpsSemaine.textContent = "";
     ORDRE_SEMAINE.forEach(function (k) {
       var s = semaine[k], tr = document.createElement("tr");
-      if (vise[k]) tr.className = "vise";
+      if (vise[k]) tr.className = "retenu";
       cellule(tr, JOURS[k].charAt(0).toUpperCase() + JOURS[k].slice(1), "lib");
       cellule(tr, String(s.lignes), "droite");
       cellule(tr, M.affiche(s.debit), "droite");
@@ -367,6 +363,7 @@
       navigator.clipboard.writeText(note).then(fait, function () { $("etatNote").textContent = "Copie impossible dans ce navigateur"; });
     } else $("etatNote").textContent = "Copie impossible dans ce navigateur";
   });
+  $("pdf").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
   $("pdf").addEventListener("click", function () {
     if (!dernier) return;
     var nom = window.MiniPdf.nomFichier(["Dates week-end", dernier.compte, dernier.dossier].filter(Boolean).join(" "));

@@ -25,9 +25,6 @@
 <link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-tbody tr.total td { font-weight: 700; color: var(--blue); }
-</style>
 </head>
 <body>
 
@@ -35,7 +32,7 @@ tbody tr.total td { font-weight: 700; color: var(--blue); }
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -393,6 +390,7 @@ tbody tr.total td { font-weight: 700; color: var(--blue); }
       navigator.clipboard.writeText(note).then(fait, function () { $("etatNote").textContent = "Copie impossible dans ce navigateur"; });
     } else $("etatNote").textContent = "Copie impossible dans ce navigateur";
   });
+  $("pdf").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
   $("pdf").addEventListener("click", function () {
     if (!dernier) return;
     var nom = window.MiniPdf.nomFichier(["Penalites de retard", dernier.dossier].filter(Boolean).join(" "));

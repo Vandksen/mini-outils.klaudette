@@ -43,8 +43,8 @@
 #tCorrespondance col.moyen { width: 116px; }
 #tCorrespondance td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; line-height: 1.45; padding-right: 8px; font-size: 12px; }
 #tCorrespondance td:first-child { font-weight: 700; color: var(--blue); font-size: 13px; }
-#tCorrespondance td + td, #tCorrespondance th + th { border-left: 1px solid rgba(27, 36, 80, .12); padding-left: 8px; }
-#tCorrespondance td.sep, #tCorrespondance th.sep { border-left: 2px solid rgba(27, 36, 80, .38); padding-left: 8px; }
+#tCorrespondance td + td, #tCorrespondance th + th { border-left: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); padding-left: 8px; }
+#tCorrespondance td.sep, #tCorrespondance th.sep { border-left: 2px solid color-mix(in srgb, var(--ink) 38%, transparent); padding-left: 8px; }
 /* Grand écran du récapitulatif (05) : le cadre occupe tout l'écran, le tableau s'y étale. */
 #cadreRecap.grand-ecran { position: fixed; inset: 0; z-index: 300; margin: 0; border-radius: 0; overflow: auto;
                            padding: 24px 32px; background: var(--paper); }
@@ -59,34 +59,37 @@ body.grand-ecran-ouvert { overflow: hidden; }
 #recap tbody td { padding-right: 8px; }
 #recap tbody td.droite, #recap thead th.droite { padding-left: 8px; }
 #recap tbody tr.vide td { color: var(--muted); }
-#recap tbody tr.total td { border-top: 1px solid var(--ink); font-weight: 700; }
 #recap tbody tr.tva td { color: var(--blue); }
 #recap td.lib.alerte, td .alerte { color: var(--rouge); }
 /* Traits verticaux : un trait fin entre chaque colonne, un trait marqué entre deux groupes. */
-#recap td + td, #recap th + th { border-left: 1px solid rgba(27, 36, 80, .12); }
-#recap td.sep, #recap th.sep { border-left: 2px solid rgba(27, 36, 80, .38); }
+#recap td + td, #recap th + th { border-left: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+#recap td.sep, #recap th.sep { border-left: 2px solid color-mix(in srgb, var(--ink) 38%, transparent); }
 #detail { min-width: 100%; }
 #detail td.calcule { color: var(--blue); }
-#detail tbody tr.total td { border-top: 1px solid var(--ink); font-weight: 700; }
 #declarations td.lib { font-size: 14px; white-space: normal; }
 #declarations td .sous { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); }
-#declarations td input[type="date"] { width: 140px; font-size: 12px; }
+#declarations td input[type="date"] { width: 140px; }
 #declarations td.actions-ligne { text-align: right; white-space: nowrap; }
-#declarations td.actions-ligne button { padding: 4px 10px; font-size: 12px; height: auto; }
 .etat-ok { color: var(--blue); }
-.controles { margin: 0; padding: 0; list-style: none; }
-.controles li { padding: 8px 12px; border-radius: 8px; background: var(--chip); font-size: 14px; }
-.controles li + li { margin-top: 6px; }
-.controles li.ko { background: rgba(198, 40, 40, .1); box-shadow: inset 3px 0 0 var(--rouge); }
+/* Contrôles : icône Valide sur fond neutre, ou message d'erreur commun (.message.erreur) en cas d'écart. */
+.controles { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.controles li { display: flex; gap: 8px; align-items: flex-start; padding: 10px 14px; border-radius: var(--rayon-m); background: var(--chip); font-size: 14px; line-height: 1.5; }
+.controles li.message { margin: 0; }
+.controles li > svg.icone { margin-top: 2px; vertical-align: 0; color: var(--blue); }
+.controles li.message > svg.icone { color: inherit; }
 .controles li .titre { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--muted); }
 /* Points de lecture à vérifier : une ligne de titre, puis une ligne par alerte (cliquer pour la
    lire en entier), cinq lignes visibles au plus, le reste en défilement. */
-.bloc-alertes { margin-top: 12px; border-radius: 8px; background: var(--chip); }
-.bloc-alertes summary { padding: 8px 12px; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.bloc-alertes { margin-top: 12px; border-radius: var(--rayon-m); background: var(--chip); box-shadow: inset 3px 0 0 var(--ink); }
+.bloc-alertes summary { display: flex; align-items: center; gap: 6px; list-style: none; padding: 8px 12px; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; }
+.bloc-alertes summary::-webkit-details-marker { display: none; }
+/* Caret commun à la place du triangle natif, tourné quand la liste est repliée. */
+.bloc-alertes summary svg.chevron { transform: rotate(-90deg); transition: transform .15s; }
+.bloc-alertes[open] > summary svg.chevron { transform: none; }
 #alertesLecture { margin: 0; padding: 0 12px 6px; list-style: none; max-height: 9.4em; overflow-y: auto; }
-#alertesLecture li { padding: 4px 0; border-top: 1px solid var(--line); font-size: 12.5px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+#alertesLecture li { padding: 4px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 #alertesLecture li.ouverte { white-space: normal; }
-#alertesLecture li .quand { margin-right: 6px; font-weight: 600; color: var(--blue); }
+#alertesLecture li .quand { margin-right: 6px; font-weight: 700; color: var(--blue); }
 #alertesLecture li.fichier { cursor: default; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 </style>
 </head>
@@ -96,7 +99,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -134,7 +137,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
           <div class="barre">
             <p class="eyebrow" id="titreDecl">02 — Déclarations lues</p>
             <div class="actions">
-              <button class="btn ghost" id="toutRetirer" type="button" hidden>Tout retirer</button>
+              <button class="btn ghost danger" id="toutRetirer" type="button" hidden>Tout retirer</button>
             </div>
           </div>
           <div class="cadre-table" id="cadreDecl" hidden>
@@ -278,11 +281,18 @@ body.grand-ecran-ouvert { overflow: hidden; }
     var cadre = $("cadreRecap"), b = $("grandEcran");
     cadre.classList.toggle("grand-ecran", ouvrir);
     document.body.classList.toggle("grand-ecran-ouvert", ouvrir);
-    b.textContent = ouvrir ? "Quitter le grand écran" : "Grand écran";
+    b.innerHTML = M.icone(ouvrir ? "quitterPleinEcran" : "pleinEcran", 16);
+    b.appendChild(document.createTextNode(ouvrir ? "Quitter le grand écran" : "Grand écran"));
     b.setAttribute("aria-pressed", ouvrir ? "true" : "false");
     if (ouvrir && cadre.requestFullscreen && !document.fullscreenElement) cadre.requestFullscreen().catch(function () {});
     if (!ouvrir && document.fullscreenElement) document.exitFullscreen().catch(function () {});
   }
+  // Icônes des boutons : plein écran, copier, supprimer ; caret et alerte du résumé des points à vérifier.
+  $("grandEcran").insertAdjacentHTML("afterbegin", M.icone("pleinEcran", 16));
+  $("copier").insertAdjacentHTML("afterbegin", M.icone("copier", 16));
+  $("copierDetail").insertAdjacentHTML("afterbegin", M.icone("copier", 16));
+  $("toutRetirer").insertAdjacentHTML("afterbegin", M.icone("supprimer", 16));
+  $("resumeAlertes").innerHTML = M.icone("caret", 16, "chevron") + M.icone("alerte", 16) + "<span></span>";
   $("grandEcran").addEventListener("click", function () { grandEcran(!$("cadreRecap").classList.contains("grand-ecran")); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("cadreRecap").classList.contains("grand-ecran")) grandEcran(false); });
   document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && $("cadreRecap").classList.contains("grand-ecran")) grandEcran(false); });
@@ -323,7 +333,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
     });
     var n = alertes.length;
     $("blocAlertes").hidden = !n;
-    $("resumeAlertes").textContent = n + " point" + (n > 1 ? "s" : "") + " à vérifier" + (plusieurs ? " (" + Object.keys(fichiers).length + " fichiers)" : "");
+    $("resumeAlertes").lastChild.textContent = n + " point" + (n > 1 ? "s" : "") + " à vérifier" + (plusieurs ? " (" + Object.keys(fichiers).length + " fichiers)" : "");
   }
 
   function lisFichiers(liste) {
@@ -381,7 +391,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
       if (d.periode && !d.periodeSaisie) { tr.appendChild(td); }
       else {
       td.appendChild(el("span", "sous alerte", d.periode ? "" : "Période non lue : saisissez-la"));
-      var du = el("input"), au = el("input");
+      var du = el("input", "saisie-champ dense"), au = el("input", "saisie-champ dense");
       du.type = au.type = "date";
       du.value = vers(d.periode && d.periode.du); au.value = vers(d.periode && d.periode.au);
       du.setAttribute("aria-label", "Début de la période"); au.setAttribute("aria-label", "Fin de la période");
@@ -404,8 +414,9 @@ body.grand-ecran-ouvert { overflow: hidden; }
       tr.appendChild(el("td", "droite", String(Object.keys(d.v).length)));
       var a = C.analyser(d), ko = a.controles.filter(function (c) { return !c.ok; }).length;
       tr.appendChild(el("td", ko ? "alerte" : "etat-ok", ko ? ko + " écart" + (ko > 1 ? "s" : "") : (d.neant ? "Néant" : "Cohérente")));
-      var act = el("td", "actions-ligne"), b = el("button", "btn ghost", "Retirer");
+      var act = el("td", "actions-ligne"), b = el("button", "btn ghost petit danger", "Retirer");
       b.type = "button";
+      b.insertAdjacentHTML("afterbegin", M.icone("supprimer", 16));
       b.addEventListener("click", function () { decls.splice(i, 1); dessine(); });
       act.appendChild(b);
       tr.appendChild(act);
@@ -420,9 +431,11 @@ body.grand-ecran-ouvert { overflow: hidden; }
     var tri = decls.slice().sort(function (x, y) { return (x.periode ? x.periode.du.a * 10000 + x.periode.du.m * 100 : 0) - (y.periode ? y.periode.du.a * 10000 + y.periode.du.m * 100 : 0); });
     tri.forEach(function (d) {
       C.analyser(d).controles.forEach(function (c) {
-        var li = el("li", c.ok ? "" : "ko");
-        li.appendChild(el("span", "titre", C.libellePeriode(d.periode) + (d.nom ? " — " + d.nom : "")));
-        li.appendChild(document.createTextNode(c.texte));
+        var li = el("li", c.ok ? "" : "ko message erreur"), txt = el("span");
+        li.innerHTML = M.icone(c.ok ? "valide" : "erreur", 18);
+        txt.appendChild(el("span", "titre", C.libellePeriode(d.periode) + (d.nom ? " — " + d.nom : "")));
+        txt.appendChild(document.createTextNode(c.texte));
+        li.appendChild(txt);
         ul.appendChild(li);
       });
     });

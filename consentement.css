@@ -28,15 +28,17 @@
   min-height: 38px;
   padding: 0 18px;
   border: 1px solid var(--blue);
-  border-radius: 9999px;
+  border-radius: var(--rayon-pilule);
   background: transparent;
   color: var(--blue);
   font: 500 14px/1 var(--sans);
   cursor: pointer;
+  transition: background .15s, color .15s;
 }
 .consentement-choix button[data-choix="accord"] { background: var(--blue); color: var(--on-blue); }
-.consentement-choix button:hover { border-color: #0D2BB5; }
-.consentement-choix button[data-choix="accord"]:hover { background: #0D2BB5; }
+/* Survol comme les boutons du site : le fantôme se remplit de bleu, le plein passe à l'encre. */
+.consentement-choix button:hover { background: var(--blue); color: var(--on-blue); }
+.consentement-choix button[data-choix="accord"]:hover { background: var(--ink); border-color: var(--ink); }
 @media (max-width: 560px) {
   .consentement-choix { width: 100%; }
   .consentement-choix button { flex: 1; }

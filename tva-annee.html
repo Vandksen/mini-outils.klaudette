@@ -32,7 +32,7 @@
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -389,6 +389,7 @@
     var coche = $("journaux").querySelector('input[data-journal="' + j + '"]');
     if (coche) coche.focus();
   });
+  $("pdf").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
   $("pdf").addEventListener("click", function () {
     if (!dernier) return;
     justificatif(dernier).telecharger(window.MiniPdf.nomFichier([dernier.nomTva + " de l'année", dernier.dossier].filter(Boolean).join(" ")) + ".pdf");

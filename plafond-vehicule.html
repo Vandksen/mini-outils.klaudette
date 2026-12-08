@@ -25,10 +25,6 @@
 <link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-/* Ligne de l'exercice étudié dans le tableau d'amortissement. */
-#tableau tr.choisi td { color: var(--blue); font-weight: 600; }
-</style>
 </head>
 <body>
 
@@ -36,7 +32,7 @@
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -409,7 +405,7 @@
     corps.textContent = "";
     lignesTableau.forEach(function (l) {
       var tr = document.createElement("tr");
-      if (l.annee === exercice) tr.className = "choisi";
+      if (l.annee === exercice) tr.className = "retenu";
       [String(l.annee), M.affiche(l.annuite), M.affiche(l.nonDed), M.affiche(l.prive), M.affiche(l.reint), M.affiche(l.deduit)].forEach(function (t, k) {
         var td = document.createElement("td");
         td.textContent = t;
@@ -495,6 +491,7 @@
       navigator.clipboard.writeText(note).then(fait, function () { $("etatNote").textContent = "Copie impossible dans ce navigateur"; });
     } else $("etatNote").textContent = "Copie impossible dans ce navigateur";
   });
+  $("pdf").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
   $("pdf").addEventListener("click", function () {
     if (!dernier) return;
     var nom = window.MiniPdf.nomFichier(["Plafond vehicule", dernier.exercice, dernier.vehicule || dernier.dossier].filter(Boolean).join(" "));

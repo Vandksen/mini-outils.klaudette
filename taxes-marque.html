@@ -26,61 +26,50 @@
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-tbody tr.total td { font-weight: 700; color: var(--blue); }
 tbody tr.office td { font-weight: 500; background: var(--cream); }
 td.montant, th.montant { text-align: right; font-family: var(--mono); white-space: nowrap; }
-.ligne-facture { margin: 4px 0 14px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; font-family: var(--mono); font-size: 14px; }
-.a-confirmer { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 9999px; background: rgba(198, 40, 40, .1); color: var(--rouge);
-               font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; vertical-align: middle; }
+.ligne-facture { margin: 4px 0 14px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: var(--rayon-m); font-family: var(--mono); font-size: 14px; }
+.pastille-etat.a-confirmer { margin-left: 6px; vertical-align: middle; }
 .sources { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
 .sources a { color: var(--blue); }
 .zone-activite { width: 100%; min-height: 76px; padding: 10px 12px; resize: vertical; font-family: var(--sans); font-size: 15px; line-height: 1.4;
-                 color: var(--ink); background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
-.zone-activite:focus, .filtre-classe:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
-.sous-titre { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 18px 0 8px;
-              font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
+                 color: var(--ink); background: var(--cream); border: 1px solid var(--line); border-radius: var(--rayon-m); }
+.zone-activite:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+/* Petit titre commun (.sous-titre), ici avec ses boutons à droite. */
+.sous-titre { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .liste-classes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .liste-classes li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.liste-classes .num-classe { display: inline-grid; place-items: center; height: 30px; border-radius: 8px; background: var(--blue); color: var(--on-blue);
+.liste-classes .num-classe { display: inline-grid; place-items: center; height: 30px; border-radius: var(--rayon-m); background: var(--blue); color: var(--on-blue);
                              font-family: var(--mono); font-weight: 700; font-size: 14px; }
 .liste-classes .proposee .num-classe { background: var(--chip); color: var(--blue); }
 .liste-classes .intitule { font-size: 14px; line-height: 1.4; color: var(--ink); }
 .liste-classes .pourquoi { display: block; margin-top: 3px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
-.liste-classes .btn.ghost { height: 30px; padding: 0 12px; font-size: 12px; white-space: nowrap; }
-.liste-classes .supprimer { width: 32px; height: 32px; padding: 0; display: inline-grid; place-items: center; border: 0; border-radius: 6px;
-                            background: none; color: var(--blue); cursor: pointer; }
-.liste-classes .supprimer svg { width: 28px; height: 28px; fill: currentColor; }
-.liste-classes .supprimer:hover { opacity: .75; }
-.liste-classes .supprimer:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.liste-classes .btn.ghost { white-space: nowrap; }
 .sous-titre .actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .etat-liste { margin: -4px 0 6px; min-height: 0; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .etat-liste:empty { display: none; }
 .etat-liste button { margin-left: 6px; padding: 0; border: 0; background: none; font: inherit; color: var(--blue); text-decoration: underline; cursor: pointer; text-transform: none; }
 .liste-classes .vide { display: block; padding: 12px 16px; font-size: 14px; color: var(--muted); }
 .ajout-classe { position: relative; }
-.encadre { margin: 20px 0 0; padding: 4px 16px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.encadre { margin: 20px 0 0; padding: 4px 16px 8px; border: 1px solid var(--line); border-radius: var(--rayon-l); background: var(--paper); }
 .encadre .sous-titre { margin-top: 12px; }
 .encadre .liste-classes li:last-child { border-bottom: 0; }
 .encadre + .aide-bloc { margin-top: 12px; }
-.bloc-ajout { padding-bottom: 16px; background: rgba(17, 54, 219, .035); }
-.filtre-classe { width: 100%; height: 40px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
-                 background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
-.menu-classes { position: absolute; z-index: 20; left: 0; right: 0; top: 44px; max-height: 320px; overflow-y: auto; margin: 0; padding: 4px;
-                list-style: none; background: var(--paper); border: 1px solid var(--blue); border-radius: 8px; box-shadow: 0 10px 30px rgba(27, 36, 80, .18); }
-.menu-classes li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; padding: 8px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; line-height: 1.35; }
+.bloc-ajout { padding-bottom: 16px; background: color-mix(in srgb, var(--blue) 4%, transparent); }
+/* Menu de recherche des classes : dessin commun de .choix-liste, numéro de classe en colonne. */
+.menu-classes { z-index: 20; max-height: 320px; }
+.menu-classes li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; line-height: 1.35; }
 .menu-classes li strong { font-family: var(--mono); color: var(--blue); }
-.menu-classes li.active, .menu-classes li:hover { background: rgba(17, 54, 219, .08); }
 .menu-classes li.deja { color: var(--muted); }
-.menu-classes li.aucune { display: block; cursor: default; color: var(--muted); }
+.menu-classes li.aucune { display: block; cursor: default; color: var(--muted); background: none; }
 .pastilles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.pastille { padding: 3px 10px; border-radius: 9999px; border: 1px solid rgba(17, 54, 219, .35); background: transparent; color: var(--blue);
-            font-family: var(--sans); font-size: 12.5px; line-height: 1.35; text-align: left; cursor: pointer; }
-.pastille:hover { background: rgba(17, 54, 219, .08); }
+.pastille { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: var(--rayon-pilule); border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent); background: transparent; color: var(--blue);
+            font-family: var(--sans); font-size: 13px; line-height: 1.35; text-align: left; cursor: pointer; }
+.pastille:hover { background: color-mix(in srgb, var(--blue) 8%, transparent); }
 .pastille.choisie { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
 .pastille:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .liste-classes li.ligne-vide { display: block; }
-.menu-classes li.groupe { display: block; padding: 8px 10px 4px; cursor: default; font-family: var(--mono); font-size: 10.5px; text-transform: uppercase;
-                          letter-spacing: .05em; color: var(--muted); background: none; }
+.menu-classes li.groupe { display: block; }
 .sous-titre .actions { display: flex; align-items: center; gap: 10px; }
 .sous-titre .aide { text-transform: none; letter-spacing: 0; color: var(--muted); font-size: 11px; }
 </style>
@@ -91,7 +80,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -168,9 +157,9 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
           <div class="encadre bloc-ajout">
           <label class="sous-titre" for="filtreClasse">Ajouter une classe, un produit ou un service<span class="aide">Numéro ou mots : « 35 », « traiteur », « logiciel jeux »</span></label>
           <div class="ajout-classe">
-            <input id="filtreClasse" class="filtre-classe" type="text" autocomplete="off" placeholder="Rechercher parmi les 45 classes et les 10 000 produits et services"
+            <input id="filtreClasse" class="saisie-champ filtre-classe" type="text" autocomplete="off" placeholder="Rechercher parmi les 45 classes et les 10 000 produits et services"
                    role="combobox" aria-expanded="false" aria-controls="menuClasses" aria-autocomplete="list">
-            <ul class="menu-classes" id="menuClasses" role="listbox" hidden></ul>
+            <ul class="choix-liste menu-classes" id="menuClasses" role="listbox" hidden></ul>
           </div>
           </div>
 
@@ -245,14 +234,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
       </div>
     </div>
     </div>
-    <div class="verrou-pro" hidden>
-      <div class="panel carte-compte">
-        <span class="logo-compte" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor"><path id="traceLogo"/></svg></span>
-        <p class="eyebrow">Outil PRO</p>
-        <p class="titre-verrou"></p>
-        <a class="btn" href="connexion.html">Se connecter</a>
-      </div>
-    </div>
+    <div class="verrou-pro" hidden></div>
     </div>
   </div>
 </main>
@@ -340,17 +322,22 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
     if (texte !== undefined) e.textContent = texte;
     return e;
   }
-  function bouton(texte, aria, action) {
-    var b = el("button", "btn ghost", texte);
+  // Petit bouton d'une ligne de classe, précédé d'une icône du dictionnaire si nomIcone est donné.
+  function bouton(texte, aria, action, nomIcone) {
+    var b = el("button", "btn ghost petit", texte);
     b.type = "button";
+    if (nomIcone) b.insertAdjacentHTML("afterbegin", M.icone(nomIcone, 16));
     b.setAttribute("aria-label", aria);
     b.addEventListener("click", action);
     return b;
   }
-  // Pastille d'un produit ou service : « + services de traiteurs » pour l'ajouter, « ✓ » s'il l'est.
+  // Pastille d'un produit ou service : icône Ajouter pour l'ajouter, Valide s'il l'est, Supprimer
+  // (après le texte) dans la liste des classes retenues.
   function pastille(x, retirable) {
-    var choisi = estChoisi(x), b = el("button", "pastille" + (choisi ? " choisie" : ""), (retirable ? "" : choisi ? "✓ " : "+ ") + x.texte + (retirable ? " ×" : ""));
+    var choisi = estChoisi(x), b = el("button", "pastille" + (choisi ? " choisie" : ""), x.texte);
     b.type = "button";
+    if (retirable) b.insertAdjacentHTML("beforeend", M.icone("supprimer", 14));
+    else b.insertAdjacentHTML("afterbegin", M.icone(choisi ? "valide" : "ajouter", 14));
     b.title = (retirable ? "Retirer « " : choisi ? "Déjà retenu : « " : "Ajouter « ") + x.texte + " » (n° de base " + x.base + ")";
     b.addEventListener("click", function () { if (retirable || choisi) retireLibelle(x); else ajouteLibelle(x); });
     return b;
@@ -380,7 +367,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
     ul.textContent = "";
     propositions.forEach(function (s) {
       var deja = l.indexOf(s.numero) >= 0;
-      var b = deja ? bouton("Retenue ✓", "Classe " + s.numero + " déjà retenue", function () {})
+      var b = deja ? bouton("Retenue", "Classe " + s.numero + " déjà retenue", function () {}, "valide")
                    : bouton("Ajouter", "Ajouter la classe " + s.numero, function () { ajoute(s.numero); });
       if (deja) b.disabled = true;
       ul.appendChild(ligneClasse(PAR_NUMERO[s.numero], "proposee", "Mots reconnus : " + s.mots.join(", "), b,
@@ -474,10 +461,10 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
     else if (e.key === "Enter") { e.preventDefault(); if (!$("menuClasses").hidden && choix[actif]) choisit(choix[actif]); }
     else if (e.key === "Escape") { fermeMenu(); }
   });
-  // Supprimer une classe retenue (et ses produits et services) : icône carré barré (Phosphor « x-square-fill »).
-  var ICONE_SUPPRIMER = '<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM165.66,154.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>';
+  // Supprimer une classe retenue (et ses produits et services) : icône Supprimer du dictionnaire.
+  var ICONE_SUPPRIMER = M.icone("supprimer", 18);
   function supprimer(n) {
-    var b = el("button", "supprimer");
+    var b = el("button", "btn-icone-seule danger");
     b.type = "button";
     b.setAttribute("aria-label", "Supprimer la classe " + n);
     b.innerHTML = ICONE_SUPPRIMER;
@@ -530,7 +517,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
       var tr = document.createElement("tr");
       tr.className = "office";
       var td = cellule(tr, b.nom);
-      if (!b.confirme) { var s = document.createElement("span"); s.className = "a-confirmer"; s.textContent = "à confirmer"; td.appendChild(s); }
+      if (!b.confirme) { var s = document.createElement("span"); s.className = "pastille-etat a-confirmer"; s.textContent = "à confirmer"; td.appendChild(s); }
       cellule(tr, ""); cellule(tr, ""); cellule(tr, "");
       corps.appendChild(tr);
       dep.lignes.forEach(function (l) {
@@ -718,7 +705,6 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
   });
   calcule();
   // Outil PRO : réservé aux comptes qui y ont accès (compte.js), clé « taxes-marque ».
-  $("traceLogo").setAttribute("d", M.TRACE_COMPTE);
   window.MiniCompte.verrouPro("taxes-marque", $("zonePro"), function () { $("client").focus({ preventScroll: true }); });
 })();
 </script>

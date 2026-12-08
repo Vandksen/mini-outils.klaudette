@@ -246,8 +246,15 @@ window.MiniCompte = (function () {
   // zone : élément de classe « zone-pro » qui contient « .contenu-pro » (l'outil) et « .verrou-pro »
   // (le cadre affiché par-dessus). L'outil est débloqué aussitôt d'après la session du poste, puis
   // l'accès est revérifié auprès de Supabase. surOuverture : appelée quand l'outil se débloque.
+  // Le cadre « Outil PRO » est le même sur toutes les pages : il suffit d'y poser
+  // <div class="verrou-pro" hidden></div>, son contenu est écrit ici.
   function verrouPro(outil, zone, surOuverture) {
     var contenu = zone.querySelector(".contenu-pro"), cadre = zone.querySelector(".verrou-pro");
+    if (!cadre.firstElementChild) {
+      cadre.innerHTML = '<div class="panel carte-compte"><span class="logo-compte" aria-hidden="true">' +
+        '<svg viewBox="0 0 256 256" fill="currentColor"><path d="' + window.MiniOutils.TRACE_COMPTE + '"/></svg></span>' +
+        '<p class="eyebrow">Outil PRO</p><p class="titre-verrou"></p><a class="btn" href="connexion.html">Se connecter</a></div>';
+    }
     var ouvert = null;
     var applique = function () {
       var s = session(), ok = aAcces(outil);

@@ -196,7 +196,7 @@ window.MiniDossiers = (function () {
     d.id = id;
     d.setAttribute("aria-labelledby", id + "-titre");
     d.innerHTML = '<div class="fenetre-corps"><div class="barre"><p class="eyebrow" id="' + id + '-titre"></p>' +
-                  '<button class="fermer" type="button" aria-label="Fermer" title="Fermer">&times;</button></div>' + corps + '</div>';
+                  '<button class="fermer" type="button" aria-label="Fermer" title="Fermer">' + M.icone("fermer", 20) + '</button></div>' + corps + '</div>';
     d.querySelector(".eyebrow").textContent = titre;
     document.body.appendChild(d);
     d.querySelector(".fermer").addEventListener("click", function () { d.close(); });
@@ -360,7 +360,7 @@ window.MiniDossiers = (function () {
         s.className = "supprimer-fiche";
         s.title = "Supprimer cet enregistrement";
         s.setAttribute("aria-label", "Supprimer l'enregistrement « " + titreFiche(f) + " »");
-        s.innerHTML = '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM112,168a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm0-120H96V40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8Z"/></svg>';
+        s.innerHTML = M.icone("supprimer", 18);
         s.addEventListener("click", function () {
           M.confirmer("Supprimer cet enregistrement ?", "« " + titreFiche(f) + " », enregistré le " + jourFr(f.modifieLe) + ", sera supprimé de ce poste. Cette action est définitive.",
             "Supprimer", function () {
@@ -483,10 +483,10 @@ window.MiniDossiers = (function () {
     var icone = function (trace) { return '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + trace + '"/></svg>'; };
     var ICONE_OUVRIR = icone(TRACE_OUVRIR);
     var ICONE_ENREGISTRER = icone(TRACE_ENREGISTRER);
-    // « Enregistrer sous » : Copy (Phosphor).
-    var ICONE_ENREGISTRER_SOUS = icone("M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z");
-    var ICONE_IMPORTER = icone("M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,67.32a8,8,0,0,1-11.32,0L136,139.31V184a8,8,0,0,1-16,0V139.31l-10.34,10.35a8,8,0,0,1-11.32-11.32l24-24a8,8,0,0,1,11.32,0l24,24A8,8,0,0,1,157.66,149.66ZM152,88V44l44,44Z");
-    var ICONE_EXPORTER = icone("M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,83.32-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L120,164.69V120a8,8,0,0,1,16,0v44.69l10.34-10.35a8,8,0,0,1,11.32,11.32ZM152,88V44l44,44Z");
+    // « Enregistrer sous » : Floppy Disk Back ; Importer et Exporter : fichier à flèche (dictionnaire de commun.js).
+    var ICONE_ENREGISTRER_SOUS = icone(M.TRACES.enregistrerSous);
+    var ICONE_IMPORTER = icone(M.TRACES.importer);
+    var ICONE_EXPORTER = icone(M.TRACES.telecharger);
     var bouton = function (id, image, texte, titre, faire) {
       var b = document.createElement("button");
       b.type = "button"; b.id = id; b.className = "btn ghost btn-icone"; b.innerHTML = image + texte; b.title = titre;

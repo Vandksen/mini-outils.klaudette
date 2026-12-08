@@ -32,7 +32,7 @@
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -199,7 +199,7 @@
 <div class="fenetre-corps">
   <div class="barre">
     <p class="eyebrow" id="titreIndices">Indices publiés par l'Insee</p>
-    <button class="fermer" id="fermerIndices" type="button" aria-label="Fermer la fenêtre des indices" title="Fermer">&times;</button>
+    <button class="fermer" id="fermerIndices" type="button" aria-label="Fermer la fenêtre des indices" title="Fermer"></button>
   </div>
   <select id="indiceFenetre" class="segments" aria-label="Indice affiché">
     <option value="ILC">ILC</option>
@@ -501,6 +501,7 @@
       navigator.clipboard.writeText(note).then(fait, function () { $("etatNote").textContent = "Copie impossible dans ce navigateur"; });
     } else $("etatNote").textContent = "Copie impossible dans ce navigateur";
   });
+  $("pdf").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
   $("pdf").addEventListener("click", function () {
     if (!dernier) return;
     var nom = window.MiniPdf.nomFichier(["Revalorisation loyer", dernier.fin.slice(6), dernier.dossier].filter(Boolean).join(" "));
@@ -547,6 +548,7 @@
     $("fenetreIndices").showModal();
   });
   $("indiceFenetre").addEventListener("change", tableIndices);
+  $("fermerIndices").innerHTML = M.icone("fermer", 18);
   $("fermerIndices").addEventListener("click", function () { $("fenetreIndices").close(); });
   // Un clic sur le fond assombri, hors du cadre de la fenêtre, la ferme aussi.
   $("fenetreIndices").addEventListener("click", function (e) { if (e.target === this) this.close(); });

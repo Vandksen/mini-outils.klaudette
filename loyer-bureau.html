@@ -26,13 +26,8 @@
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Recherche de la commune : un champ et la liste des communes trouvées en dessous. */
-.recherche-commune { position: relative; }
-.choix-communes { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none;
-                  background: var(--paper); border: 1px solid var(--blue); border-radius: 8px; box-shadow: 0 12px 30px -12px rgba(17, 54, 219, .35); }
-.choix-communes li { padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; }
-.choix-communes li[aria-selected="true"], .choix-communes li:hover { background: var(--chip); }
-.choix-communes li small { color: var(--muted); font-family: var(--mono); font-size: 11px; margin-left: 6px; }
+/* Recherche de la commune : la liste des communes trouvées reprend le menu à recherche commun. */
+.choix-liste li small { color: var(--muted); font-family: var(--mono); font-size: 11px; margin-left: 6px; }
 .prudence { color: var(--rouge); }
 .declaration { font-size: 15px; line-height: 1.6; }
 .declaration ul { margin: 6px 0 0; padding-left: 20px; }
@@ -46,7 +41,7 @@
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -72,9 +67,9 @@
           </div>
           <div class="champ">
             <label for="commune">Commune du logement<span class="aide">Tapez le nom, ou le numéro du département, puis choisissez dans la liste</span></label>
-            <div class="recherche-commune">
+            <div class="recherche-liste">
               <input id="commune" type="text" autocomplete="off" spellcheck="false" value="Nantes (44)" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="choixCommunes">
-              <ul class="choix-communes" id="choixCommunes" role="listbox" hidden></ul>
+              <ul class="choix-liste" id="choixCommunes" role="listbox" hidden></ul>
             </div>
           </div>
           <div class="champ pleine">
@@ -465,6 +460,7 @@
       navigator.clipboard.writeText(note).then(fait, function () { $("etatNote").textContent = "Copie impossible dans ce navigateur"; });
     } else $("etatNote").textContent = "Copie impossible dans ce navigateur";
   });
+  $("pdf").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
   $("pdf").addEventListener("click", function () {
     if (!dernier) return;
     var nom = window.MiniPdf.nomFichier(["Loyer bureau", dernier.dirigeant, dernier.dossier].filter(Boolean).join(" "));

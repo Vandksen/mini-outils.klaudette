@@ -19,16 +19,12 @@
 .page-compte .carte-compte { max-width: none; text-align: left; justify-items: stretch; }
 .page-compte .logo-compte { justify-self: center; }
 .page-compte .carte-compte .eyebrow, .page-compte .titre-verrou { text-align: center; }
-.champ-mail { width: 100%; height: 44px; padding: 0 14px; font-family: var(--mono); font-size: 14px; color: var(--ink);
-              background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
-.champ-mail:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 .message-compte { margin: 0; font-size: 14px; color: var(--muted); }
 .message-compte.erreur { color: var(--rouge); }
 .message-compte:empty { display: none; }
 .liste-pro { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.liste-pro li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
-.liste-pro .etat-acces { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); white-space: nowrap; }
-.liste-pro li.ouvert .etat-acces { color: var(--blue); font-weight: 700; }
+.liste-pro li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--rayon-m); font-size: 14px; }
+.liste-pro .pastille-etat { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -37,7 +33,7 @@
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -55,7 +51,7 @@
         <div class="carte-compte">
           <p class="titre-verrou">Recevoir mon lien de connexion</p>
           <label for="email" class="sr-only">Adresse mail</label>
-          <input id="email" class="champ-mail" type="email" autocomplete="email" inputmode="email" placeholder="prenom.nom@cabinet.fr" required>
+          <input id="email" class="saisie-champ" type="email" autocomplete="email" inputmode="email" placeholder="prenom.nom@cabinet.fr" required>
           <button class="btn" id="envoyer" type="submit">Recevoir le lien</button>
         </div>
       </form>
@@ -124,7 +120,7 @@
       var ok = C.aAcces(o.cle), li = document.createElement("li"), a = document.createElement("a"), e = document.createElement("span");
       li.className = ok ? "ouvert" : "";
       a.href = o.fichier; a.textContent = o.nom;
-      e.className = "etat-acces"; e.textContent = ok ? "Accès ouvert" : "Pas d'accès";
+      e.className = ok ? "pastille-etat ok" : "pastille-etat"; e.textContent = ok ? "Accès ouvert" : "Pas d'accès";
       li.append(a, e);
       ul.appendChild(li);
     });

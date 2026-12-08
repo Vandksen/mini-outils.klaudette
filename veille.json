@@ -1,6 +1,41 @@
 {
-  "maj": "2026-12-07T06:47:30+01:00",
+  "maj": "2026-12-08T06:47:31+01:00",
   "jours": [
+    {
+      "date": "2026-12-08",
+      "fiches": [
+        {
+          "id": "2026-12-08-plf-2027-calendrier",
+          "theme": "Fiscalité",
+          "etiquette": "Loi de finances",
+          "impact": "suivre",
+          "titre": "PLF 2027 : vote du Sénat le 9 décembre, adoption définitive visée le 19 décembre, 49.3 probable",
+          "lignes": [
+            "Ce qui change : après le vote du Sénat le 9 décembre et une commission mixte paritaire, le Gouvernement envisage le 49.3 ; faute de vote, des ordonnances reprendraient le texte initial.",
+            "Qui est concerné : toutes les entreprises et leurs conseils, car le contenu des mesures fiscales de 2027 dépend de la voie d'adoption retenue.",
+            "À partir de quand : le délai de 70 jours de l'article 47 de la Constitution expire le 17 décembre à minuit ; l'adoption définitive est visée pour le 19 décembre 2026.",
+            "À faire au cabinet : ne pas figer les simulations 2027 avant le texte définitif et garder en tête le scénario des ordonnances, qui reprendrait le projet initial du Gouvernement."
+          ],
+          "source": { "nom": "Légifiscal", "url": "https://www.legifiscal.fr/actualites-fiscales/4767-budgets-2027-derniere-ligne-eclaircit.html" },
+          "officiel": { "nom": "Sénat — dossier du projet de loi de finances pour 2027", "url": "https://www.senat.fr/actualite/projet-de-loi-de-finances-pour-2027-8662.html" }
+        },
+        {
+          "id": "2026-12-08-caa-versailles-communication-bancaire",
+          "theme": "Fiscalité",
+          "etiquette": "Contrôle fiscal",
+          "impact": "suivre",
+          "titre": "Droit de communication bancaire : la CAA de Versailles le juge compatible avec le respect de la vie privée",
+          "lignes": [
+            "Ce qui change : la cour estime que l'obtention des relevés bancaires par le fisc, sans secret bancaire opposable, est entourée de garanties suffisantes au regard de la CEDH.",
+            "Qui est concerné : les entreprises et dirigeants contrôlés dont l'administration a obtenu les relevés auprès des banques, et leurs conseils en contentieux.",
+            "À partir de quand : arrêt n° 23VE02494, invocable dans les litiges en cours ; la position reste à confirmer par le Conseil d'État.",
+            "À faire au cabinet : ne pas miser sur le seul argument de la vie privée ; vérifier plutôt la régularité de la collecte et l'usage des données limité au calcul de l'impôt."
+          ],
+          "source": { "nom": "Cour administrative d'appel de Versailles", "url": "https://versailles.cour-administrative-appel.fr/decisions-de-justice/dernieres-decisions/droit-de-communication-bancaire-et-vie-privee-les-garanties-protegeant-les-contribuables" },
+          "officiel": null
+        }
+      ]
+    },
     {
       "date": "2026-12-07",
       "fiches": [

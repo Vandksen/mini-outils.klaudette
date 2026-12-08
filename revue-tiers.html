@@ -58,10 +58,10 @@ table.journaux { width: 100%; table-layout: fixed; }
   font-size: 13px; line-height: 1.45; color: var(--ink); background: var(--paper); border: 1px solid #B8AF98; border-radius: var(--rayon-l); box-shadow: var(--ombre-bulle); }
 .raccourcis .bulle-sauvegarde[hidden] { display: none; }
 .raccourcis .bulle-sauvegarde a { color: var(--blue); font-weight: 700; }
-.raccourcis .fermer-bulle { position: absolute; top: 6px; right: 6px; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--rayon-pilule); background: none; color: var(--muted); cursor: pointer; }
+.raccourcis .fermer-bulle { position: absolute; top: 6px; right: 6px; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--rayon-bouton); background: none; color: var(--muted); cursor: pointer; }
 .raccourcis .fermer-bulle:hover { color: var(--ink); }
 .raccourcis .bouton-flottant { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; background: var(--blue); color: var(--on-blue);
-  border: 0; border-radius: 50%; box-shadow: var(--ombre-flottant); cursor: pointer; }
+  border: 0; border-radius: var(--rayon-l); box-shadow: var(--ombre-flottant); cursor: pointer; }
 .raccourcis .bouton-flottant:hover { filter: brightness(1.08); }
 .raccourcis .bouton-flottant.secondaire { background: var(--paper); color: var(--blue); box-shadow: 0 0 0 1.5px var(--blue), var(--ombre-flottant); }
 .raccourcis .bouton-flottant.secondaire:hover { filter: none; background: #EEF1FD; }
@@ -94,7 +94,7 @@ main { padding-bottom: 110px; }
 .recherche-revue:focus { outline: 2px solid var(--cream); outline-offset: 2px; }
 .barre-filtre .etat { color: var(--on-blue-muted); }
 .filtres { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.filtres button { font: 500 13px var(--sans); padding: 4px 11px; border-radius: var(--rayon-pilule); border: 1px solid color-mix(in srgb, var(--on-blue) 55%, transparent); background: transparent; color: var(--on-blue); cursor: pointer; }
+.filtres button { font: 500 13px var(--sans); padding: 4px 11px; border-radius: var(--rayon-bouton); border: 1px solid color-mix(in srgb, var(--on-blue) 55%, transparent); background: transparent; color: var(--on-blue); cursor: pointer; }
 .filtres button:hover { background: rgba(248, 243, 230, .16); border-color: var(--on-blue); }
 .filtres button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
 .filtres button[aria-pressed="true"] { background: var(--cream); border-color: var(--cream); color: var(--blue); }

@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.80.2";
+  var VERSION = "1.80.3";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -519,12 +519,20 @@ window.MiniOutils = (function () {
     window.addEventListener("storage", function (e) { if (e.key === "mini-outils-compte") majCompte(); });
     window.addEventListener("mini-outils-compte", majCompte);
     majPile(false);
-    // Page posée en calques sur le menu (ou sous la barre du haut sur téléphone, voir #feuilles dans commun.css) : décor seul.
+    // Page posée en calques sur le menu (voir #feuilles dans commun.css) : décor seul.
+    // Sur téléphone, le même décor est porté par la barre du haut, pour bouger avec elle.
     var feuilles = document.createElement("div");
     feuilles.id = "feuilles";
     feuilles.setAttribute("aria-hidden", "true");
     feuilles.innerHTML = '<div class="pile-feuilles"><i></i><i></i></div><div class="bord-page"></div>';
     document.body.appendChild(feuilles);
+    if (barre) {
+      var feuillesBarre = document.createElement("div");
+      feuillesBarre.className = "feuilles-barre";
+      feuillesBarre.setAttribute("aria-hidden", "true");
+      feuillesBarre.innerHTML = feuilles.innerHTML;
+      barre.parentNode.appendChild(feuillesBarre);
+    }
     // Menu réduit sur ordinateur (classe « menu-replie ») : le CSS en fait un bandeau en haut de la
     // page, où chaque catégorie ouvre sa liste au survol ou au clic. Le choix est gardé sur ce poste
     // et repris sur toutes les pages. Sur petit écran, le menu reste un volet dans les deux cas.

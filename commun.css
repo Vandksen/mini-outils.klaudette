@@ -465,13 +465,20 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   body.menu-replie #filtres { top: calc(var(--bandeau, 0px) + var(--barre)); height: calc(100vh - var(--bandeau, 0px) - var(--barre)); margin: var(--page) 0 0 var(--jour); }
 }
 /* ---------- Feuilles sur téléphone ----------
-   Même décor que sous le bandeau : la barre du haut passe en bleu, les feuilles dépassent dessous et le
-   bleu borde la page. --ligne : hauteur de la barre à l'écran ; la barre est dans #contenu, dont le zoom
-   (85,5 %) est compensé, et sa hauteur comprend les feuilles. */
+   Même décor que sous le bandeau, mais porté par la barre du haut (.feuilles-barre, ajouté par commun.js) et
+   non fixé à la fenêtre : au rebond du défilement, un élément fixe et la barre se décaleraient l'un de
+   l'autre. Le bleu des côtés est le fond de la page, sans élément fixe non plus.
+   --ligne : hauteur de la barre à l'écran. La barre est dans #contenu, dont le zoom (85,5 %) est compensé ;
+   sa hauteur comprend les feuilles, seuls les coins arrondis de la page dépassent dessous. */
 @media screen and (max-width: 820px) {
-  html { background: var(--blue); }
-  body { --feuille: 5px; --jour: 5px; --marche: 10px; --coin: 5px; --page: calc(2 * var(--feuille)); --trait-feuille: #8A8FA3; --ligne: 58px; }
-  #feuilles { display: block; position: fixed; z-index: 25; top: calc(var(--bandeau, 0px) + var(--ligne)); right: 0; bottom: 0; left: 0; pointer-events: none; }
+  html, body { background: var(--blue); }
+  body { --ligne: 58px; --page: 10px; --jour: 5px; --trait-feuille: #8A8FA3; }
+  #contenu { margin: 0 calc(var(--jour) / 0.855); background: var(--cream); box-shadow: 0 0 0 .5px var(--trait-feuille); }
+  #barre-mobile { height: calc((var(--ligne) + var(--page)) / 0.855); margin: 0 calc(var(--jour) / -0.855); }
+  .feuilles-barre {
+    --feuille: calc(5px / 0.855); --jour: calc(5px / 0.855); --marche: calc(10px / 0.855); --coin: calc(5px / 0.855); --page: calc(10px / 0.855);
+    position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--coin)); height: calc(var(--page) + var(--coin)); overflow: hidden; pointer-events: none;
+  }
   .pile-feuilles {
     position: absolute; inset: 0; background: var(--blue);
     --plein: linear-gradient(#000, #000);
@@ -487,8 +494,6 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   .pile-feuilles i:nth-child(1) { top: 0; left: calc(var(--jour) + 2 * var(--marche)); right: calc(var(--jour) + 2 * var(--marche)); background: color-mix(in srgb, var(--blue) 55%, #fff); }
   .pile-feuilles i:nth-child(2) { top: var(--feuille); left: calc(var(--jour) + var(--marche)); right: calc(var(--jour) + var(--marche)); background: color-mix(in srgb, var(--blue) 25%, #fff); }
   .bord-page { top: var(--page); left: var(--jour); right: var(--jour); }
-  #contenu { margin: 0 calc(var(--jour) / 0.855); }
-  #barre-mobile { height: calc((var(--ligne) + var(--page)) / 0.855); margin: 0 calc(var(--jour) / -0.855); }
 }
 /* Fenêtre étroite : le « M » seul à la place du nom, puis plus de flèches à côté des catégories. */
 @media screen and (min-width: 821px) and (max-width: 1080px) {
@@ -895,7 +900,8 @@ a.carte:hover { box-shadow: 0 24px 44px -24px color-mix(in srgb, var(--blue) 45%
 .tete-tempete::before { content: ""; position: absolute; inset: 0; z-index: 1;
                         background: linear-gradient(90deg, color-mix(in srgb, var(--bleu-nuit) 72%, transparent) 0%, color-mix(in srgb, var(--bleu-nuit) 40%, transparent) 50%, color-mix(in srgb, var(--bleu-nuit) 0%, transparent) 80%),
                                     linear-gradient(0deg, color-mix(in srgb, var(--bleu-nuit) 55%, transparent) 0%, color-mix(in srgb, var(--bleu-nuit) 0%, transparent) 45%); }
-.tete-tempete-texte { position: relative; z-index: 2; width: 100%; padding-bottom: 96px; }
+/* Place gardée en bas pour « Lire le manifeste » ; deux classes, pour passer devant la marge de .conteneur sur téléphone. */
+.tete-tempete .tete-tempete-texte { position: relative; z-index: 2; width: 100%; padding-bottom: 96px; }
 /* Invitation à lire la suite, en bas au centre de l'image. */
 .suite-tempete { position: absolute; z-index: 2; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px;
                  font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--on-blue-muted); text-decoration: none; }

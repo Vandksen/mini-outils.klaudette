@@ -129,6 +129,14 @@ main { padding-bottom: 110px; }
 .titre-groupe small { font-size: 13px; font-weight: 400; color: var(--muted); }
 .titre-groupe .nombre-groupe { font-weight: 500; }
 .titre-groupe[hidden] { display: none; }
+/* Chaque groupe se replie d'un clic sur son titre (accordéon) ; les fiches ne changent pas. */
+.bascule-groupe { display: inline-flex; align-items: baseline; gap: 8px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.bascule-groupe:hover .libelle-groupe { text-decoration: underline; text-underline-offset: 4px; }
+.bascule-groupe:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+.bascule-groupe .chevron { display: inline-block; width: 14px; font-size: 14px; transition: transform .15s ease; }
+.bascule-groupe[aria-expanded="true"] .chevron { transform: rotate(90deg); }
+.titre-groupe .etat-replie { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .bascule-groupe .chevron { transition: none; } }
 .titre-a-controler { margin-top: 18px; border-color: #E0A562; color: #B45309; }
 .titre-comptes-ok { border-color: #8FC79B; color: #1E6B3A; }
 .fiche-tiers.compte-ok { border-color: #8FC79B; }
@@ -836,6 +844,9 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     elt.dataset.lettre = f.ok ? "OK" : lettreCompte(f);   // comptes OK : entrée « OK » de l'index
   }
   var filtreActif = "";
+  // Groupes « Comptes à contrôler » et « Comptes OK » repliés par l'utilisateur (titre cliqué).
+  var groupesReplies = { titreAControler: false, titreComptesOk: false };
+  function groupeDe(elt) { return elt.dataset.lettre === "OK" ? "titreComptesOk" : "titreAControler"; }
   function appliqueFiltre() {
     var q = simple($("barreFiltre").querySelector(".recherche-revue").value).replace(/(\d)\s+(?=\d)/g, "$1").replace(/(\d)\.(\d)/g, "$1,$2").trim();
     var mots = q ? q.split(/\s+/) : [];
@@ -844,7 +855,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
              mots.every(function (m) { return elt.dataset.recherche.indexOf(m) !== -1; });
     };
     var vus = 0, total = 0;
-    Object.keys(fichesEcran).forEach(function (n) { var a = fichesEcran[n], ok = garde(a); a.hidden = !ok; total++; if (ok) vus++; });
+    // Une fiche gardée par le filtre reste comptée même quand son groupe est replié.
+    Object.keys(fichesEcran).forEach(function (n) { var a = fichesEcran[n], ok = garde(a); a.dataset.garde = ok ? "1" : ""; a.hidden = !ok || groupesReplies[groupeDe(a)]; total++; if (ok) vus++; });
     // Comptes OK : toujours affichés (seuls la recherche et les filtres les masquent).
     // Titres « Comptes à contrôler » et « Comptes OK » : nombre de comptes, « 2 sur 5 » avec un
     // filtre ; titre masqué quand aucun de ses comptes n'est affiché.
@@ -852,9 +864,11 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       var t = $(g[0]);
       if (!t) return;
       var liste = Object.keys(fichesEcran).map(function (n) { return fichesEcran[n]; }).filter(function (e) { return (e.dataset.lettre === "OK") === g[1]; });
-      var vus = liste.filter(function (e) { return !e.hidden; }).length;
+      var vus = liste.filter(function (e) { return e.dataset.garde === "1"; }).length, replie = !!groupesReplies[g[0]];
       t.hidden = !vus;
       t.querySelector(".nombre-groupe").textContent = "(" + (vus === liste.length ? vus : vus + " sur " + liste.length) + ")";
+      t.querySelector(".bascule-groupe").setAttribute("aria-expanded", String(!replie));
+      t.querySelector(".etat-replie").textContent = replie ? "· replié, cliquer sur le titre pour déplier" : "";
     });
     var lis = $("comptesOk").children;
     Array.prototype.forEach.call(lis, function (li) { var ok = garde(li); li.hidden = !ok; total++; if (ok) vus++; });
@@ -1175,10 +1189,19 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     // Deux titres du même modèle, avec le nombre de comptes (mis à jour par le filtre) :
     // « Comptes à contrôler » en tête, « Comptes OK » plus bas.
     var titreGroupe = function (id, classe, libelle, detail) {
-      var t = el("h3", "titre-groupe " + classe, libelle + " ");
+      var t = el("h3", "titre-groupe " + classe);
       t.id = id;
-      t.appendChild(el("span", "nombre-groupe", ""));
+      var b = el("button", "bascule-groupe");
+      b.type = "button";
+      b.setAttribute("aria-expanded", String(!groupesReplies[id]));
+      b.title = "Replier ou déplier ce groupe";
+      b.appendChild(el("span", "chevron", "▸"));
+      b.appendChild(el("span", "libelle-groupe", libelle));
+      b.appendChild(el("span", "nombre-groupe", ""));
+      b.addEventListener("click", function () { groupesReplies[id] = !groupesReplies[id]; appliqueFiltre(); });
+      t.appendChild(b);
       t.appendChild(el("small", "", " — " + detail));
+      t.appendChild(el("span", "etat-replie", ""));
       return t;
     };
     if (aTraiter.length) zone.appendChild(titreGroupe("titreAControler", "titre-a-controler", "Comptes à contrôler",

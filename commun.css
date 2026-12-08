@@ -928,6 +928,7 @@ body.filtres-replies #filtres { display: none; }
 .pcg-categorie:hover { background: var(--chip); }
 /* Choix qui ne donnerait aucun compte avec l'autre filtre en cours. */
 .pcg-categorie.vide:not([aria-pressed="true"]) { opacity: .4; }
+.pcg-categorie.vide { margin-top: 0; }   /* sans la marge des encarts « .vide » : la liste ne bouge pas pendant une recherche */
 .pcg-categorie[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); font-weight: 500; }
 .pcg-categorie[aria-pressed="true"] .nb { color: var(--on-blue-muted); }
 .pcg-categorie:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

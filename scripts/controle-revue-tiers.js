@@ -429,5 +429,31 @@ verifie("à nouveaux : fiches", an.fiches.map(function (f) { return f.numero + (
 verifie("à nouveaux : solde repris cité", an.fiches[0].question.split("\n")[0], "Merci de m'indiquer quand et comment le solde repris de l'exercice précédent (à nouveau du 01.01.2026 de 800,00 Euros) sera réglé (colonne crédit).");
 verifie("à nouveaux : solde débiteur repris", an.fiches[1].question, "Merci de me transmettre la facture relative au solde repris de l'exercice précédent (à nouveau du 01.01.2026 de 90,00 Euros) (colonne Débit).");
 
+// --- Doublons probables (données fictives) ---
+var db = analyse([
+  ["401DBL", "Doublon d'une facture déjà payée"],
+  ["10/10/2026", "AC", "1", "F-2026-118", "FAC F-2026-118", "", "A", "480,00", ""],
+  ["20/10/2026", "BQ", "2", "", "Virement", "480,00", "A", "", ""],
+  ["12/10/2026", "AC", "3", "F-2026-118", "FAC F-2026-118", "", "", "480,00", ""],
+  ["401DBL2", "Deux saisies ouvertes le même jour"],
+  ["15/12/2026", "AC", "4", "", "Facture fournitures", "", "", "75,00", ""],
+  ["15/12/2026", "AC", "5", "", "Facture fournitures", "", "", "75,00", ""],
+  ["401MENS", "Abonnement mensuel, pas un doublon"],
+  ["01/11/2026", "AC", "6", "M-11", "Abonnement novembre", "", "", "39,00", ""],
+  ["01/12/2026", "AC", "7", "M-12", "Abonnement décembre", "", "", "39,00", ""]
+]);
+var dbl = {};
+db.fiches.forEach(function (f) { dbl[f.numero] = f; });
+verifie("38 doublon d'une facture lettrée", [resume(dbl["401DBL"]).situations, resume(dbl["401DBL"]).codes, dbl["401DBL"].doublons.length, dbl["401DBL"].doublons[0].doublon.motif], [[38], ["C17"], 1, "même montant et même numéro de facture"]);
+verifie("38 question du doublon", dbl["401DBL"].question.split("\n")[0], "La facture F-2026-118 de 480,00 Euros du 12.10.2026 semble avoir été enregistrée deux fois dans votre comptabilité.");
+verifie("38 deux saisies ouvertes : seule la seconde", [resume(dbl["401DBL2"]).situations, dbl["401DBL2"].doublons.map(function (l) { return l.piece; }), dbl["401DBL2"].okPartiel], [[38], ["5"], "OK : 1 facture du 15/12/2026 de moins de 3 mois"]);
+verifie("abonnement mensuel : pas de doublon", [resume(dbl["401MENS"]).situations, dbl["401MENS"].doublons.length], [[31], 0]);
+var dbc = R.analyser(tab([
+  ["411DBL", "Client facturé deux fois"],
+  ["05/11/2026", "VT", "8", "V-77", "FAC V-77", "300,00", "", "", ""],
+  ["06/11/2026", "VT", "9", "V-77", "FAC V-77", "300,00", "", "", ""]
+]), { sens: "clients", dateAnalyse: { a: 2026, m: 12, j: 31 } });
+verifie("48 doublon côté clients", [resume(dbc.fiches[0]).situations, resume(dbc.fiches[0]).codes], [[48], ["E14"]]);
+
 console.log(echecs ? echecs + " contrôle(s) en échec" : "Tous les contrôles sont bons.");
 process.exit(echecs ? 1 : 0);

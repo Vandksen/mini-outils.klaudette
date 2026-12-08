@@ -475,6 +475,35 @@
   // pièce et montant du règlement.
   function cleRapprochement(compte, p) { return [compte, rang(p.date), p.piece, p.v].join("|"); }
 
+  // Doublons probables : une facture restée ouverte qui reprend le montant d'une autre facture du
+  // compte (ouverte ou déjà lettrée) avec le même numéro de facture ou la même date de facture.
+  // Quand les deux sont ouvertes, seule la seconde saisie est signalée. Chaque facture signalée
+  // reçoit l.doublon = { ligne (l'autre saisie), motif } et sort des autres situations.
+  function refDoublon(l) {
+    var r = String(referenceFacture(l) || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return r.length >= 3 && /\d/.test(r) ? r : "";
+  }
+  function chercheDoublons(f, restent) {
+    var factures = f.avant.filter(function (l) { return l.type !== "an" && (l.nature || nature(l, l.type)) === "facture"; });
+    var trouves = [];
+    restent.filter(function (l) { return l.nature === "facture" && l.type !== "an"; }).forEach(function (o) {
+      var ro = refDoublon(o);
+      for (var i = 0; i < factures.length; i++) {
+        var p = factures[i];
+        if (p === o || p.v !== o.v || p.doublonDe) continue;
+        // Deux saisies ouvertes : la plus ancienne dans le grand livre reste la « vraie ».
+        if (restent.indexOf(p) !== -1 && p.ordre > o.ordre) continue;
+        var memeRef = ro && ro === refDoublon(p), memeDate = rang(p.dateRef || p.date) === rang(o.dateRef || o.date);
+        if (!memeRef && !memeDate) continue;
+        o.doublon = { ligne: p, motif: memeRef && memeDate ? "même montant, même numéro et même date" : memeRef ? "même montant et même numéro de facture" : "même montant et même date de facture" };
+        o.doublonDe = true;
+        trouves.push(o);
+        return;
+      }
+    });
+    return trouves;
+  }
+
   // Situations, dans l'ordre où elles sont examinées. Chacune dit si elle s'applique au compte
   // (après le lettrage automatique) et ce qu'elle ajoute : partie de question, lignes visées,
   // blocs du PDF. f : la fiche en cours ; F, A, P : factures, avoirs et règlements restés ouverts ;
@@ -485,6 +514,16 @@
       applique: function (f, x) {
         f.rapprochements.filter(function (r) { return !aLettrerRappro(r); }).forEach(function (r) {
           f.parties.push({ code: x.clients ? "E13" : "C14", texte: question(x.clients ? "E13" : "C14", { montant: affiche(Math.abs(r.reglement.v)), date: datePoints(r.reglement.date) }) });
+        });
+      } },
+    { numero: { fournisseurs: 38, clients: 48 }, nom: "Doublon probable",
+      teste: function (f, s) { return s.doublons.length > 0; },
+      applique: function (f, x, s) {
+        var code = x.clients ? "E14" : "C17";
+        s.doublons.forEach(function (l) {
+          var ref = referenceFacture(l), texte = question(code, { montant: affiche(Math.abs(l.v)), date: datePoints(l.dateRef || l.date) });
+          f.parties.push({ code: code, texte: ref ? texte.replace(/^La facture de/, "La facture " + ref + " de") : texte });
+          l.visee = true;
         });
       } },
     { numero: { fournisseurs: 35, clients: 45 }, nom: "Uniquement des paiements",
@@ -596,6 +635,7 @@
         if (res.trouvees.length === 1 && !res.arret) res.trouvees[0].lignes.forEach(function (l) { l.regleApres = r.date; });
       });
       f.apres = apres;
+      f.avant = avant;
       f.od = f.ouvertes.some(function (l) { return l.type === "od"; });
       f.an = f.ouvertes.some(function (l) { return l.type === "an"; });
       f.partiel = f.ouvertes.some(function (l) { return l.partiel; });
@@ -700,7 +740,11 @@
         restent = [];
       }
       f.aLettrer.forEach(function (g) { g.lignes.forEach(function (l) { l.aLettrer = true; }); });
+      var doublons = chercheDoublons(f, restent);
+      restent = restent.filter(function (l) { return doublons.indexOf(l) === -1; });
+      f.doublons = doublons;
       var s = {
+        doublons: doublons,
         F: restent.filter(function (l) { return l.nature === "facture"; }),
         A: restent.filter(function (l) { return l.nature === "avoir"; }),
         P: restent.filter(function (l) { return l.nature === "reglement"; })

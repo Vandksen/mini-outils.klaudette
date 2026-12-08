@@ -345,6 +345,41 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 /* Tout le contenu (hors menu) est affiché à 85,5 % de sa taille (90 %, puis 5 % de moins). */
 #contenu { min-width: 0; zoom: 0.855; }
 
+/* ---------- Page posée en calques sur le menu (ordinateur) ----------
+   La page de droite est une feuille aux coins gauches arrondis, sur deux feuilles plus courtes, sur
+   le fond bleu du menu, visible aussi en haut et en bas. Ce décor fixe (ajouté par commun.js) passe
+   devant la page : son masque ne garde que le pourtour (bande de gauche, bandes du haut et du bas,
+   deux coins), la page défile dessous. Menu réduit, téléphone et impression : pas de décor.
+   --feuille : ce qui dépasse de chaque feuille ; --jour : le bleu en haut et en bas ; --marche : le
+   décalage en hauteur d'une feuille à l'autre. */
+#feuilles { display: none; }
+@media screen and (min-width: 821px) {
+  body:not(.menu-replie) { --feuille: 5px; --jour: 5px; --marche: 10px; --coin: 5px; --page: calc(2 * var(--feuille)); --trait-feuille: #8A8FA3; }
+  body:not(.menu-replie) #feuilles { display: block; position: fixed; z-index: 25; top: var(--bandeau, 0px); right: 0; bottom: 0; left: var(--menu); pointer-events: none; }
+  .pile-feuilles {
+    position: absolute; inset: 0; background: var(--blue);
+    --plein: linear-gradient(#000, #000);
+    -webkit-mask:
+      var(--plein) 0 0 / var(--page) 100% no-repeat,
+      var(--plein) 0 0 / 100% var(--jour) no-repeat,
+      var(--plein) 0 100% / 100% var(--jour) no-repeat,
+      radial-gradient(circle at 100% 100%, transparent calc(var(--coin) - .5px), #000 var(--coin)) var(--page) var(--jour) / var(--coin) var(--coin) no-repeat,
+      radial-gradient(circle at 100% 0, transparent calc(var(--coin) - .5px), #000 var(--coin)) var(--page) calc(100% - var(--jour)) / var(--coin) var(--coin) no-repeat;
+    mask:
+      var(--plein) 0 0 / var(--page) 100% no-repeat,
+      var(--plein) 0 0 / 100% var(--jour) no-repeat,
+      var(--plein) 0 100% / 100% var(--jour) no-repeat,
+      radial-gradient(circle at 100% 100%, transparent calc(var(--coin) - .5px), #000 var(--coin)) var(--page) var(--jour) / var(--coin) var(--coin) no-repeat,
+      radial-gradient(circle at 100% 0, transparent calc(var(--coin) - .5px), #000 var(--coin)) var(--page) calc(100% - var(--jour)) / var(--coin) var(--coin) no-repeat;
+  }
+  .pile-feuilles i, .bord-page { position: absolute; right: 0; border: .5px solid var(--trait-feuille); border-right: 0; border-radius: var(--coin) 0 0 var(--coin); }
+  .pile-feuilles i:nth-child(1) { left: 0; top: calc(var(--jour) + 2 * var(--marche)); bottom: calc(var(--jour) + 2 * var(--marche)); background: color-mix(in srgb, var(--blue) 55%, #fff); }
+  .pile-feuilles i:nth-child(2) { left: var(--feuille); top: calc(var(--jour) + var(--marche)); bottom: calc(var(--jour) + var(--marche)); background: color-mix(in srgb, var(--blue) 25%, #fff); }
+  .bord-page { left: var(--page); top: var(--jour); bottom: var(--jour); }
+  /* La page commence après les feuilles ; avec un second menu (plan de comptes), c'est lui qui se décale. */
+  body:not(.menu-replie, .avec-filtres) #contenu, body.filtres-replies:not(.menu-replie) #contenu, body:not(.menu-replie) #filtres { margin-left: var(--page); }
+}
+
 /* Ligne en haut de la page, sur toute la largeur, pour la détacher de la barre de titre
    de la fenêtre (application installée) ou du navigateur. Elle reste visible au défilement. */
 body::before {

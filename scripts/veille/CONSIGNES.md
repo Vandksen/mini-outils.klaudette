@@ -43,7 +43,11 @@ bloquent les robots), faire une recherche web par source, limitée aux 3 dernier
 `site:<site> fiscal OR TVA OR comptable` et la date du jour, puis une recherche juridique
 sur les sources de niveau 2 et sur la Cour de cassation : `site:<site> associés OR « compte
 courant » OR « approbation des comptes » OR « abus de majorité »`, et une recherche
-rémunération : `site:<site> rémunération dirigeant OR « avantage en nature » OR dividendes`. Un résultat déjà présent dans
+rémunération : `site:<site> rémunération dirigeant OR « avantage en nature » OR dividendes`.
+Pour un arrêt de la Cour de cassation repéré par la recherche, lire la décision sur Judilibre :
+`python3 scripts/veille/lire.py "https://www.courdecassation.fr/recherche-judilibre?search_api_fulltext=NUMÉRO-DE-POURVOI"`
+(le sommaire officiel suffit à vérifier la solution) ; le lien « Lire la décision complète »
+sert d'adresse de source. Un résultat déjà présent dans
 `deja-vus.json` ou déjà publié dans `veille.json` est ignoré.
 
 ## 3. Sélectionner

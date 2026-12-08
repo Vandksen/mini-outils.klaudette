@@ -86,11 +86,11 @@
           </div>
           <div class="champ">
             <label for="rue">Rue du bien</label>
-            <input id="rue" type="text" value="1 rue de l'Exemple">
+            <input id="rue" type="text" value="6 rue de l'Église">
           </div>
           <div class="champ">
             <label for="ville">Ville du bien</label>
-            <input id="ville" type="text" value="EXEMPLEVILLE">
+            <input id="ville" type="text" value="88700 RAMBERVILLERS">
           </div>
           <div class="champ">
             <label for="valeur">Valeur d'origine</label>
@@ -345,8 +345,9 @@
 
   function pourcent(c) { return M.affiche(c).replace(/,00$/, "") + " %"; }
   // Compte du vendeur : 467 suivi des trois premières lettres de la ville, comme dans le classeur.
+  // Un code postal devant la ville est ignoré : « 88700 RAMBERVILLERS » donne 467RAM.
   function compteAuto(ville) {
-    var n = ville.toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Z0-9]/g, "");
+    var n = ville.replace(/^[\d\s]+/, "").toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Z0-9]/g, "");
     return n ? "467" + n.slice(0, 3) : "";
   }
 

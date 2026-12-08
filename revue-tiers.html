@@ -58,10 +58,10 @@ table.journaux { width: 100%; table-layout: fixed; }
   font-size: 13px; line-height: 1.45; color: var(--ink); background: var(--paper); border: 1px solid #B8AF98; border-radius: var(--rayon-l); box-shadow: var(--ombre-bulle); }
 .raccourcis .bulle-sauvegarde[hidden] { display: none; }
 .raccourcis .bulle-sauvegarde a { color: var(--blue); font-weight: 700; }
-.raccourcis .fermer-bulle { position: absolute; top: 6px; right: 6px; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--rayon-pilule); background: none; color: var(--muted); cursor: pointer; }
+.raccourcis .fermer-bulle { position: absolute; top: 6px; right: 6px; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--rayon-bouton); background: none; color: var(--muted); cursor: pointer; }
 .raccourcis .fermer-bulle:hover { color: var(--ink); }
 .raccourcis .bouton-flottant { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; background: var(--blue); color: var(--on-blue);
-  border: 0; border-radius: 50%; box-shadow: var(--ombre-flottant); cursor: pointer; }
+  border: 0; border-radius: var(--rayon-l); box-shadow: var(--ombre-flottant); cursor: pointer; }
 .raccourcis .bouton-flottant:hover { filter: brightness(1.08); }
 .raccourcis .bouton-flottant.secondaire { background: var(--paper); color: var(--blue); box-shadow: 0 0 0 1.5px var(--blue), var(--ombre-flottant); }
 .raccourcis .bouton-flottant.secondaire:hover { filter: none; background: #EEF1FD; }
@@ -94,12 +94,16 @@ main { padding-bottom: 110px; }
 .recherche-revue:focus { outline: 2px solid var(--cream); outline-offset: 2px; }
 .barre-filtre .etat { color: var(--on-blue-muted); }
 .filtres { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.filtres button { font: 500 13px var(--sans); padding: 4px 11px; border-radius: var(--rayon-pilule); border: 1px solid color-mix(in srgb, var(--on-blue) 55%, transparent); background: transparent; color: var(--on-blue); cursor: pointer; }
+.filtres button { font: 500 13px var(--sans); padding: 4px 11px; border-radius: var(--rayon-bouton); border: 1px solid color-mix(in srgb, var(--on-blue) 55%, transparent); background: transparent; color: var(--on-blue); cursor: pointer; }
 .filtres button:hover { background: rgba(248, 243, 230, .16); border-color: var(--on-blue); }
 .filtres button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
 .filtres button[aria-pressed="true"] { background: var(--cream); border-color: var(--cream); color: var(--blue); }
 /* Filtres des états posés par les boutons de la fiche, séparés des filtres par situation. */
 .filtres button[data-filtre="demandees"] { margin-left: 10px; }
+/* Nombre de comptes de chaque filtre (recherche comprise) ; un filtre sans compte est atténué. */
+.filtres .nb-filtre { margin-left: 6px; font-family: var(--mono); font-size: 11.5px; font-variant-numeric: tabular-nums; opacity: .8; }
+.filtres button.vide { opacity: .5; }
+.filtres button.vide[aria-pressed="true"] { opacity: 1; }
 .filtres button.filtre-etat::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
 .filtres button[data-filtre="demandees"]::before { background: #F59E0B; }
 .filtres button[data-filtre="validees"]::before { background: #34A853; }
@@ -854,6 +858,17 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       return (!filtreActif || elt.dataset.tags.indexOf(" " + filtreActif + " ") !== -1) &&
              mots.every(function (m) { return elt.dataset.recherche.indexOf(m) !== -1; });
     };
+    // Nombre de comptes de chaque filtre, avec la recherche en cours mais sans le filtre actif.
+    var tous = Object.keys(fichesEcran).map(function (n) { return fichesEcran[n]; }).concat(Array.prototype.slice.call($("comptesOk").children));
+    var trouves = tous.filter(function (e) { return mots.every(function (m) { return (e.dataset.recherche || "").indexOf(m) !== -1; }); });
+    Array.prototype.forEach.call($("barreFiltre").querySelectorAll("[data-filtre]"), function (b) {
+      var t = b.getAttribute("data-filtre");
+      var n = t ? trouves.filter(function (e) { return (e.dataset.tags || "").indexOf(" " + t + " ") !== -1; }).length : trouves.length;
+      var span = b.querySelector(".nb-filtre");
+      if (!span) { span = document.createElement("span"); span.className = "nb-filtre"; b.appendChild(span); }
+      span.textContent = tous.length ? String(n) : "";
+      b.classList.toggle("vide", !!tous.length && !n);
+    });
     var vus = 0, total = 0;
     // Une fiche gardée par le filtre reste comptée même quand son groupe est replié.
     Object.keys(fichesEcran).forEach(function (n) { var a = fichesEcran[n], ok = garde(a); a.dataset.garde = ok ? "1" : ""; a.hidden = !ok || groupesReplies[groupeDe(a)]; total++; if (ok) vus++; });

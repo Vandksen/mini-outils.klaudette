@@ -32,7 +32,7 @@
   background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
 .filtres-veille input { width: 260px; max-width: 100%; }
 .filtres-veille input:focus, .filtres-veille select:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
-.choix-theme { display: inline-flex; border: 1px solid var(--blue); border-radius: var(--rayon-pilule); overflow: hidden; }
+.choix-theme { display: inline-flex; border: 1px solid var(--blue); border-radius: var(--rayon-bouton); overflow: hidden; }
 .choix-theme button { height: 36px; padding: 0 16px; font-family: var(--sans); font-size: 14px; background: transparent; color: var(--blue); border: 0; cursor: pointer; }
 .choix-theme button + button { border-left: 1px solid rgba(17, 54, 219, .35); }
 .choix-theme button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
@@ -75,7 +75,7 @@
 @media (max-width: 520px) { .fiches { grid-template-columns: minmax(0, 1fr); } .filtres-veille input { width: 100%; } }
 @media (max-width: 720px) {
   .choix-theme { display: flex; flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; }
-  .choix-theme button, .choix-theme button + button { height: 32px; padding: 0 12px; border: 1px solid var(--blue); border-radius: var(--rayon-pilule); }
+  .choix-theme button, .choix-theme button + button { height: 32px; padding: 0 12px; border: 1px solid var(--blue); border-radius: var(--rayon-bouton); }
 }
 </style>
 </head>

@@ -394,7 +394,7 @@
   var ECART_BARRE = 12;
   // Menu réduit en bandeau (ordinateur) : la barre passe dessous ; --barre-page (commun.css) est nul sinon.
   // De même sous le message de mesure d'audience, tant qu'il est affiché (--bandeau, consentement.js).
-  function placeBarre() { $("barre").style.top = "calc(var(--bandeau, 0px) / 0.855 + var(--barre-page, 0px) + " + (hautMobile() / z() + ECART_BARRE) + "px)"; }
+  function placeBarre() { $("barre").style.top = "calc(var(--bandeau, 0px) / 0.855 + var(--barre-page, 0px) + " + (hautMobile() / 0.855 + ECART_BARRE) + "px)"; }
   placeBarre();
   function hautBandeau() {
     var s = getComputedStyle(document.documentElement);

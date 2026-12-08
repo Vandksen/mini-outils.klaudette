@@ -489,6 +489,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
           <button type="button" data-filtre="rappro" aria-pressed="false">Rapprochement à valider</button>
           <button type="button" data-filtre="avoirs" aria-pressed="false">Avoirs</button>
           <button type="button" data-filtre="paiements" aria-pressed="false">Paiements seuls</button>
+          <button type="button" data-filtre="doublons" aria-pressed="false">Doublons</button>
           <button type="button" data-filtre="anciennes" aria-pressed="false">Factures anciennes</button>
           <button type="button" data-filtre="litiges" aria-pressed="false">Litiges</button>
           <button type="button" data-filtre="od" aria-pressed="false">OD</button>
@@ -589,7 +590,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       l("15/12/2026", "OD", "OD12", "", "Compensation Fibre Net", "60,00", "", ""),
       ["401GAZ", "Gaz Service"],
       l("02/09/2026", "AC", "2488", "GS-9", "Gaz Service - contrat", "", "A", "312,00"),
-      l("30/09/2026", "BQ", "4011", "", "PRLV GAZ SERVICE", "312,00", "A", "")
+      l("30/09/2026", "BQ", "4011", "", "PRLV GAZ SERVICE", "312,00", "A", ""),
+      l("05/10/2026", "AC", "2541", "GS-9", "Gaz Service - contrat", "", "", "312,00")
     ].forEach(function (c) {
       if (c.length === 2) compte = c;
       else if (c.length === 8) lignes.push(compte.concat(c));
@@ -822,6 +824,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (f.rapprochements.some(function (r) { return choix.decisions[r.cle] !== "valide"; })) tags.push("rappro");
     if (sits.indexOf(2) !== -1) tags.push("avoirs");
     if (sits.indexOf(5) !== -1) tags.push("paiements");
+    if (sits.indexOf(8) !== -1) tags.push("doublons");
     if (sits.indexOf(6) !== -1) tags.push("anciennes");
     if (sits.indexOf(7) !== -1 || f.blocs.litige || f.blocs.douteuse) tags.push("litiges");
     if (f.od) tags.push("od");
@@ -1520,7 +1523,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
   function libelleLigne(l) {
     return (l.type === "od" ? "OD · " : l.type === "an" && !/nouveau/i.test(l.libelle) ? "À nouveau · " : "") + l.libelle + (l.partiel ? " (lettrage partiel " + l.lettrage + ")" : "") +
-           (l.regleApres ? " — réglée le " + M.dateFr(l.regleApres) + ", après la date d'analyse" : "");
+           (l.regleApres ? " — réglée le " + M.dateFr(l.regleApres) + ", après la date d'analyse" : "") +
+           (l.doublon ? " — doublon probable de l'écriture du " + M.dateFr(l.doublon.ligne.date) + (l.doublon.ligne.piece ? " (pièce " + l.doublon.ligne.piece + ")" : "") + (l.doublon.ligne.lettre ? ", déjà lettrée" : "") : "");
   }
 
   // ---------- PDF ----------

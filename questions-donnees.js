@@ -29,6 +29,7 @@ window.QUESTIONS = {
     [1, "Rapprochement proposé", "Le règlement de {montant} Euros du {date} semble correspondre aux factures ci-dessus. Merci de le confirmer en cochant la case « Je confirme », ou de m'indiquer à quoi il correspond.", "C14"],
     [1, "Litige", "Cette facture est ouverte depuis plus de 6 mois. Fait-elle l'objet d'un litige ? [ ] Oui  [ ] Non.\nCe litige fait-il courir un risque à la société ? [ ] Oui  [ ] Non.", "C15"],
     [1, "Litiges", "Ces factures sont ouvertes depuis plus de 6 mois. Font-elles l'objet d'un litige ? [ ] Oui  [ ] Non.\nCe litige fait-il courir un risque à la société ? [ ] Oui  [ ] Non.", "C16"],
+    [1, "Doublon", "La facture de {montant} Euros du {date} semble avoir été enregistrée deux fois dans votre comptabilité.\nMerci de me confirmer s'il s'agit d'un doublon : [ ] Oui, c'est la même facture  [ ] Non, ce sont deux factures distinctes (merci de me transmettre la seconde).", "C17"],
 
     [2, "Acompte", "Merci de me transmettre les factures relatives à ces acomptes. À défaut de facture, merci de m'indiquer les taux de TVA pour une déclaration au plus juste de votre TVA.", "E1"],
     [2, "Avoir(s)", "Merci de me confirmer que cet (ces) avoir(s) n'a (ont) pas été déduit(s). Dans l'affirmative, veillez à le faire déduire des prochains règlements ou à envisager un remboursement.", "E2"],
@@ -43,6 +44,7 @@ window.QUESTIONS = {
     [2, "Rappro", "Merci de m'indiquer à quelle(s) facture(s) de la colonne Débit correspond(ent) le(s) encaissement(s) de la colonne Crédit.", "E10"],
     [2, "Solde", "Merci de me confirmer la justesse de ce solde de {montant} Euros au {cloture}.", "E11"],
     [2, "Rapprochement proposé", "L'encaissement de {montant} Euros du {date} semble correspondre aux factures ci-dessus. Merci de le confirmer en cochant la case « Je confirme », ou de m'indiquer à quoi il correspond.", "E13"],
+    [2, "Doublon", "La facture de {montant} Euros du {date} semble avoir été enregistrée deux fois dans votre comptabilité.\nMerci de me confirmer s'il s'agit d'un doublon : [ ] Oui, c'est la même facture  [ ] Non, ce sont deux factures distinctes.", "E14"],
 
     [3, "Écart 421", "Je constate un écart entre les paiements des salaires et les fiches de paie.\nPour votre compréhension :\n- La colonne Débit indique les salaires versés\n- La colonne Crédit présente les montants dus aux salariés selon les fiches de paie\nMerci de m'aider à identifier l'origine de cet écart et à rapprocher les paiements avec les fiches de paie dues.", "H1"],
     [3, "Pas de paiement", "Ces fiches de paie ne semblent pas avoir été payées (pour rappel, la colonne Crédit présente les montants dus aux salariés selon les fiches de paie).", ""],

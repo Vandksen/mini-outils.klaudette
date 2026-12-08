@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.75.0";
+  var VERSION = "1.76.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -395,6 +395,12 @@ window.MiniOutils = (function () {
     window.addEventListener("storage", function (e) { if (e.key === "mini-outils-compte") majCompte(); });
     window.addEventListener("mini-outils-compte", majCompte);
     majPile(false);
+    // Page posée en calques sur le menu (ordinateur, voir #feuilles dans commun.css) : décor seul.
+    var feuilles = document.createElement("div");
+    feuilles.id = "feuilles";
+    feuilles.setAttribute("aria-hidden", "true");
+    feuilles.innerHTML = '<div class="pile-feuilles"><i></i><i></i></div><div class="bord-page"></div>';
+    document.body.appendChild(feuilles);
     // Menu réduit sur ordinateur (classe « menu-replie » : le CSS n'en garde qu'un petit rectangle
     // avec le « M » du logo et ce bouton). Le choix est gardé sur ce poste et repris sur toutes les pages.
     var CLE_REPLIE = "mini-outils-menu-replie", boutonReplier = $("replier-menu");

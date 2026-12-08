@@ -1,20 +1,30 @@
 # Veille comptable et fiscale — procédure quotidienne
 
 Cette procédure est suivie chaque jour, 7 jours sur 7, par la tâche planifiée qui alimente
-la page `veille.html` de mini-outils.fr. Elle produit **de 0 à 6 fiches** dans `veille.json`
+la page `veille.html` de mini-outils.fr. Elle produit **de 0 à 7 fiches** dans `veille.json`
 et les publie directement sur `main`.
 
 ## 1. Principes
 
-- **La qualité avant la quantité.** 6 fiches est un maximum, pas un objectif. Un jour sans
+- **La qualité avant la quantité.** 7 fiches est un maximum, pas un objectif. Un jour sans
   sujet utile, on publie une journée vide (« Rien de notable aujourd'hui »).
 - **Le périmètre : comptabilité et fiscalité françaises.** Comptabilité : PCG, règlements et
   avis de l'ANC, normes et doctrine de la CNCC, H2A, profession comptable, liasse et arrêté
   des comptes. Fiscalité : TVA, IS, IR professionnel (BIC, BNC, BA), impôts locaux des
   entreprises (CFE, CVAE, taxes foncières), enregistrement et cessions, procédure et
-  contrôle fiscal, facturation électronique, lois de finances.
+  contrôle fiscal, facturation électronique, lois de finances. Juridique « pratico-pratique »,
+  c'est-à-dire le droit des sociétés que le cabinet manie au quotidien avec ses clients :
+  approbation des comptes et assemblées (délais, prorogation, dépôt au greffe, affectation du
+  résultat), relations entre associés (abus de majorité, de minorité ou d'égalité, agrément,
+  exclusion, information des associés), conventions de trésorerie et conventions réglementées,
+  comptes courants d'associés (intérêts, remboursement, convention de blocage). Rémunération
+  du dirigeant : rémunération et avantages des mandataires et de la direction (salaire,
+  dividendes, avantages en nature, frais, retraite et PER, épargne salariale, statut TNS ou
+  assimilé salarié), risques (requalification, rémunération excessive, abus de droit, actes
+  anormaux de gestion) et dispositifs d'optimisation légaux mais méconnus.
 - **Hors périmètre** : IFRS et normes internationales, RSE, CSRD et durabilité (ESRS),
-  paie et droit social (sauf effet fiscal direct), droit des sociétés pur, fiscalité
+  paie et droit social (sauf effet fiscal direct ou rémunération du dirigeant), droit des sociétés sans effet pratique pour
+  une PME (sociétés cotées, gouvernance des grands groupes, opérations de marché), fiscalité
   patrimoniale privée sans lien avec l'entreprise (assurance-vie, IFI, placements), fiscalité
   étrangère, nominations, carrières, événements, formations, marketing des cabinets et des
   éditeurs, contenus sur l'IA.
@@ -30,7 +40,10 @@ Le script interroge les sources en mode `rss`, `page` et `navigateur` de
 `scripts/veille/sources.json` et écrit les liens **jamais vus** (mémoire :
 `scripts/veille/deja-vus.json`). Puis, pour les sources en mode `recherche` (sites qui
 bloquent les robots), faire une recherche web par source, limitée aux 3 derniers jours :
-`site:<site> fiscal OR TVA OR comptable` et la date du jour. Un résultat déjà présent dans
+`site:<site> fiscal OR TVA OR comptable` et la date du jour, puis une recherche juridique
+sur les sources de niveau 2 et sur la Cour de cassation : `site:<site> associés OR « compte
+courant » OR « approbation des comptes » OR « abus de majorité »`, et une recherche
+rémunération : `site:<site> rémunération dirigeant OR « avantage en nature » OR dividendes`. Un résultat déjà présent dans
 `deja-vus.json` ou déjà publié dans `veille.json` est ignoré.
 
 ## 3. Sélectionner
@@ -53,7 +66,7 @@ bloquent les robots), faire une recherche web par source, limitée aux 3 dernier
      0 sans date ;
    - **nouveauté** : 3 inédit, 2 évolution d'un sujet connu, 1 rappel, 0 déjà traité dans
      `veille.json`.
-5. Retenir au plus **6** candidats ayant au moins **7/12**, du meilleur au moins bon. À
+5. Retenir au plus **7** candidats ayant au moins **7/12**, du meilleur au moins bon. À
    score égal, préférer celui qui a une source officielle.
 
 ## 4. Rédiger une fiche
@@ -78,10 +91,12 @@ Chaque fiche est un objet de `jours[].fiches` dans `veille.json` :
 }
 ```
 
-- `theme` : `Comptabilité` ou `Fiscalité`.
+- `theme` : `Comptabilité`, `Fiscalité`, `Juridique` ou `Rémunération`.
 - `etiquette` : un mot ou deux parmi TVA, IS, IR, BIC / BNC, Impôts locaux, Enregistrement,
   Contrôle fiscal, Procédure, Facturation électronique, Loi de finances, PCG, ANC, CNCC,
-  Profession, Arrêté des comptes, Jurisprudence. En créer une autre seulement si aucune ne convient.
+  Profession, Arrêté des comptes, Jurisprudence ; pour le thème Juridique : Approbation des
+  comptes, Assemblées, Associés, Comptes courants, Conventions ; pour le thème Rémunération :
+  Dirigeant, Avantages, Dividendes, Retraite, Risques, Optimisation. En créer une autre seulement si aucune ne convient.
 - `impact` : `fort` (obligation nouvelle ou modifiée, à traiter), `suivre` (projet, débat
   parlementaire, consultation, jurisprudence à confirmer) ou `info`.
 - `titre` : factuel et reformulé, 120 caractères au plus. Pas de titre accrocheur, pas de
@@ -92,7 +107,8 @@ Chaque fiche est un objet de `jours[].fiches` dans `veille.json` :
   **jamais de copie** du texte de la source.
 - `source` : l'article où le sujet a été repéré (nom de la source tel qu'il figure dans
   `sources.json`).
-- `officiel` : le texte officiel correspondant (BOFiP, JORF, décision, règlement ANC…)
+- `officiel` : le texte officiel correspondant (BOFiP, JORF, décision, règlement ANC, article
+  du code de commerce ou du code civil, arrêt de la Cour de cassation…)
   quand il existe et qu'il est différent de `source`, sinon `null`. Le chercher dans
   l'article ou sur le site officiel.
 - **Vérification des chiffres** : un taux, un seuil, un montant ou une date n'est écrit que

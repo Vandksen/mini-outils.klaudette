@@ -27,15 +27,15 @@ for j in d["jours"]:
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", j.get("date") or ""):
         err(j.get("date"), "date invalide")
     fiches = j.get("fiches", [])
-    if len(fiches) > 6:
-        err(j["date"], f"{len(fiches)} fiches, 6 au plus")
+    if len(fiches) > 7:
+        err(j["date"], f"{len(fiches)} fiches, 7 au plus")
     for f in fiches:
         ou = f"{j['date']} / {f.get('id')}"
         if not f.get("id") or f["id"] in ids:
             err(ou, "id absent ou en double")
         ids.add(f.get("id"))
-        if f.get("theme") not in ("Comptabilité", "Fiscalité"):
-            err(ou, "theme : Comptabilité ou Fiscalité")
+        if f.get("theme") not in ("Comptabilité", "Fiscalité", "Juridique", "Rémunération"):
+            err(ou, "theme : Comptabilité, Fiscalité, Juridique ou Rémunération")
         if f.get("impact") not in ("fort", "suivre", "info"):
             err(ou, "impact : fort, suivre ou info")
         if not f.get("etiquette"):

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1136DB">
-<meta name="description" content="Veille comptable et fiscale : chaque matin, une sélection de 6 articles au plus, choisis parmi 50 sources officielles et professionnelles, résumés en 4 lignes avec le lien vers la source et le texte officiel.">
+<meta name="description" content="Veille comptable, fiscale et juridique : chaque matin, une sélection de 7 articles au plus, choisis parmi 50 sources officielles et professionnelles, résumés en 4 lignes avec le lien vers la source et le texte officiel.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-m-180.png">
 <title>Veille comptable et fiscale — Mini-outils</title>
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Mini-outils">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Veille comptable et fiscale — Mini-outils">
-<meta property="og:description" content="Chaque matin, une sélection de 6 articles comptables et fiscaux au plus, choisis parmi 50 sources et résumés en 4 lignes.">
+<meta property="og:description" content="Chaque matin, une sélection de 7 articles au plus en comptabilité, fiscalité, juridique et rémunération du dirigeant, choisis parmi 50 sources et résumés en 4 lignes.">
 <meta property="og:url" content="https://mini-outils.fr/veille.html">
 <link rel="canonical" href="https://mini-outils.fr/veille.html">
 <meta property="og:image" content="https://mini-outils.fr/images/og-tempete.jpg">
@@ -50,6 +50,8 @@
 .fiche-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; }
 .fiche-tete .theme { text-transform: uppercase; font-weight: 700; color: var(--blue); }
 .fiche.comptabilite .fiche-tete .theme { color: var(--ink); }
+.fiche.juridique .fiche-tete .theme { color: var(--muted); }
+.fiche.remuneration .fiche-tete .theme { color: var(--rouge); }
 .fiche-tete .etiquette { padding: 2px 8px; border-radius: 9999px; background: var(--chip); color: var(--ink); }
 .fiche-tete .impact { margin-left: auto; padding: 2px 8px; border-radius: 9999px; box-shadow: inset 0 0 0 1px currentColor; color: var(--muted); }
 .fiche-tete .impact.fort { color: var(--rouge); }
@@ -71,6 +73,10 @@
 .vide-veille { margin: 30px 0 0; color: var(--muted); }
 .plus-veille { margin: 30px 0 0; text-align: center; }
 @media (max-width: 520px) { .fiches { grid-template-columns: minmax(0, 1fr); } .filtres-veille input { width: 100%; } }
+@media (max-width: 720px) {
+  .choix-theme { display: flex; flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; }
+  .choix-theme button, .choix-theme button + button { height: 32px; padding: 0 12px; border: 1px solid var(--blue); border-radius: 9999px; }
+}
 </style>
 </head>
 <body>
@@ -87,8 +93,8 @@
   <div class="conteneur prose">
     <p class="eyebrow">Référentiel</p>
     <h1>Veille <em>comptable et fiscale.</em></h1>
-    <p class="lead"><strong>But de la page :</strong> chaque matin, une sélection de 6 articles au plus, choisis parmi 50 sources comptables et fiscales.</p>
-    <p>Nous suivons chaque jour les textes officiels (Journal officiel, BOFiP, ANC, CNCC, juridictions), les éditeurs et revues professionnelles et les cabinets d'avocats fiscalistes, et nous ne gardons que ce qu'un expert-comptable doit savoir dans la semaine. Chaque sujet tient en 4 lignes : ce qui change, qui est concerné, à partir de quand, ce qu'il faut faire au cabinet. Il renvoie à l'article d'origine et, quand il existe, au texte officiel. Les jours sans actualité utile, la page reste vide : nous préférons trier que remplir.</p>
+    <p class="lead"><strong>But de la page :</strong> chaque matin, une sélection de 7 articles au plus, choisis parmi 50 sources comptables, fiscales et juridiques.</p>
+    <p>Nous suivons chaque jour les textes officiels (Journal officiel, BOFiP, ANC, CNCC, juridictions dont la Cour de cassation), les éditeurs et revues professionnelles et les cabinets d'avocats fiscalistes, et nous ne gardons que ce qu'un expert-comptable doit savoir dans la semaine, y compris le juridique du quotidien : approbation des comptes, relations entre associés, conventions de trésorerie, comptes courants, ainsi que la rémunération du dirigeant : avantages, risques et dispositifs méconnus. Chaque sujet tient en 4 lignes : ce qui change, qui est concerné, à partir de quand, ce qu'il faut faire au cabinet. Il renvoie à l'article d'origine et, quand il existe, au texte officiel. Les jours sans actualité utile, la page reste vide : nous préférons trier que remplir.</p>
     <p class="aide-bloc">Ces fiches résument l'actualité et ne remplacent pas une analyse : avant d'appliquer une mesure, lisez le texte officiel.</p>
 
     <div class="filtres-veille" role="search">
@@ -98,6 +104,8 @@
           <button type="button" data-theme="" aria-pressed="true">Tout</button>
           <button type="button" data-theme="Comptabilité" aria-pressed="false">Comptabilité</button>
           <button type="button" data-theme="Fiscalité" aria-pressed="false">Fiscalité</button>
+          <button type="button" data-theme="Juridique" aria-pressed="false">Juridique</button>
+          <button type="button" data-theme="Rémunération" aria-pressed="false">Rémunération</button>
         </div>
       </div>
       <div>
@@ -163,7 +171,7 @@
     var ancre = esc(f.id);
     liens += '<button class="btn ghost lien-fiche" type="button" data-fiche="' + ancre + '" title="Copier le lien direct vers cette fiche">' + ICONE_LIEN + "Lien</button>";
     liens += '<button class="btn ghost teams-fiche" type="button" data-fiche="' + ancre + '" title="Copier un message prêt à coller dans Teams">' + ICONE_MESSAGE + "Teams</button>";
-    return '<article class="fiche ' + (f.theme === "Comptabilité" ? "comptabilite" : "fiscalite") + '" id="' + ancre + '">' +
+    return '<article class="fiche ' + ({ "Comptabilité": "comptabilite", "Juridique": "juridique", "Rémunération": "remuneration" }[f.theme] || "fiscalite") + '" id="' + ancre + '">' +
       '<div class="fiche-tete"><span class="theme">' + esc(f.theme) + '</span><span class="etiquette">' + esc(f.etiquette) + "</span>" +
       '<span class="impact ' + esc(f.impact) + '">' + esc(IMPACT[f.impact] || "") + "</span></div>" +
       '<h3><a href="#' + ancre + '" title="Lien direct vers cette fiche">' + esc(f.titre) + "</a></h3>" +

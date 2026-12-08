@@ -90,9 +90,8 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   background: var(--blue); color: var(--on-blue);
 }
 #menu :focus-visible { outline: 2px solid var(--on-blue); outline-offset: 2px; }
-/* Ordinateur : bouton à droite de la recherche du menu, qui le réduit à un petit rectangle en haut
-   à gauche (replieMenu, commun.js) : le « M » du logo (lien vers l'accueil) et, dessous, le même
-   bouton pour le rouvrir. Sur téléphone, le menu est un volet : pas de bouton. */
+/* Ordinateur : bouton à droite de la recherche du menu, qui le réduit à un bandeau en haut de la page
+   (replieMenu, commun.js ; voir « Menu réduit en bandeau »). Sur téléphone, le menu est un volet : pas de bouton. */
 #replier-menu, .logo svg.lettre-m { display: none; }
 @media (min-width: 821px) {
   #replier-menu {
@@ -103,17 +102,6 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   #menu .recherche-menu { padding-right: 52px; }
   #menu #recherche-menu:placeholder-shown { padding-left: 8px; padding-right: 8px; }
   #menu .effacer-recherche { margin-right: 32px; }
-  /* Menu réduit : une colonne étroite où le menu n'est plus qu'un rectangle bleu, collé en haut. */
-  body.menu-replie { --menu: 64px; }
-  body.menu-replie #menu {
-    align-self: start; height: auto; flex-direction: column; align-items: center; gap: 6px; padding: 16px 0 12px;
-    border-radius: 0 0 14px 0;
-  }
-  body.menu-replie #menu > :not(#replier-menu):not(.logo) { display: none !important; }
-  body.menu-replie #replier-menu { position: static; order: 2; }
-  body.menu-replie .logo { padding: 0; }
-  body.menu-replie .logo svg.mot:not(.lettre-m) { display: none; }
-  body.menu-replie .logo svg.lettre-m { display: block; height: 32px; }
 }
 .logo {
   display: flex; align-items: center; justify-content: center; gap: 10px; padding: 26px 26px 23px;
@@ -127,6 +115,9 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .logo svg { flex: none; }
 .logo svg.mot { width: auto; height: 24px; }
 #menu h2:not(:first-child) { margin-top: 15px; }
+/* Accueil, compte et dossiers : sans titre et toujours affichés, sauf dans le bandeau. */
+#menu h2.titre-site, .pile-bandeau, .resultats-bandeau { display: none; }
+#menu .libres[hidden] { display: block !important; }
 /* Titre de catégorie : un bouton qui replie ou déplie ses entrées (accordéon). */
 #menu .rubrique {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; width: calc(100% + 16px); margin: 0 -8px; padding: 4px 8px;
@@ -362,7 +353,8 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
    La page de droite est une feuille aux coins gauches arrondis, sur deux feuilles plus courtes, sur
    le fond bleu du menu, visible aussi en haut et en bas. Ce décor fixe (ajouté par commun.js) passe
    devant la page : son masque ne garde que le pourtour (bande de gauche, bandes du haut et du bas,
-   deux coins), la page défile dessous. Menu réduit, téléphone et impression : pas de décor.
+   deux coins), la page défile dessous. Menu réduit : le même décor, tourné vers le haut (voir « Menu
+   réduit en bandeau »). Téléphone et impression : pas de décor.
    --feuille : ce qui dépasse de chaque feuille ; --jour : le bleu en haut et en bas ; --marche : le
    décalage en hauteur d'une feuille à l'autre. */
 #feuilles { display: none; }
@@ -370,9 +362,9 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   /* Pas de rebond en haut et en bas de la page (Mac, pavé tactile) : le fond de la fenêtre n'a qu'une couleur,
      il jurerait toujours avec le menu (bleu) ou avec la page (crème). Le bleu reste pour les navigateurs anciens. */
   html { overscroll-behavior-y: none; }
-  html:not(:has(body.menu-replie)) { background: var(--blue); }
-  body:not(.menu-replie) { --feuille: 5px; --jour: 5px; --marche: 10px; --coin: 5px; --page: calc(2 * var(--feuille)); --trait-feuille: #8A8FA3; }
-  body:not(.menu-replie) #feuilles { display: block; position: fixed; z-index: 25; top: var(--bandeau, 0px); right: 0; bottom: 0; left: var(--menu); pointer-events: none; }
+  html { background: var(--blue); }
+  body { --feuille: 5px; --jour: 5px; --marche: 10px; --coin: 5px; --page: calc(2 * var(--feuille)); --trait-feuille: #8A8FA3; }
+  #feuilles { display: block; position: fixed; z-index: 25; top: var(--bandeau, 0px); right: 0; bottom: 0; left: var(--menu); pointer-events: none; }
   .pile-feuilles {
     position: absolute; inset: 0; background: var(--blue);
     --plein: linear-gradient(#000, #000);
@@ -395,6 +387,91 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   .bord-page { left: var(--page); top: var(--jour); bottom: var(--jour); }
   /* La page commence après les feuilles ; avec un second menu (plan de comptes), c'est lui qui se décale. */
   body:not(.menu-replie, .avec-filtres) #contenu, body.filtres-replies:not(.menu-replie) #contenu, body:not(.menu-replie) #filtres { margin-left: var(--page); }
+}
+
+/* ---------- Menu réduit en bandeau (ordinateur) ----------
+   Le menu passe en haut, sur toute la largeur : logo, catégories côte à côte, recherche, pile et
+   bouton pour le remettre à gauche. Chaque liste s'ouvre dessous, par-dessus la page. La page garde
+   ses feuilles, qui dépassent sous le bandeau ; le bleu la borde à gauche et à droite.
+   --barre : ce que le bandeau et les feuilles prennent en haut ; --barre-page : la même hauteur pour
+   un élément fixe de #contenu, dont le zoom (85,5 %) est compensé. Les deux sont nuls sans bandeau. */
+@media screen and (min-width: 821px) {
+  body.menu-replie { --ligne: 48px; --barre: calc(var(--ligne) + var(--page)); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  body.menu-replie:has(> .consentement:not([hidden])) { grid-template-rows: auto auto 1fr; }
+  body.menu-replie.avec-filtres { grid-template-columns: 300px minmax(0, 1fr); }
+  body.menu-replie.avec-filtres.filtres-replies { grid-template-columns: minmax(0, 1fr); }
+  body.menu-replie #contenu { --barre-page: calc(var(--barre) / 0.855); }
+  body.menu-replie .plein-ecran { --barre-page: 0px; }
+  html:has(body.menu-replie) { scroll-padding-top: 58px; }   /* --barre : une ancre ne s'arrête pas sous le bandeau */
+  body.menu-replie #menu {
+    grid-column: 1 / -1; z-index: 28; top: var(--bandeau, 0px); height: var(--ligne); flex-direction: row; align-items: center; gap: 4px; padding: 0 14px;
+  }
+  body.menu-replie #menu :is(.encart-zone, .pied) { display: none; }
+  body.menu-replie #menu .logo { order: 1; padding: 0 12px 0 4px; }
+  body.menu-replie .logo svg.mot { height: 16px; }
+  body.menu-replie #menu .defile { order: 2; flex: 1; min-height: 0; display: flex; align-items: center; gap: 2px; padding: 0; overflow: visible; }
+  body.menu-replie #menu .recherche-menu { order: 3; flex: 0 1 200px; min-width: 120px; padding: 0; }
+  body.menu-replie #menu .pile-bandeau { order: 4; }
+  body.menu-replie #menu #replier-menu { order: 5; position: static; flex: none; }
+  body.menu-replie #recherche-menu { height: 32px; }
+  body.menu-replie #menu .effacer-recherche { top: 7px; right: 9px; margin: 0; }
+  /* Titres des catégories : en clair plutôt qu'en petites capitales, pour se lire d'un coup d'œil. */
+  body.menu-replie #menu h2 { display: block; flex: none; margin: 0; font-family: var(--sans); font-size: 14px; letter-spacing: 0; text-transform: none; }
+  body.menu-replie #menu .rubrique { width: auto; height: 34px; margin: 0; padding: 0 10px; border-radius: var(--rayon-bouton); color: var(--on-blue); white-space: nowrap; }
+  body.menu-replie #menu .rubrique .long { display: none; }
+  body.menu-replie #menu .rubrique .court { display: inline-block; }
+  body.menu-replie #menu .rubrique .court::first-letter { text-transform: uppercase; }
+  body.menu-replie #menu .rubrique .chevron { transform: none; }
+  body.menu-replie #menu .rubrique[aria-expanded="true"] { background: rgba(248, 243, 230, .16); }
+  body.menu-replie #menu .rubrique.ici { background: var(--cream); color: var(--blue); }
+  body.menu-replie #menu .titre-site svg { display: block; width: 17px; height: 17px; }
+  /* Listes ouvertes sous le bandeau : catégorie, résultats de la recherche, écritures empilées. */
+  body.menu-replie #menu .libres[hidden] { display: none !important; }
+  body.menu-replie #menu :is(.groupe, .resultats-bandeau, .pile-zone) {
+    position: absolute; top: 100%; width: 290px; max-height: calc(100vh - var(--bandeau, 0px) - var(--ligne) - 16px); overflow-y: auto; padding: 10px;
+    background: var(--blue); border: 1px solid rgba(248, 243, 230, .22); border-top: 0; border-radius: 0 0 var(--rayon-l) var(--rayon-l);
+    box-shadow: 0 18px 44px color-mix(in srgb, var(--bleu-nuit) 38%, transparent); scrollbar-width: thin; scrollbar-color: rgba(248, 243, 230, .25) transparent;
+  }
+  body.menu-replie #menu .groupe { left: var(--x, 8px); }
+  body.menu-replie #menu .resultats-bandeau { display: block; right: 14px; }
+  body.menu-replie #menu .pile-zone { right: 14px; }
+  body.menu-replie #menu:not(.pile-ouverte) .pile-zone { display: none; }
+  body.menu-replie #menu .pile-zone .pile { padding: 4px; border: 0; background: none; }
+  body.menu-replie #menu :is(#menu-aucun, #menu-entree) { display: none; }
+  body.menu-replie .resultats-bandeau .entree-vide { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px; text-align: center; opacity: 1; }
+  body.menu-replie .pile-bandeau { display: grid; place-items: center; flex: none; width: 40px; height: 34px; padding: 0; border: 0; border-radius: var(--rayon-bouton); background: transparent; color: var(--on-blue); cursor: pointer; }
+  body.menu-replie .pile-bandeau:hover, body.menu-replie .pile-bandeau[aria-expanded="true"] { background: rgba(248, 243, 230, .16); }
+  .pile-bandeau .pile-icone { margin: 4px 6px 0 0; border-radius: var(--rayon-s); }
+  .pile-bandeau .pile-icone.anime { animation: pile-arrivee .6s ease; }
+  /* Feuilles tournées vers le haut : mêmes dépassements, mêmes teintes, même trait. */
+  body.menu-replie #feuilles { top: calc(var(--bandeau, 0px) + var(--ligne)); left: 0; }
+  body.menu-replie .pile-feuilles {
+    --decoupe:
+      var(--plein) 0 0 / 100% var(--page) no-repeat,
+      var(--plein) 0 0 / var(--jour) 100% no-repeat,
+      var(--plein) 100% 0 / var(--jour) 100% no-repeat,
+      radial-gradient(circle at 100% 100%, transparent calc(var(--coin) - .5px), #000 var(--coin)) var(--jour) var(--page) / var(--coin) var(--coin) no-repeat,
+      radial-gradient(circle at 0 100%, transparent calc(var(--coin) - .5px), #000 var(--coin)) calc(100% - var(--jour)) var(--page) / var(--coin) var(--coin) no-repeat;
+    -webkit-mask: var(--decoupe); mask: var(--decoupe);
+  }
+  body.menu-replie :is(.pile-feuilles i, .bord-page) { bottom: 0; border: .5px solid var(--trait-feuille); border-bottom: 0; border-radius: var(--coin) var(--coin) 0 0; }
+  body.menu-replie .pile-feuilles i:nth-child(1) { top: 0; left: calc(var(--jour) + 2 * var(--marche)); right: calc(var(--jour) + 2 * var(--marche)); }
+  body.menu-replie .pile-feuilles i:nth-child(2) { top: var(--feuille); left: calc(var(--jour) + var(--marche)); right: calc(var(--jour) + var(--marche)); }
+  body.menu-replie .bord-page { top: var(--page); left: var(--jour); right: var(--jour); }
+  body.menu-replie #contenu { margin: calc(var(--page) / 0.855) calc(var(--jour) / 0.855) 0; }
+  body.menu-replie.avec-filtres:not(.filtres-replies) #contenu { margin-left: 0; }
+  /* Second menu (plan de comptes) : il commence sous le bandeau et les feuilles. */
+  body.menu-replie #filtres { top: calc(var(--bandeau, 0px) + var(--barre)); height: calc(100vh - var(--bandeau, 0px) - var(--barre)); margin: var(--page) 0 0 var(--jour); }
+}
+/* Fenêtre étroite : le « M » seul à la place du nom, puis plus de flèches à côté des catégories. */
+@media screen and (min-width: 821px) and (max-width: 1080px) {
+  body.menu-replie .logo svg.mot:not(.lettre-m) { display: none; }
+  body.menu-replie .logo svg.lettre-m { display: block; height: 24px; }
+  body.menu-replie #menu .logo { padding-right: 6px; }
+}
+@media screen and (min-width: 821px) and (max-width: 960px) {
+  body.menu-replie #menu .rubrique .chevron { display: none; }
+  body.menu-replie #menu .rubrique { padding: 0 8px; }
 }
 
 /* Ligne en haut de la page, sur toute la largeur, pour la détacher de la barre de titre
@@ -479,7 +556,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 
 /* ---------- Bandeau « nouvelle version disponible » ---------- */
 .maj {
-  position: fixed; z-index: 58; left: 50%; top: 20px; transform: translateX(-50%); max-width: calc(100vw - 32px);
+  position: fixed; z-index: 58; left: 50%; top: calc(20px + var(--barre, 0px)); transform: translateX(-50%); max-width: calc(100vw - 32px);
   display: flex; align-items: center; gap: 14px; padding: 8px 8px 8px 20px; border-radius: var(--rayon-l);
   background: var(--ink); color: var(--on-blue); font-size: 14px; font-weight: 500;
   box-shadow: 0 18px 40px -12px color-mix(in srgb, var(--ink) 55%, transparent);
@@ -784,7 +861,7 @@ a.carte:hover { box-shadow: 0 24px 44px -24px color-mix(in srgb, var(--blue) 45%
    dépasse du cadre en haut, de quoi descendre sans laisser de vide ; le voile bleu à gauche garde
    le texte lisible. Il remonte de la marge haute de « main » pour toucher le haut de la page. */
 /* Plein écran à l'ouverture : la hauteur de la fenêtre, corrigée du zoom de #contenu (85,5 %). */
-.tete-tempete { position: relative; overflow: hidden; margin: -56px 0 56px; min-height: 480px; height: calc(100vh / 0.855);
+.tete-tempete { position: relative; overflow: hidden; margin: -56px 0 56px; min-height: 480px; height: calc((100vh - var(--barre, 0px)) / 0.855);
                 display: flex; align-items: flex-end; background: #1136DB; color: var(--on-blue); }
 .tete-tempete-image { position: absolute; left: 0; right: 0; top: -40%; bottom: 0; will-change: transform;
                       background: #1136DB url("images/fond-tempete.webp") center 72% / cover no-repeat; }
@@ -984,7 +1061,7 @@ body.filtres-replies #filtres { display: none; }
 .questions .situation { display: block; margin-bottom: 3px; font-weight: 500; color: var(--blue); }
 .questions .question { display: block; white-space: pre-line; }
 #message-copie {
-  position: fixed; z-index: 30; right: 24px; top: 20px; max-width: min(420px, calc(100vw - 48px)); padding: 9px 16px; border-radius: var(--rayon-bouton);
+  position: fixed; z-index: 30; right: 24px; top: calc(20px + var(--barre, 0px)); max-width: min(420px, calc(100vw - 48px)); padding: 9px 16px; border-radius: var(--rayon-bouton);
   background: var(--blue); color: var(--on-blue); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   box-shadow: 0 12px 34px color-mix(in srgb, var(--blue) 30%, transparent); opacity: 0; transform: translateY(-8px); transition: opacity .2s, transform .2s; pointer-events: none;
 }

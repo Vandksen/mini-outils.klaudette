@@ -86,7 +86,7 @@ main { padding-bottom: 110px; }
 .barre-mail .eyebrow { margin: 0; }
 /* Barre de recherche et de filtre de la revue, figée en haut pendant le défilement des fiches ;
    la bande au-dessus, couleur du fond, masque les fiches qui défilent dessous. */
-.barre-filtre { position: sticky; top: calc(var(--bandeau, 0px) + 12px); z-index: 20; margin: 0 0 14px; padding: 12px 16px; background: var(--blue); color: var(--on-blue);
+.barre-filtre { position: sticky; top: calc(var(--bandeau, 0px) + var(--barre-page, 0px) + 12px); z-index: 20; margin: 0 0 14px; padding: 12px 16px; background: var(--blue); color: var(--on-blue);
   border: 1px solid var(--blue); border-radius: var(--rayon-l); box-shadow: 0 -12px 0 #F1ECDF, 0 12px 0 #F1ECDF, 0 18px 18px color-mix(in srgb, var(--bleu-nuit) 10%, transparent); }
 .ligne-filtre { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .recherche-revue { flex: 1 1 280px; height: 36px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink); background: var(--paper); border: 1px solid var(--paper); border-radius: var(--rayon-m); }
@@ -198,8 +198,8 @@ main { padding-bottom: 110px; }
 .panel.avec-index { position: relative; padding-right: 62px; }
 .index-alpha { position: absolute; z-index: 15; top: 0; bottom: 0; right: 18px; width: 26px; }
 .index-alpha[hidden] { display: none; }
-.index-alpha ol { position: sticky; top: calc(var(--bandeau, 0px) + 80px); list-style: none; margin: 80px 0 0; padding: 10px 0; width: 26px;
-  height: min(640px, calc(100vh - var(--bandeau, 0px) - 190px)); background: #D9D9D9; border-radius: var(--rayon-pilule);
+.index-alpha ol { position: sticky; top: calc(var(--bandeau, 0px) + var(--barre-page, 0px) + 80px); list-style: none; margin: 80px 0 0; padding: 10px 0; width: 26px;
+  height: min(640px, calc(100vh - var(--bandeau, 0px) - var(--barre-page, 0px) - 190px)); background: #D9D9D9; border-radius: var(--rayon-pilule);
   display: flex; flex-direction: column; align-items: center; justify-content: space-between; touch-action: none; user-select: none; }
 .index-alpha li { display: flex; }
 .index-alpha button { display: block; width: 22px; height: 18px; padding: 0; border: 0; background: none; font: 700 12px/18px var(--mono); color: var(--blue); cursor: pointer; border-radius: var(--rayon-s); }
@@ -927,7 +927,9 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     // En tête de l'index : les comptes à traiter (Phosphor Question, graisse Fill), en haut de la revue.
     var aTraiter = elementsAffiches().filter(function (e) { return e.dataset.lettre !== "OK"; })[0];
     if (aTraiter) listeIndex.appendChild(entreeIcone("a-traiter", "HAUT", "aide", "Aller aux comptes à traiter, en haut de la revue"));
-    var place = Math.floor((Math.min(640, window.innerHeight - 190) - 20) / 15) - 3;   // 3 : les deux icônes
+    // Menu réduit en bandeau : il prend 68 px de hauteur à l'index, zoom de la page compris (--barre-page).
+    var bandeau = document.body.classList.contains("menu-replie") && !document.body.classList.contains("revue-plein-ecran") ? 68 : 0;
+    var place = Math.floor((Math.min(640, window.innerHeight - 190 - bandeau) - 20) / 15) - 3;   // 3 : les deux icônes
     // Toutes les lettres de A à Z (et #) quand la hauteur le permet, grisées sans compte ;
     // sinon les seules lettres présentes, avec des points pour les groupes masqués.
     var lettres = place >= ALPHABET.length ? ALPHABET : ALPHABET.filter(function (l) { return premiers[l]; });

@@ -29,16 +29,12 @@
 .panel-taux { margin: 28px 0 22px; }
 .recherche-taux { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 18px; margin: 12px 0 8px; }
 .recherche-taux label { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); margin-bottom: 6px; }
-.recherche-taux input { width: 100%; height: 40px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
-                        background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
-.recherche-taux input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 .resultat-taux { margin: 10px 0 0; font-size: 15px; }
 .resultat-taux strong { color: var(--blue); }
 #taux td.taux { font-family: var(--mono); font-weight: 700; color: var(--blue); text-align: right; white-space: nowrap; }
 #taux td.minimum { font-family: var(--mono); text-align: right; white-space: nowrap; }
-#taux tr.retenu td { background: rgba(17, 54, 219, .07); }
+#taux tr.retenu td { background: color-mix(in srgb, var(--blue) 7%, transparent); }
 #taux td.action { text-align: right; width: 1%; white-space: nowrap; }
-#taux .btn.ghost { height: 30px; padding: 0 12px; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -47,7 +43,7 @@
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -65,7 +61,7 @@
       <div class="recherche-taux">
         <div>
           <label for="date">Date</label>
-          <input id="date" type="date" value="">
+          <input id="date" class="saisie-champ" type="date" value="">
         </div>
       </div>
       <p class="resultat-taux" id="resultatTaux" role="status"></p>
@@ -149,7 +145,7 @@
       td.className = "action";
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "btn ghost";
+      b.className = "btn ghost petit";
       b.textContent = "PDF";
       b.title = "Télécharger le justificatif de ce semestre";
       b.setAttribute("aria-label", "Télécharger le justificatif PDF, " + nom(l));

@@ -32,7 +32,7 @@
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -477,6 +477,7 @@
       navigator.clipboard.writeText(note).then(fait, function () { $("etatNote").textContent = "Copie impossible dans ce navigateur"; });
     } else $("etatNote").textContent = "Copie impossible dans ce navigateur";
   });
+  $("pdf").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
   $("pdf").addEventListener("click", function () {
     if (!dernier) return;
     var nom = window.MiniPdf.nomFichier(["Interets courus", dernier.cloture.replace(/\//g, "-"), dernier.dossier].filter(Boolean).join(" "));

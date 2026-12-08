@@ -30,17 +30,9 @@
 .filtres-dvf { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 16px; margin: 12px 0 0; }
 .filtres-dvf .large { grid-column: 1 / -1; }
 .filtres-dvf label { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); margin-bottom: 6px; }
-.filtres-dvf input { width: 100%; height: 40px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
-                     background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
-.filtres-dvf input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
-.recherche-commune { position: relative; }
-.choix-communes { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none;
-                  background: var(--paper); border: 1px solid var(--blue); border-radius: 8px; box-shadow: 0 12px 30px -12px rgba(17, 54, 219, .35); }
-.choix-communes li { padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; }
-.choix-communes li[aria-selected="true"], .choix-communes li:hover { background: var(--chip); }
-.choix-communes li small { color: var(--muted); font-family: var(--mono); font-size: 11px; margin-left: 6px; }
+.choix-liste li small { color: var(--muted); font-family: var(--mono); font-size: 11px; margin-left: 6px; }
 .synthese-dvf { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 14px 0; }
-.synthese-dvf div { padding: 12px 14px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); }
+.synthese-dvf div { padding: 12px 14px; border-radius: var(--rayon-m); background: var(--paper); border: 1px solid var(--line); }
 .synthese-dvf span { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .synthese-dvf strong { display: block; margin-top: 4px; font-size: 20px; font-weight: 500; color: var(--blue); }
 #ventes td.droite + td:not(.droite), #ventes th.droite + th:not(.droite) { padding-left: 16px; }
@@ -58,7 +50,7 @@
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -76,34 +68,26 @@
     <div class="filtres-dvf">
       <div class="large">
         <label for="commune">Commune</label>
-        <div class="recherche-commune">
-          <input id="commune" type="text" autocomplete="off" spellcheck="false" placeholder="Tapez le nom de la commune, ou le numéro du département" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="choixCommunes">
-          <ul class="choix-communes" id="choixCommunes" role="listbox" hidden></ul>
+        <div class="recherche-liste">
+          <input id="commune" class="saisie-champ" type="text" autocomplete="off" spellcheck="false" placeholder="Tapez le nom de la commune, ou le numéro du département" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="choixCommunes">
+          <ul class="choix-liste" id="choixCommunes" role="listbox" hidden></ul>
         </div>
       </div>
       <div class="large">
         <label for="nature">Nature du bien</label>
         <select id="nature" class="segments">
-          <option value="" data-icone="nature-tous">Tous</option>
-          <option value="M" data-icone="nature-maison">Maison</option>
-          <option value="A" data-icone="nature-appartement">Appartement</option>
-          <option value="L" data-icone="nature-local">Local</option>
-          <option value="T" data-icone="nature-terrain">Terrain</option>
+          <option value="" data-icone="tous">Tous</option>
+          <option value="M" data-icone="maison">Maison</option>
+          <option value="A" data-icone="appartement">Appartement</option>
+          <option value="L" data-icone="commerce">Local</option>
+          <option value="T" data-icone="terrain">Terrain</option>
         </select>
-        <!-- Icônes des natures de bien, reprises par le sélecteur à segments (commun.js). -->
-        <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-          <symbol id="nature-tous" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
-          <symbol id="nature-maison" viewBox="0 0 24 24"><path d="M2.5 11.5L12 3.5L21.5 11.5"/><path d="M5 9.8V20.5H19V9.8"/><path d="M9.5 20.5V14.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V20.5"/></symbol>
-          <symbol id="nature-appartement" viewBox="0 0 24 24"><rect x="4" y="3" width="10" height="18" rx="1.5"/><path d="M14 9h4.5a1.5 1.5 0 0 1 1.5 1.5V19.5a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M7.5 21V17h3v4"/><g fill="currentColor" stroke="none"><circle cx="7.5" cy="7" r=".95"/><circle cx="10.5" cy="7" r=".95"/><circle cx="7.5" cy="10.5" r=".95"/><circle cx="10.5" cy="10.5" r=".95"/><circle cx="7.5" cy="14" r=".95"/><circle cx="10.5" cy="14" r=".95"/><circle cx="17" cy="13" r=".95"/><circle cx="17" cy="16.5" r=".95"/></g></symbol>
-          <symbol id="nature-local" viewBox="0 0 24 24"><path d="M3.5 9.5L5 4.5H19L20.5 9.5"/><path d="M3.5 9.5a2.83 2.83 0 0 0 5.67 0a2.83 2.83 0 0 0 5.66 0a2.83 2.83 0 0 0 5.67 0"/><path d="M5 12.5V20.5H19V12.5"/><path d="M13 20.5V15.5h3.5v5"/><rect x="7.5" y="15.5" width="3" height="2.5" rx=".5"/></symbol>
-          <symbol id="nature-terrain" viewBox="0 0 24 24"><path d="M4.5 8L16.5 4.5L20 15.5L7 19.5Z"/><g fill="currentColor" stroke="none"><circle cx="4.5" cy="8" r="1.7"/><circle cx="16.5" cy="4.5" r="1.7"/><circle cx="20" cy="15.5" r="1.7"/><circle cx="7" cy="19.5" r="1.7"/></g></symbol>
-        </svg>
       </div>
-      <div><label for="surfaceMin">Surface bâtie min. (m2)</label><input id="surfaceMin" type="text" inputmode="numeric"></div>
-      <div><label for="surfaceMax">Surface bâtie max. (m2)</label><input id="surfaceMax" type="text" inputmode="numeric"></div>
-      <div><label for="piecesMin">Pièces min.</label><input id="piecesMin" type="text" inputmode="numeric"></div>
-      <div><label for="piecesMax">Pièces max.</label><input id="piecesMax" type="text" inputmode="numeric"></div>
-      <div class="large"><label for="adresse">Adresse contient</label><input id="adresse" type="text" autocomplete="off" spellcheck="false" placeholder="rue, avenue, code postal…"></div>
+      <div><label for="surfaceMin">Surface bâtie min. (m2)</label><input id="surfaceMin" class="saisie-champ" type="text" inputmode="numeric"></div>
+      <div><label for="surfaceMax">Surface bâtie max. (m2)</label><input id="surfaceMax" class="saisie-champ" type="text" inputmode="numeric"></div>
+      <div><label for="piecesMin">Pièces min.</label><input id="piecesMin" class="saisie-champ" type="text" inputmode="numeric"></div>
+      <div><label for="piecesMax">Pièces max.</label><input id="piecesMax" class="saisie-champ" type="text" inputmode="numeric"></div>
+      <div class="large"><label for="adresse">Adresse contient</label><input id="adresse" class="saisie-champ" type="text" autocomplete="off" spellcheck="false" placeholder="rue, avenue, code postal…"></div>
     </div>
     </section>
 
@@ -126,14 +110,7 @@
     </div>
 
     <!-- Outil PRO : le contenu reste visible, flouté, derrière ce cadre (compte.js, verrouPro). -->
-    <div class="verrou-pro" hidden>
-      <div class="panel carte-compte">
-        <span class="logo-compte" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor"><path id="traceLogo"/></svg></span>
-        <p class="eyebrow">Outil PRO</p>
-        <p class="titre-verrou"></p>
-        <a class="btn" href="connexion.html">Se connecter</a>
-      </div>
-    </div>
+    <div class="verrou-pro" hidden></div>
     </div>
 
     <p class="aide-bloc" id="source"></p>
@@ -160,7 +137,6 @@
   // La page reste floutée tant que le compte connecté n'a pas l'accès « ventes-immobilieres »
   // (compte.js). Simple barrière d'affichage, pas une protection des données : les fichiers
   // dvf/ restent publics.
-  $("traceLogo").setAttribute("d", M.TRACE_COMPTE);
   window.MiniCompte.verrouPro("ventes-immobilieres", $("zonePro"), function () { $("commune").focus({ preventScroll: true }); });
 
   var PAGE = 200;                 // ventes affichées à la fois

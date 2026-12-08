@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.76.0";
+  var VERSION = "1.77.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -203,32 +203,82 @@ window.MiniOutils = (function () {
   })("#ffffff", "#0A1F8C");
   // Le même nom en bleu, pour la barre du haut sur petit écran (fond crème).
   var MOT_LOGO_BLEU = motPixel("MINI-", "OUTILS", "#1136DB", "#9BB0FF");
+  // Dictionnaire des icônes du site : bibliothèque Phosphor (viewBox 256), graisse Fill, sauf
+  // « menu » et « rond » en Regular (un trait seul, faute d'équivalent plein lisible).
+  // Une signification = une icône : valider se dit toujours « valide » (check-circle), fermer ou
+  // effacer « fermer » (x-circle), retirer un élément « supprimer » (trash), etc. On ne recopie
+  // jamais un tracé dans une page : M.icone("valide", 16) rend le SVG, en couleur du texte.
+  var TRACES = {
+    valide: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z",
+    fermer: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z",
+    supprimer: "M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM112,168a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm0-120H96V40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8Z",
+    info: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-4,48a12,12,0,1,1-12,12A12,12,0,0,1,124,72Zm12,112a16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40a8,8,0,0,1,0,16Z",
+    alerte: "M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z",
+    erreur: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-8,56a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm8,104a12,12,0,1,1,12-12A12,12,0,0,1,128,184Z",
+    copier: "M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32Zm-8,128H176V88a8,8,0,0,0-8-8H96V48H208Z",
+    telecharger: "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,83.32-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L120,164.69V120a8,8,0,0,1,16,0v44.69l10.34-10.35a8,8,0,0,1,11.32,11.32ZM152,88V44l44,44Z",
+    importer: "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,67.32a8,8,0,0,1-11.32,0L136,139.31V184a8,8,0,0,1-16,0V139.31l-10.34,10.35a8,8,0,0,1-11.32-11.32l24-24a8,8,0,0,1,11.32,0l24,24A8,8,0,0,1,157.66,149.66ZM152,88V44l44,44Z",
+    ajouter: "M128,24A104,104,0,1,0,232,128,104.13,104.13,0,0,0,128,24Zm40,112H136v32a8,8,0,0,1-16,0V136H88a8,8,0,0,1,0-16h32V88a8,8,0,0,1,16,0v32h32a8,8,0,0,1,0,16Z",
+    modifier: "M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM192,108.68,147.31,64l24-24L216,84.68Z",
+    caret: "M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,48,88H208a8,8,0,0,1,5.66,13.66Z",
+    caretGauche: "M168,48V208a8,8,0,0,1-13.66,5.66l-80-80a8,8,0,0,1,0-11.32l80-80A8,8,0,0,1,168,48Z",
+    caretDroite: "M181.66,133.66l-80,80A8,8,0,0,1,88,208V48a8,8,0,0,1,13.66-5.66l80,80A8,8,0,0,1,181.66,133.66Z",
+    caretDoubleGauche: "M208,48V208a8,8,0,0,1-13.66,5.66L128,147.31V208a8,8,0,0,1-13.66,5.66l-80-80a8,8,0,0,1,0-11.32l80-80A8,8,0,0,1,128,48v60.69l66.34-66.35A8,8,0,0,1,208,48Z",
+    caretDoubleDroite: "M221.66,133.66l-80,80A8,8,0,0,1,128,208V147.31L61.66,213.66A8,8,0,0,1,48,208V48a8,8,0,0,1,13.66-5.66L128,108.69V48a8,8,0,0,1,13.66-5.66l80,80A8,8,0,0,1,221.66,133.66Z",
+    pleinEcran: "M93.66,202.34A8,8,0,0,1,88,216H48a8,8,0,0,1-8-8V168a8,8,0,0,1,13.66-5.66ZM88,40H48a8,8,0,0,0-8,8V88a8,8,0,0,0,13.66,5.66l40-40A8,8,0,0,0,88,40ZM211.06,160.61a8,8,0,0,0-8.72,1.73l-40,40A8,8,0,0,0,168,216h40a8,8,0,0,0,8-8V168A8,8,0,0,0,211.06,160.61ZM208,40H168a8,8,0,0,0-5.66,13.66l40,40A8,8,0,0,0,216,88V48A8,8,0,0,0,208,40Z",
+    quitterPleinEcran: "M152,96V48a8,8,0,0,1,13.66-5.66l48,48A8,8,0,0,1,208,104H160A8,8,0,0,1,152,96ZM96,152H48a8,8,0,0,0-5.66,13.66l48,48A8,8,0,0,0,104,208V160A8,8,0,0,0,96,152ZM99.06,40.61a8,8,0,0,0-8.72,1.73l-48,48A8,8,0,0,0,48,104H96a8,8,0,0,0,8-8V48A8,8,0,0,0,99.06,40.61ZM208,152H160a8,8,0,0,0-8,8v48a8,8,0,0,0,13.66,5.66l48-48A8,8,0,0,0,208,152Z",
+    lien: "M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM115.7,192.49a43.31,43.31,0,0,1-55-66.43l25.37-25.37a43.35,43.35,0,0,1,61.25,0,42.9,42.9,0,0,1,9.95,15.43,8,8,0,1,1-15,5.6A27.33,27.33,0,0,0,97.37,112L72,137.37a27.32,27.32,0,0,0,34.68,41.91,8,8,0,1,1,9,13.21Zm79.61-62.55-25.37,25.37A43,43,0,0,1,139.32,168h0a43.35,43.35,0,0,1-40.53-28.12,8,8,0,1,1,15-5.6A27.35,27.35,0,0,0,139.28,152h0a27.14,27.14,0,0,0,19.32-8L184,118.63a27.32,27.32,0,0,0-34.68-41.91,8,8,0,1,1-9-13.21,43.32,43.32,0,0,1,55,66.43Z",
+    installer: "M247.93,124.52C246.11,77.54,207.07,40,160.06,40A88.1,88.1,0,0,0,81.29,88.67h0A87.48,87.48,0,0,0,72,127.73,8.18,8.18,0,0,1,64.57,136,8,8,0,0,1,56,128a103.66,103.66,0,0,1,5.34-32.92,4,4,0,0,0-4.75-5.18A64.09,64.09,0,0,0,8,152c0,35.19,29.75,64,65,64H160A88.09,88.09,0,0,0,247.93,124.52Zm-50.27,25.14-32,32a8,8,0,0,1-11.32,0l-32-32a8,8,0,0,1,11.32-11.32L152,156.69V96a8,8,0,0,1,16,0v60.69l18.34-18.35a8,8,0,0,1,11.32,11.32Z",
+    enregistrerSous: "M208,32H83.31A15.86,15.86,0,0,0,72,36.69L36.69,72A15.86,15.86,0,0,0,32,83.31V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM128,184a32,32,0,1,1,32-32A32,32,0,0,1,128,184ZM172,80a4,4,0,0,1-4,4H88a4,4,0,0,1-4-4V48h88Z",
+    calendrier: "M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,48H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z",
+    robot: "M200,48H136V16a8,8,0,0,0-16,0V48H56A32,32,0,0,0,24,80V192a32,32,0,0,0,32,32H200a32,32,0,0,0,32-32V80A32,32,0,0,0,200,48ZM172,96a12,12,0,1,1-12,12A12,12,0,0,1,172,96ZM96,184H80a16,16,0,0,1,0-32H96ZM84,120a12,12,0,1,1,12-12A12,12,0,0,1,84,120Zm60,64H112V152h32Zm32,0H160V152h16a16,16,0,0,1,0,32Z",
+    commande: "M116,116h24v24H116ZM86,72a14,14,0,0,0,0,28h14V86A14,14,0,0,0,86,72Zm98,14a14,14,0,0,0-28,0v14h14A14,14,0,0,0,184,86ZM72,170a14,14,0,0,0,28,0V156H86A14,14,0,0,0,72,170ZM224,48V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48Zm-68,92V116h14a30,30,0,1,0-30-30v14H116V86a30,30,0,1,0-30,30h14v24H86a30,30,0,1,0,30,30V156h24v14a30,30,0,1,0,30-30Zm0,30a14,14,0,1,0,14-14H156Z",
+    securite: "M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm-34.32,69.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z",
+    aide: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,168a12,12,0,1,1,12-12A12,12,0,0,1,128,192Zm8-48.72V144a8,8,0,0,1-16,0v-8a8,8,0,0,1,8-8c13.23,0,24-9,24-20s-10.77-20-24-20-24,9-24,20v4a8,8,0,0,1-16,0v-4c0-19.85,17.94-36,40-36s40,16.15,40,36C168,125.38,154.24,139.93,136,143.28Z",
+    message: "M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm32,128H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Z",
+    menu: "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z",
+    rond: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Z",
+    // Choix à icône des sélecteurs (attribut « data-icone ») : biens immobiliers et types de locaux.
+    tous: "M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z",
+    maison: "M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z",
+    appartement: "M240,208h-8V72a8,8,0,0,0-8-8H184V40a8,8,0,0,0-8-8H80a8,8,0,0,0-8,8V96H32a8,8,0,0,0-8,8V208H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM80,176H64a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm0-32H64a8,8,0,0,1,0-16H80a8,8,0,0,1,0,16Zm64,64H112V168h32Zm-8-64H120a8,8,0,0,1,0-16h16a8,8,0,0,1,0,16Zm0-32H120a8,8,0,0,1,0-16h16a8,8,0,0,1,0,16Zm0-32H120a8,8,0,0,1,0-16h16a8,8,0,0,1,0,16Zm56,96H176a8,8,0,0,1,0-16h16a8,8,0,0,1,0,16Zm0-32H176a8,8,0,0,1,0-16h16a8,8,0,0,1,0,16Zm0-32H176a8,8,0,0,1,0-16h16a8,8,0,0,1,0,16Z",
+    commerce: "M231.69,93.81,217.35,43.6A16.07,16.07,0,0,0,202,32H54A16.07,16.07,0,0,0,38.65,43.6L24.31,93.81A7.94,7.94,0,0,0,24,96v16a40,40,0,0,0,16,32v72a8,8,0,0,0,8,8H208a8,8,0,0,0,8-8V144a40,40,0,0,0,16-32V96A7.94,7.94,0,0,0,231.69,93.81ZM88,112a24,24,0,0,1-35.12,21.26,7.88,7.88,0,0,0-1.82-1.06A24,24,0,0,1,40,112v-8H88Zm64,0a24,24,0,0,1-48,0v-8h48Zm64,0a24,24,0,0,1-11.07,20.2,8.08,8.08,0,0,0-1.8,1.05A24,24,0,0,1,168,112v-8h48Z",
+    terrain: "M227.81,52.19a28,28,0,0,0-39.6,0h0a28.14,28.14,0,0,0-4,5L148,47.33A28,28,0,0,0,100.2,28.19h0A28,28,0,0,0,94.7,60L54.58,96.1a28,28,0,0,0-34.39,4.1h0a28,28,0,0,0,36.7,42.12l76.75,56.28a28,28,0,1,0,46.17-10.39,27.66,27.66,0,0,0-3.33-2.84L206.63,100q.69,0,1.38,0a28,28,0,0,0,19.8-47.79ZM161.39,180.05a28,28,0,0,0-18.29,5.64L66.36,129.41A28.15,28.15,0,0,0,65.29,108l40.12-36.11a28,28,0,0,0,38.37-9.12L180,72.66a27.88,27.88,0,0,0,8.17,19.13,28.61,28.61,0,0,0,3.32,2.85Z",
+    activite: "M232,208h-8V136c0-.05,0-.09,0-.14s0-.29,0-.43,0-.28,0-.41a.76.76,0,0,0,0-.15l-15-105.13A16.08,16.08,0,0,0,193.06,16H174.94A16.08,16.08,0,0,0,159.1,29.74l-11.56,80.91L108.8,81.6A8,8,0,0,0,96,88v32L44.8,81.6A8,8,0,0,0,32,88V208H24a8,8,0,0,0,0,16H232a8,8,0,0,0,0-16ZM108,184H80a8,8,0,0,1,0-16h28a8,8,0,0,1,0,16Zm68,0H148a8,8,0,0,1,0-16h28a8,8,0,0,1,0,16Zm-5.33-56-8.53-6.4L174.94,32h18.12l13.72,96Z",
+    bureaux: "M248,208H232V96a8,8,0,0,0,0-16H184V48a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16V208H24a8,8,0,0,0,0,16H248a8,8,0,0,0,0-16ZM80,72H96a8,8,0,0,1,0,16H80a8,8,0,0,1,0-16Zm-8,48a8,8,0,0,1,8-8H96a8,8,0,0,1,0,16H80A8,8,0,0,1,72,120Zm64,88H88V160h48Zm8-80H128a8,8,0,0,1,0-16h16a8,8,0,0,1,0,16Zm0-40H128a8,8,0,0,1,0-16h16a8,8,0,0,1,0,16Zm72,120H184V96h32Z",
+    libre: "M32,80a8,8,0,0,1,8-8H77.17a28,28,0,0,1,53.66,0H216a8,8,0,0,1,0,16H130.83a28,28,0,0,1-53.66,0H40A8,8,0,0,1,32,80Zm184,88H194.83a28,28,0,0,0-53.66,0H40a8,8,0,0,0,0,16H141.17a28,28,0,0,0,53.66,0H216a8,8,0,0,0,0-16Z"
+  };
+  function icone(nom, taille, classe) {
+    taille = taille || 16;
+    return '<svg class="icone' + (classe ? ' ' + classe : '') + '" width="' + taille + '" height="' + taille +
+      '" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="' + TRACES[nom] + '"/></svg>';
+  }
+
   // Barre du haut et volet du menu sur petit écran : trois traits pour ouvrir, une croix pour fermer.
-  var ICONE_MENU = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5.5h14M3 10h14M3 14.5h14"/></svg>';
-  var ICONE_FERMER = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
+  var ICONE_MENU = icone("menu", 20);
+  var ICONE_FERMER = icone("fermer", 20);
 
-  // Icône de l'entrée « Nouveautés » du menu (petit robot), fournie par Simon.
-  var ICONE_VERSIONS = '<svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M25 6H17V2C17 1.73478 16.8946 1.48043 16.7071 1.29289C16.5196 1.10536 16.2652 1 16 1C15.7348 1 15.4804 1.10536 15.2929 1.29289C15.1054 1.48043 15 1.73478 15 2V6H7C5.93913 6 4.92172 6.42143 4.17157 7.17157C3.42143 7.92172 3 8.93913 3 10V24C3 25.0609 3.42143 26.0783 4.17157 26.8284C4.92172 27.5786 5.93913 28 7 28H25C26.0609 28 27.0783 27.5786 27.8284 26.8284C28.5786 26.0783 29 25.0609 29 24V10C29 8.93913 28.5786 7.92172 27.8284 7.17157C27.0783 6.42143 26.0609 6 25 6ZM27 24C27 24.5304 26.7893 25.0391 26.4142 25.4142C26.0391 25.7893 25.5304 26 25 26H7C6.46957 26 5.96086 25.7893 5.58579 25.4142C5.21071 25.0391 5 24.5304 5 24V10C5 9.46957 5.21071 8.96086 5.58579 8.58579C5.96086 8.21071 6.46957 8 7 8H25C25.5304 8 26.0391 8.21071 26.4142 8.58579C26.7893 8.96086 27 9.46957 27 10V24ZM20.5 17H11.5C10.5717 17 9.6815 17.3687 9.02513 18.0251C8.36875 18.6815 8 19.5717 8 20.5C8 21.4283 8.36875 22.3185 9.02513 22.9749C9.6815 23.6313 10.5717 24 11.5 24H20.5C21.4283 24 22.3185 23.6313 22.9749 22.9749C23.6313 22.3185 24 21.4283 24 20.5C24 19.5717 23.6313 18.6815 22.9749 18.0251C22.3185 17.3687 21.4283 17 20.5 17ZM17.5 19V22H14.5V19H17.5ZM10 20.5C10 20.1022 10.158 19.7206 10.4393 19.4393C10.7206 19.158 11.1022 19 11.5 19H12.5V22H11.5C11.1022 22 10.7206 21.842 10.4393 21.5607C10.158 21.2794 10 20.8978 10 20.5ZM20.5 22H19.5V19H20.5C20.8978 19 21.2794 19.158 21.5607 19.4393C21.842 19.7206 22 20.1022 22 20.5C22 20.8978 21.842 21.2794 21.5607 21.5607C21.2794 21.842 20.8978 22 20.5 22ZM9 13.5C9 13.2033 9.08797 12.9133 9.2528 12.6666C9.41762 12.42 9.65189 12.2277 9.92597 12.1142C10.2001 12.0006 10.5017 11.9709 10.7926 12.0288C11.0836 12.0867 11.3509 12.2296 11.5607 12.4393C11.7704 12.6491 11.9133 12.9164 11.9712 13.2074C12.0291 13.4983 11.9994 13.7999 11.8858 14.074C11.7723 14.3481 11.58 14.5824 11.3334 14.7472C11.0867 14.912 10.7967 15 10.5 15C10.1022 15 9.72064 14.842 9.43934 14.5607C9.15804 14.2794 9 13.8978 9 13.5ZM20 13.5C20 13.2033 20.088 12.9133 20.2528 12.6666C20.4176 12.42 20.6519 12.2277 20.926 12.1142C21.2001 12.0006 21.5017 11.9709 21.7926 12.0288C22.0836 12.0867 22.3509 12.2296 22.5607 12.4393C22.7704 12.6491 22.9133 12.9164 22.9712 13.2074C23.0291 13.4983 22.9993 13.7999 22.8858 14.074C22.7723 14.3481 22.58 14.5824 22.3334 14.7472C22.0867 14.912 21.7967 15 21.5 15C21.1022 15 20.7206 14.842 20.4393 14.5607C20.158 14.2794 20 13.8978 20 13.5Z"></path></svg>';
-
-  var ICONE_LOGICIELS = '<svg width="14" height="14" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M22.5 18H20V14H22.5C23.39 14 24.26 13.7361 25.0001 13.2416C25.7401 12.7471 26.3169 12.0443 26.6575 11.2221C26.9981 10.3998 27.0872 9.49501 26.9135 8.6221C26.7399 7.74918 26.3113 6.94736 25.682 6.31802C25.0526 5.68868 24.2508 5.2601 23.3779 5.08647C22.505 4.91283 21.6002 5.00195 20.7779 5.34254C19.9557 5.68314 19.2529 6.25991 18.7584 6.99994C18.2639 7.73996 18 8.60999 18 9.5V12H14V9.5C14 8.60999 13.7361 7.73996 13.2416 6.99994C12.7471 6.25991 12.0443 5.68314 11.2221 5.34254C10.3998 5.00195 9.49501 4.91283 8.6221 5.08647C7.74918 5.2601 6.94736 5.68868 6.31802 6.31802C5.68868 6.94736 5.2601 7.74918 5.08647 8.6221C4.91283 9.49501 5.00195 10.3998 5.34254 11.2221C5.68314 12.0443 6.25991 12.7471 6.99994 13.2416C7.73996 13.7361 8.60999 14 9.5 14H12V18H9.5C8.60999 18 7.73996 18.2639 6.99994 18.7584C6.25991 19.2529 5.68314 19.9557 5.34254 20.7779C5.00195 21.6002 4.91283 22.505 5.08647 23.3779C5.2601 24.2508 5.68868 25.0526 6.31802 25.682C6.94736 26.3113 7.74918 26.7399 8.6221 26.9135C9.49501 27.0872 10.3998 26.9981 11.2221 26.6575C12.0443 26.3169 12.7471 25.7401 13.2416 25.0001C13.7361 24.26 14 23.39 14 22.5V20H18V22.5C18 23.39 18.2639 24.26 18.7584 25.0001C19.2529 25.7401 19.9557 26.3169 20.7779 26.6575C21.6002 26.9981 22.505 27.0872 23.3779 26.9135C24.2508 26.7399 25.0526 26.3113 25.682 25.682C26.3113 25.0526 26.7399 24.2508 26.9135 23.3779C27.0872 22.505 26.9981 21.6002 26.6575 20.7779C26.3169 19.9557 25.7401 19.2529 25.0001 18.7584C24.26 18.2639 23.39 18 22.5 18ZM20 9.5C20 9.00555 20.1466 8.5222 20.4213 8.11108C20.696 7.69995 21.0865 7.37952 21.5433 7.1903C22.0001 7.00108 22.5028 6.95158 22.9877 7.04804C23.4727 7.1445 23.9181 7.3826 24.2678 7.73223C24.6174 8.08187 24.8555 8.52732 24.952 9.01228C25.0484 9.49723 24.9989 9.9999 24.8097 10.4567C24.6205 10.9135 24.3001 11.304 23.8889 11.5787C23.4778 11.8534 22.9945 12 22.5 12H20V9.5ZM7 9.5C7 8.83696 7.26339 8.20108 7.73223 7.73223C8.20108 7.26339 8.83696 7 9.5 7C10.163 7 10.7989 7.26339 11.2678 7.73223C11.7366 8.20108 12 8.83696 12 9.5V12H9.5C8.83696 12 8.20108 11.7366 7.73223 11.2678C7.26339 10.7989 7 10.163 7 9.5ZM12 22.5C12 22.9945 11.8534 23.4778 11.5787 23.8889C11.304 24.3001 10.9135 24.6205 10.4567 24.8097C9.9999 24.9989 9.49723 25.0484 9.01228 24.952C8.52732 24.8555 8.08187 24.6174 7.73223 24.2678C7.3826 23.9181 7.1445 23.4727 7.04804 22.9877C6.95158 22.5028 7.00108 22.0001 7.1903 21.5433C7.37952 21.0865 7.69995 20.696 8.11108 20.4213C8.5222 20.1466 9.00555 20 9.5 20H12V22.5ZM14 14H18V18H14V14ZM22.5 25C21.837 25 21.2011 24.7366 20.7322 24.2678C20.2634 23.7989 20 23.163 20 22.5V20H22.5C23.163 20 23.7989 20.2634 24.2678 20.7322C24.7366 21.2011 25 21.837 25 22.5C25 23.163 24.7366 23.7989 24.2678 24.2678C23.7989 24.7366 23.163 25 22.5 25Z"/></svg>';
+  // Entrées « Nouveautés » (Robot) et « Logiciels compatibles » (Command) du menu.
+  var ICONE_VERSIONS = icone("robot", 14);
+  var ICONE_LOGICIELS = icone("commande", 14);
   // Icône de l'entrée « Manifeste » du menu : Chat Teardrop Text (Phosphor, graisse Fill).
   var ICONE_MANIFESTE = '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M132,24A100.11,100.11,0,0,0,32,124v84a16,16,0,0,0,16,16h84a100,100,0,0,0,0-200Zm32,128H96a8,8,0,0,1,0-16h68a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h68a8,8,0,0,1,0,16Z"/></svg>';
-  // Icônes du menu : bibliothèque Phosphor, graisse Regular (fichier Figma de Simon :
-  // https://www.figma.com/design/nO8Hxc4PzMOU5bTxXDJFJW). « Ressources de communication » : Images, graisse Fill.
+  // Icônes du menu : bibliothèque Phosphor, graisse Fill comme le reste du site (fichier Figma de Simon :
+  // https://www.figma.com/design/nO8Hxc4PzMOU5bTxXDJFJW). « Ressources de communication » : Images.
   var ICONE_GOODIES = '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM172,72a12,12,0,1,1-12,12A12,12,0,0,1,172,72Zm12,128H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V120.69l30.34-30.35a8,8,0,0,1,11.32,0L163.31,140,189,114.34a8,8,0,0,1,11.31,0L216,130.07V168Z"/></svg>';
-  // Icônes des pages « À propos », « Sécurité et confidentialité » et « Aide », dessinées au trait.
-  var TRAIT = '<svg width="14" height="14" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-  var ICONE_APROPOS = TRAIT + '<circle cx="128" cy="128" r="100"/><path d="M128 120v60"/><circle cx="128" cy="80" r="4" fill="currentColor"/></svg>';
-  var ICONE_SECURITE = TRAIT + '<path d="M128 26l88 32v62c0 58-38 94-88 110-50-16-88-52-88-110V58z"/><path d="M92 128l26 26 46-50"/></svg>';
-  var ICONE_AIDE = TRAIT + '<circle cx="128" cy="128" r="100"/><path d="M98 100a30 30 0 1 1 42 28c-8 4-12 10-12 18v6"/><circle cx="128" cy="186" r="4" fill="currentColor"/></svg>';
-  // Croix dans un rond plein (Phosphor X Circle, graisse Fill), pour annuler la recherche du menu :
-  // arrondie comme le champ en pilule.
-  var ICONE_EFFACER = '<svg width="18" height="18" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>';
+  // Pages « À propos » (Info), « Sécurité et confidentialité » (Shield Check) et « Aide » (Question).
+  var ICONE_APROPOS = icone("info", 14);
+  var ICONE_SECURITE = icone("securite", 14);
+  var ICONE_AIDE = icone("aide", 14);
+  // Croix dans un rond plein (Phosphor X Circle) : la même pour effacer une recherche et pour fermer
+  // une fenêtre, un volet ou une bulle.
+  var ICONE_EFFACER = icone("fermer", 18);
   // Fantôme (Phosphor Ghost, graisse Fill), en crème, quand la recherche du menu ne trouve rien.
   var ICONE_FANTOME = '<svg class="fantome" width="28" height="28" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24a96.11,96.11,0,0,0-96,96v96a8,8,0,0,0,13.07,6.19l24.26-19.85L93.6,222.19a8,8,0,0,0,10.13,0L128,202.34l24.27,19.85a8,8,0,0,0,10.13,0l24.27-19.85,24.26,19.85A8,8,0,0,0,224,216V120A96.11,96.11,0,0,0,128,24ZM100,128a12,12,0,1,1,12-12A12,12,0,0,1,100,128Zm56,0a12,12,0,1,1,12-12A12,12,0,0,1,156,128Z"/></svg>';
-  var CHEVRON = '<svg class="chevron" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5"/></svg>';
-  var ICONE_INSTALLER = '<svg class="icone-installer" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M30.9999 16C31.0062 18.3814 30.2336 20.6996 28.7999 22.6012C28.7209 22.7063 28.6221 22.7948 28.5089 22.8616C28.3958 22.9284 28.2705 22.9724 28.1404 22.9908C28.0103 23.0093 27.8778 23.0019 27.7505 22.9692C27.6233 22.9364 27.5037 22.8789 27.3986 22.8C27.2936 22.721 27.2051 22.6221 27.1383 22.509C27.0714 22.3958 27.0275 22.2706 27.0091 22.1405C26.9906 22.0104 26.9979 21.8779 27.0307 21.7506C27.0634 21.6234 27.1209 21.5038 27.1999 21.3987C28.3734 19.844 29.0056 17.9478 28.9999 16C28.9999 13.613 28.0517 11.3238 26.3638 9.63601C24.676 7.94819 22.3868 6.99997 19.9999 6.99997C17.6129 6.99997 15.3238 7.94819 13.6359 9.63601C11.9481 11.3238 10.9999 13.613 10.9999 16C10.9999 16.2652 10.8945 16.5195 10.707 16.7071C10.5195 16.8946 10.2651 17 9.99988 17C9.73467 17 9.48031 16.8946 9.29278 16.7071C9.10524 16.5195 8.99988 16.2652 8.99988 16C8.9994 14.9908 9.13778 13.9864 9.41113 13.015C9.27489 13 9.13738 13 8.99988 13C7.40859 13 5.88246 13.6321 4.75724 14.7573C3.63203 15.8826 2.99988 17.4087 2.99988 19C2.99988 20.5913 3.63203 22.1174 4.75724 23.2426C5.88246 24.3678 7.40859 25 8.99988 25H11.9999C12.2651 25 12.5195 25.1053 12.707 25.2929C12.8945 25.4804 12.9999 25.7348 12.9999 26C12.9999 26.2652 12.8945 26.5195 12.707 26.7071C12.5195 26.8946 12.2651 27 11.9999 27H8.99988C7.9001 27.0002 6.81208 26.7737 5.80377 26.3346C4.79546 25.8955 3.88853 25.2532 3.1396 24.4478C2.39068 23.6424 1.81585 22.6913 1.45103 21.6538C1.08621 20.6162 0.939225 19.5147 1.01926 18.4178C1.09929 17.3209 1.40462 16.2523 1.91619 15.2788C2.42775 14.3052 3.13455 13.4476 3.99245 12.7595C4.85035 12.0713 5.84092 11.5675 6.90229 11.2794C7.96366 10.9913 9.07304 10.9251 10.1611 11.085C11.2691 8.86892 13.0928 7.09182 15.3368 6.04151C17.5808 4.99121 20.1136 4.72922 22.525 5.29798C24.9365 5.86674 27.0853 7.23294 28.6234 9.17529C30.1616 11.1176 30.9989 13.5224 30.9999 16ZM22.2924 21.2925L19.9999 23.5862V16C19.9999 15.7348 19.8945 15.4804 19.707 15.2929C19.5195 15.1053 19.2651 15 18.9999 15C18.7347 15 18.4803 15.1053 18.2928 15.2929C18.1052 15.4804 17.9999 15.7348 17.9999 16V23.5862L15.7074 21.2925C15.5197 21.1048 15.2652 20.9994 14.9999 20.9994C14.7345 20.9994 14.48 21.1048 14.2924 21.2925C14.1047 21.4801 13.9993 21.7346 13.9993 22C13.9993 22.2653 14.1047 22.5198 14.2924 22.7075L18.2924 26.7075C18.3853 26.8005 18.4955 26.8742 18.6169 26.9245C18.7383 26.9749 18.8685 27.0008 18.9999 27.0008C19.1313 27.0008 19.2614 26.9749 19.3828 26.9245C19.5042 26.8742 19.6145 26.8005 19.7074 26.7075L23.7074 22.7075C23.895 22.5198 24.0004 22.2653 24.0004 22C24.0004 21.7346 23.895 21.4801 23.7074 21.2925C23.5197 21.1048 23.2652 20.9994 22.9999 20.9994C22.7345 20.9994 22.48 21.1048 22.2924 21.2925Z"/></svg>';
-  var ICONE_LIEN = '<svg width="18" height="18" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M30.0002 11.0287C29.9501 12.7695 29.2342 14.4248 28.0002 15.6537L23.6565 19.9999C23.0238 20.636 22.2713 21.1403 21.4424 21.4837C20.6136 21.827 19.7249 22.0024 18.8277 21.9999H18.8215C17.909 21.9993 17.0059 21.8158 16.1656 21.4603C15.3253 21.1048 14.5647 20.5844 13.9288 19.93C13.2929 19.2756 12.7947 18.5004 12.4634 17.6502C12.1322 16.8 11.9747 15.892 12.0002 14.9799C12.0077 14.7147 12.1202 14.4633 12.313 14.2811C12.5058 14.0988 12.7631 14.0006 13.0283 14.0081C13.2936 14.0155 13.545 14.128 13.7272 14.3209C13.9095 14.5137 14.0077 14.771 14.0002 15.0362C13.982 15.6811 14.0933 16.3231 14.3274 16.9243C14.5615 17.5255 14.9138 18.0736 15.3633 18.5364C15.8129 18.9991 16.3507 19.367 16.9448 19.6184C17.539 19.8698 18.1776 19.9995 18.8227 19.9999C19.4569 20.0016 20.0852 19.8775 20.6711 19.6348C21.2571 19.3921 21.7891 19.0357 22.2365 18.5862L26.5802 14.2424C27.4764 13.335 27.9772 12.1098 27.9732 10.8343C27.9692 9.55891 27.4608 8.33686 26.5589 7.435C25.6571 6.53313 24.435 6.0247 23.1596 6.02071C21.8842 6.01672 20.659 6.51749 19.7515 7.41369L18.3765 8.78869C18.1874 8.96831 17.9357 9.06697 17.6749 9.06363C17.4141 9.0603 17.165 8.95522 16.9806 8.77082C16.7962 8.58642 16.6911 8.33728 16.6878 8.07652C16.6844 7.81576 16.7831 7.56401 16.9627 7.37494L18.3377 5.99994C18.9721 5.36536 19.7253 4.86196 20.5542 4.51851C21.3832 4.17506 22.2717 3.99829 23.169 3.99829C24.0663 3.99829 24.9548 4.17506 25.7837 4.51851C26.6127 4.86196 27.3659 5.36536 28.0002 5.99994C28.6573 6.65864 29.1735 7.44416 29.5173 8.30868C29.8611 9.1732 30.0254 10.0986 30.0002 11.0287ZM13.6252 23.2074L12.2502 24.5824C11.8018 25.0339 11.268 25.3917 10.68 25.635C10.0921 25.8784 9.46157 26.0024 8.82522 25.9999C7.8706 25.9992 6.93763 25.7155 6.14418 25.1847C5.35073 24.6539 4.73242 23.8998 4.36737 23.0177C4.00232 22.1357 3.9069 21.1652 4.09319 20.2289C4.27947 19.2926 4.73909 18.4326 5.41398 17.7574L9.75023 13.4137C10.4332 12.7271 11.3069 12.2617 12.2577 12.0781C13.2086 11.8944 14.1927 12.0008 15.0823 12.3836C15.9718 12.7664 16.7258 13.4078 17.2461 14.2246C17.7665 15.0413 18.0292 15.9957 18.0002 16.9637C17.9928 17.2289 18.091 17.4862 18.2732 17.679C18.4555 17.8719 18.7069 17.9844 18.9721 17.9918C19.2373 17.9993 19.4946 17.9011 19.6874 17.7188C19.8803 17.5366 19.9928 17.2852 20.0002 17.0199C20.0242 16.0914 19.8593 15.1676 19.5155 14.3046C19.1717 13.4417 18.6562 12.6576 18.0002 11.9999C16.7192 10.7195 14.9821 10.0002 13.1708 10.0002C11.3596 10.0002 9.6225 10.7195 8.34148 11.9999L4.00023 16.3437C3.04551 17.298 2.39512 18.5139 2.13124 19.8378C1.86736 21.1616 2.00183 22.534 2.51766 23.7814C3.0335 25.0289 3.90754 26.0954 5.02934 26.8463C6.15113 27.5971 7.47033 27.9986 8.82022 27.9999C9.71756 28.0025 10.6065 27.8271 11.4356 27.4838C12.2647 27.1405 13.0174 26.6361 13.6502 25.9999L15.0252 24.6249C15.1871 24.4343 15.2716 24.19 15.2622 23.9401C15.2528 23.6902 15.1501 23.453 14.9744 23.275C14.7987 23.0971 14.5627 22.9915 14.3129 22.979C14.0632 22.9665 13.8178 23.048 13.6252 23.2074Z"/></svg>';
+  // Catégories du menu : Caret Down, tourné d'un quart de tour quand la catégorie est repliée.
+  var CHEVRON = icone("caret", 10, "chevron");
+  var ICONE_INSTALLER = icone("installer", 16, "icone-installer");
+  var ICONE_LIEN = icone("lien", 18);
   // Pastille des outils PRO : au bout de leur entrée du menu, sur leur carte et sur leur page.
   var PASTILLE_PRO = '<span class="pastille-pro" title="Outil PRO : réservé aux comptes qui y ont accès">PRO</span>';
   // Outil en bêta (beta: true) : gratuit pendant la bêta, il passera ensuite dans l'offre PRO.
@@ -258,6 +308,67 @@ window.MiniOutils = (function () {
   var ICONE_REINIT = '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L60.63,81.29l17,17A8,8,0,0,1,72,112H24a8,8,0,0,1-8-8V56A8,8,0,0,1,29.66,50.3L49.31,70,60.25,60A96,96,0,0,1,224,128Z"/></svg>';
   // Icône de l'entrée « Accueil » du menu : House (Phosphor, graisse Fill).
   var ICONE_ACCUEIL = '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z"/></svg>';
+
+  // Bouton « i » (Info) à côté d'un libellé et sa bulle d'explication, sur fond bleu comme le
+  // bandeau « Menu ». Elle s'ouvre au survol, au clavier ou au toucher, et reste affichée tant
+  // que la souris est sur l'icône ou sur la bulle (la fermeture attend un court instant).
+  //   libelle.appendChild(M.boutonInfo("Titre", "Explication…"));
+  var bulleInfo = null, fermetureBulle = null, surBulleInfo = false;
+  function cacheBulleInfo() { clearTimeout(fermetureBulle); surBulleInfo = false; if (bulleInfo) bulleInfo.hidden = true; }
+  function cacheBulleBientot() { clearTimeout(fermetureBulle); fermetureBulle = setTimeout(function () { if (!surBulleInfo) cacheBulleInfo(); }, 200); }
+  function montreBulleInfo(bouton) {
+    clearTimeout(fermetureBulle);
+    if (!bulleInfo) {
+      bulleInfo = document.createElement("div");
+      bulleInfo.id = "bulle-info";
+      bulleInfo.className = "bulle-aide";
+      bulleInfo.setAttribute("role", "tooltip");
+      bulleInfo.addEventListener("mouseenter", function () { surBulleInfo = true; clearTimeout(fermetureBulle); });
+      bulleInfo.addEventListener("mouseleave", function () { surBulleInfo = false; cacheBulleBientot(); });
+      window.addEventListener("scroll", cacheBulleInfo, true);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") cacheBulleInfo(); });
+      document.body.appendChild(bulleInfo);
+    }
+    var b = bulleInfo, r = bouton.getBoundingClientRect();
+    b.innerHTML = '<span class="bulle-icone">' + icone("info", 18) + '</span>';
+    var titre = document.createElement("span"), texte = document.createElement("span");
+    titre.className = "bulle-titre";
+    titre.textContent = bouton.getAttribute("data-titre");
+    texte.className = "bulle-texte";
+    texte.textContent = bouton.getAttribute("data-info");
+    b.appendChild(titre); b.appendChild(texte);
+    b.hidden = false;
+    var l = b.offsetWidth, h = b.offsetHeight;
+    b.style.left = Math.max(8, Math.min(r.left, window.innerWidth - l - 8)) + "px";
+    b.style.top = (r.bottom + 8 + h > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + "px";
+  }
+  function boutonInfo(titre, texte) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "info";
+    b.innerHTML = icone("info", 16);
+    b.setAttribute("data-titre", titre);
+    b.setAttribute("data-info", texte);
+    b.setAttribute("aria-label", "Explication : " + titre);
+    b.setAttribute("aria-describedby", "bulle-info");
+    b.addEventListener("mouseenter", function () { montreBulleInfo(b); });
+    b.addEventListener("focus", function () { montreBulleInfo(b); });
+    // Le bouton est souvent dans un libellé : un clic ne doit pas cocher la case ni ouvrir la liste.
+    b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); montreBulleInfo(b); });
+    b.addEventListener("mouseleave", cacheBulleBientot);
+    b.addEventListener("blur", cacheBulleBientot);
+    return b;
+  }
+
+  // Icônes écrites dans le HTML des pages : <span class="icone-texte" data-icone="info"></span>
+  // reçoit le SVG du dictionnaire, à la taille du texte (les choix « option » des sélecteurs à
+  // segments, qui portent aussi data-icone, sont traités par menusRecherche).
+  function iconesDuTexte() {
+    Array.prototype.forEach.call(document.querySelectorAll("span[data-icone]"), function (s) {
+      var nom = s.getAttribute("data-icone");
+      if (TRACES[nom] && !s.firstChild) s.innerHTML = icone(nom, 16);
+    });
+  }
 
   // Remplit <nav id="menu"> et branche l'ouverture du menu sur petit écran.
   // Raccourci de la recherche du menu, écrit comme sur le clavier du poste : ⌘K sur Mac, Ctrl+K ailleurs.
@@ -626,7 +737,8 @@ window.MiniOutils = (function () {
     var eq = $("equilibre");
     if (eq) {
       eq.className = ecritures.length ? (equilibre ? "ok" : "ecart") : "";
-      eq.textContent = ecritures.length ? (equilibre ? "OK" : "Écart de " + affiche(Math.abs(totD - totC))) : "—";
+      if (ecritures.length && equilibre) eq.innerHTML = icone("valide", 14) + "OK";
+      else eq.textContent = ecritures.length ? "Écart de " + affiche(Math.abs(totD - totC)) : "—";
     }
     if ($("nbLignes")) $("nbLignes").textContent = ecritures.length;
     $("copier").disabled = !ecritures.length;
@@ -666,11 +778,12 @@ window.MiniOutils = (function () {
     var b = $("copier"), retenu = journauxRetenus()[pageCourante()];
     return codeJournal(retenu) || codeJournal(b && b.getAttribute("data-journal")) || "OD";
   }
-  function libelleCopie() { return "Copier pour " + LOGICIELS[logiciel()].court; }
+  // Libellé des boutons de copie des écritures, précédé de l'icône Copy.
+  function libelleCopie() { return icone("copier", 16) + "Copier pour " + LOGICIELS[logiciel()].court; }
   // Met à jour tout ce qui dépend du logiciel choisi : boutons de copie, sélecteurs, champ du journal.
   function majLogiciel() {
     var l = logiciel();
-    Array.prototype.forEach.call(document.querySelectorAll("[data-copie-ecritures]"), function (b) { b.textContent = libelleCopie(); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-copie-ecritures]"), function (b) { b.innerHTML = libelleCopie(); });
     Array.prototype.forEach.call(document.querySelectorAll(".choix-logiciel"), function (z) {
       Array.prototype.forEach.call(z.querySelectorAll("[data-logiciel]"), function (b) {
         b.setAttribute("aria-pressed", String(b.getAttribute("data-logiciel") === l));
@@ -1056,7 +1169,7 @@ window.MiniOutils = (function () {
   }
 
   // Icône d'onglet : le « M » du logo, en bleu.
-  function icone() {
+  function favicon() {
     var lien = document.createElement("link");
     lien.rel = "icon";
     lien.href = "data:image/svg+xml," + encodeURIComponent(iconeM("#1136DB", "#7d93f0"));
@@ -1164,10 +1277,8 @@ window.MiniOutils = (function () {
   // chaque visite ; sur téléphone, elle reste un volet.
   //   var repli = M.secondMenu(["compte", "comptes"]);
   //   repli.maj(nombre, ["catégorie « D. Charges »"]);   // à la fin de chaque affichage
-  var CHEVRON_GAUCHE = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" ' +
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>';
-  var CHEVRON_DROITE = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" ' +
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
+  var CHEVRON_GAUCHE = icone("caretGauche", 14);
+  var CHEVRON_DROITE = icone("caretDroite", 12);
   function secondMenu(unite) {
     var filtres = $("filtres"), liste = $("liste"), champ = $("recherche");
     if (!filtres || !liste || !champ) return { maj: function () {} };
@@ -1354,9 +1465,10 @@ window.MiniOutils = (function () {
         titre.appendChild(document.createTextNode(MOIS[vue.m - 1] + " "));
         titre.appendChild(el("em", "", String(vue.a)));
         var nav = el("span", "cal-nav");
-        [["«", -12, "Année précédente"], ["‹", -1, "Mois précédent"],
-         ["›", 1, "Mois suivant"], ["»", 12, "Année suivante"]].forEach(function (n) {
-          var b = el("button", "", n[0]);
+        [["caretDoubleGauche", -12, "Année précédente"], ["caretGauche", -1, "Mois précédent"],
+         ["caretDroite", 1, "Mois suivant"], ["caretDoubleDroite", 12, "Année suivante"]].forEach(function (n) {
+          var b = el("button", "");
+          b.innerHTML = icone(n[0], 12);
           b.setAttribute("aria-label", n[2]);
           b.title = n[2];
           b.addEventListener("click", function () {
@@ -1424,8 +1536,7 @@ window.MiniOutils = (function () {
       bouton.setAttribute("aria-label", "Ouvrir le calendrier");
       bouton.setAttribute("aria-expanded", "false");
       bouton.title = "Ouvrir le calendrier";
-      bouton.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor">' +
-        '<path d="M2 3h12v11H2zM3 6v7h10V6z" fill-rule="evenodd"/><path d="M4 1h2v3H4zM10 1h2v3h-2zM5 8h2v2H5zM9 8h2v2H9z"/></svg>';
+      bouton.innerHTML = icone("calendrier", 16);
       cadre.appendChild(bouton);
       bouton.addEventListener("click", function () {
         if (ouvert && ouvert.cadre === cadre) fermer(); else ouvrir(champ, bouton, cadre);
@@ -1875,19 +1986,12 @@ window.MiniOutils = (function () {
       var boutons = Array.prototype.map.call(liste.options, function (option) {
         var b = document.createElement("button");
         b.type = "button";
-        // Icône facultative : « data-icone » sur le choix donne l'identifiant d'un symbole SVG
-        // défini dans la page ; elle se place devant le libellé et prend la couleur du texte.
-        var icone = option.getAttribute("data-icone");
-        if (icone) {
-          var NS = "http://www.w3.org/2000/svg";
-          var dessin = document.createElementNS(NS, "svg");
-          dessin.setAttribute("viewBox", "0 0 24 24");
-          dessin.setAttribute("aria-hidden", "true");
-          var renvoi = document.createElementNS(NS, "use");
-          renvoi.setAttribute("href", "#" + icone);
-          dessin.appendChild(renvoi);
+        // Icône facultative : « data-icone » sur le choix donne le nom d'une icône du dictionnaire
+        // (TRACES) ; elle se place devant le libellé et prend la couleur du texte.
+        var nomIcone = option.getAttribute("data-icone");
+        if (nomIcone && TRACES[nomIcone]) {
           b.className = "avec-icone";
-          b.appendChild(dessin);
+          b.innerHTML = icone(nomIcone, 18);
           var texte = document.createElement("span");
           texte.textContent = option.textContent;
           b.appendChild(texte);
@@ -2074,7 +2178,8 @@ window.MiniOutils = (function () {
   pied();
   consentement();
   installation();
-  icone();
+  favicon();
+  iconesDuTexte();
   reinitialisation();
   menusRecherche();
   croixRecherche();
@@ -2088,7 +2193,7 @@ window.MiniOutils = (function () {
   return { VERSION: VERSION, $: $, centimes: centimes, deux: deux, code6: code6, affiche: affiche, lireDate: lireDate,
            decale: decale, dateFr: dateFr, copierTexte: copierTexte, pressePapiers: pressePapiers, fete: fete, tempsGagne: tempsGagne, verifieVersion: verifieVersion, rendre: rendre, texteACopier: texteACopier, brancher: brancher,
            envoieScanner: envoieScanner, secondMenu: secondMenu, aLaLigne: aLaLigne, afficheNote: afficheNote, calculs: calculs,
-           TRACE_COMPTE: TRACE_COMPTE, confirmer: confirmer, outilPage: outilPage, compteConnecte: compteConnecte, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
+           TRACE_COMPTE: TRACE_COMPTE, icone: icone, TRACES: TRACES, boutonInfo: boutonInfo, cacheBulleInfo: cacheBulleInfo, confirmer: confirmer, outilPage: outilPage, compteConnecte: compteConnecte, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
            // Outils PRO : { cle (nom de la page sans « .html », utilisé dans la table « acces »), nom, fichier }.
            outilsPro: OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).filter(function (o) { return o.pro; }).map(function (o) {
              return { cle: o.fichier.replace(/\.html$/, ""), nom: o.nom, fichier: o.fichier };

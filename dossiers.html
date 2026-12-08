@@ -22,7 +22,7 @@
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -74,9 +74,11 @@
   }
   function echec(e) { message("L'opération a échoué (" + (e && e.message || "erreur") + ").", true); }
   function pluriel(n, mot) { return n + " " + mot + (n > 1 ? "s" : ""); }
+  // Bouton fantôme d'une ligne ; « danger » (supprimer) porte l'icône Trash devant le texte.
   function bouton(texte, titre, faire, classe) {
     var b = document.createElement("button");
     b.type = "button"; b.className = "btn ghost" + (classe ? " " + classe : ""); b.textContent = texte; b.title = titre;
+    if (classe === "danger") b.insertAdjacentHTML("afterbegin", M.icone("supprimer", 16));
     b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); faire(); });
     return b;
   }
@@ -130,6 +132,7 @@
           M.confirmer("Supprimer ce dossier ?", "« " + (nom || "Sans dossier") + " » et ses " + pluriel(groupes[nom].length, "enregistrement") + " seront effacés de ce poste. Sans export, ils ne pourront pas être retrouvés.",
             "Supprimer", function () { D.supprimeDossier(nom).then(function () { message("Dossier supprimé."); return charge(); }, echec); });
         }, "danger"));
+      s.insertAdjacentHTML("afterbegin", M.icone("caret", 16, "caret-dossier"));
       s.append(titre, nb, actions);
       d.appendChild(s);
       var cadre = document.createElement("div"), table = document.createElement("table"), corps = document.createElement("tbody");
@@ -199,6 +202,7 @@
   $("exporter").addEventListener("click", function () {
     D.exporte().then(function (c) { D.telecharge(c, D.nomExport()); message(pluriel(c.fiches.length, "enregistrement") + " exporté" + (c.fiches.length > 1 ? "s" : "") + "."); }, echec);
   });
+  $("importer").insertAdjacentHTML("afterbegin", M.icone("importer", 16));
   $("importer").addEventListener("click", function () { $("fichier").click(); });
   function importeFichier(f) {
     return f.text().then(function (t) {

@@ -29,11 +29,8 @@
 /* Titre de chaque combinaison : un bouton sur toute la ligne, qui la retient pour la copie et la note. */
 tbody tr.combinaison td { padding: 14px 0 4px; border-top: 1px solid var(--line); }
 tbody tr.combinaison:first-child td { border-top: 0; padding-top: 4px; }
-tr.combinaison button { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--blue);
-                        padding: 4px 10px; border: 1px solid rgba(17, 54, 219, .35); border-radius: 9999px; background: transparent; cursor: pointer; }
-tr.combinaison button:hover { background: rgba(17, 54, 219, .08); }
-tr.combinaison button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-tr.combinaison.retenue button { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+/* Le libellé est long : sur un écran étroit, il passe à la ligne dans le bouton. */
+tr.combinaison .btn { height: auto; min-height: 28px; padding-top: 4px; padding-bottom: 4px; text-align: left; }
 </style>
 </head>
 <body>
@@ -42,7 +39,7 @@ tr.combinaison.retenue button { background: var(--blue); border-color: var(--blu
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -294,6 +291,8 @@ tr.combinaison.retenue button { background: var(--blue); border-color: var(--blu
       td.colSpan = 6;
       var bouton = document.createElement("button");
       bouton.type = "button";
+      // Combinaison retenue : bouton plein ; les autres : bouton fantôme.
+      bouton.className = k === choisie ? "btn petit" : "btn ghost petit";
       bouton.setAttribute("aria-pressed", k === choisie ? "true" : "false");
       bouton.textContent = "Combinaison " + (k + 1) + " — " + pluriel(s.lignes.length, "ligne") + " — total " + M.affiche(Math.abs(s.somme)) +
                            (s.ecart ? " — écart " + M.affiche(Math.abs(s.ecart)) : " — exacte") + (k === choisie ? " — retenue" : "");

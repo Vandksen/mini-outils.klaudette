@@ -30,8 +30,8 @@
 .cadre-table.long { max-height: 420px; overflow-y: auto; }
 .cadre-table.long thead th { position: sticky; top: 0; background: var(--paper); }
 /* Ligne mise en avant : achat ponctuel au-dessus du seuil, chiffre de Benford en excès. */
-tr.excede td { color: var(--rouge); font-weight: 600; }
-tr.excede td.lib { font-weight: 600; }
+tr.excede td { color: var(--rouge); font-weight: 700; }
+tr.excede td.lib { font-weight: 700; }
 td .marque { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
 /* Une colonne après un montant aligné à droite : un espace, pour que les deux ne se touchent pas. */
 td.droite + td:not(.droite), th.droite + th:not(.droite) { padding-left: 18px; }
@@ -47,39 +47,42 @@ td.droite + td:not(.droite), th.droite + th:not(.droite) { padding-left: 18px; }
 .benford { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 2px; align-items: end; height: 180px;
            border-bottom: 1px solid var(--line); background: linear-gradient(to top, var(--line) 1px, transparent 1px) 0 0 / 100% 25%; }
 .benford .col { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; cursor: default; }
-.benford .col:hover { background: rgba(17, 54, 219, .05); }
+.benford .col:hover { background: color-mix(in srgb, var(--blue) 5%, transparent); }
 .benford .barre-obs { width: 62%; background: var(--blue); border-radius: 4px 4px 0 0; min-height: 1px; }
 .benford .col.excede .barre-obs { background: var(--rouge); }
 .benford .trait-att { position: absolute; left: 12%; right: 12%; height: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--paper); }
 .benford-chiffres { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 2px; margin-top: 6px;
                     font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: center; }
 /* Explication repliable de la loi de Benford. */
-details.explication { margin: 0 0 14px; padding: 10px 14px; border-radius: 8px; background: var(--cream); font-size: 14px; line-height: 1.55; }
-/* Flèche de l'accordéon : Arrow Square Down Right (Phosphor, graisse Fill), en bleu ; ouverte, elle se retourne. */
-details.explication summary { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--blue); font-weight: 600; list-style: none; }
+details.explication { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--rayon-m); background: var(--cream); font-size: 14px; line-height: 1.55; }
+/* Flèche de l'accordéon : caret (Phosphor Caret Down, Fill) en bleu, tourné vers la droite tant que
+   l'explication est repliée, vers le bas une fois ouverte. Triangle natif masqué. */
+details.explication summary { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--blue); font-weight: 700; list-style: none; }
 details.explication summary::-webkit-details-marker { display: none; }
 details.explication summary::before {
-  content: ""; flex: none; width: 20px; height: 20px; background: var(--blue); transition: transform .2s ease;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM168,160a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h28.69L90.34,101.66a8,8,0,0,1,11.32-11.32L152,140.69V112a8,8,0,0,1,16,0Z'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM168,160a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h28.69L90.34,101.66a8,8,0,0,1,11.32-11.32L152,140.69V112a8,8,0,0,1,16,0Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  content: ""; flex: none; width: 16px; height: 16px; background: currentColor; transform: rotate(-90deg); transition: transform .15s;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,48,88H208a8,8,0,0,1,5.66,13.66Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,48,88H208a8,8,0,0,1,5.66,13.66Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-details.explication[open] summary::before { transform: rotate(180deg); }
+details.explication[open] summary::before { transform: none; }
 details.explication[open] summary { margin-bottom: 8px; }
 details.explication p { margin: 8px 0 0; }
-details.explication h3 { display: flex; align-items: center; gap: 8px; margin: 18px 0 2px; font-size: 15px; font-weight: 600; color: var(--ink); }
+details.explication h3 { display: flex; align-items: center; gap: 8px; margin: 18px 0 2px; font-size: 15px; font-weight: 700; color: var(--ink); }
 details.explication .etape { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: var(--on-blue); font-family: var(--mono); font-size: 12px; font-weight: 700; flex: none; }
 details.explication ul { margin: 6px 0 0; padding-left: 20px; }
 details.explication li { margin: 3px 0; }
 details.explication ul.exemples { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--mono); font-size: 13px; }
 details.explication ul.exemples strong { color: var(--blue); }
-details.explication table { width: 100%; margin: 8px 0 0; border-collapse: collapse; font-size: 13px; background: var(--paper); border-radius: 6px; }
+details.explication table { width: 100%; margin: 8px 0 0; border-collapse: collapse; font-size: 13px; background: var(--paper); border-radius: var(--rayon-s); }
 details.explication table th, details.explication table td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: center; }
-details.explication table th:first-child { text-align: left; font-weight: 600; white-space: nowrap; }
+details.explication table th:first-child { text-align: left; font-weight: 700; white-space: nowrap; }
 details.explication table.niveaux td { text-align: left; font-family: var(--sans); font-size: 13px; }
 details.explication table.niveaux td:first-child { font-family: var(--mono); white-space: nowrap; }
-details.explication .lecture { padding: 10px 12px; border-left: 3px solid var(--blue); background: var(--paper); border-radius: 0 6px 6px 0; }
-.verdict { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--cream); font-size: 14px; }
+details.explication .lecture { padding: 10px 12px; border-left: 3px solid var(--blue); background: var(--paper); border-radius: 0 var(--rayon-s) var(--rayon-s) 0; }
+.verdict { margin: 14px 0 0; padding: 10px 12px; border-radius: var(--rayon-m); background: var(--cream); font-size: 14px; }
 .verdict strong { color: var(--blue); }
+/* Écart à la loi : message d'alerte commun (.message.alerte), le niveau en rouge. */
+.verdict.message.alerte { padding: 10px 14px; background: var(--chip); }
 .verdict.alerte strong { color: var(--rouge); }
 </style>
 </head>
@@ -89,7 +92,7 @@ details.explication .lecture { padding: 10px 12px; border-left: 3px solid var(--
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -756,11 +759,13 @@ details.explication .lecture { padding: 10px 12px; border-left: 3px solid var(--
       cellule(tr, c.exces ? "en excès" : "");
       tb.appendChild(tr);
     });
-    $("verdict").className = "verdict" + (b.n && !b.conforme && !petit ? " alerte" : "");
-    $("verdict").innerHTML = "";
-    var fort = document.createElement("strong");
+    var ecartLoi = b.n && !b.conforme && !petit;
+    $("verdict").className = "verdict" + (ecartLoi ? " message alerte" : "");
+    $("verdict").innerHTML = ecartLoi ? M.icone("alerte", 18) : "";
+    var fort = document.createElement("strong"), phrase = document.createElement("span");
     fort.textContent = b.n ? b.niveau.charAt(0).toUpperCase() + b.niveau.slice(1) : "Pas de montant";
-    $("verdict").append(fort, " — " + verdictTexte + (exces.length ? " Chiffre" + (exces.length > 1 ? "s" : "") + " en excès : " + exces.map(function (c) { return c.chiffre; }).join(", ") + "." : ""));
+    $("verdict").appendChild(phrase);
+    phrase.append(fort, " — " + verdictTexte + (exces.length ? " Chiffre" + (exces.length > 1 ? "s" : "") + " en excès : " + exces.map(function (c) { return c.chiffre; }).join(", ") + "." : ""));
 
     // « Dans ce compte » : la lecture du résultat en clair, chiffre par chiffre, pour l'explication.
     var lecture = !b.n ? "Le compte collé ne contient aucun montant de 10 € ou plus : il n'y a rien à analyser."

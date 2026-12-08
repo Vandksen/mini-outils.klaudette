@@ -26,10 +26,10 @@
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Constats d'analyse : une pastille par constat, pleine pour les points prioritaires. */
-.constat { display: inline-block; margin: 1px 4px 1px 0; padding: 2px 8px; border: 1px solid rgba(17, 54, 219, .35); border-radius: 999px;
-  font-family: var(--mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--blue); white-space: nowrap; }
-.constat.fort { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+/* Constats d'analyse : une pastille par constat, pleine pour les points prioritaires.
+   Dessin commun (.pastille-etat, .ok pour la pleine) ; ici seulement l'espacement et le trait bleu. */
+.pastille-etat.constat { margin: 1px 4px 1px 0; white-space: nowrap; }
+.pastille-etat.constat:not(.ok) { background: transparent; box-shadow: inset 0 0 0 1px var(--trait-bleu); color: var(--blue); }
 tr.prioritaire td.compte, tr.prioritaire td.lib { font-weight: 500; }
 tr.calme td { color: var(--muted); }
 th.constats, td.constats { padding-left: 18px; }
@@ -44,7 +44,7 @@ td.constats { min-width: 150px; }
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -271,7 +271,7 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
         l.constats.forEach(function (texte) {
           var s = document.createElement("span");
           // Pleine pour une ligne prioritaire, et toujours pour une charge créditrice.
-          s.className = "constat" + (l.rang === 2 || texte === "Charge créditrice" ? " fort" : "");
+          s.className = "pastille-etat constat" + (l.rang === 2 || texte === "Charge créditrice" ? " ok" : "");
           s.textContent = texte;
           td.appendChild(s);
         });

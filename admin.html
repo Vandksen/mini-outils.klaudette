@@ -16,17 +16,12 @@
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 .outils-admin { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0 12px; }
-.outils-admin input { flex: 1; min-width: 220px; height: 40px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
-                      background: #fff; border: 1px solid var(--line); border-radius: 8px; }
-.outils-admin input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
-.invitation { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0 0; padding: 16px; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; }
-.invitation .titre-invitation { flex-basis: 100%; margin: 0; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
-.invitation input { flex: 1; min-width: 220px; height: 40px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
-                    background: #fff; border: 1px solid var(--line); border-radius: 8px; }
-.invitation input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
-.invitation .btn { height: 40px; }
+.outils-admin input { flex: 1; min-width: 220px; }
+.invitation { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0 0; padding: 16px; background: var(--cream); border: 1px solid var(--line); border-radius: var(--rayon-l); }
+.invitation .sous-titre { flex-basis: 100%; margin: 0; }
+.invitation input { flex: 1; min-width: 220px; }
 .invitation .aide { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
-#comptes tr.nouveau td { background: rgba(17, 54, 219, .07); }
+#comptes tr.nouveau td { background: color-mix(in srgb, var(--blue) 7%, transparent); }
 .outils-admin .compteur { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 #comptes td { vertical-align: middle; }
 /* Adresse mail sur une seule ligne, avec ses étiquettes (Admin, Bloqué) : la colonne s'élargit. */
@@ -38,18 +33,21 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
 #comptes td.centre, #tableComptes th.centre { text-align: center; }
 #comptes .date { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
 #comptes .role { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--blue); margin-left: 8px; }
-/* Coche d'accès : cercle vide, ou cercle plein coché en bleu (rouge pour un compte bloqué). */
-#comptes input.coche { appearance: none; -webkit-appearance: none; width: 30px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 50%;
-                       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Ccircle cx='128' cy='128' r='96' fill='none' stroke='%23B8B2A2' stroke-width='16'/%3E%3C/svg%3E") center / 100% no-repeat; cursor: pointer; vertical-align: middle; }
-#comptes input.coche:hover:not(:disabled):not(:checked) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Ccircle cx='128' cy='128' r='96' fill='none' stroke='%231136DB' stroke-width='16'/%3E%3C/svg%3E"); }
-#comptes input.coche:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%231136DB' d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E"); }
-#comptes input.coche.blocage:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath fill='%23C62828' d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E"); }
+/* Coche d'accès : rond vide (rond), ou rond plein coché (valide) en bleu, rouge pour un compte bloqué.
+   Le dessin sert de masque sur la couleur du fond, comme table.choix (commun.css). */
+#comptes input.coche { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 0; padding: 0; border: 0;
+                       background-color: var(--muted); cursor: pointer; vertical-align: middle;
+                       -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Z'/%3E%3C/svg%3E") center / contain no-repeat;
+                       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+#comptes input.coche:hover:not(:disabled):not(:checked) { background-color: var(--blue); }
+#comptes input.coche:checked { background-color: var(--blue);
+                       -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E");
+                       mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E"); }
+#comptes input.coche.blocage:checked { background-color: var(--rouge); }
 #comptes input.coche:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 #comptes input.coche:disabled { opacity: .45; cursor: default; }
 #comptes tr.bloque td:first-child { color: var(--muted); text-decoration: line-through; }
 #comptes tr.bloque .role { display: inline-block; text-decoration: none; color: var(--rouge); }
-#comptes .supprimer { height: 28px; padding: 0 12px; font-size: 12px; color: var(--rouge); border-color: var(--rouge); }
-#comptes .supprimer:hover:not(:disabled) { background: var(--rouge); border-color: var(--rouge); color: #fff; }
 /* Journal des actions. */
 .journal-tete { display: flex; align-items: baseline; gap: 12px; margin: 40px 0 0; }
 .journal-tete h2 { margin: 0; flex: 1; }
@@ -62,7 +60,6 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
 .filtre-journal { max-width: 420px; margin: 12px 0 0; }
 .journal-vide { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
 .message-admin { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
-.message-admin.erreur { color: var(--rouge); }
 .message-admin:empty { display: none; }
 /* Annonce d'un outil PRO : mail préparé pour ceux qui y ont accès, envoyé depuis la messagerie. */
 .annonce { margin: 16px 0 0; padding: 16px; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; }
@@ -93,7 +90,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -106,9 +103,9 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
 
     <div id="zoneAdmin" hidden>
       <form class="invitation" id="formInvitation">
-        <p class="titre-invitation">Inviter une personne</p>
+        <p class="sous-titre">Inviter une personne</p>
         <label for="invite" class="sr-only">Adresse mail à inviter</label>
-        <input id="invite" type="email" autocomplete="off" spellcheck="false" inputmode="email" placeholder="prenom.nom@cabinet.fr" required>
+        <input id="invite" class="saisie-champ" type="email" autocomplete="off" spellcheck="false" inputmode="email" placeholder="prenom.nom@cabinet.fr" required>
         <button class="btn" id="inviter" type="submit">Envoyer l'invitation</button>
         <p class="aide">La personne reçoit le mail de connexion (lien valable une heure) et son compte apparaît aussitôt dans la liste : ouvrez-lui ses outils sans attendre son premier clic.</p>
       </form>
@@ -140,7 +137,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
       </details>
       <div class="outils-admin">
         <label for="filtre" class="sr-only">Chercher une adresse</label>
-        <input id="filtre" type="search" placeholder="Chercher une adresse mail" autocomplete="off" spellcheck="false">
+        <input id="filtre" class="saisie-champ" type="search" placeholder="Chercher une adresse mail" autocomplete="off" spellcheck="false">
         <span class="compteur" id="compteur" role="status"></span>
         <button class="btn ghost" id="actualiser" type="button">Actualiser</button>
       </div>
@@ -194,9 +191,14 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
   var liste = [];
   var nouveau = "";   // adresse qui vient d'être invitée : sa ligne est mise en avant
 
+  // Message sous le tableau : texte discret, ou bloc d'erreur commun (icône + texte).
   function message(texte, erreur) {
-    $("message").textContent = texte || "";
-    $("message").classList.toggle("erreur", !!erreur);
+    var m = $("message"), t = document.createElement("span");
+    erreur = erreur && texte;
+    m.className = erreur ? "message erreur" : "message-admin";
+    m.innerHTML = erreur ? M.icone("erreur", 18) : "";
+    t.textContent = texte || "";
+    if (texte) m.appendChild(t);
   }
   function dateFr(iso) { var d = M.lireDate(String(iso).slice(0, 10)); return d ? M.dateFr(d) : ""; }
 
@@ -549,7 +551,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
       cs.className = "centre";
       if (!c.admin) {
         var bs = document.createElement("button");
-        bs.type = "button"; bs.className = "btn ghost supprimer"; bs.textContent = "Supprimer";
+        bs.type = "button"; bs.className = "btn ghost petit danger supprimer"; bs.innerHTML = M.icone("supprimer", 16) + "Supprimer";
         bs.setAttribute("aria-label", "Supprimer le compte " + c.email);
         bs.addEventListener("click", function () {
           M.confirmer("Supprimer ce compte ?", c.email + " : le compte et ses accès seront effacés, sans retour possible. La même adresse pourra se réinscrire, sans aucun accès ; pour l'écarter durablement, bloquez-la plutôt.", "Supprimer", function () {

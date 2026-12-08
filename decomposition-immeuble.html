@@ -30,21 +30,17 @@
 .composants { display: grid; grid-template-columns: 82px minmax(0, 1fr) 56px 56px; gap: 8px; align-items: end; }
 .composants .tete { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .composants { margin-top: 0; }
-.composants input { width: 100%; min-width: 0; height: 38px; padding: 0 10px; font-family: var(--mono); font-size: 13px; color: var(--ink); background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
+.composants input { min-width: 0; }
 .composants input.droite { text-align: right; }
-.composants input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
-.composants input.erreur { border-color: var(--rouge); background: rgba(198, 40, 40, .06); box-shadow: inset 3px 0 0 var(--rouge); }
 /* Ligne du terrain : libellé et durée fixes, à la place des champs. */
-.composants .fixe { display: flex; align-items: center; height: 38px; padding: 0 10px; font-family: var(--mono); font-size: 13px; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; }
+.composants .fixe { display: flex; align-items: center; height: 38px; padding: 0 10px; font-family: var(--mono); font-size: 13px; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--rayon-m); }
 .composants .fixe.droite { justify-content: flex-end; }
 .composants .separateur { grid-column: 1 / -1; height: 1px; margin: 4px 0; background: var(--line); }
-/* Contrôle des 100 % sous le tableau : bleu quand le compte est bon, rouge sinon. */
-.controle-pct { display: flex; justify-content: space-between; gap: 12px; margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; font-family: var(--mono); font-size: 12px; color: var(--muted); background: var(--cream); }
-.controle-pct strong { font-weight: 700; color: var(--ink); }
-.controle-pct.ok { color: var(--blue); background: rgba(17, 54, 219, .07); }
-.controle-pct.ok strong { color: var(--blue); }
-.controle-pct.ecart { color: var(--rouge); background: rgba(198, 40, 40, .08); box-shadow: inset 0 0 0 1px rgba(198, 40, 40, .35); }
-.controle-pct.ecart strong { color: var(--rouge); }
+/* Contrôle des 100 % sous le tableau : message de réussite quand le compte est bon, d'erreur sinon
+   (.message de commun.css) ; libellé à gauche, somme à droite. */
+.controle-pct { font-family: var(--mono); font-size: 12px; }
+.controle-pct .libelle { flex: 1; }
+.controle-pct strong { font-weight: 700; text-align: right; }
 /* Type de bien : cinq choix dans une colonne étroite, sur deux rangées, icône au-dessus du libellé. */
 .type-bien div.segments { flex-wrap: wrap; border-radius: 14px; }
 .type-bien div.segments button.avec-icone { flex: 1 1 30%; flex-direction: column; gap: 2px; padding: 6px 4px; border-radius: 11px; font-size: 11px; }
@@ -53,7 +49,7 @@
 .reperes-bofip table { width: 100%; font-size: 12px; }
 .reperes-bofip td { white-space: normal; vertical-align: top; }
 .reperes-bofip td small { display: block; margin-top: 2px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
-.reperes-bofip td.retenu { color: var(--blue); font-weight: 600; white-space: nowrap; }
+.reperes-bofip td.retenu { color: var(--blue); font-weight: 700; white-space: nowrap; }
 .reperes-bofip .source { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .reperes-bofip .source.adapte { color: var(--rouge); }
 </style>
@@ -64,7 +60,7 @@
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -132,53 +128,45 @@
           <div class="champ pleine type-bien">
             <label for="typeBien">Type de bien<span class="aide">Décomposition moyenne du BOFiP</span></label>
             <select id="typeBien" class="segments">
-              <option value="" data-icone="type-libre">Personnalisé</option>
-              <option value="activite" data-icone="type-activite">Locaux d'activité</option>
-              <option value="commerce" data-icone="type-commerce">Centres commerciaux</option>
-              <option value="logement" data-icone="type-logement">Logements</option>
-              <option value="bureaux" data-icone="type-bureaux">Bureaux</option>
+              <option value="" data-icone="libre">Personnalisé</option>
+              <option value="activite" data-icone="activite">Locaux d'activité</option>
+              <option value="commerce" data-icone="commerce">Centres commerciaux</option>
+              <option value="logement" data-icone="maison">Logements</option>
+              <option value="bureaux" data-icone="bureaux">Bureaux</option>
             </select>
-            <!-- Icônes des types de bien, reprises par le sélecteur à segments (commun.js). -->
-            <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-              <symbol id="type-libre" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
-              <symbol id="type-activite" viewBox="0 0 24 24"><path d="M3 20.5V10l5 3V10l5 3V10l5 3V4h3v16.5Z"/><path d="M7 17h2M11.5 17h2M16 17h2"/></symbol>
-              <symbol id="type-commerce" viewBox="0 0 24 24"><path d="M3.5 9.5L5 4.5H19L20.5 9.5"/><path d="M3.5 9.5a2.83 2.83 0 0 0 5.67 0a2.83 2.83 0 0 0 5.66 0a2.83 2.83 0 0 0 5.67 0"/><path d="M5 12.5V20.5H19V12.5"/><path d="M13 20.5V15.5h3.5v5"/><rect x="7.5" y="15.5" width="3" height="2.5" rx=".5"/></symbol>
-              <symbol id="type-logement" viewBox="0 0 24 24"><path d="M2.5 11.5L12 3.5L21.5 11.5"/><path d="M5 9.8V20.5H19V9.8"/><path d="M9.5 20.5V14.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V20.5"/></symbol>
-              <symbol id="type-bureaux" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M10 21v-3.5h4V21"/><g fill="currentColor" stroke="none"><rect x="8" y="6" width="2" height="2" rx=".4"/><rect x="11" y="6" width="2" height="2" rx=".4"/><rect x="14" y="6" width="2" height="2" rx=".4"/><rect x="8" y="10" width="2" height="2" rx=".4"/><rect x="11" y="10" width="2" height="2" rx=".4"/><rect x="14" y="10" width="2" height="2" rx=".4"/><rect x="8" y="14" width="2" height="2" rx=".4"/><rect x="14" y="14" width="2" height="2" rx=".4"/></g></symbol>
-            </svg>
           </div>
           <div class="reperes-bofip" id="reperes" hidden></div>
           <p class="aide-bloc">Le terrain, non amortissable, est un pourcentage de la valeur d'origine. Les composants se partagent le reste : leurs pourcentages doivent faire 100. Durées d'amortissement en années.</p>
           <div class="composants">
             <span class="tete">Compte</span><span class="tete">Composant</span><span class="tete">%</span><span class="tete">Durée</span>
-            <input id="cptTerrain" type="text" inputmode="numeric" aria-label="Compte du terrain" placeholder="211000" value="211000">
+            <input id="cptTerrain" class="saisie-champ" type="text" inputmode="numeric" aria-label="Compte du terrain" placeholder="211000" value="211000">
             <span class="fixe">Terrain</span>
-            <input id="tauxTerrain" class="droite" type="text" inputmode="decimal" aria-label="Part du terrain, en % de la valeur d'origine" placeholder="10" value="10">
+            <input id="tauxTerrain" class="saisie-champ droite" type="text" inputmode="decimal" aria-label="Part du terrain, en % de la valeur d'origine" placeholder="10" value="10">
             <span class="fixe droite" title="Non amortissable">—</span>
             <span class="separateur" aria-hidden="true"></span>
-            <input id="cpt1" type="text" inputmode="numeric" aria-label="Compte, composant 1" value="213000">
-            <input id="nom1" type="text" aria-label="Composant 1" value="Gros œuvre">
-            <input id="pct1" class="droite" type="text" inputmode="decimal" aria-label="Pourcentage, composant 1" value="45">
-            <input id="dur1" class="droite" type="text" inputmode="numeric" aria-label="Durée, composant 1" value="50">
-            <input id="cpt2" type="text" inputmode="numeric" aria-label="Compte, composant 2" value="213100">
-            <input id="nom2" type="text" aria-label="Composant 2" value="Façades et étanchéité">
-            <input id="pct2" class="droite" type="text" inputmode="decimal" aria-label="Pourcentage, composant 2" value="15">
-            <input id="dur2" class="droite" type="text" inputmode="numeric" aria-label="Durée, composant 2" value="30">
-            <input id="cpt3" type="text" inputmode="numeric" aria-label="Compte, composant 3" value="218100">
-            <input id="nom3" type="text" aria-label="Composant 3" value="Installation générale et technique">
-            <input id="pct3" class="droite" type="text" inputmode="decimal" aria-label="Pourcentage, composant 3" value="20">
-            <input id="dur3" class="droite" type="text" inputmode="numeric" aria-label="Durée, composant 3" value="20">
-            <input id="cpt4" type="text" inputmode="numeric" aria-label="Compte, composant 4" value="218110">
-            <input id="nom4" type="text" aria-label="Composant 4" value="Agencements">
-            <input id="pct4" class="droite" type="text" inputmode="decimal" aria-label="Pourcentage, composant 4" value="20">
-            <input id="dur4" class="droite" type="text" inputmode="numeric" aria-label="Durée, composant 4" value="10">
-            <input id="cpt5" type="text" inputmode="numeric" aria-label="Compte, composant 5">
-            <input id="nom5" type="text" aria-label="Composant 5">
-            <input id="pct5" class="droite" type="text" inputmode="decimal" aria-label="Pourcentage, composant 5">
-            <input id="dur5" class="droite" type="text" inputmode="numeric" aria-label="Durée, composant 5">
+            <input id="cpt1" class="saisie-champ" type="text" inputmode="numeric" aria-label="Compte, composant 1" value="213000">
+            <input id="nom1" class="saisie-champ" type="text" aria-label="Composant 1" value="Gros œuvre">
+            <input id="pct1" class="saisie-champ droite" type="text" inputmode="decimal" aria-label="Pourcentage, composant 1" value="45">
+            <input id="dur1" class="saisie-champ droite" type="text" inputmode="numeric" aria-label="Durée, composant 1" value="50">
+            <input id="cpt2" class="saisie-champ" type="text" inputmode="numeric" aria-label="Compte, composant 2" value="213100">
+            <input id="nom2" class="saisie-champ" type="text" aria-label="Composant 2" value="Façades et étanchéité">
+            <input id="pct2" class="saisie-champ droite" type="text" inputmode="decimal" aria-label="Pourcentage, composant 2" value="15">
+            <input id="dur2" class="saisie-champ droite" type="text" inputmode="numeric" aria-label="Durée, composant 2" value="30">
+            <input id="cpt3" class="saisie-champ" type="text" inputmode="numeric" aria-label="Compte, composant 3" value="218100">
+            <input id="nom3" class="saisie-champ" type="text" aria-label="Composant 3" value="Installation générale et technique">
+            <input id="pct3" class="saisie-champ droite" type="text" inputmode="decimal" aria-label="Pourcentage, composant 3" value="20">
+            <input id="dur3" class="saisie-champ droite" type="text" inputmode="numeric" aria-label="Durée, composant 3" value="20">
+            <input id="cpt4" class="saisie-champ" type="text" inputmode="numeric" aria-label="Compte, composant 4" value="218110">
+            <input id="nom4" class="saisie-champ" type="text" aria-label="Composant 4" value="Agencements">
+            <input id="pct4" class="saisie-champ droite" type="text" inputmode="decimal" aria-label="Pourcentage, composant 4" value="20">
+            <input id="dur4" class="saisie-champ droite" type="text" inputmode="numeric" aria-label="Durée, composant 4" value="10">
+            <input id="cpt5" class="saisie-champ" type="text" inputmode="numeric" aria-label="Compte, composant 5">
+            <input id="nom5" class="saisie-champ" type="text" aria-label="Composant 5">
+            <input id="pct5" class="saisie-champ droite" type="text" inputmode="decimal" aria-label="Pourcentage, composant 5">
+            <input id="dur5" class="saisie-champ droite" type="text" inputmode="numeric" aria-label="Durée, composant 5">
           </div>
           <!-- Contrôle des 100 % : la somme des composants, recalculée à chaque saisie. -->
-          <p class="controle-pct" id="controlePct" role="status"></p>
+          <p class="message controle-pct" id="controlePct" role="status"></p>
         </section>
 
         <section class="panel">
@@ -403,14 +391,16 @@
     $("sommePct").textContent = invalide ? "—" : pourcent(somme);
     // Contrôle des 100 % sous le tableau des composants, à chaque saisie.
     var ctl = $("controlePct"), ecart = 10000 - somme;
-    ctl.classList.toggle("ok", !invalide && composants.length > 0 && ecart === 0);
-    ctl.classList.toggle("ecart", invalide || !composants.length || ecart !== 0);
-    ctl.innerHTML = "";
+    var juste = !invalide && composants.length > 0 && ecart === 0;
+    ctl.classList.toggle("succes", juste);
+    ctl.classList.toggle("erreur", !juste);
+    ctl.innerHTML = M.icone(juste ? "valide" : "erreur", 18);
     var lib = document.createElement("span"), val = document.createElement("strong");
+    lib.className = "libelle";
     lib.textContent = "Total des composants (hors terrain)";
     val.textContent = invalide ? "un pourcentage n'est pas un nombre"
       : !composants.length ? "aucun composant"
-      : ecart === 0 ? "100 % ✓"
+      : ecart === 0 ? "100 %"
       : pourcent(somme) + (ecart > 0 ? " — il manque " + pourcent(ecart) : " — dépasse de " + pourcent(-ecart));
     ctl.append(lib, val);
 

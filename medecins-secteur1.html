@@ -29,11 +29,8 @@
 /* Frais réels couverts par l'abattement de 2 % : un compte et un montant par ligne. */
 .frais { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; align-items: end; margin-top: 12px; }
 .frais .tete { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.frais input { width: 100%; min-width: 0; height: 38px; padding: 0 10px; font-family: var(--mono); font-size: 13px; color: var(--ink); background: var(--cream); border: 1px solid var(--line); border-radius: 8px; }
+.frais input { min-width: 0; }
 .frais input.droite { text-align: right; }
-.frais input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
-.frais input.erreur { border-color: var(--rouge); background: rgba(198, 40, 40, .06); box-shadow: inset 3px 0 0 var(--rouge); }
-#bareme tr.choisi td { color: var(--blue); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -42,7 +39,7 @@
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -117,15 +114,15 @@
           </div>
           <div class="frais deux">
             <span class="tete">Compte</span><span class="tete">Frais couverts, déjà en charges</span><span class="tete">Montant</span>
-            <input id="cpt1" type="text" inputmode="numeric" aria-label="Compte, frais 1" value="625700">
-            <input id="nom1" type="text" aria-label="Nature, frais 1" value="Réceptions">
-            <input id="mt1" class="droite" type="text" inputmode="decimal" aria-label="Montant, frais 1" value="350,00">
-            <input id="cpt2" type="text" inputmode="numeric" aria-label="Compte, frais 2" value="623400">
-            <input id="nom2" type="text" aria-label="Nature, frais 2" value="Cadeaux">
-            <input id="mt2" class="droite" type="text" inputmode="decimal" aria-label="Montant, frais 2">
-            <input id="cpt3" type="text" inputmode="numeric" aria-label="Compte, frais 3">
-            <input id="nom3" type="text" aria-label="Nature, frais 3">
-            <input id="mt3" class="droite" type="text" inputmode="decimal" aria-label="Montant, frais 3">
+            <input id="cpt1" class="saisie-champ" type="text" inputmode="numeric" aria-label="Compte, frais 1" value="625700">
+            <input id="nom1" class="saisie-champ" type="text" aria-label="Nature, frais 1" value="Réceptions">
+            <input id="mt1" class="saisie-champ droite" type="text" inputmode="decimal" aria-label="Montant, frais 1" value="350,00">
+            <input id="cpt2" class="saisie-champ" type="text" inputmode="numeric" aria-label="Compte, frais 2" value="623400">
+            <input id="nom2" class="saisie-champ" type="text" aria-label="Nature, frais 2" value="Cadeaux">
+            <input id="mt2" class="saisie-champ droite" type="text" inputmode="decimal" aria-label="Montant, frais 2">
+            <input id="cpt3" class="saisie-champ" type="text" inputmode="numeric" aria-label="Compte, frais 3">
+            <input id="nom3" class="saisie-champ" type="text" aria-label="Nature, frais 3">
+            <input id="mt3" class="saisie-champ droite" type="text" inputmode="decimal" aria-label="Montant, frais 3">
           </div>
           <div class="champ deux">
             <label for="cptExploitant">Compte de l'exploitant</label>
@@ -388,7 +385,7 @@
 
     cat.seuils.concat([null]).forEach(function (s, k) {
       var tr = document.createElement("tr");
-      if (k === rangTranche) tr.className = "choisi";
+      if (k === rangTranche) tr.className = "retenu";
       [[tranche(cat.seuils, k), "lib"], [entier(FORFAITS[k]) + " €", "droite"]].forEach(function (c) {
         var td = document.createElement("td");
         td.textContent = c[0];
@@ -441,6 +438,7 @@
       navigator.clipboard.writeText(note).then(fait, function () { $("etatNote").textContent = "Copie impossible dans ce navigateur"; });
     } else $("etatNote").textContent = "Copie impossible dans ce navigateur";
   });
+  $("pdf").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
   $("pdf").addEventListener("click", function () {
     if (!dernier) return;
     var nom = window.MiniPdf.nomFichier(["Medecin secteur 1", dernier.annee, dernier.dossier].filter(Boolean).join(" "));

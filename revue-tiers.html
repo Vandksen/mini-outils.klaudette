@@ -28,7 +28,7 @@
 <style>
 /* Récapitulatif : quatre chiffres côte à côte. */
 .chiffres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 4px 0 12px; }
-.chiffres div { background: var(--cream); border-radius: 10px; padding: 12px 14px; }
+.chiffres div { background: var(--cream); border-radius: var(--rayon-l); padding: 12px 14px; }
 .chiffres strong { display: block; font-family: var(--mono); font-size: 20px; color: var(--blue); }
 .chiffres span { font-size: 12px; color: var(--muted); }
 /* Journaux trouvés : code, nombre de lignes, type choisi. */
@@ -37,8 +37,8 @@
 .journaux td.nb { color: var(--muted); font-size: 13px; width: 70px; }
 /* Listes des journaux et du remplacement de question : même champ que les réglages. */
 .journaux .menu-liste input, .zone-question .tete .menu-liste input {
-  height: 34px; padding: 0 30px 0 12px; font-family: var(--mono); font-size: 12.5px; color: var(--ink);
-  background: var(--cream); border: 1px solid var(--line); border-radius: 8px;
+  height: 34px; padding: 0 30px 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
+  background: var(--cream); border: 1px solid var(--line); border-radius: var(--rayon-m);
 }
 .journaux .menu-liste input:focus, .zone-question .tete .menu-liste input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 table.journaux { width: 100%; table-layout: fixed; }
@@ -51,18 +51,19 @@ table.journaux { width: 100%; table-layout: fixed; }
 @media (max-width: 900px) { .trio { grid-template-columns: minmax(0, 1fr); } }
 /* Raccourcis flottants en bas à droite : « Sauvegarder » (et d'autres boutons plus tard). */
 .raccourcis { position: fixed; right: 28px; bottom: 28px; z-index: 45; display: flex; align-items: center; gap: 10px; }
-.raccourcis .non-sauve { font-family: var(--mono); font-size: 12px; color: #7A4300; background: var(--paper); border: 1px solid var(--line); padding: 6px 10px; border-radius: 999px; }
+.raccourcis .non-sauve { font-family: var(--mono); font-size: 12px; color: #7A4300; background: var(--paper); border: 1px solid var(--line); padding: 6px 10px; border-radius: var(--rayon-pilule); }
 .raccourcis .non-sauve[hidden] { display: none; }
 .raccourcis .non-sauve.fait { color: #1E6B3A; max-width: min(520px, 50vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .raccourcis .bulle-sauvegarde { position: absolute; right: 0; bottom: calc(100% + 10px); width: min(360px, calc(100vw - 56px)); padding: 12px 34px 12px 14px;
-  font-size: 13px; line-height: 1.45; color: var(--ink); background: var(--paper); border: 1px solid #B8AF98; border-radius: 10px; box-shadow: 0 8px 22px rgba(8, 20, 90, .18); }
+  font-size: 13px; line-height: 1.45; color: var(--ink); background: var(--paper); border: 1px solid #B8AF98; border-radius: var(--rayon-l); box-shadow: var(--ombre-bulle); }
 .raccourcis .bulle-sauvegarde[hidden] { display: none; }
-.raccourcis .bulle-sauvegarde a { color: var(--blue); font-weight: 600; }
-.raccourcis .fermer-bulle { position: absolute; top: 6px; right: 8px; border: 0; background: none; font-size: 18px; line-height: 1; color: var(--muted); cursor: pointer; }
+.raccourcis .bulle-sauvegarde a { color: var(--blue); font-weight: 700; }
+.raccourcis .fermer-bulle { position: absolute; top: 6px; right: 6px; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--rayon-pilule); background: none; color: var(--muted); cursor: pointer; }
+.raccourcis .fermer-bulle:hover { color: var(--ink); }
 .raccourcis .bouton-flottant { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; background: var(--blue); color: var(--on-blue);
-  border: 0; border-radius: 50%; box-shadow: 0 8px 22px rgba(8, 20, 90, .3); cursor: pointer; }
+  border: 0; border-radius: 50%; box-shadow: var(--ombre-flottant); cursor: pointer; }
 .raccourcis .bouton-flottant:hover { filter: brightness(1.08); }
-.raccourcis .bouton-flottant.secondaire { background: var(--paper); color: var(--blue); box-shadow: 0 0 0 1.5px var(--blue), 0 8px 22px rgba(8, 20, 90, .22); }
+.raccourcis .bouton-flottant.secondaire { background: var(--paper); color: var(--blue); box-shadow: 0 0 0 1.5px var(--blue), var(--ombre-flottant); }
 .raccourcis .bouton-flottant.secondaire:hover { filter: none; background: #EEF1FD; }
 .raccourcis .bouton-flottant:disabled { opacity: .5; cursor: default; filter: none; }
 .raccourcis .bouton-flottant:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -73,27 +74,27 @@ table.journaux { width: 100%; table-layout: fixed; }
 .raccourcis .choix-pdf button { display: block; width: 100%; padding: 10px 12px; text-align: left; font: inherit; color: var(--ink); background: none; border: 0; border-radius: 8px; cursor: pointer; }
 .raccourcis .choix-pdf button:hover, .raccourcis .choix-pdf button:focus-visible { background: #EEF1FD; outline: none; }
 .raccourcis .choix-pdf strong { display: block; font-size: 14px; color: var(--blue); }
-.raccourcis .choix-pdf span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+.raccourcis .choix-pdf span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
 @media print { .raccourcis { display: none; } }
 main { padding-bottom: 110px; }
 /* Texte de l'e-mail d'envoi, prêt à copier. */
-.texte-mail { display: block; width: 100%; min-height: 300px; padding: 12px; resize: vertical; font-family: var(--sans); font-size: 13.5px; line-height: 1.55; color: var(--ink);
-  background: var(--cream); border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; }
+.texte-mail { display: block; width: 100%; min-height: 300px; padding: 12px; resize: vertical; font-family: var(--sans); font-size: 14px; line-height: 1.55; color: var(--ink);
+  background: var(--cream); border: 1px solid var(--line); border-radius: var(--rayon-m); white-space: pre-wrap; }
 .marque-blanche { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 10px; font-size: 14px; font-weight: 500; cursor: pointer; }
-.marque-blanche .aide { flex-basis: 100%; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.marque-blanche .aide { flex-basis: 100%; font-size: 13px; font-weight: 400; color: var(--muted); }
 .barre-mail { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 18px 0 8px; }
 .barre-mail .eyebrow { margin: 0; }
 /* Barre de recherche et de filtre de la revue, figée en haut pendant le défilement des fiches ;
    la bande au-dessus, couleur du fond, masque les fiches qui défilent dessous. */
 .barre-filtre { position: sticky; top: calc(var(--bandeau, 0px) + 12px); z-index: 20; margin: 0 0 14px; padding: 12px 16px; background: var(--blue); color: var(--on-blue);
-  border: 1px solid var(--blue); border-radius: 10px; box-shadow: 0 -12px 0 #F1ECDF, 0 12px 0 #F1ECDF, 0 18px 18px rgba(8, 20, 90, .10); }
+  border: 1px solid var(--blue); border-radius: var(--rayon-l); box-shadow: 0 -12px 0 #F1ECDF, 0 12px 0 #F1ECDF, 0 18px 18px color-mix(in srgb, var(--bleu-nuit) 10%, transparent); }
 .ligne-filtre { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.recherche-revue { flex: 1 1 280px; height: 36px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink); background: var(--paper); border: 1px solid var(--paper); border-radius: 8px; }
+.recherche-revue { flex: 1 1 280px; height: 36px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink); background: var(--paper); border: 1px solid var(--paper); border-radius: var(--rayon-m); }
 .recherche-revue::placeholder { color: var(--muted); opacity: 1; }
 .recherche-revue:focus { outline: 2px solid var(--cream); outline-offset: 2px; }
 .barre-filtre .etat { color: var(--on-blue-muted); }
 .filtres { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.filtres button { font: 500 12.5px var(--sans); padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(248, 243, 230, .55); background: transparent; color: var(--on-blue); cursor: pointer; }
+.filtres button { font: 500 13px var(--sans); padding: 4px 11px; border-radius: var(--rayon-pilule); border: 1px solid color-mix(in srgb, var(--on-blue) 55%, transparent); background: transparent; color: var(--on-blue); cursor: pointer; }
 .filtres button:hover { background: rgba(248, 243, 230, .16); border-color: var(--on-blue); }
 .filtres button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
 .filtres button[aria-pressed="true"] { background: var(--cream); border-color: var(--cream); color: var(--blue); }
@@ -103,7 +104,7 @@ main { padding-bottom: 110px; }
 .filtres button[data-filtre="demandees"]::before { background: #F59E0B; }
 .filtres button[data-filtre="validees"]::before { background: #34A853; }
 .filtres button[data-filtre="masque"]::before { background: #E5534B; }
-.aide-filtre { margin: 8px 0 0; font-size: 11.5px; color: var(--on-blue-muted); }
+.aide-filtre { margin: 8px 0 0; font-size: 12px; color: var(--on-blue-muted); }
 .fiche-tiers, .comptes-ok li { scroll-margin-top: calc(var(--bandeau, 0px) + var(--haut-filtre, 140px) + 24px); }
 /* Le navigateur ne dessine que les fiches proches de l'écran. */
 .fiche-tiers { content-visibility: auto; contain-intrinsic-size: auto 420px; }
@@ -132,7 +133,7 @@ main { padding-bottom: 110px; }
 .titre-comptes-ok { border-color: #8FC79B; color: #1E6B3A; }
 .fiche-tiers.compte-ok { border-color: #8FC79B; }
 .fiche-tiers.compte-ok header { background: #EAF6EC; border-bottom-color: #A9D5B3; }
-.fiche-tiers.compte-ok header .repere-ok { font: 600 11.5px var(--sans); color: #fff; background: #1E6B3A; border-radius: 999px; padding: 2px 9px; }
+.fiche-tiers.compte-ok header .repere-ok { display: inline-flex; align-items: center; gap: 4px; font: 700 12px var(--sans); color: #fff; background: #1E6B3A; border-radius: var(--rayon-pilule); padding: 2px 9px; }
 .fiche-tiers.compte-ok .ok-partiel { margin-top: 10px; }
 .index-alpha button.icone { display: flex; align-items: center; justify-content: center; height: 22px; }
 .index-alpha button.a-traiter { margin-bottom: 4px; color: #B45309; }
@@ -153,8 +154,8 @@ main { padding-bottom: 110px; }
 .fiche-tiers.validee .btn.ghost:not(.valider-fiche) { background: #F1F9F2; border-color: #8FC79B; }
 .aide-fiche { position: relative; display: inline-flex; align-items: center; color: var(--blue); cursor: help; border-radius: 50%; }
 .aide-fiche:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-.aide-fiche .infobulle-fiche { display: none; position: absolute; z-index: 30; right: -6px; top: calc(100% + 8px); width: min(480px, 80vw); padding: 12px 14px; border-radius: 10px;
-  background: var(--blue); color: var(--on-blue); font: 400 12.5px/1.5 var(--sans); text-align: left; box-shadow: 0 10px 24px rgba(8, 20, 90, .25); }
+.aide-fiche .infobulle-fiche { display: none; position: absolute; z-index: 30; right: -6px; top: calc(100% + 8px); width: min(480px, 80vw); padding: 12px 14px; border-radius: var(--rayon-l);
+  background: var(--blue); color: var(--on-blue); font: 400 13px/1.5 var(--sans); text-align: left; box-shadow: var(--ombre-bulle); }
 .aide-fiche:hover .infobulle-fiche, .aide-fiche:focus .infobulle-fiche { display: block; }
 .aide-fiche .ligne-aide { display: block; }
 .aide-fiche .ligne-aide + .ligne-aide { margin-top: 6px; }
@@ -165,15 +166,15 @@ main { padding-bottom: 110px; }
 .fiche-tiers.validee .btn.ghost:not(.valider-fiche):hover:not(:disabled) { background: #1E6B3A; border-color: #1E6B3A; color: #fff; }
 .fiche-tiers.validee table th, .fiche-tiers.validee table td { border-color: #BFDDC6; }
 .comptes-ok .masquer { margin-left: 10px; }
-.btn.remplacer { font-size: 12.5px; padding: 6px 12px; }
+.btn.remplacer { font-size: 13px; padding: 6px 12px; }
 .puce.interrompue { background: #FDE7C8; color: #7A4300; }
 /* Compte « Non traité » : une ligne fine sur fond rouge clair à la place de sa fiche, hors PDF. */
-.ligne-masquee { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; padding: 7px 14px; border: 1px dashed #D98C85; border-radius: 10px;
+.ligne-masquee { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; padding: 7px 14px; border: 1px dashed #D98C85; border-radius: var(--rayon-l);
   background: #FBE5E3; color: #5C1F1A; font-size: 13px; scroll-margin-top: calc(var(--bandeau, 0px) + var(--haut-filtre, 140px) + 24px); }
 .ligne-masquee[hidden] { display: none; }
 .ligne-masquee .numero { font-family: var(--mono); font-weight: 700; color: #5C1F1A; }
 .ligne-masquee .solde { margin-left: auto; font-family: var(--mono); font-size: 12px; }
-.ligne-masquee .mention { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #fff; background: var(--rouge); border-radius: 999px; padding: 2px 8px; }
+.ligne-masquee .mention { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #fff; background: var(--rouge); border-radius: var(--rayon-pilule); padding: 2px 8px; }
 .ligne-masquee .btn.ghost { background: #FFF6F5; border-color: #D98C85; }
 .ligne-masquee .btn { padding: 3px 10px; font-size: 12px; }
 .comptes-ok li.ligne-masquee { padding: 7px 14px; background: #FBE5E3; border: 1px dashed #D98C85; }
@@ -186,16 +187,16 @@ main { padding-bottom: 110px; }
 .index-alpha { position: absolute; z-index: 15; top: 0; bottom: 0; right: 18px; width: 26px; }
 .index-alpha[hidden] { display: none; }
 .index-alpha ol { position: sticky; top: calc(var(--bandeau, 0px) + 80px); list-style: none; margin: 80px 0 0; padding: 10px 0; width: 26px;
-  height: min(640px, calc(100vh - var(--bandeau, 0px) - 190px)); background: #D9D9D9; border-radius: 999px;
+  height: min(640px, calc(100vh - var(--bandeau, 0px) - 190px)); background: #D9D9D9; border-radius: var(--rayon-pilule);
   display: flex; flex-direction: column; align-items: center; justify-content: space-between; touch-action: none; user-select: none; }
 .index-alpha li { display: flex; }
-.index-alpha button { display: block; width: 22px; height: 18px; padding: 0; border: 0; background: none; font: 700 11.5px/18px var(--mono); color: var(--blue); cursor: pointer; border-radius: 6px; }
+.index-alpha button { display: block; width: 22px; height: 18px; padding: 0; border: 0; background: none; font: 700 12px/18px var(--mono); color: var(--blue); cursor: pointer; border-radius: var(--rayon-s); }
 .index-alpha button:disabled { color: #8C93AE; font-weight: 400; cursor: default; }
 .index-alpha button.point { font-size: 9px; }
 .index-alpha button.actif { background: var(--blue); color: var(--on-blue); }
 .index-alpha button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 .index-bulle { position: fixed; z-index: 46; width: 56px; height: 56px; border-radius: 50%; background: var(--blue); color: var(--on-blue);
-  font: 700 28px/56px var(--sans); text-align: center; pointer-events: none; box-shadow: 0 6px 18px rgba(8, 20, 90, .25); }
+  font: 700 28px/56px var(--sans); text-align: center; pointer-events: none; box-shadow: var(--ombre-bulle); }
 .index-bulle[hidden] { display: none; }
 /* Revue : une fiche par compte. */
 .revue-barre { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
@@ -220,20 +221,20 @@ body.revue-plein-ecran { overflow: hidden; }
 .fiche-tiers header .nom { font-weight: 500; }
 .fiche-tiers header .solde { margin-left: auto; font-family: var(--mono); font-size: 13px; color: #2E3658; }
 .puces { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-.puce { font-size: 12px; padding: 3px 9px; border-radius: 9999px; background: var(--chip); }
-.puce.od { background: #FDE7C8; color: #7A4300; font-weight: 600; }
+.puce { font-size: 12px; padding: 3px 9px; border-radius: var(--rayon-pilule); background: var(--chip); }
+.puce.od { background: #FDE7C8; color: #7A4300; font-weight: 700; }
 /* À nouveaux en violet : le bleu est celui du site et des rapprochements. */
-.puce.an { background: #6D28D9; color: #fff; font-weight: 600; }
-.puce.partiel { background: rgba(198, 40, 40, .1); color: var(--rouge); font-weight: 600; }
-.fiche-tiers table { font-size: 13.5px; }
+.puce.an { background: #6D28D9; color: #fff; font-weight: 700; }
+.puce.partiel { background: color-mix(in srgb, var(--rouge) 10%, transparent); color: var(--rouge); font-weight: 700; }
+.fiche-tiers table { font-size: 14px; }
 .fiche-tiers td { color: var(--ink); }
 .fiche-tiers th { color: #3A4262; }
 .fiche-tiers tr.hors td { color: #434A68; }
 .fiche-tiers tr.partiel td { color: var(--rouge); }
 .fiche-tiers tr.od td:nth-child(2) { font-weight: 700; color: #7A4300; }
 .fiche-tiers tr.an td:nth-child(2) { font-weight: 700; color: #6D28D9; }
-.fiche-tiers .ok-partiel { display: inline-block; margin: 10px 0 0; padding: 5px 12px; font-size: 13px; font-weight: 500; color: #14532D; background: #EAF6EC; border: 1px solid #8FC79B; border-radius: 999px; }
-.fiche-tiers .ok-partiel::before { content: "✓ "; font-weight: 700; }
+.fiche-tiers .ok-partiel { display: inline-block; margin: 10px 0 0; padding: 5px 12px; font-size: 13px; font-weight: 500; color: #14532D; background: #EAF6EC; border: 1px solid #8FC79B; border-radius: var(--rayon-pilule); }
+.fiche-tiers .ok-partiel svg.icone { margin-right: 5px; vertical-align: -2px; }
 /* Lignes d'à nouveaux : fond violet clair, pour ne pas les confondre avec le bleu des
    rapprochements (le vert des lignes OK, défini après, l'emporte). */
 .fiche-tiers tr.an td { background: #EDE3FC; }
@@ -245,12 +246,12 @@ body.revue-plein-ecran { overflow: hidden; }
 .fiche-tiers table th:last-child, .fiche-tiers table td:last-child { padding-right: 10px; }
 .fiche-tiers tr.ok-ligne td:first-child, .fiche-tiers tr.an td:first-child { border-radius: 6px 0 0 6px; }
 .fiche-tiers tr.ok-ligne td:last-child, .fiche-tiers tr.an td:last-child { border-radius: 0 6px 6px 0; }
-.fiche-tiers .repere-ligne-ok { margin-left: 10px; padding: 1px 8px; font: 600 11px var(--sans); color: #fff; background: #1E6B3A; border-radius: 999px; white-space: nowrap; }
+.fiche-tiers .repere-ligne-ok { display: inline-flex; align-items: center; gap: 4px; vertical-align: 1px; margin-left: 10px; padding: 1px 8px; font: 700 11px var(--sans); color: #fff; background: #1E6B3A; border-radius: var(--rayon-pilule); white-space: nowrap; }
 /* Rapprochements proposés : fond bleu clair (les à nouveaux sont en violet). */
-.rappro { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #E6ECFD; font-size: 14px; }
+.rappro { margin-top: 12px; padding: 10px 12px; border-radius: var(--rayon-l); background: #E6ECFD; font-size: 14px; }
 .rappro.valide { box-shadow: inset 3px 0 0 var(--blue); }
 .rappro.rejete { opacity: .7; }
-.a-lettrer { margin-top: 10px; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; color: #14532D; background: #EAF6EC; border: 1px solid #8FC79B; }
+.a-lettrer { margin-top: 10px; padding: 8px 12px; border-radius: var(--rayon-l); font-size: 14px; color: #14532D; background: #EAF6EC; border: 1px solid #8FC79B; }
 .rappro .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
 .rappro .etat-rappro { font-size: 12px; color: var(--muted); }
 .bloc-info { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
@@ -259,10 +260,10 @@ body.revue-plein-ecran { overflow: hidden; }
 .zone-question .tete span { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
 .zone-question .recherche-liste { flex: 1 1 260px; max-width: 420px; }
 .zone-question textarea { width: 100%; min-height: 96px; resize: vertical; font: 14px/1.5 var(--sans, inherit); color: var(--ink);
-                          background: var(--cream); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; box-sizing: border-box; }
+                          background: var(--cream); border: 1px solid var(--line); border-radius: var(--rayon-m); padding: 8px 10px; box-sizing: border-box; }
 .zone-question textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 .zone-question.supprimee textarea { opacity: .45; }
-.zone-question .question-annulee { margin: 6px 0 0; font-size: 12.5px; font-weight: 500; color: #1E6B3A; }
+.zone-question .question-annulee { margin: 6px 0 0; font-size: 13px; font-weight: 500; color: #1E6B3A; }
 /* Supervision : sous la question ; remplie, elle annule la question (fond vert clair). */
 .zone-supervision { margin-top: 12px; }
 .zone-supervision .tete span { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
@@ -278,24 +279,27 @@ body.revue-plein-ecran { overflow: hidden; }
 .compteur.trop { color: var(--rouge); font-weight: 700; }
 .comptes-ok { margin: 16px 0 0; padding: 0; list-style: none; font-size: 14px; }
 /* Comptes OK : traités, en vert comme les fiches validées. */
-.comptes-ok li { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 8px; padding: 8px 14px; background: #EAF6EC; border: 1px solid #8FC79B; border-radius: 10px; color: var(--ink); }
-.comptes-ok li .repere-ok { font: 600 11.5px var(--sans); color: #fff; background: #1E6B3A; border-radius: 999px; padding: 2px 9px; }
+.comptes-ok li { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 8px; padding: 8px 14px; background: #EAF6EC; border: 1px solid #8FC79B; border-radius: var(--rayon-l); color: var(--ink); }
+.comptes-ok li .repere-ok { display: inline-flex; align-items: center; gap: 4px; font: 700 12px var(--sans); color: #fff; background: #1E6B3A; border-radius: var(--rayon-pilule); padding: 2px 9px; }
 .comptes-ok li .texte-ok { flex: 1 1 auto; min-width: 0; }
 .comptes-ok li .numero { font-family: var(--mono); color: var(--blue); margin-right: 6px; }
 details.ecartees { margin-top: 12px; font-size: 13px; }
-.depot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px; border: 1.5px dashed var(--line); border-radius: 10px; }
+.depot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px; border: 1.5px dashed var(--line); border-radius: var(--rayon-l); }
 .depot.survol { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 6%, transparent); }
 .depot .depot-texte { font-size: 13px; color: var(--muted); }
 .depot .etat { flex-basis: 100%; }
 .depot-referentiel { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 8px; }
-table.journaux .libelle-journal { display: block; font-family: var(--sans); font-size: 11.5px; line-height: 1.35; color: var(--muted); white-space: normal; overflow-wrap: break-word; }
+table.journaux .libelle-journal { display: block; font-family: var(--sans); font-size: 12px; line-height: 1.35; color: var(--muted); white-space: normal; overflow-wrap: break-word; }
 .journaux td:first-child { white-space: normal; padding-right: 10px; }
 .barre-journaux { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 6px; }
 .journaux td.statut { white-space: nowrap; font-size: 12px; }
-.journaux td.statut .valide { color: #1E6B3A; font-weight: 600; }
+.journaux td.statut .valide { display: inline-flex; align-items: center; gap: 4px; color: #1E6B3A; font-weight: 700; }
 .journaux td.statut .btn { padding: 4px 10px; font-size: 12px; }
 .depot-referentiel { margin-top: 14px; }
-details.ecartees summary { cursor: pointer; color: var(--blue); }
+details.ecartees summary { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--blue); list-style: none; }
+details.ecartees summary::-webkit-details-marker { display: none; }
+details.ecartees summary svg.icone { transition: transform .15s; }
+details.ecartees:not([open]) summary svg.icone { transform: rotate(-90deg); }
 details.ecartees ol { margin: 8px 0 0; padding-left: 20px; max-height: 240px; overflow: auto; }
 details.ecartees li { margin: 2px 0; }
 details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--muted); }
@@ -309,7 +313,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 <div id="fond"></div>
 <div id="contenu">
 <div id="barre-mobile">
-  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false">&#9776;</button>
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
   <span>MINI-OUTILS</span>
 </div>
 
@@ -456,7 +460,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
           <span class="reglage-aide">
             <input id="autresComptes" type="checkbox" class="bascule" role="switch" checked>
             <span class="aide-fiche aide-reglage" tabindex="0" role="img" aria-label="Quand une facture reste ouverte sur un compte et qu'un autre compte n'a pour seule ligne ouverte qu'un paiement du même montant (à l'écart toléré près), la page propose de les rapprocher : le paiement a sans doute été imputé sur le mauvais tiers. Le rapprochement n'est proposé que s'il n'y a qu'un seul paiement possible ; il est affiché sur les deux fiches et se valide ou se rejette comme les autres. Rien n'est modifié dans la comptabilité.">
-              <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-4,48a12,12,0,1,1-12,12A12,12,0,0,1,124,72Zm12,112a16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40a8,8,0,0,1,0,16Z"/></svg>
+              <span class="icone-texte" data-icone="info" aria-hidden="true"></span>
               <span class="infobulle-fiche" aria-hidden="true"><span class="ligne-aide"><strong>Principe : </strong>une facture restée ouverte sur un compte, et sur un autre compte un paiement seul (sa seule ligne ouverte) du même montant, à l'écart toléré près : le paiement a sans doute été imputé sur le mauvais tiers.</span><span class="ligne-aide"><strong>Proposition : </strong>seulement quand un seul paiement convient. Elle figure sur les deux fiches et se valide ou se rejette comme les autres rapprochements.</span><span class="ligne-aide"><strong>Comptabilité : </strong>rien n'est modifié ; à vous de reclasser l'écriture si la proposition est juste.</span></span>
             </span>
           </span>
@@ -468,7 +472,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       <div class="revue-barre">
         <p class="eyebrow">07 — Revue des comptes</p>
         <div class="outils-revue">
-          <button class="btn ghost btn-icone" type="button" id="pleinEcran" aria-pressed="false" title="Afficher la revue sur tout l'écran (Échap pour revenir)"><svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,48V96a8,8,0,0,1-13.66,5.66L192,83.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L180.69,72,162.34,53.66A8,8,0,0,1,168,40h48A8,8,0,0,1,224,48ZM98.34,146.34,72,172.69,53.66,154.34A8,8,0,0,0,40,160v48a8,8,0,0,0,8,8H96a8,8,0,0,0,5.66-13.66L83.31,184l26.35-26.34a8,8,0,0,0-11.32-11.32ZM96,40H48a8,8,0,0,0-8,8V96a8,8,0,0,0,13.66,5.66L72,83.31l26.34,26.35a8,8,0,0,0,11.32-11.32L83.31,72l18.35-18.34A8,8,0,0,0,96,40Zm116.94,112.61a8,8,0,0,0-8.72,1.73L184,172.69l-26.34-26.35a8,8,0,0,0-11.32,11.32L172.69,184l-18.35,18.34A8,8,0,0,0,160,216h48a8,8,0,0,0,8-8V160A8,8,0,0,0,212.94,152.61Z"/></svg><span>Plein écran</span></button>
+          <button class="btn ghost btn-icone" type="button" id="pleinEcran" aria-pressed="false" title="Afficher la revue sur tout l'écran (Échap pour revenir)"><span>Plein écran</span></button>
         </div>
       </div>
       <p class="aide-bloc">Relisez chaque compte : validez ou rejetez les rapprochements proposés, corrigez la question, remplacez-la par une autre du référentiel (recherche par code ou par mot) ou supprimez-la. La question doit tenir en <span id="limiteTexte">500</span> caractères pour rester lisible dans son cadre du PDF. Clavier : <kbd>J</kbd> et <kbd>K</kbd> fiche suivante, fiche précédente ; sur la fiche en cours, <kbd>Q</kbd> à demander (Question), <kbd>S</kbd> valider (Supervisée), <kbd>D</kbd> ne pas traiter (Dispensé). Un second appui annule.</p>
@@ -666,7 +670,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
   function afficheEcartees(liste) {
     $("ecartees").hidden = !liste.length;
-    $("resumeEcartees").textContent = liste.length + (liste.length > 1 ? " lignes écartées" : " ligne écartée") + " : à parcourir pour vérifier qu'aucune écriture ne manque";
+    $("resumeEcartees").innerHTML = M.icone("caret", 16);
+    $("resumeEcartees").appendChild(document.createTextNode(liste.length + (liste.length > 1 ? " lignes écartées" : " ligne écartée") + " : à parcourir pour vérifier qu'aucune écriture ne manque"));
     var ol = $("listeEcartees");
     ol.textContent = "";
     liste.slice(0, 300).forEach(function (e) {
@@ -719,7 +724,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       if (journalValide(j)) {
         var v = document.createElement("span");
         v.className = "valide";
-        v.textContent = "✓ Validé";
+        v.innerHTML = M.icone("valide", 14) + "Validé";
         etat.appendChild(v);
       } else {
         var bv = document.createElement("button");
@@ -892,7 +897,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     listeIndex.textContent = "";
     // En tête de l'index : les comptes à traiter (Phosphor Question, graisse Fill), en haut de la revue.
     var aTraiter = elementsAffiches().filter(function (e) { return e.dataset.lettre !== "OK"; })[0];
-    if (aTraiter) listeIndex.appendChild(entreeIcone("a-traiter", "HAUT", ICONE_A_TRAITER, "Aller aux comptes à traiter, en haut de la revue"));
+    if (aTraiter) listeIndex.appendChild(entreeIcone("a-traiter", "HAUT", "aide", "Aller aux comptes à traiter, en haut de la revue"));
     var place = Math.floor((Math.min(640, window.innerHeight - 190) - 20) / 15) - 3;   // 3 : les deux icônes
     // Toutes les lettres de A à Z (et #) quand la hauteur le permet, grisées sans compte ;
     // sinon les seules lettres présentes, avec des points pour les groupes masqués.
@@ -928,18 +933,16 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     });
     // Comptes OK, regroupés en bas de la revue : une entrée « OK » après les lettres.
     // En bas de l'index : les comptes OK, validés (Phosphor Check Circle, graisse Fill).
-    if (premiers.OK) listeIndex.appendChild(entreeIcone("ok", "OK", ICONE_VALIDES, "Aller aux comptes OK, validés, en bas de la revue"));
+    if (premiers.OK) listeIndex.appendChild(entreeIcone("ok", "OK", "valide", "Aller aux comptes OK, validés, en bas de la revue"));
     index.hidden = !presentes.length;
     lettreEnCours();
   }
-  var ICONE_A_TRAITER = "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,168a12,12,0,1,1,12-12A12,12,0,0,1,128,192Zm8-48.72V144a8,8,0,0,1-16,0v-8a8,8,0,0,1,8-8c13.23,0,24-9,24-20s-10.77-20-24-20-24,9-24,20v4a8,8,0,0,1-16,0v-4c0-19.85,17.94-36,40-36s40,16.15,40,36C168,125.38,154.24,139.93,136,143.28Z";
-  var ICONE_VALIDES = "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z";
-  function entreeIcone(classe, cle, trace, libelle) {
+  function entreeIcone(classe, cle, nom, libelle) {
     var li = document.createElement("li"), b = document.createElement("button");
     b.type = "button"; b.className = "icone " + classe; b.dataset.lettre = cle;
     b.title = libelle.replace(/^Aller aux c/, "C");
     b.setAttribute("aria-label", libelle);
-    b.innerHTML = '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + trace + '"/></svg>';
+    b.innerHTML = M.icone(nom, 16);
     li.appendChild(b);
     return li;
   }
@@ -1002,6 +1005,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     cadre07.classList.toggle("plein-ecran", oui);
     document.body.classList.toggle("revue-plein-ecran", oui);
     $("pleinEcran").setAttribute("aria-pressed", String(oui));
+    $("pleinEcran").querySelector("svg").outerHTML = M.icone(oui ? "quitterPleinEcran" : "pleinEcran", 16);
     $("pleinEcran").querySelector("span").textContent = oui ? "Quitter le plein écran" : "Plein écran";
     $("quitterPlein").hidden = !oui;
     // Le navigateur passe aussi en plein écran quand il le permet (Échap pour revenir).
@@ -1014,6 +1018,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     else if (!oui) cadre07.scrollIntoView({ block: "start" });
     majIndex();
   }
+  $("pleinEcran").insertAdjacentHTML("afterbegin", M.icone("pleinEcran", 16));
+  $("quitterPlein").insertAdjacentHTML("afterbegin", M.icone("quitterPleinEcran", 16));
   $("pleinEcran").addEventListener("click", function () { pleinEcran(!cadre07.classList.contains("plein-ecran")); });
   $("quitterPlein").addEventListener("click", function () { pleinEcran(false); });
   document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && cadre07.classList.contains("plein-ecran")) pleinEcran(false); });
@@ -1176,7 +1182,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       return t;
     };
     if (aTraiter.length) zone.appendChild(titreGroupe("titreAControler", "titre-a-controler", "Comptes à contrôler",
-      "questions au client à relire : valider, demander ou ne pas traiter." + (oks.length ? " Les comptes OK sont en bas (icône ✓ de l'index)." : "")));
+      "questions au client à relire : valider, demander ou ne pas traiter." + (oks.length ? " Les comptes OK sont en bas (rond coché de l'index)." : "")));
     else if (resultat.fiches.length) zone.appendChild(el("p", "aide-bloc", "Aucun compte n'appelle de question."));
     aTraiter.forEach(function (f) { var a = ficheEcran(f); fichesEcran[f.numero] = a; zone.appendChild(a); });
     if (oks.length) zone.appendChild(titreGroupe("titreComptesOk", "titre-comptes-ok", "Comptes OK",
@@ -1240,15 +1246,13 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     s.tabIndex = 0;
     s.setAttribute("role", "img");
     s.setAttribute("aria-label", TEXTE_AIDE_FICHE.map(function (l) { return l[0] + " : " + l[1]; }).join(" "));
-    s.innerHTML = '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + ICONE_AIDE + '"/></svg>';
+    s.innerHTML = M.icone("info", 16);
     var bulle = el("span", "infobulle-fiche");
     bulle.setAttribute("aria-hidden", "true");
     TEXTE_AIDE_FICHE.forEach(function (l) { var p = el("span", "ligne-aide"); p.appendChild(el("strong", "", l[0] + " : ")); p.appendChild(document.createTextNode(l[1])); bulle.appendChild(p); });
     s.appendChild(bulle);
     return s;
   }
-  // Info (Phosphor, graisse Fill).
-  var ICONE_AIDE = "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm-4,48a12,12,0,1,1-12,12A12,12,0,0,1,124,72Zm12,112a16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40a8,8,0,0,1,0,16Z";
   // Ligne fine d'un compte non traité : numéro, nom, solde, mention et « Réafficher ».
   function ligneMasquee(f, balise) {
     var d = el(balise || "div", "ligne-masquee");
@@ -1337,11 +1341,11 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var cadre = el("div", "cadre-table"), table = el("table"), corps = el("tbody");
     table.innerHTML = "<thead><tr><th>Date</th><th>Jnl</th><th>Pièce</th><th>Libellé</th><th class=\"droite\">Débit</th><th class=\"droite\">Crédit</th></tr></thead>";
     f.ouvertes.forEach(function (l) {
-      var raison = l.visee || l.partiel ? "" : l.regleApres ? "✓ OK · réglée le " + M.dateFr(l.regleApres) : l.aLettrer ? "✓ OK · à lettrer" : l.nature === "facture" && !l.ancienne ? "✓ OK · moins de " + reglages.delai + " mois" : "";
+      var raison = l.visee || l.partiel ? "" : l.regleApres ? "OK · réglée le " + M.dateFr(l.regleApres) : l.aLettrer ? "OK · à lettrer" : l.nature === "facture" && !l.ancienne ? "OK · moins de " + reglages.delai + " mois" : "";
       var tr = el("tr", [l.visee ? "" : "hors", raison ? "ok-ligne" : "", l.partiel ? "partiel" : "", l.type === "od" ? "od" : "", l.type === "an" ? "an" : ""].join(" ").trim());
       [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
         var td = el("td", k >= 4 ? "droite" : (k === 3 ? "lib" : ""), t);
-        if (k === 3 && raison) td.appendChild(el("span", "repere-ligne-ok", raison));
+        if (k === 3 && raison) { var rep = el("span", "repere-ligne-ok", raison); rep.insertAdjacentHTML("afterbegin", M.icone("valide", 12)); td.appendChild(rep); }
         tr.appendChild(td);
       });
       corps.appendChild(tr);
@@ -1354,7 +1358,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (masque(f)) return ligneMasquee(f);
     var a = el("article", "fiche-tiers" + (f.ok ? " compte-ok" : ""));
     var h = el("header");
-    if (f.ok) h.appendChild(el("span", "repere-ok", "✓ OK"));
+    if (f.ok) { var repere = el("span", "repere-ok", "OK"); repere.insertAdjacentHTML("afterbegin", M.icone("valide", 12)); h.appendChild(repere); }
     h.appendChild(el("span", "numero", f.numero || "—"));
     h.appendChild(el("span", "nom", f.nom));
     h.appendChild(el("span", "solde", "Solde au " + M.dateFr(reglages.dateAnalyse) + " : " + soldeTexte(f)));
@@ -1363,7 +1367,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (revue) a.classList.add("validee");
     if (demande) a.classList.add("demandee");
     // « À demander » et « Valider la fiche » s'excluent : l'un garde la fiche pour le client, l'autre la retire du PDF.
-    var bDemande = el("button", "btn ghost demander-fiche", demande ? "✓ À demander" : "À demander");
+    var bDemande = el("button", "btn ghost demander-fiche", "À demander");
+    if (demande) bDemande.insertAdjacentHTML("afterbegin", M.icone("valide", 16));
     bDemande.type = "button";
     bDemande.setAttribute("aria-pressed", String(demande));
     bDemande.title = demande ? "Fiche à demander au client : elle reste dans le PDF client. Cliquer pour annuler (touche Q)" : "Marquer la fiche « à demander » au client : elle reste dans le PDF client (touche Q)";
@@ -1371,7 +1376,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       if (choix.demandes[f.numero]) delete choix.demandes[f.numero]; else { choix.demandes[f.numero] = true; delete choix.revues[f.numero]; }
       rafraichitFiche(f);
     });
-    var bRevue = el("button", "btn ghost valider-fiche", revue ? "✓ Validée" : "Valider la fiche");
+    var bRevue = el("button", "btn ghost valider-fiche", revue ? "Validée" : "Valider la fiche");
+    if (revue) bRevue.insertAdjacentHTML("afterbegin", M.icone("valide", 16));
     bRevue.type = "button";
     bRevue.setAttribute("aria-pressed", String(revue));
     bRevue.title = revue ? "Fiche validée : elle figure en vert dans le PDF supervision, plus dans le PDF client. Cliquer pour annuler (touche S)" : "Valider la fiche : relue et traitée, elle passera du PDF client au PDF supervision (touche S)";
@@ -1393,7 +1399,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     a.appendChild(puces);
 
     a.appendChild(tableLignes(f));
-    if (f.okPartiel) a.appendChild(el("p", "ok-partiel", f.okPartiel));
+    if (f.okPartiel) { var okp = el("p", "ok-partiel", f.okPartiel); okp.insertAdjacentHTML("afterbegin", M.icone("valide", 14)); a.appendChild(okp); }
 
     blocsRappro(f, a);
     if (f.blocs.litige) a.appendChild(el("p", "bloc-info", "Le PDF ajoute les cases « litige sur " + (f.blocs.litige.lignes.length > 1 ? "ces factures" : "cette facture") + " ? » et « ce litige fait-il courir un risque à la société ? » (factures de plus de " + reglages.seuilLitige + " mois)."));
@@ -1981,12 +1987,13 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   sauve.hidden = true;
   raccourcis.appendChild(sauve);
   document.body.appendChild(raccourcis);
-  // Pastille ronde à icône seule : le nom de l'action est dans l'infobulle et pour les lecteurs d'écran.
+  // Pastille ronde à icône seule (nom d'icône du dictionnaire commun) : le nom de l'action est
+  // dans l'infobulle et pour les lecteurs d'écran.
   function raccourci(id, texte, titre, trace, action) {
     var b = document.createElement("button");
     b.type = "button"; b.id = id; b.className = "bouton-flottant"; b.title = titre;
     b.setAttribute("aria-label", texte);
-    b.innerHTML = (trace ? '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + trace + '"/></svg>' : "");
+    b.innerHTML = trace ? M.icone(trace, 22) : "";
     b.addEventListener("click", action);
     raccourcis.appendChild(b);
     return b;
@@ -2011,7 +2018,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     lien.textContent = "Connectez-vous";
     bulle.append(lien, " " + suite + (/\.$/.test(suite) ? "" : "."));
     var fermer = document.createElement("button");
-    fermer.type = "button"; fermer.className = "fermer-bulle"; fermer.setAttribute("aria-label", "Fermer"); fermer.textContent = "×";
+    fermer.type = "button"; fermer.className = "fermer-bulle"; fermer.setAttribute("aria-label", "Fermer"); fermer.innerHTML = M.icone("fermer", 18);
     fermer.addEventListener("click", function () { bulle.hidden = true; });
     bulle.appendChild(fermer);
     bulle.hidden = false;
@@ -2080,7 +2087,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     else if (e.key === "Tab") fermeChoixPdf(false);
   });
   document.addEventListener("click", function (e) { if (!choixPdf.hidden && !choixPdf.contains(e.target) && e.target.closest("#telechargerPdf") === null) fermeChoixPdf(false); });
-  var boutonPdf = raccourci("telechargerPdf", "Télécharger un PDF", "Télécharger un PDF : questions client ou supervision", "M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34Zm-56,83.32-24,24a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L120,164.69V120a8,8,0,0,1,16,0v44.69l10.34-10.35a8,8,0,0,1,11.32,11.32ZM152,88V44l44,44Z", function () {
+  var boutonPdf = raccourci("telechargerPdf", "Télécharger un PDF", "Télécharger un PDF : questions client ou supervision", "telecharger", function () {
     if ($("pdf").disabled) return;
     if (choixPdf.hidden) ouvreChoixPdf(); else fermeChoixPdf(false);
   });
@@ -2098,8 +2105,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   (function quandDossiers(essais) {
     var D = window.MiniDossiers;
     if (!D) { if (essais < 100) setTimeout(function () { quandDossiers(essais + 1); }, 100); return; }
-    if (D.TRACE_OUVRIR) boutonOuvrir.insertAdjacentHTML("afterbegin", '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + D.TRACE_OUVRIR + '"/></svg>');
-    boutonSauver.insertAdjacentHTML("afterbegin", '<svg width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="' + D.TRACE_ENREGISTRER + '"/></svg>');
+    if (D.TRACE_OUVRIR) boutonOuvrir.insertAdjacentHTML("afterbegin", '<svg class="icone" width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="' + D.TRACE_OUVRIR + '"/></svg>');
+    boutonSauver.insertAdjacentHTML("afterbegin", '<svg class="icone" width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="' + D.TRACE_ENREGISTRER + '"/></svg>');
     majTitreSauver();
     D.surCompte(majTitreSauver);
   })(0);

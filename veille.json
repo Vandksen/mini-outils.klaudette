@@ -1,5 +1,5 @@
 {
-  "maj": "2026-12-08T06:47:31+01:00",
+  "maj": "2026-12-08T08:22:51+01:00",
   "jours": [
     {
       "date": "2026-12-08",
@@ -32,6 +32,21 @@
             "À faire au cabinet : ne pas miser sur le seul argument de la vie privée ; vérifier plutôt la régularité de la collecte et l'usage des données limité au calcul de l'impôt."
           ],
           "source": { "nom": "Cour administrative d'appel de Versailles", "url": "https://versailles.cour-administrative-appel.fr/decisions-de-justice/dernieres-decisions/droit-de-communication-bancaire-et-vie-privee-les-garanties-protegeant-les-contribuables" },
+          "officiel": null
+        },
+        {
+          "id": "2026-12-08-sas-directeur-general-representation",
+          "theme": "Juridique",
+          "etiquette": "Jurisprudence",
+          "impact": "info",
+          "titre": "SAS sans président : le directeur général doté par les statuts des mêmes pouvoirs peut représenter la société",
+          "lignes": [
+            "Ce qui change : la Cour de cassation valide l'assignation délivrée par le directeur général d'une SAS après la démission non remplacée du président, les statuts publiés lui donnant les mêmes pouvoirs.",
+            "Qui est concerné : les SAS clientes du cabinet dotées d'un directeur général, en particulier lors du départ du président ou d'un conflit entre dirigeants.",
+            "À partir de quand : arrêt de la chambre commerciale du 25 novembre 2026, n° 25-18.777, publié au Bulletin.",
+            "À faire au cabinet : vérifier que les statuts confient au directeur général le pouvoir de représenter la SAS et qu'ils sont publiés au RCS ; faire nommer sans tarder un nouveau président."
+          ],
+          "source": { "nom": "Cour de cassation", "url": "https://www.courdecassation.fr/decision/6b06af2c6c2e1778121e5454" },
           "officiel": null
         }
       ]

@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.80.4";
+  var VERSION = "1.80.5";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -28,9 +28,6 @@ window.MiniOutils = (function () {
     document: { nom: "Document", aide: "Il lit un document déposé : PDF, scan ou photo." }
   };
 
-  // mobile: true : outil de calcul utilisable aussi sur téléphone (paramètres saisis, résultat
-  // lisible à l'écran). Les autres outils n'y montrent que leur présentation (voir mobile()).
-
   // Catégorie « Outils de production » du menu : écritures courantes de la tenue.
   // Pour ajouter un outil : une ligne ici, à sa place dans l'ordre d'affichage.
   var PRODUCTION = [
@@ -38,31 +35,31 @@ window.MiniOutils = (function () {
     { fichier: "abo-mensuel.html", nom: "Abonnement mensuel", type: "calcul" },
     { fichier: "loyer-bureau.html", nom: "Loyer du bureau à domicile", type: "calcul" },
     { fichier: "rem-gerance.html", nom: "Rémunération gérance", type: "calcul" },
-    { fichier: "indemnites-km.html", nom: "Indemnités kilométriques", type: "calcul", mobile: true },
+    { fichier: "indemnites-km.html", nom: "Indemnités kilométriques", type: "calcul" },
     { fichier: "import-banque.html", nom: "Import banque", type: "detail" }
   ];
   // Catégorie « Outils de révision » du menu : calculs et écritures de clôture.
   var REVISION = [
-    { fichier: "fnp.html", nom: "Calcul de FNP", type: "calcul", mobile: true },
-    { fichier: "avantage-nature.html", nom: "Avantage en nature", type: "calcul", mobile: true },
-    { fichier: "tva-avantages-nature.html", nom: "TVA avantages en nature", type: "calcul", mobile: true },
+    { fichier: "fnp.html", nom: "Calcul de FNP", type: "calcul" },
+    { fichier: "avantage-nature.html", nom: "Avantage en nature", type: "calcul" },
+    { fichier: "tva-avantages-nature.html", nom: "TVA avantages en nature", type: "calcul" },
     { fichier: "tva-annee.html", nom: "TVA de l'année", type: "detail" },
     { fichier: "interets-courus.html", nom: "Intérêts courus", type: "detail" },
-    { fichier: "decomposition-immeuble.html", nom: "Décomposition immeuble", type: "calcul", mobile: true },
-    { fichier: "plafond-vehicule.html", nom: "Plafond véhicule", type: "calcul", mobile: true },
-    { fichier: "medecins-secteur1.html", nom: "Médecins secteur 1", type: "calcul", mobile: true },
+    { fichier: "decomposition-immeuble.html", nom: "Décomposition immeuble", type: "calcul" },
+    { fichier: "plafond-vehicule.html", nom: "Plafond véhicule", type: "calcul" },
+    { fichier: "medecins-secteur1.html", nom: "Médecins secteur 1", type: "calcul" },
     { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail" },
     { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", type: "detail" },
     { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", type: "detail", beta: true },
-    { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", mobile: true },
+    { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul" },
     { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true },
-    { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul", mobile: true }
+    { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul" }
   ];
   // Catégorie « Taxes » du menu : calcul et déclaration des taxes annuelles.
   var TAXES = [
     { fichier: "tvs.html", nom: "Taxes véhicules (ex-TVS)", type: "document" },
     { fichier: "recap-ca3.html", nom: "Récapitulatif des CA3", type: "document" },
-    { fichier: "taxes-marque.html", nom: "Taxes de dépôt de marque", type: "calcul", pro: true, mobile: true }
+    { fichier: "taxes-marque.html", nom: "Taxes de dépôt de marque", type: "calcul", pro: true }
   ];
   var OUTILS = PRODUCTION.concat(REVISION, TAXES);
   // Outils retirés du site mais gardés pour un usage en local : absents du menu et de l'accueil,
@@ -1888,36 +1885,8 @@ window.MiniOutils = (function () {
     document.head.appendChild(css);
   }
 
-  // Sur téléphone, les pages d'outil restent accessibles mais n'affichent que leur
-  // présentation : le surtitre, le titre et le texte d'introduction (paragraphes « lead »).
-  // Les tableaux d'écritures n'y sont pas lisibles. La page reçoit la classe « page-outil » ;
-  // c'est le CSS (écran de 820 px de large au plus) qui masque le reste de l'outil.
-  // Sur téléphone, un outil marqué « mobile » s'affiche en entier (classe « outil-mobile ») ;
-  // les autres ne gardent que leur présentation (classe « page-outil »), suivie d'un mot
-  // qui renvoie vers l'ordinateur. C'est le CSS (820 px de large au plus) qui applique l'une ou l'autre.
-  function mobile() {
-    var page = location.pathname.split("/").pop() || "index.html";
-    var outil = OUTILS.concat(ANALYSE, DASHBOARD, HORS_MENU).filter(function (o) { return o.fichier === page; })[0];
-    var main = document.querySelector("main");
-    if (!outil || !main) return;
-    if (outil.mobile) {
-      document.body.classList.add("outil-mobile");
-      Array.prototype.forEach.call(document.querySelectorAll(".site-footer span"), function (s) {
-        if (/^Colonnes copiées/.test(s.textContent.trim())) s.classList.add("colonnes-copiees");
-      });
-      return;
-    }
-    document.body.classList.add("page-outil");
-    var intro = main.querySelectorAll(".conteneur > .lead"), apres = intro[intro.length - 1] || main.querySelector(".conteneur > h1");
-    if (!apres) return;
-    var mot = document.createElement("p");
-    mot.className = "mobile-seul avis-ordinateur";
-    mot.innerHTML = "<strong>Cet outil s’utilise sur ordinateur :</strong> il demande de coller des données ou produit des écritures à coller dans votre logiciel comptable.";
-    apres.parentNode.insertBefore(mot, apres.nextSibling);
-  }
-
   // Sur téléphone, à l'arrivée sur le site : une page bleue en plein écran prévient que le site
-  // s'utilise surtout sur ordinateur, sauf les outils de calcul ; le bouton blanc la referme et mène à l'accueil. Affichée une seule fois
+  // s'utilise surtout sur ordinateur ; le bouton blanc la referme et mène à l'accueil. Affichée une seule fois
   // par appareil (localStorage : elle ne revient ni d'une page à l'autre ni aux visites suivantes).
   // C'est le CSS (écran de 820 px de large au plus) qui l'affiche : rien sur ordinateur.
   function avisMobile() {
@@ -1932,9 +1901,8 @@ window.MiniOutils = (function () {
     avis.innerHTML = '<div class="avis-mobile-texte">' +
       '<p class="eyebrow">Sur téléphone</p>' +
       '<h2 id="avis-mobile-titre">Mini-outils s’utilise surtout <em>sur ordinateur.</em></h2>' +
-      '<p>Sur téléphone, les outils de calcul s’utilisent en entier : indemnités kilométriques, avantage en nature, pénalités de retard, ' +
-      'rémunération du dirigeant… Vous pouvez aussi consulter le référentiel et la présentation de chaque outil. ' +
-      'Les outils qui demandent de coller des données ou produisent des écritures à coller s’utilisent depuis un ordinateur.</p>' +
+      '<p>Sur téléphone, tous les outils s’utilisent en entier, comme le référentiel. ' +
+      'Ceux qui demandent de coller des données ou produisent des écritures à coller restent plus confortables sur ordinateur.</p>' +
       '<button type="button" class="btn grand">J’ai compris, accéder au site</button>' +
       "</div>";
     avis.querySelector("button").addEventListener("click", function () {
@@ -2299,7 +2267,6 @@ window.MiniOutils = (function () {
   selectionCollage();
   calendrier();
   menu();
-  mobile();
   avisMobile();
   pied();
   consentement();

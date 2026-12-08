@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.79.4";
+  var VERSION = "1.80.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -178,7 +178,7 @@ window.MiniOutils = (function () {
       '<path fill="' + couleur + '" d="' + trace + '"/></svg>';
   }
   var MOT_LOGO = motPixel("MINI-", "OUTILS", "#ffffff", "#0A1F8C");
-  // Le « M » seul, pour le menu réduit (voir replieMenu). Affiché plus grand que dans le nom,
+  // Le « M » seul, pour le menu réduit en bandeau quand la fenêtre est étroite (voir replieMenu). Affiché plus grand que dans le nom,
   // il est dessiné sur une trame deux fois plus fine (demi-cases) : son centre est un vrai « V »,
   // deux diagonales qui descendent des montants et se rejoignent à mi-hauteur.
   var LETTRE_LOGO = (function (couleur, ombre) {
@@ -395,16 +395,18 @@ window.MiniOutils = (function () {
     // Un clic sur un titre déplie sa catégorie et replie les autres (une seule ouverte à la
     // fois), ou la replie si elle était ouverte. Pendant une recherche, les autres catégories
     // restent comme la recherche les a mises, pour ne pas masquer ses résultats.
+    // Menu réduit en bandeau (replieMenu) : les mêmes titres y sont côte à côte, et les entrées de
+    // chacun s'ouvrent en liste dessous ; « ici » y marque la catégorie de la page affichée.
     var rubrique = function (cle, titre, contenu, classe) {
       var ouverte = contenu.indexOf('aria-current="page"') !== -1;
-      return '<h2' + (classe ? ' class="' + classe + '"' : '') + '><button type="button" class="rubrique" data-cle="' + cle +
+      return '<h2' + (classe ? ' class="' + classe + '"' : '') + '><button type="button" class="rubrique' + (ouverte ? ' ici' : '') + '" data-cle="' + cle +
              '" aria-expanded="' + ouverte + '" aria-controls="rubrique-' + cle + '"><span>' + titre + '</span>' + CHEVRON + '</button></h2>' +
              '<div class="groupe' + (classe ? ' ' + classe : '') + '" id="rubrique-' + cle + '"' + (ouverte ? '' : ' hidden') + '>' + contenu + '</div>';
     };
     nav.innerHTML =
       // Petit écran : croix qui referme le volet (le bouton de la barre du haut est dessous).
       '<button type="button" id="fermer-menu" aria-label="Fermer le menu" title="Fermer le menu">' + ICONE_FERMER + '</button>' +
-      // Ordinateur : bouton qui réduit le menu à un petit rectangle (le « M » du logo et ce bouton, pour le rouvrir).
+      // Ordinateur : bouton qui réduit le menu à un bandeau en haut de la page, ou le remet à gauche.
       '<button type="button" id="replier-menu" aria-controls="menu">' + ICONE_REPLIER + '</button>' +
       '<a class="logo" href="index.html" title="Accueil" aria-label="Mini-outils, accueil"><span class="logo-mot">' + MOT_LOGO + LETTRE_LOGO + '</span></a>' +
       '<div class="recherche-menu"><input id="recherche-menu" type="search" autocomplete="off" spellcheck="false" ' +
@@ -412,6 +414,11 @@ window.MiniOutils = (function () {
       '<button type="button" id="effacer-recherche" class="effacer-recherche" aria-label="Annuler la recherche" title="Annuler la recherche" hidden>' +
       ICONE_EFFACER + '</button></div>' +
       '<div class="defile">' +
+      // Accueil, manifeste, compte et dossiers : toujours affichés dans le menu de gauche, sans titre ;
+      // dans le bandeau, une liste comme les autres, sous une icône de maison.
+      '<h2 class="titre-site"><button type="button" class="rubrique' + (/^(index|manifeste|connexion|dossiers|admin)\.html$/.test(page) ? ' ici' : '') +
+      '" data-cle="site" aria-expanded="false" aria-controls="rubrique-site" aria-label="Accueil, compte et dossiers" title="Accueil, compte et dossiers">' + ICONE_ACCUEIL + '</button></h2>' +
+      '<div class="groupe libres" id="rubrique-site" hidden>' +
       '<a class="entree" href="index.html"' + (page === "index.html" ? ' aria-current="page"' : '') +
       ' title="Accueil"><span class="num">' + ICONE_ACCUEIL + '</span><span class="lib">Accueil</span></a>' +
       '<a class="entree" href="manifeste.html"' + (page === "manifeste.html" ? ' aria-current="page"' : '') +
@@ -419,12 +426,12 @@ window.MiniOutils = (function () {
       '<a class="entree" id="entree-compte" href="connexion.html"' + (page === "connexion.html" ? ' aria-current="page"' : '') +
       '><span class="num">' + ICONE_COMPTE + '</span><span class="lib"></span></a>' +
       '<a class="entree" href="dossiers.html"' + (page === "dossiers.html" ? ' aria-current="page"' : '') +
-      ' title="Mes dossiers : enregistrements gardés sur ce poste"><span class="num">' + ICONE_DOSSIERS + '</span><span class="lib">Mes dossiers</span></a>' +
-      rubrique("production", "Outils de production", PRODUCTION.map(function (o, i) {
+      ' title="Mes dossiers : enregistrements gardés sur ce poste"><span class="num">' + ICONE_DOSSIERS + '</span><span class="lib">Mes dossiers</span></a></div>' +
+      rubrique("production", '<span class="long">Outils de </span><span class="court">production</span>', PRODUCTION.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
-      rubrique("revision", "Outils de révision", REVISION.map(function (o, i) {
+      rubrique("revision", '<span class="long">Outils de </span><span class="court">révision</span>', REVISION.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
@@ -468,7 +475,11 @@ window.MiniOutils = (function () {
         '<div class="encart-zone"><a class="encart" href="index.html"><strong>Quand la période fiscale se déchaîne, <em>gardez le cap.</em></strong>' +
         '<small>Laissez les écritures répétitives à mini-outils.fr</small></a></div>') +
       // Écritures empilées depuis les outils : bloc au-dessus du bouton d'installation (voir majPile).
+      // Dans le bandeau, ce bloc s'ouvre sous un bouton qui porte le nombre de lignes empilées.
+      '<button type="button" class="pile-bandeau" id="pile-bandeau" aria-expanded="false" aria-controls="pile-zone" hidden></button>' +
       '<div class="pile-zone" id="pile-zone" hidden></div>' +
+      // Bandeau : résultats de la recherche, sous le champ.
+      '<div class="resultats-bandeau" id="resultats-bandeau" hidden></div>' +
       '<div class="pied">' +
       '<button id="installer" type="button">Installer l’application</button>' +
       '<span id="installer-info" role="status" hidden></span>' +
@@ -516,20 +527,67 @@ window.MiniOutils = (function () {
     feuilles.setAttribute("aria-hidden", "true");
     feuilles.innerHTML = '<div class="pile-feuilles"><i></i><i></i></div><div class="bord-page"></div>';
     document.body.appendChild(feuilles);
-    // Menu réduit sur ordinateur (classe « menu-replie » : le CSS n'en garde qu'un petit rectangle
-    // avec le « M » du logo et ce bouton). Le choix est gardé sur ce poste et repris sur toutes les pages.
-    var CLE_REPLIE = "mini-outils-menu-replie", boutonReplier = $("replier-menu");
+    // Menu réduit sur ordinateur (classe « menu-replie ») : le CSS en fait un bandeau en haut de la
+    // page, où chaque catégorie ouvre sa liste au survol ou au clic. Le choix est gardé sur ce poste
+    // et repris sur toutes les pages. Sur petit écran, le menu reste un volet dans les deux cas.
+    var CLE_REPLIE = "mini-outils-menu-replie", boutonReplier = $("replier-menu"), boutonPile = $("pile-bandeau");
+    var petit = window.matchMedia("(max-width: 820px)");
+    var enBandeau = function () { return document.body.classList.contains("menu-replie") && !petit.matches; };
+    var rubriques = function () { return Array.prototype.slice.call(nav.querySelectorAll(".rubrique")); };
+    // Déplie une seule catégorie (aucune sans « cle ») et replie les autres.
+    var deplie = function (cle) {
+      rubriques().forEach(function (b) {
+        var oui = b.getAttribute("data-cle") === cle;
+        b.setAttribute("aria-expanded", String(oui));
+        $("rubrique-" + b.getAttribute("data-cle")).hidden = !oui;
+      });
+    };
+    var montrePile = function (etat) {
+      nav.classList.toggle("pile-ouverte", etat);
+      boutonPile.setAttribute("aria-expanded", String(etat));
+    };
+    // Bandeau : liste ouverte sous son titre, sans dépasser du bord droit de la fenêtre.
+    var ouverteA = 0, minuteur = 0;
+    var ouvreListe = function (b) {
+      var cle = b.getAttribute("data-cle"), liste = $("rubrique-" + cle);
+      montrePile(false);
+      $("resultats-bandeau").hidden = true;
+      if (b.getAttribute("aria-expanded") === "true") return;
+      deplie(cle);
+      liste.style.setProperty("--x", Math.max(8, Math.min(b.getBoundingClientRect().left, nav.clientWidth - liste.offsetWidth - 8)) + "px");
+      ouverteA = Date.now();
+    };
+    var fermeListes = function () {
+      clearTimeout(minuteur);
+      if (!enBandeau()) return;
+      deplie();
+      montrePile(false);
+      $("resultats-bandeau").hidden = true;
+    };
+    // Catégories dans leur état de départ : fermées dans le bandeau ; à gauche, celle de la page dépliée.
+    var remetRubriques = function () {
+      var ici = nav.querySelector(".rubrique.ici:not([data-cle='site'])");
+      deplie(!enBandeau() && ici ? ici.getAttribute("data-cle") : undefined);
+      montrePile(false);
+      $("resultats-bandeau").hidden = true;
+    };
     replieMenu = function (etat, memorise) {
       document.body.classList.toggle("menu-replie", etat);
       boutonReplier.setAttribute("aria-expanded", String(!etat));
-      boutonReplier.title = etat ? "Afficher le menu" : "Réduire le menu";
+      boutonReplier.title = etat ? "Remettre le menu à gauche" : "Réduire le menu en bandeau";
       boutonReplier.setAttribute("aria-label", boutonReplier.title);
+      remetRubriques();
       if (memorise) try { if (etat) localStorage.setItem(CLE_REPLIE, "1"); else localStorage.removeItem(CLE_REPLIE); } catch (e) {}
     };
     var replieAuDepart = false;
     try { replieAuDepart = localStorage.getItem(CLE_REPLIE) === "1"; } catch (e) {}
     replieMenu(replieAuDepart, false);
-    boutonReplier.addEventListener("click", function () { replieMenu(!document.body.classList.contains("menu-replie"), true); });
+    boutonReplier.addEventListener("click", function () {
+      vide();   // une recherche en cours n'a pas le même affichage des deux côtés
+      replieMenu(!document.body.classList.contains("menu-replie"), true);
+      majRecherche();
+      window.dispatchEvent(new Event("resize"));   // la page change de largeur : ce qui s'y mesure se recale
+    });
     // Les accordéons ne mémorisent plus rien non plus.
     try { localStorage.removeItem("mini-outils-rubriques-repliees"); } catch (e) {}
 
@@ -537,15 +595,44 @@ window.MiniOutils = (function () {
       var b = e.target.closest(".rubrique");
       if (!b) return;
       var ouvrir = b.getAttribute("aria-expanded") !== "true";
-      if (ouvrir && !$("recherche-menu").value.trim()) {
-        Array.prototype.forEach.call(nav.querySelectorAll(".rubrique"), function (autre) {
-          if (autre === b) return;
-          autre.setAttribute("aria-expanded", "false");
-          $("rubrique-" + autre.getAttribute("data-cle")).hidden = true;
-        });
+      if (enBandeau()) {
+        // Le survol vient d'ouvrir la liste : le clic qui suit ne la referme pas.
+        if (ouvrir) ouvreListe(b); else if (Date.now() - ouverteA > 500) fermeListes();
+        return;
       }
+      if (ouvrir && !$("recherche-menu").value.trim()) { deplie(b.getAttribute("data-cle")); return; }
       b.setAttribute("aria-expanded", String(ouvrir));
       $("rubrique-" + b.getAttribute("data-cle")).hidden = !ouvrir;
+    });
+    // Bandeau : la souris ouvre les listes au survol et les referme peu après en être sortie. Une
+    // recherche en cours garde ses résultats affichés : seul un clic ouvre alors une autre liste.
+    var survole = function (e) { return e.pointerType === "mouse" && enBandeau(); };
+    nav.addEventListener("pointerover", function (e) {
+      if (!survole(e)) return;
+      clearTimeout(minuteur);
+      var b = e.target.closest(".rubrique");
+      if (b && $("resultats-bandeau").hidden && !nav.classList.contains("pile-ouverte")) ouvreListe(b);
+    });
+    nav.addEventListener("pointerleave", function (e) {
+      if (!survole(e)) return;
+      clearTimeout(minuteur);
+      minuteur = setTimeout(function () {
+        if ($("resultats-bandeau").hidden && !nav.classList.contains("pile-ouverte")) fermeListes();
+      }, 280);
+    });
+    boutonPile.addEventListener("click", function () {
+      var etat = !nav.classList.contains("pile-ouverte");
+      fermeListes();
+      montrePile(etat);
+    });
+    // Un clic ailleurs, le focus parti dans la page ou Échap referment la liste ouverte.
+    document.addEventListener("pointerdown", function (e) { if (!nav.contains(e.target) && !e.target.closest("dialog")) fermeListes(); });
+    nav.addEventListener("focusout", function (e) { if (e.relatedTarget && !nav.contains(e.relatedTarget) && !e.relatedTarget.closest("dialog")) fermeListes(); });
+    nav.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !enBandeau() || e.target === champ) return;
+      var b = nav.querySelector(".rubrique[aria-expanded='true']") || (nav.classList.contains("pile-ouverte") && boutonPile);
+      fermeListes();
+      if (b) b.focus();
     });
 
     // Recherche du menu : elle filtre les entrées à la frappe, toutes catégories confondues.
@@ -555,9 +642,35 @@ window.MiniOutils = (function () {
     // comme il était. Entrée ouvre le premier résultat, Échap vide le champ.
     var champ = $("recherche-menu"), avant = null;
     var simple = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
+    var correspond = function (mots, texte) { return mots.every(function (m) { return texte.indexOf(m) !== -1; }); };
+    // Bandeau : les catégories ne bougent pas, les entrées trouvées sont recopiées sous le champ.
+    var resultats = function (mots) {
+      var zone = $("resultats-bandeau");
+      fermeListes();
+      zone.textContent = "";
+      if (!mots.length) return;
+      rubriques().forEach(function (b) {
+        var titre = simple(b.textContent);
+        Array.prototype.forEach.call($("rubrique-" + b.getAttribute("data-cle")).querySelectorAll(".entree"), function (a) {
+          if (!correspond(mots, titre + " " + simple(a.querySelector(".lib").textContent))) return;
+          var copie = a.cloneNode(true);
+          copie.removeAttribute("id");
+          zone.appendChild(copie);
+        });
+      });
+      if (!zone.firstChild) {
+        var rien = $("menu-aucun").cloneNode(true);
+        rien.removeAttribute("id");
+        rien.hidden = false;
+        zone.appendChild(rien);
+      }
+      zone.hidden = false;
+    };
+    var premierResultat = function () { return nav.querySelector((enBandeau() ? "#resultats-bandeau" : ".defile") + " .entree:not([hidden])"); };
     var filtre = function () {
       var mots = simple(champ.value).split(/\s+/).filter(Boolean);
-      var titres = nav.querySelectorAll(".rubrique"), libres = nav.querySelectorAll(".defile > .entree");
+      var titres = nav.querySelectorAll(".rubrique");
+      if (enBandeau()) { resultats(mots); return; }
       if (!mots.length) {
         if (!avant) return;
         Array.prototype.forEach.call(nav.querySelectorAll(".defile .entree"), function (a) { a.hidden = false; });
@@ -575,16 +688,11 @@ window.MiniOutils = (function () {
         avant = {};
         Array.prototype.forEach.call(titres, function (b) { avant[b.getAttribute("data-cle")] = b.getAttribute("aria-expanded") === "true"; });
       }
-      var correspond = function (texte) { return mots.every(function (m) { return texte.indexOf(m) !== -1; }); };
       var trouves = 0;
-      Array.prototype.forEach.call(libres, function (a) {
-        a.hidden = !correspond(simple(a.textContent));
-        if (!a.hidden) trouves++;
-      });
       Array.prototype.forEach.call(titres, function (b) {
         var groupe = $("rubrique-" + b.getAttribute("data-cle")), titre = simple(b.textContent), nombre = 0;
         Array.prototype.forEach.call(groupe.querySelectorAll(".entree"), function (a) {
-          a.hidden = !correspond(titre + " " + simple(a.querySelector(".lib").textContent));
+          a.hidden = !correspond(mots, titre + " " + simple(a.querySelector(".lib").textContent));
           if (!a.hidden) nombre++;
         });
         b.parentNode.hidden = !nombre;
@@ -612,6 +720,7 @@ window.MiniOutils = (function () {
     var croix = function () { effacer.hidden = !champ.value; };
     var vide = function () { champ.value = ""; filtre(); croix(); };
     champ.addEventListener("input", function () { filtre(); croix(); });
+    champ.addEventListener("focus", function () { if (enBandeau()) filtre(); });   // bandeau : retrouve les résultats refermés
     effacer.addEventListener("click", function () { vide(); champ.focus(); });
     champ.addEventListener("keydown", function (e) {
       // Échap vide d'abord le champ ; champ déjà vide, il le quitte (le curseur en sort).
@@ -620,7 +729,7 @@ window.MiniOutils = (function () {
         else champ.blur();
       }
       if (e.key === "Enter") {
-        var premier = nav.querySelector(".defile .entree:not([hidden])");
+        var premier = premierResultat();
         if (premier && champ.value.trim()) location.href = premier.getAttribute("href");
       }
     });
@@ -637,10 +746,11 @@ window.MiniOutils = (function () {
     };
     fermer.addEventListener("click", function () { bascule(false); });
     // Petit écran : pas de raccourci clavier.
-    var petit = window.matchMedia("(max-width: 820px)"), champRecherche = $("recherche-menu");
-    var majRecherche = function () { champRecherche.placeholder = petit.matches ? "Chercher un outil" : "Chercher un outil en cliquant " + RACCOURCI; };
+    var majRecherche = function () {
+      champ.placeholder = petit.matches ? "Chercher un outil" : enBandeau() ? "Chercher un outil " + RACCOURCI : "Chercher un outil en cliquant " + RACCOURCI;
+    };
     majRecherche();
-    if (petit.addEventListener) petit.addEventListener("change", majRecherche);
+    if (petit.addEventListener) petit.addEventListener("change", function () { vide(); remetRubriques(); majRecherche(); });
     if (ouvrir) ouvrir.addEventListener("click", function () { bascule(!document.body.classList.contains("menu-ouvert")); });
     if (fond) fond.addEventListener("click", function () { bascule(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") bascule(false); });
@@ -653,7 +763,6 @@ window.MiniOutils = (function () {
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (touche === "f" || e.code === "KeyF")) {
         e.preventDefault();
         bascule(true);
-        replieMenu(false, true);   // menu réduit sur ordinateur : la recherche le rouvre
         champ.focus();
         champ.select();
       }
@@ -966,10 +1075,17 @@ window.MiniOutils = (function () {
   function majPile(anime) {
     var zone = $("pile-zone");
     if (!zone) return;
-    var p = litPile(), lignes = lignesPile(p);
-    zone.hidden = !lignes.length;
+    var p = litPile(), lignes = lignesPile(p), bouton = $("pile-bandeau");
+    zone.hidden = bouton.hidden = !lignes.length;
     zone.textContent = "";
-    if (!lignes.length) return;
+    if (!lignes.length) {
+      $("menu").classList.remove("pile-ouverte");
+      bouton.setAttribute("aria-expanded", "false");
+      return;
+    }
+    bouton.title = lignes.length + " lignes empilées";
+    bouton.setAttribute("aria-label", "Écritures empilées : " + lignes.length + " lignes");
+    bouton.innerHTML = '<span class="pile-icone' + (anime ? ' anime' : '') + '">' + ICONE_PILE + '<span class="pile-nombre">' + lignes.length + '</span></span>';
     var totD = 0, totC = 0;
     lignes.forEach(function (e) { totD += e.debit || 0; totC += e.credit || 0; });
     var bloc = document.createElement("div");

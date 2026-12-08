@@ -31,6 +31,12 @@
 main > .conteneur.prose { max-width: 1400px; }
 main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max-width: 844px; }
 #comptes td.centre, #tableComptes th.centre { text-align: center; }
+/* Colonnes d'accès (un outil PRO, Admin, Bloqué) : toutes de la même largeur ; un nom d'outil
+   long passe à la ligne au lieu d'élargir sa colonne. Marges égales à gauche et à droite pour
+   que la coche tombe au milieu de son titre. */
+#tableComptes th.acces { width: 112px; min-width: 112px; max-width: 112px; white-space: normal; vertical-align: bottom; line-height: 1.35;
+                         padding-left: 6px; padding-right: 6px; overflow-wrap: break-word; hyphens: auto; }
+#comptes td.centre { padding-left: 6px; padding-right: 6px; }
 #comptes .date { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
 #comptes .role { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--blue); margin-left: 8px; }
 /* Coche d'accès : rond vide (rond), ou rond plein coché (valide) en bleu, rouge pour un compte bloqué.
@@ -434,8 +440,8 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
   function entetes() {
     var tr = $("entetes");
     tr.textContent = "";
-    [["Adresse mail", ""], ["Inscrit le", ""], ["Dernière activité", ""]].concat(M.outilsPro.map(function (o) { return [o.nom, "centre"]; }))
-      .concat([["Admin", "centre"], ["Bloqué", "centre"], ["", "centre"]]).forEach(function (c) {
+    [["Adresse mail", ""], ["Inscrit le", ""], ["Dernière activité", ""]].concat(M.outilsPro.map(function (o) { return [o.nom, "centre acces"]; }))
+      .concat([["Admin", "centre acces"], ["Bloqué", "centre acces"], ["", "centre"]]).forEach(function (c) {
       var th = document.createElement("th");
       th.textContent = c[0];
       if (c[1]) th.className = c[1];

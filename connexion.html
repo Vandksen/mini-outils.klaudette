@@ -41,7 +41,7 @@
   <div class="conteneur prose page-compte">
     <p class="eyebrow">Compte</p>
     <h1 id="titrePage">Connexion <em>sans mot de passe.</em></h1>
-    <p class="lead" id="introPage"><strong>But de la page :</strong> se connecter à son compte pour utiliser les outils PRO. Saisissez votre adresse mail : vous recevez un lien, un clic dessus et vous êtes connecté sur ce poste. Les autres outils restent libres, sans compte.</p>
+    <p class="lead" id="introPage">Connectez-vous pour utiliser les outils PRO. Saisissez votre adresse mail, puis cliquez sur le lien reçu. Les autres outils restent libres, sans compte.</p>
 
     <section class="panel carte-compte" id="cadre">
       <span class="logo-compte" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor"><path id="traceLogo"/></svg></span>
@@ -92,7 +92,7 @@
   var titreConnexion = $("titrePage").innerHTML, introConnexion = $("introPage").innerHTML, titreOnglet = document.title;
   function entete(connecte) {
     $("titrePage").innerHTML = connecte ? "Mon <em>compte.</em>" : titreConnexion;
-    $("introPage").innerHTML = connecte ? "<strong>But de la page :</strong> retrouver le compte connecté sur ce poste, les outils PRO qui vous sont ouverts, et vous déconnecter. Les autres outils restent libres, sans compte."
+    $("introPage").innerHTML = connecte ? "Voici le compte connecté sur ce poste et les outils PRO qui vous sont ouverts. Vous pouvez aussi vous déconnecter. Les autres outils restent libres, sans compte."
                                         : introConnexion;
     document.title = connecte ? "Mon compte — Mini-outils" : titreOnglet;
   }

@@ -476,13 +476,23 @@
   function cleRapprochement(compte, p) { return [compte, rang(p.date), p.piece, p.v].join("|"); }
 
   // Doublons probables : une facture restée ouverte qui reprend le montant d'une autre facture du
-  // compte (ouverte ou déjà lettrée) avec le même numéro de facture ou la même date de facture.
+  // compte (ouverte ou déjà lettrée) et qui semble être la même pièce :
+  //   * les deux portent un numéro de facture (colonne N° Facture ou « FAC 123 » du libellé) :
+  //     doublon seulement si c'est le même numéro ; deux numéros différents ne sont jamais un doublon ;
+  //   * sinon : même date de facture et même libellé (sans tenir compte des espaces ni de la casse).
+  // Le numéro de pièce comptable n'entre pas en compte : il change à chaque saisie.
   // Quand les deux sont ouvertes, seule la seconde saisie est signalée. Chaque facture signalée
   // reçoit l.doublon = { ligne (l'autre saisie), motif } et sort des autres situations.
   function refDoublon(l) {
-    var r = String(referenceFacture(l) || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var brut = l.facture && String(l.facture).trim() ? String(l.facture) : "";
+    if (!brut) {
+      var m = /\b(?:FAC|FACT|FACTURE|FA|FC)\b\.?\s*(?:N[°O]\.?\s*)?([A-Z0-9][A-Z0-9\/._-]*\d[A-Z0-9\/._-]*)/i.exec(l.libelle || "");
+      brut = m ? m[1] : "";
+    }
+    var r = brut.toUpperCase().replace(/[^A-Z0-9]/g, "");
     return r.length >= 3 && /\d/.test(r) ? r : "";
   }
+  function libelleDoublon(l) { return String(l.libelle || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
   function chercheDoublons(f, restent) {
     var factures = f.avant.filter(function (l) { return l.type !== "an" && (l.nature || nature(l, l.type)) === "facture"; });
     var trouves = [];
@@ -493,9 +503,11 @@
         if (p === o || p.v !== o.v || p.doublonDe) continue;
         // Deux saisies ouvertes : la plus ancienne dans le grand livre reste la « vraie ».
         if (restent.indexOf(p) !== -1 && p.ordre > o.ordre) continue;
-        var memeRef = ro && ro === refDoublon(p), memeDate = rang(p.dateRef || p.date) === rang(o.dateRef || o.date);
-        if (!memeRef && !memeDate) continue;
-        o.doublon = { ligne: p, motif: memeRef && memeDate ? "même montant, même numéro et même date" : memeRef ? "même montant et même numéro de facture" : "même montant et même date de facture" };
+        var rp = refDoublon(p), motif = "";
+        if (ro && rp) { if (ro === rp) motif = "même montant et même numéro de facture"; }
+        else if (rang(p.dateRef || p.date) === rang(o.dateRef || o.date) && libelleDoublon(p) && libelleDoublon(p) === libelleDoublon(o)) motif = "même montant, même date et même libellé";
+        if (!motif) continue;
+        o.doublon = { ligne: p, motif: motif };
         o.doublonDe = true;
         trouves.push(o);
         return;

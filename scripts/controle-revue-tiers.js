@@ -440,13 +440,22 @@ var db = analyse([
   ["15/12/2026", "AC", "5", "", "Facture fournitures", "", "", "75,00", ""],
   ["401MENS", "Abonnement mensuel, pas un doublon"],
   ["01/11/2026", "AC", "6", "M-11", "Abonnement novembre", "", "", "39,00", ""],
-  ["01/12/2026", "AC", "7", "M-12", "Abonnement décembre", "", "", "39,00", ""]
+  ["01/12/2026", "AC", "7", "M-12", "Abonnement décembre", "", "", "39,00", ""],
+  ["401LOUEUR", "Même jour, même montant, numéros différents"],
+  ["27/08/2026", "AC", "10", "", "FAC 9900112 LOUEUR T16 J05721", "", "", "135,07", ""],
+  ["27/08/2026", "AC", "11", "", "FAC 9900113 LOUEUR D08 J00782", "", "", "175,27", ""],
+  ["27/08/2026", "AC", "12", "", "FAC 9900117 LOUEUR T16 J06669", "", "", "135,07", ""],
+  ["401SANSNUM", "Même jour, même montant, libellés différents"],
+  ["15/12/2026", "AC", "13", "", "Fournitures bureau", "", "", "42,00", ""],
+  ["15/12/2026", "AC", "14", "", "Fournitures atelier", "", "", "42,00", ""]
 ]);
 var dbl = {};
 db.fiches.forEach(function (f) { dbl[f.numero] = f; });
 verifie("38 doublon d'une facture lettrée", [resume(dbl["401DBL"]).situations, resume(dbl["401DBL"]).codes, dbl["401DBL"].doublons.length, dbl["401DBL"].doublons[0].doublon.motif], [[38], ["C17"], 1, "même montant et même numéro de facture"]);
 verifie("38 question du doublon", dbl["401DBL"].question.split("\n")[0], "La facture F-2026-118 de 480,00 Euros du 12.10.2026 semble avoir été enregistrée deux fois dans votre comptabilité.");
 verifie("38 deux saisies ouvertes : seule la seconde", [resume(dbl["401DBL2"]).situations, dbl["401DBL2"].doublons.map(function (l) { return l.piece; }), dbl["401DBL2"].okPartiel], [[38], ["5"], "OK : 1 facture du 15/12/2026 de moins de 3 mois"]);
+verifie("numéros de facture différents : pas de doublon", [dbl["401LOUEUR"].situations.map(function (x) { return x.numero; }).indexOf(38), dbl["401LOUEUR"].doublons.length], [-1, 0]);
+verifie("même jour sans numéro, libellés différents : pas de doublon", dbl["401SANSNUM"].doublons.length, 0);
 verifie("abonnement mensuel : pas de doublon", [resume(dbl["401MENS"]).situations, dbl["401MENS"].doublons.length], [[31], 0]);
 var dbc = R.analyser(tab([
   ["411DBL", "Client facturé deux fois"],

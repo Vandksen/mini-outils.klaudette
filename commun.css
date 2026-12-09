@@ -248,6 +248,18 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .atouts-pro li { position: relative; padding-left: 18px; }
 .atouts-pro li::before { content: "✓"; position: absolute; left: 0; color: var(--blue-texte); font-weight: 700; }
 .carte-compte .btn[hidden] { display: none; }
+/* « Comment ça marche » : mode d'emploi replié sous l'introduction d'un outil (commun.js, enteteCourt). */
+.mode-emploi { margin: -4px 0 24px; }
+.mode-emploi summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 15px; font-weight: 500; color: var(--blue-texte); list-style: none; }
+.mode-emploi summary::-webkit-details-marker { display: none; }
+.mode-emploi summary::before { content: "›"; display: inline-block; font-size: 18px; line-height: 1; transition: transform .15s; }
+.mode-emploi[open] summary::before { transform: rotate(90deg); }
+.mode-emploi summary:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 3px; border-radius: 4px; }
+.mode-emploi > p { margin: 10px 0 0; }
+/* Ligne de confiance en bas d'un outil (commun.js, ligneConfiance). */
+.ligne-confiance { margin: 32px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.ligne-confiance a { color: var(--blue-texte); text-underline-offset: 3px; }
+.ligne-confiance + .etape-suivante { margin-top: 16px; }
 /* Étape suivante, en bas d'un outil (commun.js, etapeSuivante). */
 .etape-suivante {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; margin-top: 32px; padding: 18px 22px;
@@ -715,7 +727,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 .champ input::placeholder, .saisie::placeholder, .saisie-champ::placeholder { color: var(--muted); opacity: 1; }
 /* Champ en erreur : rouge, pour ne pas se confondre avec le bleu du focus ; le message
    (commun.js, messagesErreur) se place sous le champ, dans la colonne de saisie. */
-.champ input.erreur { border-color: var(--rouge); background: var(--voile-rouge); box-shadow: inset 3px 0 0 var(--rouge); }
+.champ input.erreur { border-color: var(--rouge); background: var(--voile-rouge); }
 .champ input.erreur:focus-visible { outline-color: var(--rouge); }
 .champ .msg-erreur { grid-column: -2 / -1; margin-top: -8px; font-size: 13px; line-height: 1.35; color: var(--rouge); text-align: left; }
 .champ input[type="checkbox"] { width: 20px; height: 20px; margin: 9px 0; accent-color: var(--blue); justify-self: start; }
@@ -768,7 +780,7 @@ div.segments button:focus-visible { outline: 2px solid var(--blue-texte); outlin
 
 .alertes { margin: 16px 0 0; padding: 0; list-style: none; }
 .alertes:empty { display: none; }
-.alertes li { display: flex; gap: 8px; align-items: flex-start; background: var(--voile-attention); box-shadow: inset 3px 0 0 var(--attention);
+.alertes li { display: flex; gap: 8px; align-items: flex-start; background: var(--voile-attention);
               color: var(--attention-texte); border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
 .alertes li svg.icone { flex: none; margin-top: 2px; }
 #alerte-copie[hidden] { display: none; }
@@ -1302,8 +1314,8 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
 .scanner-cibles { display: grid; gap: 12px; }
 .scanner-cible { display: grid; gap: 6px; justify-items: start; padding-top: 12px; border-top: 1px solid var(--line); }
 .scanner-cible .aide-bloc { margin: 0; font-size: 13px; }
-.scanner-recu { margin: 0 0 12px; padding: 10px 14px; border-radius: 8px; background: color-mix(in srgb, var(--blue) 7%, transparent); box-shadow: inset 3px 0 0 var(--blue); font-size: 14px; }
-.champ.prerempli { background: color-mix(in srgb, var(--blue) 7%, transparent); box-shadow: inset 3px 0 0 var(--blue); border-radius: 6px; margin: 0 -10px; padding-left: 10px; padding-right: 10px; }
+.scanner-recu { margin: 0 0 12px; padding: 10px 14px; border-radius: 8px; background: color-mix(in srgb, var(--blue) 7%, transparent); font-size: 14px; }
+.champ.prerempli { background: color-mix(in srgb, var(--blue) 7%, transparent); border-radius: 6px; margin: 0 -10px; padding-left: 10px; padding-right: 10px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
@@ -1366,13 +1378,13 @@ svg.icone { flex: none; vertical-align: -3px; }
   background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: var(--rayon-m); }
 .saisie-champ.dense { height: 32px; padding: 0 8px; border-radius: var(--rayon-s); }
 .saisie-champ:focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); box-shadow: 0 0 0 4px var(--voile-bleu); }
-.saisie-champ.erreur { border-color: var(--rouge); background: var(--voile-rouge); box-shadow: inset 3px 0 0 var(--rouge); }
+.saisie-champ.erreur { border-color: var(--rouge); background: var(--voile-rouge); }
 /* Message d'état : icône + texte (erreur : Warning Circle ; alerte : Warning ; réussite : Check Circle). */
 .message { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 14px; border-radius: var(--rayon-m); font-size: 14px; line-height: 1.5; }
 .message svg.icone { margin-top: 2px; vertical-align: 0; }
-.message.erreur { background: var(--voile-rouge); box-shadow: inset 3px 0 0 var(--rouge); color: var(--rouge); }
-.message.alerte { background: var(--chip); box-shadow: inset 3px 0 0 var(--ink); color: var(--ink); }
-.message.succes { background: var(--voile-bleu); box-shadow: inset 3px 0 0 var(--blue); color: var(--blue-texte); }
+.message.erreur { background: var(--voile-rouge); color: var(--rouge); }
+.message.alerte { background: var(--chip); color: var(--ink); }
+.message.succes { background: var(--voile-bleu); color: var(--blue-texte); }
 /* Pastille d'état (« Retenue », « À confirmer »…). */
 .pastille-etat { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: var(--rayon-pilule);
   font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; background: var(--chip); color: var(--ink); }

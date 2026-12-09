@@ -80,7 +80,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
 .controles li .titre { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--muted); }
 /* Points de lecture à vérifier : une ligne de titre, puis une ligne par alerte (cliquer pour la
    lire en entier), cinq lignes visibles au plus, le reste en défilement. */
-.bloc-alertes { margin-top: 12px; border-radius: var(--rayon-m); background: var(--chip); box-shadow: inset 3px 0 0 var(--ink); }
+.bloc-alertes { margin-top: 12px; border-radius: var(--rayon-m); background: var(--chip); }
 .bloc-alertes summary { display: flex; align-items: center; gap: 6px; list-style: none; padding: 8px 12px; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; }
 .bloc-alertes summary::-webkit-details-marker { display: none; }
 /* Caret commun à la place du triangle natif, tourné quand la liste est repliée. */
@@ -94,6 +94,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
 </style>
 </head>
 <body>
+<script src="avant.js"></script>
 
 <nav id="menu" aria-label="Outils"></nav>
 <div id="fond"></div>

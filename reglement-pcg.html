@@ -39,7 +39,7 @@
 .rpcg-res { display: block; width: 100%; padding: 7px 10px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer;
   font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--ink); }
 .rpcg-res:hover, .rpcg-res:focus-visible { background: var(--chip); outline: none; }
-.rpcg-res[aria-current="true"] { background: rgba(17, 54, 219, .1); box-shadow: inset 3px 0 0 var(--blue); }
+.rpcg-res[aria-current="true"] { background: rgba(17, 54, 219, .1); }
 .rpcg-res .num { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--blue-texte); margin-right: 6px; }
 .rpcg-res .pg { float: right; margin-left: 8px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .rpcg-res .lieu { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -110,7 +110,7 @@
 .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0; z-index: 0; cursor: default; user-select: none; }
 .textLayer .surligne { position: static; margin: -1px; padding: 1px; border-radius: 3px; background: rgba(255, 196, 0, .42); }
 .textLayer .surligne.actif { background: rgba(17, 54, 219, .38); box-shadow: 0 0 0 2px rgba(17, 54, 219, .55); }
-.rpcg-a-jour { max-width: 760px; margin: 22px 0 0; padding: 14px 18px; border-left: 3px solid var(--blue); border-radius: 0 8px 8px 0; background: var(--paper, #fff); font-size: 14px; line-height: 1.5; }
+.rpcg-a-jour { max-width: 760px; margin: 22px 0 0; padding: 14px 18px; border-radius: 8px; background: var(--paper, #fff); font-size: 14px; line-height: 1.5; }
 .rpcg-a-jour p { margin: 0; }
 .rpcg-a-jour ul { margin: 8px 0; padding-left: 20px; }
 .rpcg-a-jour li { margin: 3px 0; }
@@ -126,6 +126,7 @@
 </style>
 </head>
 <body class="avec-filtres">
+<script src="avant.js"></script>
 <nav id="menu" aria-label="Outils"></nav>
 <!-- Second menu : recherche (articles, comptes, titres, texte) et sommaire complet du règlement.
      Sur téléphone, un volet ouvert par le bouton « Sommaire » de la barre du haut. -->

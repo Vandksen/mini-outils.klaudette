@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.87.0";
+  var VERSION = "1.88.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -38,32 +38,35 @@ window.MiniOutils = (function () {
     { fichier: "indemnites-km.html", nom: "Indemnités kilométriques", type: "calcul", mots: "ik kilometres bareme frais vehicule 6251" },
     { fichier: "import-banque.html", nom: "Import banque", type: "detail", mots: "releve banque 512 csv import" }
   ];
-  // Catégorie « Outils de révision » du menu : calculs et écritures de clôture.
-  var REVISION = [
+  // Catégorie « Clôture » du menu : calculs et écritures d'inventaire, révision des comptes.
+  var CLOTURE = [
     { fichier: "fnp.html", nom: "Calcul de FNP", type: "calcul", mots: "factures non parvenues 408 provision prorata" },
-    { fichier: "avantage-nature.html", nom: "Avantage en nature", type: "calcul", mots: "aen voiture vehicule logement" },
-    { fichier: "tva-avantages-nature.html", nom: "TVA avantages en nature", type: "calcul", mots: "aen tva collectee vehicule" },
-    { fichier: "tva-annee.html", nom: "TVA de l'année", type: "detail", mots: "tva 4457 4456 ca3 rapprochement" },
     { fichier: "interets-courus.html", nom: "Intérêts courus", type: "detail", mots: "icne emprunt 1688 interets" },
     { fichier: "decomposition-immeuble.html", nom: "Décomposition immeuble", type: "calcul", mots: "composants terrain amortissement batiment" },
     { fichier: "subventions.html", nom: "Reprise des subventions", type: "calcul", mots: "subvention investissement 131 139 777 reprise" },
-    { fichier: "plafond-vehicule.html", nom: "Plafond véhicule", type: "calcul", mots: "tvs amortissement non deductible vehicule voiture" },
-    { fichier: "medecins-secteur1.html", nom: "Médecins secteur 1", type: "calcul", mots: "medecin 2035 bnc csg" },
     { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail", mots: "irl ilc ilat indice loyer bail" },
     { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", type: "detail", mots: "lettrage somme montants rapprochement" },
-    { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", type: "detail", pro: true, mots: "401 411 lettrage fournisseurs clients balance agee" },
-    { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", mots: "dividendes salaire tns sas sarl is ir" },
-    { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true, mots: "evaluation cession valorisation titres" },
-    { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul", mots: "interets moratoires retard paiement 40" }
+    { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", type: "detail", pro: true, mots: "401 411 lettrage fournisseurs clients balance agee" }
   ];
-  // Catégorie « Taxes » du menu : calcul et déclaration des taxes annuelles.
-  var TAXES = [
+  // Catégorie « Fiscalité » : TVA, avantages, véhicules et taxes annuelles (ancienne catégorie « Taxes » comprise).
+  var FISCALITE = [
+    { fichier: "avantage-nature.html", nom: "Avantage en nature", type: "calcul", mots: "aen voiture vehicule logement" },
+    { fichier: "tva-avantages-nature.html", nom: "TVA avantages en nature", type: "calcul", mots: "aen tva collectee vehicule" },
+    { fichier: "tva-annee.html", nom: "TVA de l'année", type: "detail", mots: "tva 4457 4456 ca3 rapprochement" },
+    { fichier: "plafond-vehicule.html", nom: "Plafond véhicule", type: "calcul", mots: "tvs amortissement non deductible vehicule voiture" },
+    { fichier: "medecins-secteur1.html", nom: "Médecins secteur 1", type: "calcul", mots: "medecin 2035 bnc csg" },
     { fichier: "tvs.html", nom: "Taxes véhicules (ex-TVS)", type: "document", mots: "tvs taxe vehicules societes co2" },
     { fichier: "cfe-plafonnement.html", nom: "Plafonnement de la CFE", type: "document", mots: "cfe 1327 valeur ajoutee" },
     { fichier: "recap-ca3.html", nom: "Récapitulatif des CA3", type: "document", mots: "ca3 tva declarations" },
     { fichier: "taxes-marque.html", nom: "Taxes de dépôt de marque", type: "calcul", pro: true, mots: "inpi marque depot" }
   ];
-  var OUTILS = PRODUCTION.concat(REVISION, TAXES);
+  // Catégorie « Conseil » : aide à la décision du dirigeant et recouvrement.
+  var CONSEIL = [
+    { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", mots: "dividendes salaire tns sas sarl is ir" },
+    { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true, mots: "evaluation cession valorisation titres" },
+    { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul", mots: "interets moratoires retard paiement 40" }
+  ];
+  var OUTILS = PRODUCTION.concat(CLOTURE, FISCALITE, CONSEIL);
   // Outils retirés du site mais gardés pour un usage en local : absents du menu et de l'accueil,
   // ils gardent l'encadré « Menu » des dossiers (outilPage).
   // Pour en retirer un : sa ligne de OUTILS vient ici. Vide pour l'instant.
@@ -436,6 +439,58 @@ window.MiniOutils = (function () {
     champ.addEventListener("focus", function () { if (champ.value.trim()) cherche(); });
   }
 
+  // En-tête court : sur un outil, le titre et une phrase. Les paragraphes d'introduction suivants
+  // (mode d'emploi) passent dans un bloc « Comment ça marche », replié, juste dessous.
+  function enteteCourt() {
+    if (!outilPage()) return;
+    var h1 = document.querySelector("main > .conteneur > h1");
+    if (!h1) return;
+    var premier = h1.nextElementSibling;
+    if (!premier || premier.tagName !== "P") return;
+    var suite = [], el = premier.nextElementSibling;
+    while (el && el.tagName === "P" && !el.classList.contains("eyebrow")) { suite.push(el); el = el.nextElementSibling; }
+    if (!suite.length) return;
+    var bloc = document.createElement("details");
+    bloc.className = "mode-emploi";
+    bloc.innerHTML = "<summary>Comment ça marche</summary>";
+    premier.parentNode.insertBefore(bloc, premier.nextSibling);
+    suite.forEach(function (p) { bloc.appendChild(p); });
+  }
+
+  // Ligne de confiance en bas de chaque outil : le texte de référence quand l'outil en applique un
+  // (cité tel qu'il figure déjà sur la page), la version du site et un lien « Signaler une erreur ».
+  var REFERENCES = {
+    "cfe-plafonnement.html": "CGI, art. 1647 B sexies ; BOI-IF-CFE-40-30-20-30",
+    "decomposition-immeuble.html": "BOFiP, BOI-ANNX-000115-20141013",
+    "indemnites-km.html": "Barème kilométrique fiscal de l'année",
+    "interets-courus.html": "CGI, art. 39-1-3°",
+    "medecins-secteur1.html": "Barème du groupe III, BOI-BAREME-000025",
+    "plafond-vehicule.html": "CGI, art. 39-4 ; BOI-BIC-AMT-20-40-50",
+    "rem-gerance.html": "Barème des travailleurs non salariés de l'année",
+    "remuneration-dirigeant.html": "Barème 2026",
+    "revalorisation-loyer.html": "Indices publiés par l'Insee",
+    "penalites-retard.html": "Taux publiés sur service-public.gouv.fr",
+    "taxes-marque.html": "Tarifs de l'INPI ; CGI, art. 267, II-2°",
+    "transmission.html": "CGI, art. 787 B",
+    "tvs.html": "BOFiP, BOI-AIS-MOB-10-30-20"
+  };
+  function ligneConfiance() {
+    var o = outilPage(), main = document.querySelector("main > .conteneur");
+    if (!o || !main || $("ligne-confiance")) return;
+    var p = document.createElement("p");
+    p.id = "ligne-confiance";
+    p.className = "ligne-confiance";
+    var ref = REFERENCES[o.fichier];
+    p.innerHTML = (ref ? "<span>Référence : </span>" : "") + '<span class="version"></span> · <a></a>';
+    if (ref) p.firstChild.textContent = "Référence : " + ref + " · ";
+    p.querySelector(".version").textContent = "Mini-outils " + VERSION;
+    var a = p.querySelector("a");
+    a.textContent = "Signaler une erreur";
+    a.href = "mailto:simon@structurre.fr?subject=" + encodeURIComponent("Erreur sur « " + o.nom + " » (version " + VERSION + ")") +
+      "&body=" + encodeURIComponent("Bonjour,\n\nSur l'outil « " + o.nom + " », j'ai relevé : \n\n(décrivez la saisie, le résultat obtenu et le résultat attendu)\n\nMerci.");
+    main.appendChild(p);
+  }
+
   // Étape suivante : en bas d'un outil, l'outil qui vient d'habitude juste après, avec la raison.
   // Pour en ajouter une : une ligne ici, page de départ → [page d'arrivée, phrase].
   var SUITES = {
@@ -542,11 +597,15 @@ window.MiniOutils = (function () {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
-      rubrique("revision", '<span class="long">Outils de </span><span class="court">révision</span>', REVISION.map(function (o, i) {
+      rubrique("cloture", "Clôture", CLOTURE.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
-      rubrique("taxes", "Taxes", TAXES.map(function (o, i) {
+      rubrique("fiscalite", "Fiscalité", FISCALITE.map(function (o, i) {
+        return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
+      }).join(""), "outil") +
+      rubrique("conseil", "Conseil", CONSEIL.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
@@ -1157,7 +1216,9 @@ window.MiniOutils = (function () {
 
   // Met un texte dans le presse-papiers et affiche le message dans #etat.
   function copierTexte(txt, message, gain) {
-    pressePapiers(txt, function () { $("etat").textContent = message; fete($("copier"), gain); },
+    // Le bouton cliqué (« Copier la note », « Copier le tableau »…) affiche « Copié », pas forcément #copier.
+    var clic = document.activeElement && document.activeElement.tagName === "BUTTON" ? document.activeElement : $("copier");
+    pressePapiers(txt, function () { $("etat").textContent = message; fete(clic, gain); },
       function () { $("etat").textContent = "Copie impossible dans ce navigateur"; });
   }
   // Écrit un texte dans le presse-papiers, puis appelle ok() ou echec().
@@ -1231,7 +1292,7 @@ window.MiniOutils = (function () {
     if (!ecritures.length) return;
     var p = litPile();
     var page = pageCourante(), j = journal();
-    var outil = PRODUCTION.concat(REVISION, TAXES, ANALYSE, DASHBOARD).filter(function (o) { return o.fichier === page; })[0];
+    var outil = PRODUCTION.concat(CLOTURE, FISCALITE, CONSEIL, ANALYSE, DASHBOARD).filter(function (o) { return o.fichier === page; })[0];
     p.lots.push({
       nom: outil ? outil.nom : document.title.split(" — ")[0],
       lignes: ecritures.map(function (e) {
@@ -2427,6 +2488,8 @@ window.MiniOutils = (function () {
   iconesDuTexte();
   titresDesCadres();
   rechercheAccueil();
+  enteteCourt();
+  ligneConfiance();
   etapeSuivante();
   reinitialisation();
   menusRecherche();

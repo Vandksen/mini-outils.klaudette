@@ -45,8 +45,8 @@ table.saisie-table td.moy { color: var(--blue-texte); font-weight: 700; text-ali
 /* Retraitement de la rémunération : un bloc teinté, de la saisie (rémunérations) au résultat
    (EBE et REX normatifs), avec l'écart mis en évidence entre les deux. */
 table.saisie-table tr.retraitement td { background: color-mix(in srgb, var(--blue) 4%, transparent); }
-table.saisie-table tr.retraitement td:first-child { box-shadow: inset 3px 0 0 var(--blue); padding-left: 12px; }
-table.saisie-table tr.titre-groupe.titre-retraitement td { padding: 14px 12px 8px; background: color-mix(in srgb, var(--blue) 9%, transparent); color: var(--blue-texte); font-weight: 700; box-shadow: inset 3px 0 0 var(--blue); }
+table.saisie-table tr.retraitement td:first-child { padding-left: 12px; }
+table.saisie-table tr.titre-groupe.titre-retraitement td { padding: 14px 12px 8px; background: color-mix(in srgb, var(--blue) 9%, transparent); color: var(--blue-texte); font-weight: 700; }
 table.saisie-table tr.titre-groupe.titre-retraitement td .aide-retraitement { display: block; margin-top: 4px; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
 table.saisie-table tr.sous td { padding-top: 1px; padding-bottom: 5px; font-size: 12px; }
 table.saisie-table tr.sous td.lib { padding-left: 26px; white-space: nowrap; font-size: 13px; color: var(--muted); }
@@ -163,6 +163,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
 </style>
 </head>
 <body>
+<script src="avant.js"></script>
 
 <nav id="menu" aria-label="Outils"></nav>
 <div id="fond"></div>

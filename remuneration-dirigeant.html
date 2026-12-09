@@ -51,8 +51,53 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
 #calcul .numero { font-family: var(--mono); font-size: 13px; font-weight: 700; line-height: 22px; color: var(--blue-texte); }
 #calcul .libelle { font-family: var(--sans); font-size: 15px; font-weight: 700; line-height: 22px; }
 #calcul .detail { grid-column: 2; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
-#tModes td[data-calcul] { cursor: copy; }
-#calcul .aide-copie { grid-column: 2; display: flex; align-items: center; gap: 6px; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line); font-family: var(--sans); font-size: 12px; color: var(--muted); }
+/* Montant qui porte un calcul : atteignable au clavier (Tab), il ouvre sa note au survol, au focus,
+   avec Entrée ou Espace et au toucher. Un léger soulignement pointillé signale qu'il s'explique. */
+#tModes td[data-calcul] { cursor: help; }
+#tModes td[data-calcul] .montant { text-decoration: underline dotted var(--trait-bleu); text-underline-offset: 3px; }
+#tModes td[data-calcul]:focus { outline: none; }
+#tModes td[data-calcul]:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: -2px; border-radius: var(--rayon-s); }
+#tModes td[data-calcul][aria-expanded="true"] { background: var(--voile-bleu); }
+#calcul .aide-copie { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line);
+                      font-family: var(--sans); font-size: 12px; color: var(--muted); }
+#calcul .copie-calcul { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border: 1px solid var(--trait-bleu); border-radius: var(--rayon-bouton);
+                        background: transparent; color: var(--blue-texte); font-family: var(--sans); font-size: 12px; font-weight: 600; cursor: pointer; }
+#calcul .copie-calcul:hover { background: var(--voile-bleu); }
+#calcul .copie-calcul:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
+#calcul .copie-calcul.fait { color: var(--succes); border-color: var(--succes); }
+#calcul .copie-calcul.refus { color: var(--attention-texte); border-color: var(--attention); }
+/* Cartes des trois scénarios, côte à côte : montant net, coût total, écart au scénario recommandé. */
+.titre-cartes { margin: 22px 0 10px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.cartes-scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.carte-scenario { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-elevee); }
+.carte-scenario.retenu { border: 2px solid var(--blue); padding: 13px 15px; background: var(--voile-bleu); }
+.carte-scenario.ecarte { opacity: .78; }
+.carte-tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.carte-nom { font-size: 15px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+.carte-scenario.retenu .carte-nom { color: var(--blue-texte); }
+.carte-badge { display: inline-block; align-self: flex-start; padding: 2px 8px; border-radius: var(--rayon-pilule); font-family: var(--mono); font-size: 10px; font-weight: 700;
+               letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; background: var(--blue); color: var(--on-blue); }
+.carte-badge.ecarte { background: transparent; color: var(--attention-texte); border: 1px solid var(--attention); }
+.carte-decrit { font-size: 12px; color: var(--muted); }
+.carte-net { font-size: clamp(22px, 2.6vw, 28px); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; margin-top: 4px; }
+.carte-net small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+.carte-ligne { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; border-top: 1px solid var(--line); padding-top: 6px; }
+.carte-ligne span:first-child { color: var(--muted); }
+.carte-ligne span:last-child { font-variant-numeric: tabular-nums; text-align: right; }
+.carte-ecart { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); }
+.carte-ecart.plus { color: var(--succes); }
+.carte-ecart.moins { color: var(--attention-texte); }
+.lien-detail { margin: 12px 0 18px; }
+/* Bloc repliable des tableaux de détail, fermé par défaut. */
+details.detail-cotisations > summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: 2px; padding: 16px 44px 16px 20px; position: relative;
+                                       border: 1px solid var(--line); border-radius: 10px; background: var(--paper); font-weight: 700; color: var(--blue-texte); }
+details.detail-cotisations > summary::-webkit-details-marker { display: none; }
+details.detail-cotisations > summary::after { content: ""; position: absolute; right: 20px; top: 50%; width: 8px; height: 8px; margin-top: -6px;
+                                              border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
+details.detail-cotisations[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+details.detail-cotisations > summary:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
+details.detail-cotisations .resume-detail { font-weight: 400; font-size: 13px; color: var(--muted); }
+details.detail-cotisations .detail-corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 20px; }
 #tModes tr.groupe td { padding: 5px 10px; background: var(--chip); color: var(--muted); font-family: var(--mono); font-size: 11px; font-weight: 700;
                        letter-spacing: .05em; text-transform: uppercase; border-bottom: 0; }
 #tModes tr.resultat-ligne td { background: color-mix(in srgb, var(--blue) 10%, transparent); color: var(--blue-texte); font-weight: 700; border-bottom-color: var(--blue); }
@@ -115,7 +160,7 @@ body.sans-defilement { overflow: hidden; }
 .rep-kpi.manque { border-color: var(--rouge); }
 #panneauRepartition.inactif .rep-zone, #panneauRepartition.inactif .rep-actions { opacity: .4; pointer-events: none; }
 #repPhrase:empty { display: none; }
-#repPhrase { margin: 14px 0 0; font-size: 14px; line-height: 1.55; background: var(--cream); border-left: 3px solid var(--blue); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+#repPhrase { margin: 14px 0 0; font-size: 14px; line-height: 1.55; background: var(--cream); padding: 10px 14px; border-radius: 8px; }
 /* Sur téléphone, le tableau défile de côté : texte un peu plus petit et colonnes plus étroites pour en voir davantage. */
 @media (max-width: 820px) {
   table.modes { min-width: 600px; } table.modes th:first-child { width: 30%; }
@@ -125,6 +170,7 @@ body.sans-defilement { overflow: hidden; }
 </style>
 </head>
 <body>
+<script src="avant.js"></script>
 
 <nav id="menu" aria-label="Outils"></nav>
 <div id="fond"></div>
@@ -217,15 +263,19 @@ body.sans-defilement { overflow: hidden; }
       </div>
 
       <div class="colonne">
-        <section class="panel">
+        <section class="panel" id="panneauRecommandation">
           <p class="eyebrow">02 — Recommandation</p>
           <p class="sous-titre" id="lResultat"></p>
           <p class="resultat" id="resultat"></p>
-          <p class="note" id="conclusion"></p>
+          <div class="vide" id="vide" hidden></div>
           <div class="champ"><span class="etiquette">Scénario retenu</span><span class="valeur droite" id="vRetenu"></span></div>
           <div class="champ"><span class="etiquette">Revenu disponible</span><span class="valeur droite" id="vNet"></span></div>
           <div class="champ" id="chReserve"><span class="etiquette">Laissé dans la société</span><span class="valeur droite" id="vReserve"></span></div>
           <div class="champ"><span class="etiquette">Droits acquis sur l'année</span><span class="valeur droite" id="vDroits"></span></div>
+          <h3 class="titre-cartes" id="titreCartes">Les trois scénarios</h3>
+          <div class="cartes-scenarios" id="cartesScenarios" role="list" aria-labelledby="titreCartes"></div>
+          <p class="lien-detail"><button class="btn ghost" id="voirTableau" type="button">Voir le tableau complet et le détail de chaque calcul</button></p>
+          <p class="note" id="conclusion"></p>
         </section>
 
         <section class="panel" id="panneauRepartition">
@@ -262,47 +312,9 @@ body.sans-defilement { overflow: hidden; }
           <p id="repPhrase"></p>
         </section>
 
-        <section class="panel" id="panneauModes">
-          <div class="barre">
-            <p class="eyebrow">04 — Trois scénarios et votre répartition</p>
-            <div class="actions">
-              <span class="etat" id="etat" role="status"></span>
-              <button class="btn ghost" id="pleinEcran" type="button" aria-pressed="false">Plein écran</button>
-              <button class="btn" id="copier" type="button">Copier le tableau</button>
-            </div>
-          </div>
-          <div class="cadre-table">
-            <table class="modes">
-              <thead id="tTete"></thead>
-              <tbody id="tModes"></tbody>
-            </table>
-          </div>
-          <div class="vide" id="vide" hidden></div>
-        </section>
-
-        <section class="panel" id="panneauTns">
-          <p class="eyebrow">05 — Cotisations du gérant majoritaire, tout en rémunération</p>
-          <div class="cadre-table">
-            <table>
-              <thead><tr><th>Cotisation</th><th class="droite">Montant</th><th class="droite">En % de l'assiette</th></tr></thead>
-              <tbody id="tTns"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="panel" id="panneauSas">
-          <p class="eyebrow">06 — Bulletin du président de SAS, tout en salaire</p>
-          <div class="cadre-table">
-            <table>
-              <thead><tr><th>Cotisation</th><th class="droite">Base</th><th class="droite">Part patronale</th><th class="droite">Part salariale</th></tr></thead>
-              <tbody id="tSas"></tbody>
-            </table>
-          </div>
-        </section>
-
         <section class="panel">
           <div class="barre">
-            <p class="eyebrow">07 — Note</p>
+            <p class="eyebrow">04 — Note</p>
             <div class="actions">
               <span class="etat" id="etatNote" role="status"></span>
               <button class="btn ghost" id="copierNote" type="button">Copier la note</button>
@@ -311,6 +323,48 @@ body.sans-defilement { overflow: hidden; }
           </div>
           <p class="note" id="note"></p>
         </section>
+
+        <details class="detail-cotisations" id="detailCotisations">
+          <summary>Détail des cotisations<span class="resume-detail">Tableau complet des scénarios, avec le calcul de chaque montant ; cotisations du gérant ; bulletin du président</span></summary>
+          <div class="detail-corps">
+            <section class="panel" id="panneauModes">
+              <div class="barre">
+                <p class="eyebrow">05 — Trois scénarios et votre répartition, ligne par ligne</p>
+                <div class="actions">
+                  <span class="etat" id="etat" role="status"></span>
+                  <button class="btn ghost" id="pleinEcran" type="button" aria-pressed="false">Plein écran</button>
+                  <button class="btn" id="copier" type="button">Copier le tableau</button>
+                </div>
+              </div>
+              <div class="cadre-table">
+                <table class="modes">
+                  <thead id="tTete"></thead>
+                  <tbody id="tModes"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel" id="panneauTns">
+              <p class="eyebrow">06 — Cotisations du gérant majoritaire, tout en rémunération</p>
+              <div class="cadre-table">
+                <table>
+                  <thead><tr><th>Cotisation</th><th class="droite">Montant</th><th class="droite">En % de l'assiette</th></tr></thead>
+                  <tbody id="tTns"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel" id="panneauSas">
+              <p class="eyebrow">07 — Bulletin du président de SAS, tout en salaire</p>
+              <div class="cadre-table">
+                <table>
+                  <thead><tr><th>Cotisation</th><th class="droite">Base</th><th class="droite">Part patronale</th><th class="droite">Part salariale</th></tr></thead>
+                  <tbody id="tSas"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </details>
       </div>
 
     </div>
@@ -356,7 +410,7 @@ body.sans-defilement { overflow: hidden; }
     cellules.forEach(function (t, k) {
       var td = document.createElement("td");
       td.className = (k ? "droite" : "") + (k === colonneForte ? " meilleur" : "");
-      if (k && calculs && calculs[k]) {                    // calcul du montant, montré au survol (voir montreCalcul)
+      if (k && calculs && calculs[k]) {                    // calcul du montant, montré au survol, au focus ou au toucher (voir montreCalcul)
         var m = document.createElement("span");
         m.className = "montant";
         m.textContent = t;
@@ -368,76 +422,156 @@ body.sans-defilement { overflow: hidden; }
         var libelle = cellules[0] + " (" + titres[k] + ") : " + t;
         td.setAttribute("data-libelle", libelle);
         td.setAttribute("data-titre", numero + " — " + libelle);
+        // Atteignable au clavier : Tab s'y arrête, Entrée ou Espace ouvre le calcul.
+        td.tabIndex = 0;
+        td.setAttribute("role", "button");
+        td.setAttribute("aria-haspopup", "dialog");
+        td.setAttribute("aria-expanded", "false");
+        td.setAttribute("aria-label", libelle + ". Voir le calcul");
       } else td.textContent = t;
       if (!k && info) td.appendChild(boutonInfo(info, t));
       tr.appendChild(td);
     });
     corps.appendChild(tr);
   }
-  // Calcul d'un montant : encadré placé juste sous le montant survolé, aligné sur son bord droit ;
-  // au-dessus s'il n'y a pas la place dessous.
+  // Calcul d'un montant : encadré placé juste sous le montant, aligné sur son bord droit ;
+  // au-dessus s'il n'y a pas la place dessous. Il s'ouvre de quatre façons :
+  //  - survol de la souris (il se referme quand la souris quitte le montant et l'encadré) ;
+  //  - focus au clavier (Tab), puis Entrée ou Espace pour l'épingler et passer sur « Copier » ;
+  //  - clic ou toucher : l'encadré reste ouvert jusqu'à Échap, un toucher ailleurs ou un autre montant ;
+  // La copie passe par le bouton « Copier ce calcul » de l'encadré, qui affiche « Copié ».
   var ICONE_COPIE = M.icone("copier", 14), ICONE_FAIT = M.icone("valide", 14);
-  function montreCalcul(td) {
-    var c = $("calcul"), r = (td.querySelector(".montant") || td).getBoundingClientRect();
-    clearTimeout(fermetureCalcul);
-    c.textContent = "";
-    [["numero", "data-numero"], ["libelle", "data-libelle"], ["detail", "data-calcul"]].forEach(function (x) {
-      var e = document.createElement("span");
-      e.className = x[0];
-      e.textContent = td.getAttribute(x[1]);
-      c.appendChild(e);
-    });
-    var aide = document.createElement("span");             // un clic sur le montant copie le calcul
-    aide.className = "aide-copie";
-    aide.innerHTML = td === calculCopie ? ICONE_FAIT : ICONE_COPIE;       // icône « copier », puis coche une fois copié
-    aide.appendChild(document.createTextNode(td === calculCopie ? "Calcul copié" : td === copieRefusee ? "Copie impossible dans ce navigateur" : "Cliquer sur le montant pour copier ce calcul"));
-    c.appendChild(aide);
-    c.hidden = false;
-    var l = c.offsetWidth, h = c.offsetHeight;
-    c.style.left = Math.max(8, Math.min(r.right - l, window.innerWidth - l - 8)) + "px";
-    c.style.top = (r.bottom + 5 + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 5) : r.bottom + 5) + "px";
+  var ancre = null, epingle = false, fermetureCalcul = null, surCalcul = false;
+  var bulle = $("calcul");
+  bulle.setAttribute("role", "dialog");
+  bulle.setAttribute("aria-label", "Calcul du montant");
+  function placeCalcul() {
+    if (!ancre || bulle.hidden) return;
+    var r = (ancre.querySelector(".montant") || ancre).getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight || !ancre.isConnected) { cacheCalcul(); return; }
+    var l = bulle.offsetWidth, h = bulle.offsetHeight;
+    bulle.style.left = Math.max(8, Math.min(r.right - l, window.innerWidth - l - 8)) + "px";
+    bulle.style.top = (r.bottom + 5 + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 5) : r.bottom + 5) + "px";
   }
-  function cacheCalcul() { clearTimeout(fermetureCalcul); surCalcul = false; $("calcul").hidden = true; calculCopie = null; copieRefusee = null; }
-  // La note reste affichée tant que la souris est sur le montant ou sur l'encadré : la fermeture
-  // attend un court instant, le temps de passer de l'un à l'autre.
-  var fermetureCalcul = null, surCalcul = false;
+  function etatCopie(bouton, etat) {
+    bouton.className = "copie-calcul" + (etat === "fait" ? " fait" : etat === "refus" ? " refus" : "");
+    bouton.innerHTML = etat === "fait" ? ICONE_FAIT : ICONE_COPIE;
+    bouton.appendChild(document.createTextNode(etat === "fait" ? "Copié" : etat === "refus" ? "Copie impossible" : "Copier ce calcul"));
+    bulle.querySelector(".annonce-copie").textContent = etat === "fait" ? "Calcul copié dans le presse-papiers" : etat === "refus" ? "Copie impossible dans ce navigateur" : "";
+  }
+  function montreCalcul(td, garde) {
+    clearTimeout(fermetureCalcul);
+    if (ancre && ancre !== td) ancre.setAttribute("aria-expanded", "false");
+    if (ancre !== td || bulle.hidden) {
+      bulle.textContent = "";
+      [["numero", "data-numero"], ["libelle", "data-libelle"], ["detail", "data-calcul"]].forEach(function (x) {
+        var e = document.createElement("span");
+        e.className = x[0];
+        e.textContent = td.getAttribute(x[1]);
+        bulle.appendChild(e);
+      });
+      var pied = document.createElement("span");
+      pied.className = "aide-copie";
+      var aide = document.createElement("span");
+      aide.textContent = "Échap pour fermer";
+      var bouton = document.createElement("button");
+      bouton.type = "button";
+      bouton.addEventListener("click", function () { copieCalcul(td, bouton); });
+      var annonce = document.createElement("span");
+      annonce.className = "annonce-copie";
+      annonce.setAttribute("role", "status");
+      annonce.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";
+      pied.appendChild(aide);
+      pied.appendChild(bouton);
+      pied.appendChild(annonce);
+      bulle.appendChild(pied);
+      etatCopie(bouton, "");
+    }
+    ancre = td;
+    epingle = epingle || !!garde;
+    td.setAttribute("aria-controls", "calcul");
+    td.setAttribute("aria-expanded", "true");
+    bulle.hidden = false;
+    placeCalcul();
+  }
+  function cacheCalcul() {
+    clearTimeout(fermetureCalcul);
+    surCalcul = false; epingle = false;
+    bulle.hidden = true;
+    if (ancre) ancre.setAttribute("aria-expanded", "false");
+    ancre = null;
+  }
+  // Survol : la note reste affichée tant que la souris est sur le montant ou sur l'encadré ; la fermeture
+  // attend un court instant, le temps de passer de l'un à l'autre. Une note épinglée ne se ferme pas ainsi.
   function cacheCalculBientot() {
     clearTimeout(fermetureCalcul);
-    fermetureCalcul = setTimeout(function () { if (!surCalcul) cacheCalcul(); }, 250);
+    fermetureCalcul = setTimeout(function () {
+      if (!surCalcul && !epingle && !(ancre && document.activeElement === ancre)) cacheCalcul();
+    }, 250);
   }
-  $("calcul").addEventListener("mouseenter", function () { surCalcul = true; clearTimeout(fermetureCalcul); });
-  $("calcul").addEventListener("mouseleave", function () { surCalcul = false; cacheCalculBientot(); });
-  // Clic sur un montant : son calcul part dans le presse-papiers, précédé de la ligne et de la colonne.
-  // Si le navigateur refuse l'accès direct au presse-papiers, la copie passe par une zone de texte.
-  var calculCopie = null, copieRefusee = null;
-  $("tModes").addEventListener("click", function (e) {
-    var td = e.target.closest ? e.target.closest("td[data-calcul]") : null;
-    if (!td) return;
+  function copieCalcul(td, bouton) {
     var texte = td.getAttribute("data-titre") + "\n" + td.getAttribute("data-calcul");
-    var fait = function (reussi) {
-      calculCopie = reussi ? td : null;
-      copieRefusee = reussi ? null : td;
-      montreCalcul(td);
-    };
-    var secours = function () {
-      var ta = document.createElement("textarea"), reussi = false;
-      ta.value = texte;
-      ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { reussi = document.execCommand("copy"); } catch (err) { reussi = false; }
-      document.body.removeChild(ta);
-      fait(reussi);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(function () { fait(true); }, secours);
-    else secours();
+    M.pressePapiers(texte, function () { if (ancre === td) etatCopie(bouton, "fait"); }, function () { if (ancre === td) etatCopie(bouton, "refus"); });
+  }
+  bulle.addEventListener("mouseenter", function () { surCalcul = true; clearTimeout(fermetureCalcul); });
+  bulle.addEventListener("mouseleave", function () { surCalcul = false; cacheCalculBientot(); });
+  function celluleCalcul(e) { return e.target.closest ? e.target.closest("td[data-calcul]") : null; }
+  // Clic ou toucher sur un montant : la note s'ouvre et reste ouverte ; un second clic la referme.
+  $("tModes").addEventListener("click", function (e) {
+    var td = celluleCalcul(e);
+    if (!td) return;
+    if (ancre === td && epingle) { cacheCalcul(); return; }
+    montreCalcul(td, true);
   });
   $("tModes").addEventListener("mouseover", function (e) {
-    var td = e.target.closest ? e.target.closest("td[data-calcul]") : null;
-    if (td) montreCalcul(td); else cacheCalculBientot();
+    var td = celluleCalcul(e);
+    if (td) { if (!epingle || ancre === td) montreCalcul(td); }
+    else cacheCalculBientot();
   });
   $("tModes").addEventListener("mouseleave", cacheCalculBientot);
-  window.addEventListener("scroll", cacheCalcul, true);
+  // Clavier : le focus ouvre la note ; Entrée ou Espace l'épingle et place le focus sur « Copier ce calcul ».
+  $("tModes").addEventListener("focusin", function (e) {
+    var td = celluleCalcul(e);
+    if (td && ancre !== td) { epingle = false; montreCalcul(td); }
+  });
+  $("tModes").addEventListener("focusout", function (e) {
+    var vers = e.relatedTarget;
+    if (vers && (bulle.contains(vers) || (vers.closest && vers.closest("td[data-calcul]")))) return;
+    if (!epingle) cacheCalcul();
+  });
+  $("tModes").addEventListener("keydown", function (e) {
+    var td = celluleCalcul(e);
+    if (!td) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      montreCalcul(td, true);
+      var b = bulle.querySelector(".copie-calcul");
+      if (b) b.focus();
+    } else if (e.key === "Escape" && ancre) {
+      e.stopPropagation();
+      cacheCalcul();
+    }
+  });
+  // Dans l'encadré : Échap ou Tab le referme et rend le focus au montant (l'encadré est hors du tableau).
+  bulle.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" && e.key !== "Tab") return;
+    var td = ancre;
+    e.preventDefault();
+    e.stopPropagation();
+    cacheCalcul();
+    if (td && td.isConnected) td.focus();
+  });
+  // Toucher ou clic ailleurs : la note se referme.
+  document.addEventListener("pointerdown", function (e) {
+    if (bulle.hidden || bulle.contains(e.target) || celluleCalcul(e)) return;
+    cacheCalcul();
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !bulle.hidden) { var td = ancre; cacheCalcul(); if (td && td.isConnected && document.activeElement !== td && bulle.contains(document.activeElement)) td.focus(); }
+  });
+  // Défilement : la note suit son montant, et se ferme quand il sort de l'écran.
+  window.addEventListener("scroll", placeCalcul, true);
+  addEventListener("resize", placeCalcul);
 
   var NOM = { sas: "SAS", sarl: "SARL" };
   function nomRem(s) { return s.forme === "sarl" ? "rémunération" : "salaire"; }
@@ -923,6 +1057,49 @@ body.sans-defilement { overflow: hidden; }
   // Effet de seuil : le revenu imposable est à moins de 5 % de la fin de sa tranche.
   function presDuSeuil(s) { var t = s.tranche; return t.haut !== null && t.taux > 0 && t.marge * 20 < t.haut; }
 
+  // ---------- Cartes des trois scénarios ----------
+  // Une carte par scénario, côte à côte : revenu disponible par mois, coût total (cotisations et impôts),
+  // écart au scénario recommandé. Le détail ligne par ligne reste dans le tableau du bloc repliable.
+  function cartes(colonnes, p, retenu) {
+    var zone = $("cartesScenarios"), visee = p.cible && retenu.atteint;
+    var mesure = function (s) { return visee ? s.reserveNette : s.net; };
+    zone.textContent = "";
+    colonnes.forEach(function (c) {
+      var s = c.s;
+      if (s.strategie === "libre") return;                 // votre répartition a son propre bloc (03)
+      var carte = document.createElement("div"), estRetenu = s === retenu;
+      carte.className = "carte-scenario" + (estRetenu ? " retenu" : "") + (s.domineePar ? " ecarte" : "");
+      carte.setAttribute("role", "listitem");
+      var el = function (parent, tag, classe, texte) {
+        var x = document.createElement(tag);
+        if (classe) x.className = classe;
+        if (texte !== undefined) x.textContent = texte;
+        parent.appendChild(x);
+        return x;
+      };
+      var tete = el(carte, "div", "carte-tete");
+      var nom = el(tete, "span", "carte-nom", c.nom);
+      nom.appendChild(boutonInfo(infoScenario(s, p), c.nom));
+      if (estRetenu) el(carte, "span", "carte-badge", "Recommandé");
+      else if (s.domineePar) el(carte, "span", "carte-badge ecarte", "À écarter");
+      else if (s.horsPortee) el(carte, "span", "carte-badge ecarte", "Hors de portée");
+      el(carte, "span", "carte-decrit", decrit(s) + (p.cible && !s.atteint ? " · revenu visé non atteint" : ""));
+      var net = el(carte, "div", "carte-net", euro(Math.round(s.net / 12)));
+      el(net, "small", "", "nets / mois");
+      var ligneCarte = function (l, v) { var d = el(carte, "div", "carte-ligne"); el(d, "span", "", l); el(d, "span", "", v); };
+      ligneCarte("Revenu disponible sur l'année", euro(s.net));
+      ligneCarte("Coût total : cotisations et impôts", euro(s.cotisations + s.is + s.ps + s.ir) + " · " + Math.round(s.preleve / 100) + " %");
+      if (p.cible) ligneCarte("Laissé dans la société", euro(s.reserve));
+      ligneCarte("Trimestres · pension", pluriel(s.droits.trimestres, "trimestre") + " · " + euro(s.droits.pension) + " / an");
+      var d = Math.round((mesure(s) - mesure(retenu)) / 100) * 100;
+      el(carte, "div", "carte-ecart" + (estRetenu || !d || (p.cible && s.atteint !== retenu.atteint) ? "" : d > 0 ? " plus" : " moins"),
+         estRetenu ? "Scénario recommandé" : p.cible && s.atteint !== retenu.atteint ? (s.atteint ? "Atteint le revenu visé, contrairement au recommandé" : "N'atteint pas le revenu visé")
+                   : !d ? "Même résultat que le recommandé"
+                   : (d > 0 ? "+" : "−") + euro(Math.abs(d)) + (visee ? " de valeur nette laissée dans la société" : " de revenu disponible") + " par rapport au recommandé");
+      zone.appendChild(carte);
+    });
+  }
+
   // ---------- Votre répartition ----------
   function copieObjet(o) { var c = {}; for (var k in o) c[k] = o[k]; return c; }
   // Rémunération décidée : le coût de la rémunération, sans les cotisations sur dividendes prises en charge par la société.
@@ -1139,7 +1316,9 @@ body.sans-defilement { overflow: hidden; }
     else if (!bon.base || !bon.autres || !bon.per) blocage = "Un montant de la configuration n'est pas un nombre valide.";
     else if (!bon.tauxAT) blocage = "Renseignez le taux d'accidents du travail.";
 
+    cacheCalcul();                                         // le tableau est refait : une note ouverte n'a plus de montant
     ["tTete", "tModes", "tTns", "tSas"].forEach(function (id) { $(id).textContent = ""; });
+    $("cartesScenarios").textContent = "";
     copie = ""; note = ""; dernier = null;
     var phrases = [];
     if (!blocage) {
@@ -1172,6 +1351,7 @@ body.sans-defilement { overflow: hidden; }
       $("vReserve").textContent = euro(retenu.reserve) + " — " + euro(retenu.reserveNette) + " nets une fois distribués";
       $("vDroits").textContent = pluriel(retenu.droits.trimestres, "trimestre") + " — pension " + euro(retenu.droits.pension) + " par an";
       phrases = conclusion(e, p, formes, retenu);
+      cartes(colonnes, p, retenu);
 
       var tete = document.createElement("tr");
       [""].concat(colonnes.map(function (c) { return c.nom; })).forEach(function (t, k) {
@@ -1396,6 +1576,11 @@ body.sans-defilement { overflow: hidden; }
     if (e.key === "Escape" && $("panneauModes").classList.contains("plein-ecran")) pleinEcran(false);
   });
   $("copier").addEventListener("click", function () { if (copie) M.copierTexte(copie, "Tableau copié"); });
+  // « Voir le tableau complet » : ouvre le bloc repliable et y amène la page.
+  $("voirTableau").addEventListener("click", function () {
+    $("detailCotisations").open = true;
+    $("panneauModes").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   ids.forEach(function (id) {
     $(id).addEventListener("input", calcule);
     $(id).addEventListener("change", calcule);

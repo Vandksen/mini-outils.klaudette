@@ -263,7 +263,7 @@ body.revue-plein-ecran { overflow: hidden; }
 .fiche-tiers .repere-ligne-ok { display: inline-flex; align-items: center; gap: 4px; vertical-align: 1px; margin-left: 10px; padding: 1px 8px; font: 700 11px var(--sans); color: var(--surface-elevee); background: var(--succes); border-radius: var(--rayon-pilule); white-space: nowrap; }
 /* Rapprochements proposés : fond bleu clair (les à nouveaux sont en violet). */
 .rappro { margin-top: 12px; padding: 10px 12px; border-radius: var(--rayon-l); background: color-mix(in srgb, var(--blue) 10%, var(--surface-elevee)); font-size: 14px; }
-.rappro.valide { box-shadow: inset 3px 0 0 var(--blue); }
+.rappro.valide { background: var(--voile-bleu); }   /* rapprochement validé : fond bleu léger, sans trait à gauche */
 .rappro.rejete { opacity: .7; }
 .a-lettrer { margin-top: 10px; padding: 8px 12px; border-radius: var(--rayon-l); font-size: 14px; color: var(--succes-fonce); background: var(--voile-succes); border: 1px solid var(--trait-succes); }
 .rappro .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
@@ -324,6 +324,7 @@ body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
 </style>
 </head>
 <body>
+<script src="avant.js"></script>
 
 <nav id="menu" aria-label="Outils"></nav>
 <div id="fond"></div>

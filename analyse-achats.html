@@ -89,7 +89,7 @@ details.explication table.attendu.etroit { display: none; }
 }
 details.explication table.niveaux td { text-align: left; font-family: var(--sans); font-size: 13px; }
 details.explication table.niveaux td:first-child { font-family: var(--mono); white-space: nowrap; }
-details.explication .lecture { padding: 10px 12px; border-left: 3px solid var(--blue); background: var(--paper); border-radius: 0 var(--rayon-s) var(--rayon-s) 0; }
+details.explication .lecture { padding: 10px 12px; background: var(--paper); border-radius: var(--rayon-s); }
 .verdict { margin: 14px 0 0; padding: 10px 12px; border-radius: var(--rayon-m); background: var(--cream); font-size: 14px; }
 .verdict strong { color: var(--blue-texte); }
 /* Écart à la loi : message d'alerte commun (.message.alerte), le niveau en rouge. */
@@ -98,6 +98,7 @@ details.explication .lecture { padding: 10px 12px; border-left: 3px solid var(--
 </style>
 </head>
 <body>
+<script src="avant.js"></script>
 
 <nav id="menu" aria-label="Outils"></nav>
 <div id="fond"></div>

@@ -47,7 +47,7 @@
 }
 /* Énergie (P.3) : menu à recherche, styles communs dans commun.css (.recherche-liste, .choix-liste). */
 /* Champ de la fiche nécessaire au calcul et resté vide : fond rouge, et note en tête du calcul (05). */
-.champ input.manquant, .champ select.manquant { border-color: var(--rouge); background: var(--voile-rouge); box-shadow: inset 3px 0 0 var(--rouge); }
+.champ input.manquant, .champ select.manquant { border-color: var(--rouge); background: var(--voile-rouge); }
 #manqueVehicule { margin: 0 0 14px; }
 .lien-titulaire { grid-column: 1 / -1; justify-self: start; margin-top: 6px; padding: 4px 10px; font-size: 12px; white-space: normal; text-align: left; }
 .declaration { margin: 14px 0 0; padding: 14px 18px; border-radius: var(--rayon-m); background: var(--cream); font-size: 14px; line-height: 1.55; }
@@ -72,6 +72,7 @@
 </style>
 </head>
 <body>
+<script src="avant.js"></script>
 
 <nav id="menu" aria-label="Outils"></nav>
 <div id="fond"></div>

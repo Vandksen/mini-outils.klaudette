@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.99.1";
+  var VERSION = "1.99.2";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -279,7 +279,7 @@ window.MiniOutils = (function () {
   // Icône de l'entrée « Manifeste » du menu : Chat Teardrop Text (Phosphor, graisse Fill).
   var ICONE_MANIFESTE = '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M132,24A100.11,100.11,0,0,0,32,124v84a16,16,0,0,0,16,16h84a100,100,0,0,0,0-200Zm32,128H96a8,8,0,0,1,0-16h68a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h68a8,8,0,0,1,0,16Z"/></svg>';
   // Icônes du menu : bibliothèque Phosphor, graisse Fill comme le reste du site (fichier Figma de Simon :
-  // https://www.figma.com/design/nO8Hxc4PzMOU5bTxXDJFJW). « Ressources de communication » : Images.
+  // https://www.figma.com/design/nO8Hxc4PzMOU5bTxXDJFJW). « Kit de communication » : Images.
   var ICONE_GOODIES = '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM172,72a12,12,0,1,1-12,12A12,12,0,0,1,172,72Zm12,128H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V120.69l30.34-30.35a8,8,0,0,1,11.32,0L163.31,140,189,114.34a8,8,0,0,1,11.31,0L216,130.07V168Z"/></svg>';
   // Pages « À propos » (Info), « Sécurité et confidentialité » (Shield Check) et « Aide » (Question).
   var ICONE_APROPOS = icone("info", 14);
@@ -669,8 +669,8 @@ window.MiniOutils = (function () {
                ' title="' + e[1] + '"><span class="num">' + e[2] + '</span><span class="lib">' + e[1] + '</span></a>';
       }).join("") +
       '<a class="entree" href="ressources.html"' + (page === "ressources.html" ? ' aria-current="page"' : '') +
-      ' title="Ressources de communication"><span class="num">' + ICONE_GOODIES + '</span>' +
-      '<span class="lib">Ressources de communication</span></a>') +
+      ' title="Kit de communication"><span class="num">' + ICONE_GOODIES + '</span>' +
+      '<span class="lib">Kit de communication</span></a>') +
       '<span class="entree-vide" id="menu-aucun" hidden>' + MOT_ERREUR + 'Aucun outil pour cette recherche. Essayez « TVA », « loyer » ou un numéro de compte.</span>' +
       // Sous les résultats d'une recherche : ce que la touche Entrée ouvre.
       '<p class="astuce-entree" id="menu-entree" role="status" hidden></p>' +

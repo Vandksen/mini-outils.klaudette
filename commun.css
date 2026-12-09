@@ -717,7 +717,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
    (commun.js, messagesErreur) se place sous le champ, dans la colonne de saisie. */
 .champ input.erreur { border-color: var(--rouge); background: var(--voile-rouge); box-shadow: inset 3px 0 0 var(--rouge); }
 .champ input.erreur:focus-visible { outline-color: var(--rouge); }
-.champ .msg-erreur { grid-column: 1 / -1; margin-top: -8px; font-size: 13px; line-height: 1.35; color: var(--rouge); text-align: right; }
+.champ .msg-erreur { grid-column: -2 / -1; margin-top: -8px; font-size: 13px; line-height: 1.35; color: var(--rouge); text-align: left; }
 .champ input[type="checkbox"] { width: 20px; height: 20px; margin: 9px 0; accent-color: var(--blue); justify-self: start; }
 /* Interrupteur : une case à cocher (classe « bascule ») dessinée comme un bouton à glissière,
    dans un champ comme ailleurs (paramètres d'une société de Valorisation et transmission).
@@ -768,7 +768,10 @@ div.segments button:focus-visible { outline: 2px solid var(--blue-texte); outlin
 
 .alertes { margin: 16px 0 0; padding: 0; list-style: none; }
 .alertes:empty { display: none; }
-.alertes li { background: var(--chip); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+.alertes li { display: flex; gap: 8px; align-items: flex-start; background: var(--voile-attention); box-shadow: inset 3px 0 0 var(--attention);
+              color: var(--attention-texte); border-radius: 8px; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
+.alertes li svg.icone { flex: none; margin-top: 2px; }
+#alerte-copie[hidden] { display: none; }
 .alertes li + li { margin-top: 6px; }
 
 .barre { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -791,6 +794,13 @@ div.segments button:focus-visible { outline: 2px solid var(--blue-texte); outlin
 /* Choix du logiciel de destination, à gauche du bouton de copie (commun.js, choixLogiciel). */
 .choix-logiciel { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .choix-logiciel .segments { display: inline-flex; }
+/* Choix du logiciel replié : « Format ACDCompta · Modifier » ; déplié : segments, journal Sage et OK. */
+.resume-logiciel { display: none; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.reglage-logiciel { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.choix-logiciel.replie .resume-logiciel { display: inline; }
+.choix-logiciel.replie .reglage-logiciel { display: none; }
+.lien-modifier { font: inherit; font-size: 13px; padding: 0; border: 0; background: none; color: var(--blue-texte); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.lien-modifier:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; border-radius: 2px; }
 .choix-logiciel .segments button { flex: none; padding: 4px 12px; }
 .journal-sage { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .journal-sage[hidden] { display: none; }

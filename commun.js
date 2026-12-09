@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.86.0";
+  var VERSION = "1.87.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -966,8 +966,7 @@ window.MiniOutils = (function () {
       corps.appendChild(tr);
     });
 
-    var equilibre = totD === totC;
-    if (ecritures.length && !equilibre) alertes.push("Les écritures ne sont pas équilibrées : le total débit diffère du total crédit.");
+    var equilibre = totD === totC, desequilibre = ecritures.length && !equilibre;
 
     $("vide").hidden = !blocage;
     $("vide").textContent = blocage || "";
@@ -981,15 +980,34 @@ window.MiniOutils = (function () {
       else eq.textContent = ecritures.length ? "Écart de " + affiche(Math.abs(totD - totC)) : "—";
     }
     if ($("nbLignes")) $("nbLignes").textContent = ecritures.length;
-    $("copier").disabled = !ecritures.length;
-    if ($("empiler")) $("empiler").disabled = !ecritures.length;
+    // Écritures déséquilibrées : rien ne part dans la comptabilité. Copier et Empiler sont
+    // bloqués, et le message rouge se place juste sous la barre du bouton de copie.
+    $("copier").disabled = !ecritures.length || desequilibre;
+    if ($("empiler")) $("empiler").disabled = !ecritures.length || desequilibre;
+    $("copier").title = desequilibre ? "Copie impossible : les écritures ne sont pas équilibrées" : "";
     $("etat").textContent = "";
+    var barre = $("copier").closest(".barre") || $("copier").parentNode, avis = $("alerte-copie");
+    if (!avis) {
+      avis = document.createElement("p");
+      avis.id = "alerte-copie";
+      avis.className = "message erreur";
+      avis.setAttribute("role", "alert");
+      barre.parentNode.insertBefore(avis, barre.nextSibling);
+    }
+    avis.hidden = !desequilibre;
+    avis.innerHTML = desequilibre ? icone("erreur", 16) + "<span>Écritures non équilibrées : écart de " + affiche(Math.abs(totD - totC)) + " €" +
+      " entre le débit et le crédit. La copie est bloquée tant que l'écart n'est pas corrigé.</span>" : "";
 
+    // Alertes de l'outil : messages ambre, annoncés aux lecteurs d'écran.
     var ul = $("alertes");
+    ul.setAttribute("role", "status");
     ul.textContent = "";
     alertes.forEach(function (a) {
       var li = document.createElement("li");
-      li.textContent = a;
+      li.innerHTML = icone("alerte", 16);
+      var t = document.createElement("span");
+      t.textContent = a;
+      li.appendChild(t);
       ul.appendChild(li);
     });
   }
@@ -1029,22 +1047,42 @@ window.MiniOutils = (function () {
         b.setAttribute("aria-pressed", String(b.getAttribute("data-logiciel") === l));
       });
       z.querySelector(".journal-sage").hidden = l !== "sage";
+      var f = z.querySelector(".resume-logiciel .format");
+      if (f) f.textContent = "Format " + LOGICIELS[l].court + (l === "sage" ? ", journal " + journal() : "");
     });
   }
   // Choix placé à gauche du bouton de copie d'un outil d'écritures : deux boutons accolés
   // (style « segments ») et, pour Sage, le code journal.
+  // Le choix vaut pour tout le site : une fois fait, il est replié en « Format ACDCompta · Modifier ».
+  // Au premier passage (rien de retenu sur le poste), le réglage est ouvert pour être fait.
   function choixLogiciel() {
     var zone = document.createElement("span");
-    zone.className = "choix-logiciel";
+    var dejaChoisi = false;
+    try { dejaChoisi = !!localStorage.getItem(CLE_LOGICIEL); } catch (e) {}
+    zone.className = "choix-logiciel" + (dejaChoisi ? " replie" : "");
     zone.innerHTML =
+      '<span class="resume-logiciel"><span class="format"></span> · <button type="button" class="lien-modifier" aria-expanded="' + !dejaChoisi + '">Modifier</button></span>' +
+      '<span class="reglage-logiciel">' +
       '<div class="segments" role="group" aria-label="Logiciel comptable de destination">' +
       Object.keys(LOGICIELS).map(function (k) {
         return '<button type="button" data-logiciel="' + k + '" title="Copier au format ' + LOGICIELS[k].nom + '">' + LOGICIELS[k].court + '</button>';
       }).join("") +
       '</div>' +
       '<label class="journal-sage" title="Code du journal Sage dans lequel les écritures seront importées">Journal ' +
-      '<input type="text" maxlength="3" autocomplete="off" spellcheck="false"></label>';
+      '<input type="text" maxlength="3" autocomplete="off" spellcheck="false"></label>' +
+      '<button type="button" class="lien-modifier fermer-reglage">OK</button></span>';
     var champ = zone.querySelector("input");
+    var ouvre = function (oui) {
+      zone.classList.toggle("replie", !oui);
+      zone.querySelector(".resume-logiciel .lien-modifier").setAttribute("aria-expanded", String(oui));
+      if (oui) zone.querySelector("[aria-pressed='true'], [data-logiciel]").focus();
+      else zone.querySelector(".resume-logiciel .lien-modifier").focus();
+    };
+    zone.querySelector(".resume-logiciel .lien-modifier").addEventListener("click", function () { ouvre(true); });
+    zone.querySelector(".fermer-reglage").addEventListener("click", function () {
+      try { if (!localStorage.getItem(CLE_LOGICIEL)) localStorage.setItem(CLE_LOGICIEL, logiciel()); } catch (e) {}
+      ouvre(false);
+    });
     champ.value = journal();
     Array.prototype.forEach.call(zone.querySelectorAll("[data-logiciel]"), function (b) {
       b.addEventListener("click", function () {
@@ -1059,6 +1097,7 @@ window.MiniOutils = (function () {
       var j = journauxRetenus();
       if (propre) j[pageCourante()] = propre; else delete j[pageCourante()];
       try { localStorage.setItem(CLE_JOURNAL, JSON.stringify(j)); } catch (e) {}
+      majLogiciel();
     });
     champ.addEventListener("blur", function () { if (!champ.value) champ.value = journal(); });
     return zone;
@@ -1101,13 +1140,19 @@ window.MiniOutils = (function () {
   // Copie réussie : le texte d'état voisin (« 36 lignes copiées ») suffit ; le bouton prend
   // un instant la teinte foncée pour confirmer le clic. Le second argument (temps gagné,
   // tempsGagne()) est accepté pour compatibilité mais n'est plus affiché.
+  // Le libellé du bouton devient « Copié » (coche) pendant 1,5 s, puis revient.
   function fete(bouton) {
     if (!bouton) return;
+    if (!bouton.classList.contains("copie-faite")) bouton.libelleAvant = bouton.innerHTML;
     bouton.classList.remove("copie-faite");
     void bouton.offsetWidth;
     bouton.classList.add("copie-faite");
+    bouton.innerHTML = icone("valide", 16) + "Copié";
     clearTimeout(bouton.finCopie);
-    bouton.finCopie = setTimeout(function () { bouton.classList.remove("copie-faite"); }, 1400);
+    bouton.finCopie = setTimeout(function () {
+      bouton.classList.remove("copie-faite");
+      bouton.innerHTML = bouton.hasAttribute("data-copie-ecritures") ? libelleCopie() : bouton.libelleAvant;
+    }, 1500);
   }
 
   // Met un texte dans le presse-papiers et affiche le message dans #etat.
@@ -2287,8 +2332,8 @@ window.MiniOutils = (function () {
   });
 
   // Champ en erreur (classe « erreur » posée par chaque outil) : un court message rouge sous
-  // le champ dit ce qui est attendu. Le message suit la classe et la saisie, sans que les
-  // outils aient à l'écrire.
+  // le champ dit ce qui est attendu, relié au champ (aria-describedby). Pendant la frappe, rien
+  // ne s'affiche : le message vient à la sortie du champ, et s'efface dès que la valeur est bonne.
   function messagesErreur() {
     var texte = function (c) {
       if (c.value.trim() === "") return "Champ à renseigner.";
@@ -2297,20 +2342,27 @@ window.MiniOutils = (function () {
       if (c.inputMode === "decimal") return "Nombre non reconnu : écrivez-le comme 1234,56.";
       return "Valeur à corriger.";
     };
-    var maj = function (c) {
+    var n = 0;
+    var maj = function (c, sortie) {
       var champ = c.closest ? c.closest(".champ") : null;
       if (!champ || c.type === "checkbox") return;
       var msg = champ.querySelector(".msg-erreur"), enErreur = c.classList.contains("erreur");
       if (!enErreur) {
         if (msg) msg.remove();
         c.removeAttribute("aria-invalid");
+        c.removeAttribute("aria-describedby");
+        champ.classList.remove("champ-en-erreur");
         return;
       }
+      if (document.activeElement === c && !sortie && !msg) return;   // en cours de frappe : pas encore
+      champ.classList.add("champ-en-erreur");
       if (!msg) {
         msg = document.createElement("span");
         msg.className = "msg-erreur";
+        msg.id = "msg-erreur-" + (++n);
         champ.appendChild(msg);
       }
+      c.setAttribute("aria-describedby", msg.id);
       var t = texte(c);
       if (msg.textContent !== t) msg.textContent = t;
       c.setAttribute("aria-invalid", "true");
@@ -2321,6 +2373,7 @@ window.MiniOutils = (function () {
       liste.forEach(function (m) { if (m.target.tagName === "INPUT") maj(m.target); });
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"], subtree: true });
     document.addEventListener("input", function (e) { if (e.target.tagName === "INPUT") maj(e.target); });
+    document.addEventListener("focusout", function (e) { if (e.target.tagName === "INPUT") maj(e.target, true); });
     document.addEventListener("DOMContentLoaded", tous);
     tous();
   }

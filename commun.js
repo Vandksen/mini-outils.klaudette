@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.99.2";
+  var VERSION = "1.100.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -249,6 +249,9 @@ window.MiniOutils = (function () {
     aide: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,168a12,12,0,1,1,12-12A12,12,0,0,1,128,192Zm8-48.72V144a8,8,0,0,1-16,0v-8a8,8,0,0,1,8-8c13.23,0,24-9,24-20s-10.77-20-24-20-24,9-24,20v4a8,8,0,0,1-16,0v-4c0-19.85,17.94-36,40-36s40,16.15,40,36C168,125.38,154.24,139.93,136,143.28Z",
     message: "M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm32,128H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Z",
     menu: "M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z",
+    // Apparence (Sun, Moon, Phosphor, graisse Regular).
+    soleil: "M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z",
+    lune: "M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.36A88,88,0,0,1,65.64,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.36Z",
     rond: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Z",
     // Choix à icône des sélecteurs (attribut « data-icone ») : biens immobiliers et types de locaux.
     tous: "M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z",
@@ -389,6 +392,27 @@ window.MiniOutils = (function () {
       document.body.appendChild(zoneAnnonceAccueil);
     }
     zoneAnnonceAccueil.textContent = t;
+  }
+  // Apparence claire, sombre ou automatique (réglage de l'ordinateur) : choix gardé sur le poste.
+  // avant.js pose la classe avant l'affichage ; ici, l'interrupteur du menu et le suivi du réglage.
+  function apparence() {
+    var CLE = "mini-outils-apparence", media = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+    var choix = function () { try { return localStorage.getItem(CLE) || ""; } catch (e) { return ""; } };
+    var applique = function () {
+      var c = choix(), sombre = c === "sombre" || (c !== "clair" && !!(media && media.matches));
+      document.documentElement.classList.toggle("theme-sombre", sombre);
+      Array.prototype.forEach.call(document.querySelectorAll(".choix-apparence button"), function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-apparence") === c));
+      });
+    };
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".choix-apparence button");
+      if (!b) return;
+      try { var v = b.getAttribute("data-apparence"); if (v) localStorage.setItem(CLE, v); else localStorage.removeItem(CLE); } catch (er) {}
+      applique();
+    });
+    if (media && media.addEventListener) media.addEventListener("change", applique);
+    applique();
   }
   // Lien d'évitement, premier arrêt de la tabulation : « Aller au contenu » saute le menu.
   function lienEvitement() {
@@ -628,7 +652,11 @@ window.MiniOutils = (function () {
       '<a class="entree" id="entree-compte" href="connexion.html"' + (page === "connexion.html" ? ' aria-current="page"' : '') +
       '><span class="num">' + ICONE_COMPTE + '</span><span class="lib"></span></a>' +
       '<a class="entree" href="dossiers.html"' + (page === "dossiers.html" ? ' aria-current="page"' : '') +
-      ' title="Mes dossiers : enregistrements gardés sur ce poste"><span class="num">' + ICONE_DOSSIERS + '</span><span class="lib">Mes dossiers</span></a></div>' +
+      ' title="Mes dossiers : enregistrements gardés sur ce poste"><span class="num">' + ICONE_DOSSIERS + '</span><span class="lib">Mes dossiers</span></a>' +
+      '<div class="choix-apparence" role="group" aria-label="Apparence"><span>Apparence</span><span class="apparence-boutons">' +
+      '<button type="button" data-apparence="clair" aria-label="Clair" title="Clair">' + icone("soleil", 16) + '</button>' +
+      '<button type="button" data-apparence="sombre" aria-label="Sombre" title="Sombre">' + icone("lune", 16) + '</button>' +
+      '<button type="button" data-apparence="" aria-label="Auto : comme l\u2019ordinateur" title="Auto : comme l\u2019ordinateur"><span class="mot-auto">AUTO</span></button></span></div></div>' +
       rubrique("production", '<span class="long">Outils de </span><span class="court">production</span>', PRODUCTION.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
@@ -2885,6 +2913,7 @@ window.MiniOutils = (function () {
   favicon();
   iconesDuTexte();
   titresDesCadres();
+  apparence();
   lienEvitement();
   raccourcisClavier();
   rechercheAccueil();

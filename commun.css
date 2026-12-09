@@ -103,6 +103,33 @@ html.categorie-cabinet .tete-tempete { background-color: #3A2A00; }
 /* Menu : les entrées, écrites en crème translucide sur le bleu, passent en noir sur l'orange. */
 html.categorie-cabinet .entree { color: color-mix(in srgb, #141414 88%, transparent); }
 html.categorie-cabinet .final .btn:not(.ghost), html.categorie-cabinet .final .btn.ghost:hover:not(:disabled) { color: var(--blue-texte); }
+/* Mode sombre (classe posée par avant.js et commun.js, d'après le choix « Clair · Sombre · Auto » du menu).
+   Seules les teintes changent : fonds en bleu nuit, texte crème, accents éclaircis pour rester lisibles.
+   Les remplissages bleus (menu, boutons) gardent le bleu d'origine ; les PDF ne sont pas concernés. */
+html.theme-sombre {
+  color-scheme: dark;
+  --ink: #E9E6DC;
+  --muted: #A7ADC4;
+  --cream: #0E1328;
+  --paper: #161C36;
+  --chip: #232B4A;
+  --line: #2E375A;
+  --fond-champ: #0F142B;
+  --trait-champ: #6F789C;          /* 3,6:1 sur le papier */
+  --blue-texte: #9DB0FF;           /* 7:1 sur le papier */
+  --rouge: #FF8A80;
+  --succes: #6FD99A;
+  --succes-fonce: #9BE6B8;
+  --attention: #F0A040;
+  --attention-texte: #F6BE6E;
+  --surface-elevee: #1D2443;
+  --ombre-cadre: 0 30px 60px -30px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .3);
+  --ombre-bulle: 0 10px 28px rgba(0, 0, 0, .5);
+}
+html.theme-sombre.categorie-cabinet { --blue-texte: #FFB547; }
+/* Pages imprimables affichées comme du papier (règlement du PCG) : elles restent claires. */
+html.theme-sombre .reste-clair { color-scheme: light; --ink: #1B2450; --muted: #565D78; --paper: #FCF9F1; --chip: #EBE6D9; --line: #E0DACA;
+  --blue-texte: var(--blue); color: var(--ink); }
 * { box-sizing: border-box; }
 /* Safari sur iPhone grossit de lui-même le texte des blocs plus larges que l'écran (tableaux défilants) : on le lui interdit. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -1496,6 +1523,7 @@ main:focus { outline: none; }
 @media (max-width: 820px) { #avis-outil { left: 12px; right: 12px; bottom: 92px; max-width: none; } }
 /* Première visite d'un outil (commun.js) : une ligne d'explication sous le titre du premier cadre. */
 .message.premiers-pas { margin: 0 0 14px; }
+.message.premiers-pas .icone { color: var(--blue-texte); }
 /* Alertes : « Ligne 12 » cliquable, qui sélectionne la ligne dans la zone collée. */
 #alertes .aller-ligne { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: inherit;
   text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
@@ -1507,3 +1535,16 @@ dialog.raccourcis dt { display: flex; gap: 4px; white-space: nowrap; }
 dialog.raccourcis dd { margin: 0; color: var(--ink); font-size: 14px; }
 dialog.raccourcis kbd { display: inline-block; min-width: 24px; padding: 2px 7px; border: 1px solid var(--trait-champ); border-bottom-width: 2px;
   border-radius: 6px; background: var(--paper); font-family: var(--mono); font-size: 12px; text-align: center; color: var(--ink); }
+/* Choix de l'apparence, dans « Accueil, compte et dossiers » du menu (commun.js, apparence) :
+   trois boutons-icônes de même largeur, crème sur le bleu du menu, le choix actif sur fond crème. */
+#menu .choix-apparence { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin: 10px 12px 6px;
+  font-family: var(--sans); font-size: 13px; line-height: 1; color: var(--on-blue); }
+#menu .choix-apparence .apparence-boutons { display: flex; width: 100%; flex-wrap: nowrap; padding: 2px; gap: 2px;
+  border: 1px solid color-mix(in srgb, var(--on-blue) 60%, transparent); border-radius: var(--rayon-bouton); }
+#menu .choix-apparence button { display: grid; place-items: center; flex: 1 1 0; width: auto; min-width: 0; max-width: none; height: 28px;
+  margin: 0; padding: 0; border: 0; border-radius: var(--rayon-bouton-int); background: transparent; color: var(--on-blue); cursor: pointer; }
+#menu .choix-apparence button:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--on-blue) 14%, transparent); }
+#menu .choix-apparence button[aria-pressed="true"] { background: var(--on-blue); color: var(--blue); }
+#menu .choix-apparence button svg { display: block; }
+#menu .choix-apparence .mot-auto { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .04em; line-height: 1; }
+#menu .choix-apparence button:focus-visible { outline: 2px solid var(--on-blue); outline-offset: 1px; }

@@ -289,7 +289,12 @@ window.MiniCompte = (function () {
     if (!cadre.firstElementChild) {
       cadre.innerHTML = '<div class="panel carte-compte"><span class="logo-compte" aria-hidden="true">' +
         '<svg viewBox="0 0 256 256" fill="currentColor"><path d="' + window.MiniOutils.TRACE_COMPTE + '"/></svg></span>' +
-        '<p class="eyebrow">Outil PRO</p><p class="titre-verrou"></p><a class="btn" href="connexion.html">Se connecter</a></div>';
+        '<p class="eyebrow">Outil PRO</p><p class="titre-verrou"></p>' +
+        // Ce qu'apporte un outil PRO, puis l'action principale (demander l'accès) et la connexion en second.
+        '<ul class="atouts-pro"><li>Des outils plus poussés, réservés aux cabinets partenaires.</li>' +
+        '<li>Les mêmes garanties : calcul dans le navigateur, rien n\'est envoyé.</li>' +
+        '<li>L\'accès est ouvert compte par compte, sur simple demande.</li></ul>' +
+        '<a class="btn demande-acces" href="#">Demander l\'accès</a><a class="btn ghost lien-connexion" href="connexion.html">Se connecter</a></div>';
     }
     var ouvert = null;
     var applique = function () {
@@ -302,9 +307,17 @@ window.MiniCompte = (function () {
       if (texte) texte.textContent = !configure() ? "Les comptes ne sont pas encore ouverts." :
         (s && s.bloque ? "Votre compte (" + s.email + ") est bloqué." :
          s ? "Votre compte (" + s.email + ") n'a pas encore accès à cet outil." : "Connectez-vous pour utiliser cet outil.");
+      lien = cadre.querySelector("a.lien-connexion") || lien;
       if (lien) {
         lien.textContent = s ? "Voir mon compte" : "Se connecter";
         lien.href = "connexion.html" + (s ? "" : "?retour=" + encodeURIComponent(outil + ".html"));
+      }
+      // « Demander l'accès » : un courriel prérempli, avec l'outil et le compte s'il y en a un.
+      var demande = cadre.querySelector("a.demande-acces");
+      if (demande) {
+        demande.hidden = !!(s && s.bloque);
+        demande.href = "mailto:simon@structurre.fr?subject=" + encodeURIComponent("Accès à l'outil PRO « " + document.title.split(" — ")[0] + " »") +
+          "&body=" + encodeURIComponent("Bonjour,\n\nJe souhaite accéder à cet outil" + (s ? " avec le compte " + s.email : "") + ".\n\nMerci.");
       }
       if (ok && ouvert !== true && surOuverture) surOuverture();
       ouvert = ok;

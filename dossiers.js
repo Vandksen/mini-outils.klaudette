@@ -507,6 +507,7 @@ window.MiniDossiers = (function () {
     bouton("importer-dossier", ICONE_IMPORTER, "Importer", "Ouvrir un fichier « .mo » exporté depuis Mini-outils", function () { choix.click(); });
     bouton("exporter-dossier", ICONE_EXPORTER, "Exporter", "Exporter le contenu de l'outil dans un fichier « .mo »", exporteOutil);
     actions.appendChild(reinit);
+    if ($("vider")) actions.appendChild($("vider"));
     var rappel = document.createElement("p");
     rappel.id = "rappel-dossier";
     rappel.className = "rappel-dossier";

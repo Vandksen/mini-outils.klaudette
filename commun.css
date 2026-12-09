@@ -60,7 +60,18 @@
   --voile-rouge: color-mix(in srgb, var(--rouge) 8%, transparent);         /* fond d'un champ ou d'un message en erreur */
   --trait-bleu: color-mix(in srgb, var(--blue) 35%, transparent);          /* contour des boutons secondaires */
   --trait-rouge: color-mix(in srgb, var(--rouge) 40%, transparent);
-  --rouge-sur-bleu: #FFD2CC;                                                /* message d'erreur écrit sur le fond bleu */
+  --rouge-sur-bleu: #FFD2CC;
+  /* Couleurs de sens, communes à tous les outils (jamais en dur dans une page) :
+     succès (vert : lettré, équilibré, gain), attention (ambre : à vérifier, écart modéré). */
+  --succes: #1E6B3A;                                                        /* texte et trait vert, 6,9:1 sur le papier */
+  --succes-fonce: #14532D;
+  --voile-succes: color-mix(in srgb, var(--succes) 9%, var(--paper));       /* fond d'une ligne ou d'une pastille verte */
+  --trait-succes: color-mix(in srgb, var(--succes) 45%, var(--paper));
+  --attention: #B45309;                                                     /* ambre, pour les traits et pictos */
+  --attention-texte: #7A4300;                                               /* ambre foncé pour le texte : 8:1 */
+  --voile-attention: color-mix(in srgb, var(--attention) 12%, var(--paper));
+  --trait-attention: color-mix(in srgb, var(--attention) 45%, var(--paper));
+  --surface-elevee: #FFFFFF;                                                /* carte posée dans un cadre (chiffres clés) */                                                /* message d'erreur écrit sur le fond bleu */
   /* Trois ombres : cadre posé sur la page, bulle ou liste ouverte, bouton flottant. */
   --ombre-cadre: 0 30px 60px -30px color-mix(in srgb, var(--blue) 32%, transparent), 0 2px 6px color-mix(in srgb, var(--ink) 5%, transparent);
   --ombre-bulle: 0 10px 28px color-mix(in srgb, var(--ink) 18%, transparent);
@@ -215,6 +226,13 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .entree .pastille-pro { background: var(--cream); color: var(--blue-texte); }
 .entree[aria-current="page"] .pastille-pro { background: var(--blue); color: var(--on-blue); }
 .eyebrow .pastille-pro { margin-left: 8px; }
+/* Premier cadre d'un outil : « Exemple » tant que les champs portent les données de départ (commun.js, reinitialisation). */
+.pastille-exemple {
+  display: inline-block; margin-left: 10px; padding: 2px 8px; border-radius: var(--rayon-pilule); vertical-align: 1px;
+  font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none;
+  background: var(--voile-attention); color: var(--attention-texte); border: 1px solid var(--trait-attention);
+}
+.pastille-exemple[hidden] { display: none; }
 .carte .pastille-pro { font-size: 9px; }   /* sinon « .carte span » l'agrandit */
 /* Outil PRO verrouillé (compte.js, verrouPro) : l'outil reste visible, flouté et hors d'atteinte,
    derrière le cadre de connexion. */
@@ -226,6 +244,23 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .carte-compte .eyebrow { margin: 0; }
 .carte-compte .titre-verrou { margin: 0; font-size: 16px; color: var(--ink); }
 .carte-compte .btn { width: 100%; justify-content: center; }
+.atouts-pro { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; text-align: left; font-size: 14px; color: var(--muted); }
+.atouts-pro li { position: relative; padding-left: 18px; }
+.atouts-pro li::before { content: "✓"; position: absolute; left: 0; color: var(--blue-texte); font-weight: 700; }
+.carte-compte .btn[hidden] { display: none; }
+/* Étape suivante, en bas d'un outil (commun.js, etapeSuivante). */
+.etape-suivante {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; margin-top: 32px; padding: 18px 22px;
+  border: 1px solid var(--line); border-radius: var(--rayon-l); background: var(--paper); color: var(--ink); text-decoration: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.etape-suivante .eyebrow { grid-column: 1; margin: 0; }
+.etape-suivante strong { grid-column: 1; font-size: 19px; font-weight: 500; color: var(--blue-texte); }
+.etape-suivante .raison { grid-column: 1; font-size: 15px; color: var(--muted); }
+.etape-suivante .fleche { grid-column: 2; grid-row: 1 / span 3; font-size: 28px; color: var(--blue-texte); transition: transform .15s; }
+.etape-suivante:hover { border-color: var(--trait-bleu); box-shadow: var(--ombre-cadre); }
+.etape-suivante:hover .fleche { transform: translateX(4px); }
+.etape-suivante:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 3px; }
 .logo-compte { display: grid; place-items: center; width: 56px; height: 56px; color: var(--blue-texte); }
 .logo-compte svg { width: 56px; height: 56px; }
 #menu .pied {
@@ -465,7 +500,12 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
     box-shadow: 0 18px 44px color-mix(in srgb, var(--bleu-nuit) 38%, transparent); scrollbar-width: thin; scrollbar-color: rgba(248, 243, 230, .25) transparent;
   }
   body.menu-replie #menu .groupe { left: var(--x, 8px); }
-  body.menu-replie #menu .resultats-bandeau { display: block; right: 14px; }
+  body.menu-replie #menu .resultats-bandeau { display: block; left: var(--x, auto); right: auto; width: var(--l, 290px); }
+  /* Pointe crème sous le champ, dans l'écart entre le champ et le panneau : relie les résultats à la recherche. */
+  body.menu-replie #menu:has(#resultats-bandeau:not([hidden])) .recherche-menu::after {
+    content: ""; position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%);
+    border: 7px solid transparent; border-top: 0; border-bottom: 6px solid rgba(248, 243, 230, .45); pointer-events: none;
+  }
   body.menu-replie #menu .pile-zone { right: 14px; }
   body.menu-replie #menu:not(.pile-ouverte) .pile-zone { display: none; }
   body.menu-replie #menu .pile-zone .pile { padding: 4px; border: 0; background: none; }
@@ -889,6 +929,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
 a.carte:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 3px; }
 a.carte:hover { box-shadow: 0 24px 44px -24px color-mix(in srgb, var(--blue) 45%, transparent), 0 2px 6px color-mix(in srgb, var(--ink) 8%, transparent); transform: translateY(-2px); }
 .carte .num { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--blue-texte); }
+a.carte .num, a.carte .suite { display: none; }   /* numéro sans signification ; toute la carte est déjà le lien */
 .carte strong { font-size: 19px; font-weight: 500; letter-spacing: -0.02em; color: var(--blue-texte); }
 .carte span { font-size: 15px; }
 .carte .chiffre { font-size: 40px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; color: var(--blue-texte); }
@@ -912,7 +953,7 @@ a.carte:hover { box-shadow: 0 24px 44px -24px color-mix(in srgb, var(--blue) 45%
   color: var(--on-blue);
 }
 .final::before {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
   background: linear-gradient(90deg, color-mix(in srgb, var(--bleu-nuit) 72%, transparent) 0%, color-mix(in srgb, var(--bleu-nuit) 45%, transparent) 45%, color-mix(in srgb, var(--bleu-nuit) 0%, transparent) 75%);
 }
 .final-texte { position: relative; max-width: 620px; }
@@ -945,6 +986,9 @@ a.carte:hover { box-shadow: 0 24px 44px -24px color-mix(in srgb, var(--blue) 45%
 .final .parcourir a { color: var(--on-blue); text-underline-offset: 3px; }
 /* L'encart ouvre l'accueil et ferme le manifeste. */
 .accueil > .final:first-child { margin: 0; }
+/* Le bandeau ne coupe pas la liste des résultats de sa recherche : elle déborde sur la suite de la page
+   (le voile et le fond suivent déjà l'arrondi, overflow: hidden n'est pas nécessaire ici). */
+.accueil > .final { overflow: visible; }
 .accueil > .final + .note-controle { max-width: none; margin-top: 16px; }
 .manifeste > .final { margin-top: 48px; }
 /* Manifeste : en-tête illustré par la tempête, en parallaxe (script de manifeste.html). L'image

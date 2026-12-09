@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.85.0";
+  var VERSION = "1.86.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -436,6 +436,35 @@ window.MiniOutils = (function () {
     champ.addEventListener("focus", function () { if (champ.value.trim()) cherche(); });
   }
 
+  // Étape suivante : en bas d'un outil, l'outil qui vient d'habitude juste après, avec la raison.
+  // Pour en ajouter une : une ligne ici, page de départ → [page d'arrivée, phrase].
+  var SUITES = {
+    "fnp.html": ["extournes.html", "À l'ouverture de l'exercice suivant, contre-passez la provision."],
+    "abo-mensuel.html": ["extournes.html", "À l'ouverture, contre-passez les charges constatées d'avance."],
+    "interets-courus.html": ["extournes.html", "À l'ouverture, contre-passez les intérêts courus."],
+    "revalorisation-loyer.html": ["fnp.html", "Loyer revalorisé pas encore facturé à la clôture : provisionnez l'écart."],
+    "avantage-nature.html": ["tva-avantages-nature.html", "Calculez la TVA collectée sur ces avantages."],
+    "plafond-vehicule.html": ["tvs.html", "Préparez aussi les taxes annuelles du véhicule."],
+    "tva-annee.html": ["recap-ca3.html", "Rapprochez avec les déclarations CA3 déposées."],
+    "lecteur-fec.html": ["controle-coherence.html", "Contrôlez la balance comparative."],
+    "rem-gerance.html": ["remuneration-dirigeant.html", "Pour choisir entre salaire et dividendes, comparez les scénarios."],
+    "remuneration-dirigeant.html": ["rem-gerance.html", "Rémunération décidée : préparez ses écritures."]
+  };
+  function etapeSuivante() {
+    var page = location.pathname.split("/").pop() || "index.html", suite = SUITES[page];
+    var main = document.querySelector("main > .conteneur");
+    if (!suite || !main) return;
+    var cible = OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).filter(function (o) { return o.fichier === suite[0]; })[0];
+    if (!cible) return;
+    var a = document.createElement("a");
+    a.className = "etape-suivante";
+    a.href = cible.fichier;
+    a.innerHTML = '<span class="eyebrow">Étape suivante</span><strong></strong><span class="raison"></span><span class="fleche" aria-hidden="true">→</span>';
+    a.querySelector("strong").textContent = cible.nom;
+    a.querySelector(".raison").textContent = suite[1];
+    main.appendChild(a);
+  }
+
   // Titres des cadres (« 01 — Configuration ») : des <p class="eyebrow"> dans le HTML, annoncés comme
   // titres de niveau 2 pour qu'un lecteur d'écran puisse passer d'un cadre à l'autre. Le dessin ne change pas.
   function titresDesCadres() {
@@ -511,27 +540,27 @@ window.MiniOutils = (function () {
       ' title="Mes dossiers : enregistrements gardés sur ce poste"><span class="num">' + ICONE_DOSSIERS + '</span><span class="lib">Mes dossiers</span></a></div>' +
       rubrique("production", '<span class="long">Outils de </span><span class="court">production</span>', PRODUCTION.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
       rubrique("revision", '<span class="long">Outils de </span><span class="court">révision</span>', REVISION.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
       rubrique("taxes", "Taxes", TAXES.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
       rubrique("analyse", "Analyse", ANALYSE.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
       (!DASHBOARD.length ? "" : rubrique("dashboard", "Dashboard", DASHBOARD.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil")) +
       rubrique("referentiel", "Référentiel", REFERENTIEL.map(function (o, i) {
         return '<a class="entree" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span>' +
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span>' +
                '</a>';
       }).join("")) +
       rubrique("a-propos", "À propos", [
@@ -759,6 +788,11 @@ window.MiniOutils = (function () {
         zone.appendChild(rien);
       }
       zone.hidden = false;
+      // Sous le champ, comme les listes des catégories sous leur titre : bord gauche aligné sur le
+      // champ, au moins aussi large que lui, sans sortir du bandeau à droite.
+      var r = champ.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      zone.style.setProperty("--l", Math.max(290, r.width) + "px");
+      zone.style.setProperty("--x", Math.max(8, Math.min(r.left - n.left, nav.clientWidth - zone.offsetWidth - 8)) + "px");
     };
     var premierResultat = function () { return nav.querySelector((enBandeau() ? "#resultats-bandeau" : ".defile") + " .entree:not([hidden])"); };
     var filtre = function () {
@@ -1542,17 +1576,52 @@ window.MiniOutils = (function () {
     bouton.type = "button";
     bouton.id = "reinit";
     bouton.className = "btn ghost btn-icone";
-    bouton.innerHTML = ICONE_REINIT + "Réinitialiser";
-    bouton.title = "Remettre les données de départ de l'outil";
+    bouton.innerHTML = ICONE_REINIT + "Remettre l'exemple";
+    bouton.title = "Remettre les données d'exemple de l'outil";
     barre.appendChild(bouton);
+    // « Vider » : efface tout ce qui se tape (textes, nombres, dates, listes collées) ; les choix
+    // (listes, cases, segments) gardent leur valeur. Pour partir d'une page blanche sans risquer
+    // de garder un montant de l'exemple.
+    var vider = document.createElement("button");
+    vider.type = "button";
+    vider.id = "vider";
+    vider.className = "btn ghost btn-icone";
+    vider.innerHTML = icone("fermer", 16) + "Vider";
+    vider.title = "Effacer toutes les saisies de l'outil";
+    barre.appendChild(vider);
+    // Étiquette « Exemple » sur le premier cadre, tant que les champs portent les données de départ.
+    var etiquette = document.createElement("span");
+    etiquette.className = "pastille-exemple";
+    etiquette.textContent = "Exemple";
+    etiquette.title = "Les champs contiennent des données d'exemple : remplacez-les ou cliquez sur « Vider ».";
+    titre.appendChild(etiquette);
     // Données de départ : relevées au chargement complet de la page. Un champ de fichier ne
     // peut pas être rempli par le script : il est seulement vidé.
     var depart = null;
     var releve = function () {
       depart = Array.prototype.map.call(champs, function (c) { return c.type === "checkbox" || c.type === "radio" ? c.checked : c.value; });
     };
+    var valeur = function (c) { return c.type === "checkbox" || c.type === "radio" ? c.checked : c.value; };
+    var majEtiquette = function () {
+      if (!depart) return;
+      etiquette.hidden = Array.prototype.some.call(champs, function (c, k) { return c.type !== "file" && valeur(c) !== depart[k]; });
+    };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", releve);
     else setTimeout(releve, 0);
+    document.addEventListener("input", majEtiquette);
+    document.addEventListener("change", majEtiquette);
+    vider.addEventListener("click", function () {
+      Array.prototype.forEach.call(champs, function (c) {
+        if (c.tagName === "SELECT" || c.type === "checkbox" || c.type === "radio" || c.type === "hidden" || c.readOnly || c.disabled) return;
+        if (c.closest("#menu, .recherche-liste")) return;
+        c.value = "";
+        c.dispatchEvent(new Event("input", { bubbles: true }));
+        c.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      majEtiquette();
+      var premier = Array.prototype.filter.call(champs, function (c) { return c.offsetParent && !c.readOnly && c.tagName !== "SELECT"; })[0];
+      if (premier) premier.focus();
+    });
     bouton.addEventListener("click", function () {
       if (!depart) releve();
       Array.prototype.forEach.call(champs, function (c, k) {
@@ -1561,6 +1630,7 @@ window.MiniOutils = (function () {
         else c.value = depart[k];
       });
       document.dispatchEvent(new Event("mini-outils-reinitialise"));
+      etiquette.hidden = false;
       Array.prototype.forEach.call(champs, function (c) {
         c.dispatchEvent(new Event("input", { bubbles: true }));
         if (c.tagName === "SELECT" || c.type === "checkbox" || c.type === "radio") c.dispatchEvent(new Event("change", { bubbles: true }));
@@ -2304,6 +2374,7 @@ window.MiniOutils = (function () {
   iconesDuTexte();
   titresDesCadres();
   rechercheAccueil();
+  etapeSuivante();
   reinitialisation();
   menusRecherche();
   croixRecherche();

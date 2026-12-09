@@ -1,1 +1,4 @@
 documentation/
+
+# Fichiers du Finder (macOS)
+.DS_Store

@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.82.4";
+  var VERSION = "1.83.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -509,6 +509,9 @@ window.MiniOutils = (function () {
       } else if (!(c && c.admin === true) && admin) {
         admin.remove();
       }
+      // Couleurs selon la catégorie du domaine du compte connecté (relue par compte.js, voir
+      // « domaines » dans scripts/supabase.sql) : orange pour le cabinet, bleu d'origine sinon.
+      document.documentElement.classList.toggle("categorie-cabinet", !!(c && c.categorie === "cabinet"));
       $("pied-calcul").textContent = c ? "Calcul local — rien n'est envoyé" : "Calcul dans votre navigateur";
       $("pied-envoi").hidden = !!c;
       $("compte-email").hidden = !c;

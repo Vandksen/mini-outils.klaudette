@@ -83,15 +83,22 @@ window.MiniCompte = (function () {
     return renouvellement;
   }
 
+  // Domaine d'une adresse mail, en minuscules (« ariane-experts.com »).
+  function domaineDe(email) { var e = String(email || "").toLowerCase(); return e.slice(e.indexOf("@") + 1); }
+
   // Relit le compte et ses accès, et les range dans la session. Rend la session.
   function profil() {
     return jeton().then(function (j) {
       var s = lit();
       return Promise.all([
         appel("GET", "/rest/v1/comptes?select=admin,bloque&id=eq." + s.id, null, j),
-        appel("GET", "/rest/v1/acces?select=outil&compte=eq." + s.id, null, j)
+        appel("GET", "/rest/v1/acces?select=outil&compte=eq." + s.id, null, j),
+        // Catégorie du domaine de l'adresse (couleurs du site) ; table absente tant que
+        // scripts/supabase.sql n'est pas relancé : le site garde alors le bleu d'origine.
+        appel("GET", "/rest/v1/domaines?select=categorie&domaine=eq." + encodeURIComponent(domaineDe(s.email)), null, j).catch(function () { return []; })
       ]).then(function (r) {
         var t = lit() || s;
+        t.categorie = (r[2] && r[2][0] && r[2][0].categorie) || "";
         t.admin = !!(r[0] && r[0][0] && r[0][0].admin);
         t.bloque = !!(r[0] && r[0][0] && r[0][0].bloque);
         t.outils = (r[1] || []).map(function (l) { return l.outil; });
@@ -172,6 +179,19 @@ window.MiniCompte = (function () {
       var parCompte = {};
       (r[1] || []).forEach(function (a) { (parCompte[a.compte] = parCompte[a.compte] || []).push(a.outil); });
       return (r[0] || []).map(function (c) { return { id: c.id, email: c.email, admin: c.admin, bloque: c.bloque, creeLe: c.cree_le, vuLe: c.vu_le || "", outils: parCompte[c.id] || [] }; });
+    });
+  }
+  // Catégories des domaines : { "ariane-experts.com": "cabinet", … }. Vide si la table n'existe pas encore.
+  function categoriesDomaines() {
+    return jeton().then(function (j) { return appel("GET", "/rest/v1/domaines?select=domaine,categorie", null, j); })
+      .then(function (l) { var m = {}; (l || []).forEach(function (x) { m[x.domaine] = x.categorie; }); return m; });
+  }
+  // Range un domaine dans une catégorie (« cabinet » ou « externe »), ou lui retire sa catégorie (vide).
+  function definitCategorie(domaine, categorie) {
+    return jeton().then(function (j) {
+      if (!categorie) return appel("DELETE", "/rest/v1/domaines?domaine=eq." + encodeURIComponent(domaine), null, j, { Prefer: "return=minimal" });
+      return appel("POST", "/rest/v1/domaines?on_conflict=domaine", { domaine: domaine, categorie: categorie, modifie_le: new Date().toISOString() }, j,
+                   { Prefer: "return=minimal,resolution=merge-duplicates" });
     });
   }
   function donneAcces(compte, outil) {
@@ -298,5 +318,5 @@ window.MiniCompte = (function () {
   return { configure: configure, session: session, aAcces: aAcces, demandeLien: demandeLien, retourLien: retourLien, retourPrevu: retourPrevu,
            profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces,
            invite: invite, bloqueCompte: bloqueCompte, definitAdmin: definitAdmin, supprimeCompte: supprimeCompte, journal: journal, rapportsRoutine: rapportsRoutine, rapportRoutine: rapportRoutine, supprimeRapportRoutine: supprimeRapportRoutine, noteInvitation: noteInvitation, noteAnnonce: noteAnnonce, annonces: annonces, noteActivite: noteActivite,
-           verrouPro: verrouPro };
+           verrouPro: verrouPro, domaineDe: domaineDe, categoriesDomaines: categoriesDomaines, definitCategorie: definitCategorie };
 })();

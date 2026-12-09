@@ -28,6 +28,8 @@
   text-align: left; text-transform: none; padding-top: 26px; padding-bottom: 8px; border-bottom: 1px solid var(--blue); }
 #comptes tr.domaine:first-child th { padding-top: 12px; }
 #comptes tr.domaine .nombre { color: var(--muted); margin-left: 12px; }
+#comptes tr.domaine .segments.categorie { display: inline-flex; vertical-align: middle; margin-left: 16px; padding: 2px; }
+#comptes tr.domaine .segments.categorie button { flex: none; min-height: 24px; padding: 2px 10px; font-size: 12px; letter-spacing: 0; }
 /* Adresse mail sur une seule ligne, avec ses étiquettes (Admin, Bloqué) : la colonne s'élargit. */
 #comptes td:first-child { white-space: nowrap; }
 /* Colonne de contenu élargie : le tableau des comptes a une colonne par outil PRO. Les textes
@@ -200,6 +202,8 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
   "use strict";
   var M = window.MiniOutils, C = window.MiniCompte, $ = M.$;
   var liste = [];
+  // Catégorie de chaque domaine (« cabinet » ou « externe ») ; tableCategories : la table existe dans la base.
+  var categories = {}, tableCategories = false;
   var nouveau = "";   // adresse qui vient d'être invitée : sa ligne est mise en avant
 
   // Message sous le tableau : texte discret, ou bloc d'erreur commun (icône + texte).
@@ -454,6 +458,39 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
     });
   }
 
+  // Catégorie d'un domaine : Aucune, Cabinet (le site s'affiche en orange pour ses comptes connectés)
+  // ou Externe (bleu d'origine). Le choix est enregistré aussitôt ; s'il touche le domaine de
+  // l'administrateur lui-même, ses couleurs changent tout de suite.
+  function choixCategorie(domaine) {
+    var bloc = document.createElement("div"), actuelle = categories[domaine] || "";
+    bloc.className = "segments categorie";
+    bloc.setAttribute("role", "group");
+    bloc.setAttribute("aria-label", "Catégorie du domaine " + domaine);
+    [["", "Aucune"], ["cabinet", "Cabinet"], ["externe", "Externe"]].forEach(function (choix) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = choix[1];
+      b.setAttribute("aria-pressed", String(choix[0] === actuelle));
+      b.title = choix[0] === "cabinet" ? "Les comptes de ce domaine voient le site en orange une fois connectés"
+              : choix[0] === "externe" ? "Les comptes de ce domaine gardent le bleu d'origine" : "Sans catégorie : bleu d'origine";
+      b.addEventListener("click", function () {
+        if (choix[0] === (categories[domaine] || "")) return;
+        bloc.querySelectorAll("button").forEach(function (x) { x.disabled = true; });
+        C.definitCategorie(domaine, choix[0]).then(function () {
+          if (choix[0]) categories[domaine] = choix[0]; else delete categories[domaine];
+          affiche();
+          message("Catégorie de " + domaine + " : " + choix[1].toLowerCase() + ".");
+          var moi = (C.session() || {}).email;
+          if (moi && C.domaineDe(moi) === domaine) C.profil().catch(function () {});
+        }, function (err) {
+          bloc.querySelectorAll("button").forEach(function (x) { x.disabled = false; });
+          message("La catégorie n'a pas été enregistrée (" + err.message + ").", true);
+        });
+      });
+      bloc.appendChild(b);
+    });
+    return bloc;
+  }
+
   function affiche() {
     var q = $("filtre").value.trim().toLowerCase(), corps = $("comptes"), n = 0;
     corps.textContent = "";
@@ -477,6 +514,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
         tdg.textContent = groupe;
         nb.className = "nombre"; nb.textContent = parDomaine[groupe] + (parDomaine[groupe] > 1 ? " comptes" : " compte");
         tdg.appendChild(nb);
+        if (tableCategories) tdg.appendChild(choixCategorie(groupe));
         trg.appendChild(tdg);
         corps.appendChild(trg);
       }
@@ -617,7 +655,9 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
     message("Chargement…");
     C.profil().then(function (p) {
       if (!p.admin) { message("Cette page est réservée aux administrateurs."); return; }
-      return C.comptes().then(function (l) {
+      return Promise.all([C.comptes(), C.categoriesDomaines().catch(function () { return null; })]).then(function (r) {
+        var l = r[0];
+        categories = r[1] || {}; tableCategories = !!r[1];
         liste = l;
         entetes();
         prepareAnnonce();

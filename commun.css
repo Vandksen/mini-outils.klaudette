@@ -67,6 +67,15 @@
   --rayon-s: 6px; --rayon-m: 8px; --rayon-l: 10px; --rayon-bouton: 7px; --rayon-bouton-int: 4px; --rayon-pilule: 9999px;
   /* Échelle des tailles de texte, sans demi-pixel : 11, 12, 13, 14, 15, 16, 18, 20, 24 ; graisses 400, 500 et 700. */
 }
+/* Compte connecté dont le domaine est rangé « cabinet » dans l'administration (classe posée par commun.js) :
+   la dominante bleue devient orange #F90. Sur ce fond clair, le texte posé sur la couleur passe à l'encre.
+   Les externes, les domaines sans catégorie et les visiteurs non connectés gardent le bleu d'origine. */
+html.categorie-cabinet {
+  --blue: #FF9900;
+  --on-blue: var(--ink);
+  --on-blue-muted: #4A3510;
+  --bleu-nuit: #5A3300;
+}
 * { box-sizing: border-box; }
 /* Safari sur iPhone grossit de lui-même le texte des blocs plus larges que l'écran (tableaux défilants) : on le lui interdit. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

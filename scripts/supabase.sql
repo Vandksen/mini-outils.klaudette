@@ -479,6 +479,42 @@ revoke execute on function public.depose_rapport_routine(text, text, text, text)
 grant execute on function public.depose_rapport_routine(text, text, text, text) to anon, authenticated;
 
 -- ---------------------------------------------------------------------------------------------
+-- Catégorie des domaines (1.83.0) : un administrateur range chaque domaine d'adresse mail
+-- (ariane-experts.com…) en « cabinet » ou « externe ». Un compte connecté lit seulement la
+-- catégorie de son propre domaine : le site l'affiche alors aux couleurs de sa catégorie
+-- (orange pour le cabinet ; bleu d'origine pour les externes et les domaines sans catégorie).
+-- ---------------------------------------------------------------------------------------------
+create table if not exists public.domaines (
+  domaine text primary key check (domaine = lower(domaine) and domaine <> ''),
+  categorie text not null check (categorie in ('cabinet', 'externe')),
+  modifie_le timestamptz not null default now()
+);
+alter table public.domaines enable row level security;
+
+drop policy if exists "domaines : lire le sien, ou tous pour un admin" on public.domaines;
+create policy "domaines : lire le sien, ou tous pour un admin" on public.domaines
+  for select to authenticated
+  using (domaine = split_part(lower((select auth.jwt()) ->> 'email'), '@', 2) or (select public.est_admin()));
+
+drop policy if exists "domaines : ranger, admin seulement" on public.domaines;
+create policy "domaines : ranger, admin seulement" on public.domaines
+  for insert to authenticated
+  with check ((select public.est_admin()));
+
+drop policy if exists "domaines : changer, admin seulement" on public.domaines;
+create policy "domaines : changer, admin seulement" on public.domaines
+  for update to authenticated
+  using ((select public.est_admin())) with check ((select public.est_admin()));
+
+drop policy if exists "domaines : retirer, admin seulement" on public.domaines;
+create policy "domaines : retirer, admin seulement" on public.domaines
+  for delete to authenticated
+  using ((select public.est_admin()));
+
+revoke all on public.domaines from anon, authenticated;
+grant select, insert, update, delete on public.domaines to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
 -- Nommer le premier administrateur : à lancer à part, APRÈS s'être connecté une première fois sur le site
 -- avec cette adresse (le compte doit exister). Remplacer l'adresse, puis retirer les deux tirets.
 -- Les administrateurs suivants se nomment depuis admin.html (colonne « Admin »).

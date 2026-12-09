@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.98.0";
+  var VERSION = "1.99.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -31,32 +31,32 @@ window.MiniOutils = (function () {
   // Catégorie « Outils de production » du menu : écritures courantes de la tenue.
   // Pour ajouter un outil : une ligne ici, à sa place dans l'ordre d'affichage.
   var PRODUCTION = [
-    { fichier: "extournes.html", nom: "Extournes", type: "detail", mots: "contre-passation ouverture inventaire reprise" },
-    { fichier: "abo-mensuel.html", nom: "Abonnement mensuel", type: "calcul", mots: "abonnement charges constatees avance cca 486 etalement" },
+    { fichier: "extournes.html", nom: "Extournes", type: "detail", mots: "contre-passation ouverture inventaire reprise extourne 4081 4181 4686 4687" },
+    { fichier: "abo-mensuel.html", nom: "Abonnement mensuel", type: "calcul", mots: "abonnement charges constatees avance cca 486 etalement loyer 613 pca 487" },
     { fichier: "loyer-bureau.html", nom: "Loyer du bureau à domicile", type: "calcul", mots: "domicile loyer quote-part bureau" },
-    { fichier: "rem-gerance.html", nom: "Rémunération gérance", type: "calcul", mots: "gerant remuneration 644 108 compte courant" },
-    { fichier: "indemnites-km.html", nom: "Indemnités kilométriques", type: "calcul", mots: "ik kilometres bareme frais vehicule 6251" },
-    { fichier: "import-banque.html", nom: "Import banque", type: "detail", mots: "releve banque 512 csv import" }
+    { fichier: "rem-gerance.html", nom: "Rémunération gérance", type: "calcul", mots: "gerant remuneration 644 108 compte courant 455" },
+    { fichier: "indemnites-km.html", nom: "Indemnités kilométriques", type: "calcul", mots: "ik kilometres kilometriques bareme frais vehicule deplacement 6251" },
+    { fichier: "import-banque.html", nom: "Import banque", type: "detail", mots: "releve banque 512 csv import rapprochement bancaire" }
   ];
   // Catégorie « Clôture » du menu : calculs et écritures d'inventaire, révision des comptes.
   var CLOTURE = [
-    { fichier: "fnp.html", nom: "Calcul de FNP", type: "calcul", mots: "factures non parvenues 408 provision prorata" },
-    { fichier: "interets-courus.html", nom: "Intérêts courus", type: "detail", mots: "icne emprunt 1688 interets" },
-    { fichier: "decomposition-immeuble.html", nom: "Décomposition immeuble", type: "calcul", mots: "composants terrain amortissement batiment" },
+    { fichier: "fnp.html", nom: "Calcul de FNP", type: "calcul", mots: "factures non parvenues 408 4081 charges a payer provision prorata" },
+    { fichier: "interets-courus.html", nom: "Intérêts courus", type: "detail", mots: "icne emprunt 1688 interets courus 66116 echeancier" },
+    { fichier: "decomposition-immeuble.html", nom: "Décomposition immeuble", type: "calcul", mots: "composants terrain amortissement batiment immeuble 2131 2135" },
     { fichier: "subventions.html", nom: "Reprise des subventions", type: "calcul", mots: "subvention investissement 131 139 777 reprise" },
     { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail", mots: "irl ilc ilat indice loyer bail" },
-    { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", type: "detail", mots: "lettrage somme montants rapprochement" },
+    { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", type: "detail", mots: "lettrage somme montants rapprochement pointage" },
     { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", type: "detail", pro: true, mots: "401 411 lettrage fournisseurs clients balance agee" }
   ];
   // Catégorie « Fiscalité » : TVA, avantages, véhicules et taxes annuelles (ancienne catégorie « Taxes » comprise).
   var FISCALITE = [
     { fichier: "avantage-nature.html", nom: "Avantage en nature", type: "calcul", mots: "aen voiture vehicule logement" },
     { fichier: "tva-avantages-nature.html", nom: "TVA avantages en nature", type: "calcul", mots: "aen tva collectee vehicule" },
-    { fichier: "tva-annee.html", nom: "TVA de l'année", type: "detail", mots: "tva 4457 4456 ca3 rapprochement" },
+    { fichier: "tva-annee.html", nom: "TVA de l'année", type: "detail", mots: "tva 4457 4456 44571 44566 ca3 rapprochement controle" },
     { fichier: "plafond-vehicule.html", nom: "Plafond véhicule", type: "calcul", mots: "tvs amortissement non deductible vehicule voiture" },
     { fichier: "medecins-secteur1.html", nom: "Médecins secteur 1", type: "calcul", mots: "medecin 2035 bnc csg" },
     { fichier: "tvs.html", nom: "Taxes véhicules (ex-TVS)", type: "document", mots: "tvs taxe vehicules societes co2" },
-    { fichier: "cfe-plafonnement.html", nom: "Plafonnement de la CFE", type: "document", mots: "cfe 1327 valeur ajoutee" },
+    { fichier: "cfe-plafonnement.html", nom: "Plafonnement de la CFE", type: "document", mots: "cfe 1327 valeur ajoutee 63511 cotisation fonciere" },
     { fichier: "recap-ca3.html", nom: "Récapitulatif des CA3", type: "document", mots: "ca3 tva declarations" },
     { fichier: "taxes-marque.html", nom: "Taxes de dépôt de marque", type: "calcul", pro: true, mots: "inpi marque depot" }
   ];
@@ -64,7 +64,7 @@ window.MiniOutils = (function () {
   var CONSEIL = [
     { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", mots: "dividendes salaire tns sas sarl is ir", nouveau: "2026-12-09" },
     { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true, mots: "evaluation cession valorisation titres" },
-    { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul", mots: "interets moratoires retard paiement 40" }
+    { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul", mots: "interets moratoires retard paiement 40 indemnite forfaitaire recouvrement" }
   ];
   var OUTILS = PRODUCTION.concat(CLOTURE, FISCALITE, CONSEIL);
   // Outils retirés du site mais gardés pour un usage en local : absents du menu et de l'accueil,
@@ -94,7 +94,7 @@ window.MiniOutils = (function () {
     { fichier: "pcg.html", nom: "Plan de comptes", mots: "pcg comptes plan" },
     { fichier: "reglement-pcg.html", nom: "Règlement du PCG", mots: "anc 2014-03 pcg reglement" },
     { fichier: "questions-clients.html", nom: "Questions aux clients", mots: "questionnaire client" },
-    { fichier: "taux-interets.html", nom: "Taux d'intérêts déductibles", mots: "cca taux maximal deductible 39-1" },
+    { fichier: "taux-interets.html", nom: "Taux d'intérêts déductibles", mots: "cca taux maximal deductible 39-1 455 compte courant associe" },
     { fichier: "taux-interet-legal.html", nom: "Taux de l'intérêt légal", mots: "taux legal" },
     { fichier: "veille.html", nom: "Veille comptable et fiscale", mots: "actualite fiscale" },
     { fichier: "ventes-immobilieres.html", nom: "Ventes immobilières", pro: true, mots: "dvf prix immobilier" }
@@ -1141,14 +1141,44 @@ window.MiniOutils = (function () {
     var ul = $("alertes");
     ul.setAttribute("role", "status");
     ul.textContent = "";
+    // « Ligne 12 ignorée : … » : le numéro devient un lien qui sélectionne la ligne dans la zone
+    // collée, pour la corriger sur place.
+    var zoneCollee = document.querySelector("#contenu textarea.saisie"), ignorees = 0;
     alertes.forEach(function (a) {
       var li = document.createElement("li");
       li.innerHTML = icone("alerte", 16);
-      var t = document.createElement("span");
-      t.textContent = a;
+      var t = document.createElement("span"), m = zoneCollee && /^Ligne (\d+) (ignorée.*)$/.exec(a);
+      if (m) {
+        ignorees++;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "aller-ligne";
+        b.textContent = "Ligne " + m[1];
+        b.title = "Sélectionner cette ligne dans la zone collée";
+        b.addEventListener("click", function () { selectionneLigne(zoneCollee, +m[1]); });
+        t.appendChild(b);
+        t.appendChild(document.createTextNode(" " + m[2]));
+      } else t.textContent = a;
       li.appendChild(t);
       ul.appendChild(li);
     });
+    if (ignorees) {
+      var aide = document.createElement("li");
+      aide.className = "alerte-aide";
+      aide.innerHTML = icone("info", 16) + "<span>Cliquez sur un numéro de ligne pour la retrouver dans la zone collée et la corriger : le calcul se relance aussitôt. Les autres lignes sont déjà prises en compte.</span>";
+      ul.appendChild(aide);
+    }
+  }
+  // Sélectionne la ligne n (comptée à partir de 1) d'une zone de texte et l'amène à l'écran.
+  function selectionneLigne(zone, n) {
+    var lignes = zone.value.split("\n"), debut = 0;
+    for (var i = 0; i < n - 1 && i < lignes.length; i++) debut += lignes[i].length + 1;
+    var fin = debut + (lignes[n - 1] || "").length;
+    zone.focus();
+    zone.setSelectionRange(debut, fin);
+    var hauteur = parseFloat(getComputedStyle(zone).lineHeight) || 20;
+    zone.scrollTop = Math.max(0, (n - 3) * hauteur);
+    zone.scrollIntoView({ block: "center" });
   }
 
   // ---------- Logiciel de destination ----------
@@ -1330,6 +1360,45 @@ window.MiniOutils = (function () {
     bs[1].addEventListener("click", function () { repond("non"); });
     bs[2].addEventListener("click", function () { repond(""); });
     document.body.appendChild(b);
+  }
+  // Raccourcis clavier des outils : Ctrl+Entrée (⌘+Entrée) copie les écritures ; « ? » (hors d'un
+  // champ) ouvre la liste des raccourcis.
+  var fenetreRaccourcis = null;
+  function raccourcisClavier() {
+    var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    var mod = mac ? "⌘" : "Ctrl";
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key === "Enter") {
+        var b = $("copier");
+        if (b && !b.disabled && b.offsetParent) { e.preventDefault(); b.click(); }
+        return;
+      }
+      if (e.key !== "?" || e.ctrlKey || e.metaKey || e.altKey) return;
+      var c = e.target;
+      if (c && (c.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(c.tagName))) return;
+      e.preventDefault();
+      if (!fenetreRaccourcis) {
+        fenetreRaccourcis = document.createElement("dialog");
+        fenetreRaccourcis.className = "confirmation raccourcis";
+        fenetreRaccourcis.setAttribute("aria-labelledby", "raccourcis-titre");
+        var lignes = [[mod + " K", "Chercher un outil"], [mod + " Entrée", "Copier les écritures de l'outil"],
+                      ["Échap", "Fermer une fenêtre, une liste ou la pile"], ["Tab", "Passer au champ suivant ; le premier Tab propose « Aller au contenu »"],
+                      ["?", "Afficher cette liste"]];
+        fenetreRaccourcis.innerHTML = '<p class="confirmation-titre" id="raccourcis-titre">Raccourcis clavier</p><dl></dl>' +
+          '<div class="confirmation-actions"><button class="btn" type="button">Fermer</button></div>';
+        var dl = fenetreRaccourcis.querySelector("dl");
+        lignes.forEach(function (l) {
+          var dt = document.createElement("dt"), dd = document.createElement("dd");
+          l[0].split(" ").forEach(function (k) { var kbd = document.createElement("kbd"); kbd.textContent = k; dt.appendChild(kbd); });
+          dd.textContent = l[1];
+          dl.appendChild(dt); dl.appendChild(dd);
+        });
+        fenetreRaccourcis.querySelector("button").addEventListener("click", function () { fenetreRaccourcis.close(); });
+        fenetreRaccourcis.addEventListener("click", function (ev) { if (ev.target === fenetreRaccourcis) fenetreRaccourcis.close(); });
+        document.body.appendChild(fenetreRaccourcis);
+      }
+      if (!fenetreRaccourcis.open) fenetreRaccourcis.showModal();
+    });
   }
   // Met un texte dans le presse-papiers et affiche le message dans #etat.
   function copierTexte(txt, message, gain) {
@@ -1888,6 +1957,19 @@ window.MiniOutils = (function () {
     etiquette.textContent = "Exemple";
     etiquette.title = "Les champs contiennent des données d'exemple : remplacez-les ou cliquez sur « Vider ».";
     titre.appendChild(etiquette);
+    // Première visite de cet outil sur ce poste : une ligne dit comment s'en servir, une seule fois.
+    var CLE_VU = "mini-outils-outils-vus", vus = {};
+    try { vus = JSON.parse(localStorage.getItem(CLE_VU) || "{}") || {}; } catch (e) {}
+    var ici = outilPage();
+    if (ici && !vus[ici.fichier]) {
+      vus[ici.fichier] = 1;
+      try { localStorage.setItem(CLE_VU, JSON.stringify(vus)); } catch (e) {}
+      var pp = document.createElement("p");
+      pp.className = "message premiers-pas";
+      pp.innerHTML = icone("info", 16) + "<span>Les champs contiennent un exemple. Regardez le résultat, puis remplacez par votre cas : le calcul suit chaque saisie.</span>";
+      var cadre1 = titre.closest(".panel") || titre.parentNode;
+      cadre1.insertBefore(pp, (titre.closest(".barre") || titre).nextSibling);
+    }
     // Données de départ : relevées au chargement complet de la page. Un champ de fichier ne
     // peut pas être rempli par le script : il est seulement vidé.
     var depart = null;
@@ -2804,6 +2886,7 @@ window.MiniOutils = (function () {
   iconesDuTexte();
   titresDesCadres();
   lienEvitement();
+  raccourcisClavier();
   rechercheAccueil();
   filtresAccueil();
   enteteCourt();

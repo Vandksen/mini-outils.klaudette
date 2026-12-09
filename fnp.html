@@ -306,8 +306,10 @@
         totTva += x.r.tva;
         totTtc += x.r.ht + x.r.tva;
       });
-      if (totTva) ecritures.push({ date: dateEcr, piece: piece, compte: cptTva, libelle: "FNP TVA à régulariser", debit: totTva, credit: null, debut: false });
-      if (totTtc) ecritures.push({ date: dateEcr, piece: piece, compte: cptFnp, libelle: "FNP au " + datePoints(cloture), debit: null, credit: totTtc, debut: false });
+      // Toutes les lignes de l'écriture portent le libellé de la première.
+      var libelleEcr = ecritures.length ? ecritures[0].libelle : "FNP au " + datePoints(cloture);
+      if (totTva) ecritures.push({ date: dateEcr, piece: piece, compte: cptTva, libelle: libelleEcr, debit: totTva, credit: null, debut: false });
+      if (totTtc) ecritures.push({ date: dateEcr, piece: piece, compte: cptFnp, libelle: libelleEcr, debit: null, credit: totTtc, debut: false });
       if (!ecritures.length) blocage = "Aucune provision à constater.";
       note = calculs.map(function (x) { return phrase(x.f, x.r, cloture); }).join(".\n") +
              (calculs.length > 1 ? ".\nTotal des factures non parvenues : " + entier(calculs.reduce(function (t, x) { return t + x.r.ht; }, 0) / 100) + " Euros HT" : "");

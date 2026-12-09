@@ -53,11 +53,11 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
 #calcul .detail { grid-column: 2; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
 /* Montant qui porte un calcul : atteignable au clavier (Tab), il ouvre sa note au survol, au focus,
    avec Entrée ou Espace et au toucher. Un léger soulignement pointillé signale qu'il s'explique. */
-#tModes td[data-calcul] { cursor: help; }
-#tModes td[data-calcul] .montant { text-decoration: underline dotted var(--trait-bleu); text-underline-offset: 3px; }
-#tModes td[data-calcul]:focus { outline: none; }
-#tModes td[data-calcul]:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: -2px; border-radius: var(--rayon-s); }
-#tModes td[data-calcul][aria-expanded="true"] { background: var(--voile-bleu); }
+#tModes button.montant { padding: 2px 4px; margin: -2px -4px; border: 0; background: none; color: inherit; font: inherit; cursor: help;
+  text-decoration: underline dotted var(--trait-bleu); text-underline-offset: 3px; }
+#tModes button.montant:focus { outline: none; }
+#tModes button.montant:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: -2px; border-radius: var(--rayon-s); }
+#tModes button.montant[aria-expanded="true"] { background: var(--voile-bleu); }
 #calcul .aide-copie { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line);
                       font-family: var(--sans); font-size: 12px; color: var(--muted); }
 #calcul .copie-calcul { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--trait-bleu); border-radius: var(--rayon-bouton);
@@ -412,23 +412,23 @@ body.sans-defilement { overflow: hidden; }
       var td = document.createElement("td");
       td.className = (k ? "droite" : "") + (k === colonneForte ? " meilleur" : "");
       if (k && calculs && calculs[k]) {                    // calcul du montant, montré au survol, au focus ou au toucher (voir montreCalcul)
-        var m = document.createElement("span");
+        // Le montant est un vrai bouton dans la cellule : le tableau garde sa structure pour les
+        // lecteurs d'écran (en-têtes de colonne annoncés), Tab s'y arrête, Entrée ou Espace ouvre le calcul.
+        var m = document.createElement("button");
+        m.type = "button";
         m.className = "montant";
         m.textContent = t;
         td.appendChild(m);
-        td.setAttribute("data-calcul", calculs[k]);
+        m.setAttribute("data-calcul", calculs[k]);
         // Numéro de la note : le numéro de la colonne, puis celui de la ligne sur deux chiffres (101, 102… 201…).
         var numero = k + (rang < 10 ? "0" : "") + rang;
-        td.setAttribute("data-numero", numero);
+        m.setAttribute("data-numero", numero);
         var libelle = cellules[0] + " (" + titres[k] + ") : " + t;
-        td.setAttribute("data-libelle", libelle);
-        td.setAttribute("data-titre", numero + " — " + libelle);
-        // Atteignable au clavier : Tab s'y arrête, Entrée ou Espace ouvre le calcul.
-        td.tabIndex = 0;
-        td.setAttribute("role", "button");
-        td.setAttribute("aria-haspopup", "dialog");
-        td.setAttribute("aria-expanded", "false");
-        td.setAttribute("aria-label", libelle + ". Voir le calcul");
+        m.setAttribute("data-libelle", libelle);
+        m.setAttribute("data-titre", numero + " — " + libelle);
+        m.setAttribute("aria-haspopup", "dialog");
+        m.setAttribute("aria-expanded", "false");
+        m.setAttribute("aria-label", libelle + ". Voir le calcul");
       } else td.textContent = t;
       if (!k && info) td.appendChild(boutonInfo(info, t));
       tr.appendChild(td);
@@ -516,7 +516,7 @@ body.sans-defilement { overflow: hidden; }
   }
   bulle.addEventListener("mouseenter", function () { surCalcul = true; clearTimeout(fermetureCalcul); });
   bulle.addEventListener("mouseleave", function () { surCalcul = false; cacheCalculBientot(); });
-  function celluleCalcul(e) { return e.target.closest ? e.target.closest("td[data-calcul]") : null; }
+  function celluleCalcul(e) { return e.target.closest ? e.target.closest("button.montant[data-calcul]") : null; }
   // Clic ou toucher sur un montant : la note s'ouvre et reste ouverte ; un second clic la referme.
   $("tModes").addEventListener("click", function (e) {
     var td = celluleCalcul(e);
@@ -537,7 +537,7 @@ body.sans-defilement { overflow: hidden; }
   });
   $("tModes").addEventListener("focusout", function (e) {
     var vers = e.relatedTarget;
-    if (vers && (bulle.contains(vers) || (vers.closest && vers.closest("td[data-calcul]")))) return;
+    if (vers && (bulle.contains(vers) || (vers.closest && vers.closest("button.montant[data-calcul]")))) return;
     if (!epingle) cacheCalcul();
   });
   $("tModes").addEventListener("keydown", function (e) {
@@ -1564,8 +1564,26 @@ body.sans-defilement { overflow: hidden; }
   window.justificatifPdf = function () { return dernier ? justificatif(dernier) : null; };   // pour les contrôles
 
   // Plein écran du panneau de comparaison ; Échap ou le même bouton en sort.
+  // Plein écran : tout ce qui est caché sous le panneau sort de la tabulation et des lecteurs
+  // d'écran (inert), sauf les bulles de calcul et d'aide, qui s'ouvrent par-dessus.
+  var inertesPleinEcran = [];
+  function isolePanneau(etat) {
+    inertesPleinEcran.forEach(function (e) { e.inert = false; });
+    inertesPleinEcran = [];
+    if (!etat) return;
+    for (var n = $("panneauModes"); n && n !== document.body; n = n.parentElement) {
+      Array.prototype.forEach.call(n.parentElement.children, function (frere) {
+        if (frere === n || frere.inert || /^(SCRIPT|STYLE|DIALOG)$/.test(frere.tagName) || frere.id === "calcul" || frere.id === "bulle-info") return;
+        frere.inert = true;
+        inertesPleinEcran.push(frere);
+      });
+    }
+  }
   function pleinEcran(etat) {
+    var etait = $("panneauModes").classList.contains("plein-ecran");
     $("panneauModes").classList.toggle("plein-ecran", etat);
+    isolePanneau(etat);
+    if (etat !== etait) $("pleinEcran").focus();
     document.body.classList.toggle("sans-defilement", etat);
     $("pleinEcran").innerHTML = etat ? M.icone("quitterPleinEcran") + "Quitter le plein écran" : M.icone("pleinEcran") + "Plein écran";
     $("pleinEcran").setAttribute("aria-pressed", String(etat));

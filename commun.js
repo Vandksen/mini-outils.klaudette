@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.96.2";
+  var VERSION = "1.97.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -379,6 +379,30 @@ window.MiniOutils = (function () {
   // Accueil : nombre d'outils calculé depuis les listes du menu (jamais écrit en dur), et champ
   // « Que voulez-vous préparer ? » qui cherche dans les noms et les mots-clés des outils.
   // Les flèches parcourent les résultats, Entrée ouvre le premier (ou celui mis en avant), Échap vide.
+  // Annonce discrète pour les lecteurs d'écran, sur l'accueil (résultats de recherche, filtre).
+  var zoneAnnonceAccueil = null;
+  function annonceAccueil(t) {
+    if (!zoneAnnonceAccueil) {
+      zoneAnnonceAccueil = document.createElement("span");
+      zoneAnnonceAccueil.className = "sr-only";
+      zoneAnnonceAccueil.setAttribute("role", "status");
+      document.body.appendChild(zoneAnnonceAccueil);
+    }
+    zoneAnnonceAccueil.textContent = t;
+  }
+  // Lien d'évitement, premier arrêt de la tabulation : « Aller au contenu » saute le menu.
+  function lienEvitement() {
+    var main = document.querySelector("main");
+    if (!main || document.querySelector(".evitement")) return;
+    if (!main.id) main.id = "contenu-principal";
+    if (!main.hasAttribute("tabindex")) main.tabIndex = -1;
+    var a = document.createElement("a");
+    a.className = "evitement";
+    a.href = "#" + main.id;
+    a.textContent = "Aller au contenu";
+    a.addEventListener("click", function (e) { e.preventDefault(); main.focus(); main.scrollIntoView(); });
+    document.body.insertBefore(a, document.body.firstChild);
+  }
   function rechercheAccueil() {
     var nombre = OUTILS.length + ANALYSE.length + DASHBOARD.length;
     Array.prototype.forEach.call(document.querySelectorAll("[data-nombre-outils]"), function (n) { n.textContent = nombre; });
@@ -409,6 +433,7 @@ window.MiniOutils = (function () {
       }
       liste.hidden = !champ.value.trim();
       champ.setAttribute("aria-expanded", String(!liste.hidden));
+      annonceAccueil(liste.hidden ? "" : trouves.length ? trouves.length + (trouves.length > 1 ? " outils trouvés" : " outil trouvé") : "Aucun outil trouvé");
       if (trouves.length && !liste.hidden) champ.setAttribute("aria-activedescendant", "resultat-accueil-" + active);
       else champ.removeAttribute("aria-activedescendant");
     };
@@ -846,6 +871,12 @@ window.MiniOutils = (function () {
     var simple = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
     var correspond = function (mots, texte) { return mots.every(function (m) { return texte.indexOf(m) !== -1; }); };
     // Bandeau : les catégories ne bougent pas, les entrées trouvées sont recopiées sous le champ.
+    // Annonce discrète pour les lecteurs d'écran (nombre de résultats).
+    var zoneAnnonce = document.createElement("span");
+    zoneAnnonce.className = "sr-only";
+    zoneAnnonce.setAttribute("role", "status");
+    nav.appendChild(zoneAnnonce);
+    var annonce = function (t) { zoneAnnonce.textContent = t; };
     var resultats = function (mots) {
       var zone = $("resultats-bandeau");
       fermeListes();
@@ -867,6 +898,7 @@ window.MiniOutils = (function () {
         zone.appendChild(rien);
       }
       zone.hidden = false;
+      annonce(zone.querySelector(".entree") ? zone.querySelectorAll(".entree").length + (zone.querySelectorAll(".entree").length > 1 ? " outils trouvés" : " outil trouvé") : "Aucun outil trouvé");
       // Sous le champ, comme les listes des catégories sous leur titre : bord gauche aligné sur le
       // champ, au moins aussi large que lui, sans sortir du bandeau à droite.
       var r = champ.getBoundingClientRect(), n = nav.getBoundingClientRect();
@@ -939,6 +971,21 @@ window.MiniOutils = (function () {
         var premier = premierResultat();
         if (premier && champ.value.trim()) location.href = premier.getAttribute("href");
       }
+      // Bandeau : Tab ou flèche bas mène droit aux résultats, sans traverser les catégories et la pile.
+      if (enBandeau() && !$("resultats-bandeau").hidden && ((e.key === "Tab" && !e.shiftKey) || e.key === "ArrowDown")) {
+        var p1 = premierResultat();
+        if (p1) { e.preventDefault(); p1.focus(); }
+      }
+    });
+    // Dans les résultats du bandeau : flèches haut et bas ; au-dessus du premier, retour au champ.
+    $("resultats-bandeau").addEventListener("keydown", function (e) {
+      var liens = Array.prototype.slice.call(this.querySelectorAll(".entree")), i = liens.indexOf(document.activeElement);
+      if (i < 0) return;
+      if (e.key === "ArrowDown" && liens[i + 1]) { e.preventDefault(); liens[i + 1].focus(); }
+      else if (e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey && i === 0)) {
+        e.preventDefault();
+        (liens[i - 1] && e.key === "ArrowUp" ? liens[i - 1] : champ).focus();
+      } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); champ.focus(); vide(); }
     });
 
     var ouvrir = $("ouvrir"), fond = $("fond"), fermer = $("fermer-menu");
@@ -1880,7 +1927,8 @@ window.MiniOutils = (function () {
       pop.setAttribute("role", "dialog");
       pop.setAttribute("aria-label", "Choisir une date");
 
-      function dessine() {
+      // focusNav : libellé du bouton de navigation à refocaliser après le redessin.
+      function dessine(focusNav) {
         pop.textContent = "";
         var tete = el("div", "cal-tete");
         var titre = el("span", "cal-titre");
@@ -1896,7 +1944,7 @@ window.MiniOutils = (function () {
           b.addEventListener("click", function () {
             var d = decale({ a: vue.a, m: vue.m, j: 1 }, n[1]);
             vue = { a: d.a, m: d.m };
-            dessine();
+            dessine(n[2]);
           });
           nav.appendChild(b);
         });
@@ -1914,10 +1962,10 @@ window.MiniOutils = (function () {
           var j = { a: d.getFullYear(), m: d.getMonth() + 1, j: d.getDate() };
           var b = el("button", "cal-jour", String(j.j));
           if (j.m !== vue.m) b.classList.add("hors");
-          if (j.a === auj.a && j.m === auj.m && j.j === auj.j) b.classList.add("auj");
+          if (j.a === auj.a && j.m === auj.m && j.j === auj.j) { b.classList.add("auj"); b.setAttribute("aria-current", "date"); }
           if (choisi && j.a === choisi.a && j.m === choisi.m && j.j === choisi.j) {
             b.classList.add("choisi");
-            b.setAttribute("aria-current", "date");
+            b.setAttribute("aria-pressed", "true");
           }
           b.setAttribute("aria-label", j.j + " " + MOIS[j.m - 1] + " " + j.a);
           b.addEventListener("click", (function (date) {
@@ -1935,6 +1983,8 @@ window.MiniOutils = (function () {
         pied.appendChild(effacer);
         pied.appendChild(aujourdhui);
         pop.appendChild(pied);
+        // Le bouton cliqué a été recréé : le focus y revient, au lieu de tomber sur la page.
+        if (focusNav) { var f = pop.querySelector('.cal-nav [aria-label="' + focusNav + '"]'); if (f) f.focus(); }
       }
 
       dessine();
@@ -1955,13 +2005,20 @@ window.MiniOutils = (function () {
       champ.parentNode.insertBefore(cadre, champ);
       cadre.appendChild(champ);
       var bouton = el("button", "cal-bouton");
-      bouton.setAttribute("aria-label", "Ouvrir le calendrier");
+      // Nom propre à chaque champ : « Ouvrir le calendrier : Date de clôture ».
+      var etiquette = champ.id && document.querySelector('label[for="' + champ.id + '"]');
+      var nomChamp = etiquette ? etiquette.textContent.replace(/\s+/g, " ").trim() : "";
+      bouton.setAttribute("aria-label", "Ouvrir le calendrier" + (nomChamp ? " : " + nomChamp : ""));
       bouton.setAttribute("aria-expanded", "false");
       bouton.title = "Ouvrir le calendrier";
       bouton.innerHTML = icone("calendrier", 16);
       cadre.appendChild(bouton);
       bouton.addEventListener("click", function () {
         if (ouvert && ouvert.cadre === cadre) fermer(); else ouvrir(champ, bouton, cadre);
+      });
+      // Sortie du calendrier à la tabulation : il se referme.
+      cadre.addEventListener("focusout", function (e) {
+        if (ouvert && ouvert.cadre === cadre && e.relatedTarget && !cadre.contains(e.relatedTarget)) fermer();
       });
       // Une date tapée au clavier est remise au format JJ/MM/AAAA en quittant la case.
       champ.addEventListener("blur", function () {
@@ -2244,6 +2301,7 @@ window.MiniOutils = (function () {
       b.addEventListener("click", function () {
         filtre.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
         groupes.forEach(function (g) { var vu = !groupe || g === groupe; g.titre.hidden = !vu; g.cartes.hidden = !vu; });
+        annonceAccueil(groupe ? b.firstChild.textContent + " : " + n + (n > 1 ? " outils affichés" : " outil affiché") : "Tous les outils affichés");
       });
       filtre.appendChild(b);
     };
@@ -2697,6 +2755,7 @@ window.MiniOutils = (function () {
   favicon();
   iconesDuTexte();
   titresDesCadres();
+  lienEvitement();
   rechercheAccueil();
   filtresAccueil();
   enteteCourt();

@@ -84,6 +84,60 @@ def lire_airtable(jeton):
             return enregistrements
 
 
+# Corrections propres au site, appliquées après la lecture d'Airtable (audit de la
+# documentation du 2026-12-09, version 1.82.1) : la table d'Airtable n'est pas modifiée,
+# ces corrections sont donc réappliquées à chaque mise à jour. Chaque correction désigne un
+# compte par (numéro, libellé, catégorie ; None = quelconque) et le remplace par
+# (numéro, libellé), ou le retire (None). Une correction qui ne trouve plus son compte
+# (déjà corrigé dans Airtable) est simplement ignorée.
+CORRECTIONS = [
+    (("767", None, None), ("767", "Produits sur cession d'éléments financiers")),
+    (("758701", None, None), None),
+    (("758702", None, None), None),
+    (("518600", None, None), ("518100", "Intérêts courus à payer")),
+    (("518700", None, None), ("518800", "Intérêts courus à recevoir")),
+    (("511100", None, None), ("511910", None)),
+    (("511300", None, None), ("511930", None)),
+    (("511400", None, None), ("511940", None)),
+    (("608600", None, None), ("602620", "Achats d'emballages (vente)")),
+    (("608700", None, None), ("602630", "Achats d'emballages (marchandises)")),
+    (("616200", None, None), ("616600", None)),
+    (("616300", None, None), ("616700", None)),
+    (("647200", None, None), ("645150", None)),
+    (("203000", None, None), ("203000", "Frais de développement")),
+    (("164800", "Intérêts courus non échus", None), ("164800", "Intérêts courus sur emprunts")),
+    (("164800", "Échéances d'emprunt prorogées", None), ("164500", None)),
+    (("164810", None, None), ("164900", "Assurances courues non échues")),
+    (("451860", None, None), ("451860", "Intérêts courus à payer sur compte courant groupe")),
+    (("451870", None, None), ("451870", "Intérêts courus à recevoir sur compte courant groupe")),
+    (("503000", None, None), ("503000", "Actions")),
+    (("657200", None, "K. Autres"), None),
+    (("678800", "Reprise abandon de compte courant", None), ("678810", None)),
+]
+# Comptes ajoutés par le site : (numéro, libellé, catégorie, code de réforme).
+AJOUTS = [
+    ("778000", "Autres produits exceptionnels", "K. Autres", SANS_REFORME),
+]
+
+
+def corrige(comptes):
+    """Applique CORRECTIONS et AJOUTS à la liste lue dans Airtable."""
+    resultat = list(comptes)
+    for (numero, libelle, categorie), remplacement in CORRECTIONS:
+        vises = [c for c in resultat if c[0] == numero and (libelle is None or c[1] == libelle) and (categorie is None or c[2] == categorie)]
+        if len(vises) != 1:
+            continue
+        i = resultat.index(vises[0])
+        if remplacement is None:
+            del resultat[i]
+        else:
+            ancien = resultat[i]
+            resultat[i] = (remplacement[0], remplacement[1] or ancien[1], ancien[2], ancien[3])
+    numeros = set(c[0] for c in resultat)
+    resultat += [a for a in AJOUTS if a[0] not in numeros]
+    return resultat
+
+
 def comptes_depuis(enregistrements):
     """Liste triée de (numéro, libellé, catégorie, code de réforme) et liste des lignes écartées."""
     comptes, ecartes = [], []
@@ -96,6 +150,7 @@ def comptes_depuis(enregistrements):
             ecartes.append((numero or "(sans numéro)", libelle or "(sans libellé)", categorie or "(sans catégorie)"))
             continue
         comptes.append((numero, libelle, categorie, code_reforme(champs.get(CHAMP_REFORME))))
+    comptes = corrige(comptes)
     # Comptes numériques d'abord, dans l'ordre du numéro ; comptes auxiliaires (lettres) à la fin.
     comptes.sort(key=lambda c: (not c[0][0].isdigit(), c[0], c[1]))
     return comptes, ecartes
@@ -110,7 +165,8 @@ def contenu_js(comptes, date):
         "   Chaque compte est écrit [numéro, libellé, rang de la catégorie dans categories,",
         "   réforme], où réforme vaut 0 (compte non concerné), 1 (compte du nouveau plan,",
         "   « Réforme PCG 2025 ») ou 2 (compte de l'ancien plan, « Avant Réforme PCG 2025 »).",
-        "   Fichier généré par scripts/maj-pcg.py : ne pas le modifier à la main. */",
+        "   Les corrections propres au site (CORRECTIONS et AJOUTS de scripts/maj-pcg.py)",
+        "   y sont appliquées. Fichier généré par ce script : ne pas le modifier à la main. */",
         "window.PCG = {",
         "  categories: " + json.dumps(categories, ensure_ascii=False) + ",",
         "  comptes: [",

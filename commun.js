@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.84.0";
+  var VERSION = "1.85.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -31,37 +31,37 @@ window.MiniOutils = (function () {
   // Catégorie « Outils de production » du menu : écritures courantes de la tenue.
   // Pour ajouter un outil : une ligne ici, à sa place dans l'ordre d'affichage.
   var PRODUCTION = [
-    { fichier: "extournes.html", nom: "Extournes", type: "detail" },
-    { fichier: "abo-mensuel.html", nom: "Abonnement mensuel", type: "calcul" },
-    { fichier: "loyer-bureau.html", nom: "Loyer du bureau à domicile", type: "calcul" },
-    { fichier: "rem-gerance.html", nom: "Rémunération gérance", type: "calcul" },
-    { fichier: "indemnites-km.html", nom: "Indemnités kilométriques", type: "calcul" },
-    { fichier: "import-banque.html", nom: "Import banque", type: "detail" }
+    { fichier: "extournes.html", nom: "Extournes", type: "detail", mots: "contre-passation ouverture inventaire reprise" },
+    { fichier: "abo-mensuel.html", nom: "Abonnement mensuel", type: "calcul", mots: "abonnement charges constatees avance cca 486 etalement" },
+    { fichier: "loyer-bureau.html", nom: "Loyer du bureau à domicile", type: "calcul", mots: "domicile loyer quote-part bureau" },
+    { fichier: "rem-gerance.html", nom: "Rémunération gérance", type: "calcul", mots: "gerant remuneration 644 108 compte courant" },
+    { fichier: "indemnites-km.html", nom: "Indemnités kilométriques", type: "calcul", mots: "ik kilometres bareme frais vehicule 6251" },
+    { fichier: "import-banque.html", nom: "Import banque", type: "detail", mots: "releve banque 512 csv import" }
   ];
   // Catégorie « Outils de révision » du menu : calculs et écritures de clôture.
   var REVISION = [
-    { fichier: "fnp.html", nom: "Calcul de FNP", type: "calcul" },
-    { fichier: "avantage-nature.html", nom: "Avantage en nature", type: "calcul" },
-    { fichier: "tva-avantages-nature.html", nom: "TVA avantages en nature", type: "calcul" },
-    { fichier: "tva-annee.html", nom: "TVA de l'année", type: "detail" },
-    { fichier: "interets-courus.html", nom: "Intérêts courus", type: "detail" },
-    { fichier: "decomposition-immeuble.html", nom: "Décomposition immeuble", type: "calcul" },
-    { fichier: "subventions.html", nom: "Reprise des subventions", type: "calcul" },
-    { fichier: "plafond-vehicule.html", nom: "Plafond véhicule", type: "calcul" },
-    { fichier: "medecins-secteur1.html", nom: "Médecins secteur 1", type: "calcul" },
-    { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail" },
-    { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", type: "detail" },
-    { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", type: "detail", pro: true },
-    { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul" },
-    { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true },
-    { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul" }
+    { fichier: "fnp.html", nom: "Calcul de FNP", type: "calcul", mots: "factures non parvenues 408 provision prorata" },
+    { fichier: "avantage-nature.html", nom: "Avantage en nature", type: "calcul", mots: "aen voiture vehicule logement" },
+    { fichier: "tva-avantages-nature.html", nom: "TVA avantages en nature", type: "calcul", mots: "aen tva collectee vehicule" },
+    { fichier: "tva-annee.html", nom: "TVA de l'année", type: "detail", mots: "tva 4457 4456 ca3 rapprochement" },
+    { fichier: "interets-courus.html", nom: "Intérêts courus", type: "detail", mots: "icne emprunt 1688 interets" },
+    { fichier: "decomposition-immeuble.html", nom: "Décomposition immeuble", type: "calcul", mots: "composants terrain amortissement batiment" },
+    { fichier: "subventions.html", nom: "Reprise des subventions", type: "calcul", mots: "subvention investissement 131 139 777 reprise" },
+    { fichier: "plafond-vehicule.html", nom: "Plafond véhicule", type: "calcul", mots: "tvs amortissement non deductible vehicule voiture" },
+    { fichier: "medecins-secteur1.html", nom: "Médecins secteur 1", type: "calcul", mots: "medecin 2035 bnc csg" },
+    { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail", mots: "irl ilc ilat indice loyer bail" },
+    { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", type: "detail", mots: "lettrage somme montants rapprochement" },
+    { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", type: "detail", pro: true, mots: "401 411 lettrage fournisseurs clients balance agee" },
+    { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", mots: "dividendes salaire tns sas sarl is ir" },
+    { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true, mots: "evaluation cession valorisation titres" },
+    { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul", mots: "interets moratoires retard paiement 40" }
   ];
   // Catégorie « Taxes » du menu : calcul et déclaration des taxes annuelles.
   var TAXES = [
-    { fichier: "tvs.html", nom: "Taxes véhicules (ex-TVS)", type: "document" },
-    { fichier: "cfe-plafonnement.html", nom: "Plafonnement de la CFE", type: "document" },
-    { fichier: "recap-ca3.html", nom: "Récapitulatif des CA3", type: "document" },
-    { fichier: "taxes-marque.html", nom: "Taxes de dépôt de marque", type: "calcul", pro: true }
+    { fichier: "tvs.html", nom: "Taxes véhicules (ex-TVS)", type: "document", mots: "tvs taxe vehicules societes co2" },
+    { fichier: "cfe-plafonnement.html", nom: "Plafonnement de la CFE", type: "document", mots: "cfe 1327 valeur ajoutee" },
+    { fichier: "recap-ca3.html", nom: "Récapitulatif des CA3", type: "document", mots: "ca3 tva declarations" },
+    { fichier: "taxes-marque.html", nom: "Taxes de dépôt de marque", type: "calcul", pro: true, mots: "inpi marque depot" }
   ];
   var OUTILS = PRODUCTION.concat(REVISION, TAXES);
   // Outils retirés du site mais gardés pour un usage en local : absents du menu et de l'accueil,
@@ -71,10 +71,10 @@ window.MiniOutils = (function () {
   // Catégorie « Analyse » du menu : contrôles et revues à partir de données collées.
   // Pour y ajouter une page : une ligne ici, de la même forme que dans OUTILS.
   var ANALYSE = [
-    { fichier: "lecteur-fec.html", nom: "Lecteur de FEC", type: "detail" },
-    { fichier: "controle-coherence.html", nom: "Contrôle de cohérence", type: "balance" },
-    { fichier: "dates-week-end.html", nom: "Dates de week-end", type: "detail" },
-    { fichier: "analyse-achats.html", nom: "Analyse des achats et ventes", type: "detail" }
+    { fichier: "lecteur-fec.html", nom: "Lecteur de FEC", type: "detail", mots: "fec fichier ecritures" },
+    { fichier: "controle-coherence.html", nom: "Contrôle de cohérence", type: "balance", mots: "balance controle anomalies" },
+    { fichier: "dates-week-end.html", nom: "Dates de week-end", type: "detail", mots: "dimanche ferie dates" },
+    { fichier: "analyse-achats.html", nom: "Analyse des achats et ventes", type: "detail", mots: "achats ventes fournisseurs clients" }
   ];
   // Catégorie « Dashboard » du menu : outils qui s'appuient sur les comptes 4886 et 4887
   // tenus par cycle. Pour y ajouter une page :
@@ -88,13 +88,13 @@ window.MiniOutils = (function () {
   // pro: true (dans n'importe quelle catégorie) : outil PRO, réservé aux comptes qui y ont accès
   // (compte.js) ; il porte une pastille « PRO » dans le menu, sur l'accueil et sur sa page.
   var REFERENTIEL = [
-    { fichier: "pcg.html", nom: "Plan de comptes" },
-    { fichier: "reglement-pcg.html", nom: "Règlement du PCG" },
-    { fichier: "questions-clients.html", nom: "Questions aux clients" },
-    { fichier: "taux-interets.html", nom: "Taux d'intérêts déductibles" },
-    { fichier: "taux-interet-legal.html", nom: "Taux de l'intérêt légal" },
-    { fichier: "veille.html", nom: "Veille comptable et fiscale" },
-    { fichier: "ventes-immobilieres.html", nom: "Ventes immobilières", pro: true }
+    { fichier: "pcg.html", nom: "Plan de comptes", mots: "pcg comptes plan" },
+    { fichier: "reglement-pcg.html", nom: "Règlement du PCG", mots: "anc 2014-03 pcg reglement" },
+    { fichier: "questions-clients.html", nom: "Questions aux clients", mots: "questionnaire client" },
+    { fichier: "taux-interets.html", nom: "Taux d'intérêts déductibles", mots: "cca taux maximal deductible 39-1" },
+    { fichier: "taux-interet-legal.html", nom: "Taux de l'intérêt légal", mots: "taux legal" },
+    { fichier: "veille.html", nom: "Veille comptable et fiscale", mots: "actualite fiscale" },
+    { fichier: "ventes-immobilieres.html", nom: "Ventes immobilières", pro: true, mots: "dvf prix immobilier" }
   ];
   // Icône du site : le « M » du logo, agrandi deux fois, avec son ombre dure, sur une
   // grille de 24 × 24 cases. "1" = couleur principale, "3" = ombre, "." = vide.
@@ -158,7 +158,15 @@ window.MiniOutils = (function () {
     U: ["11..11", "11..11", "11..11", "11..11", "11..11", "11..11", ".1111."],
     T: ["111111", "..11..", "..11..", "..11..", "..11..", "..11..", "..11.."],
     L: ["11...", "11...", "11...", "11...", "11...", "11...", "11111"],
-    S: [".1111.", "11..11", "11....", ".1111.", "....11", "11..11", ".1111."]
+    S: [".1111.", "11..11", "11....", ".1111.", "....11", "11..11", ".1111."],
+    // Lettres et chiffres de « ERREUR 471 », affiché quand la recherche du menu ne trouve rien.
+    E: ["11111", "11...", "11...", "1111.", "11...", "11...", "11111"],
+    R: ["11111.", "11..11", "11..11", "11111.", "11.11.", "11..11", "11..11"],
+    // 4 et 7 portent une colonne vide à droite : les chiffres sont espacés de deux cases au lieu d'une.
+    "4": ["...11..", "..111..", ".1111..", "11.11..", "111111.", "...11..", "...11.."],
+    "7": ["111111.", "....11.", "...11..", "..11...", "..11...", "..11...", "..11..."],
+    "1": ["..11", ".111", "1111", "..11", "..11", "..11", "..11"],   // arête en escalier, bien visible
+    " ": ["..", "..", "..", "..", "..", "..", ".."]
   };
   var PENTE = [2, 2, 1, 1, 1, 0, 0];
   function motPixel(droit, penche, couleur, ombre) {
@@ -178,6 +186,8 @@ window.MiniOutils = (function () {
       '<path fill="' + couleur + '" d="' + trace + '"/></svg>';
   }
   var MOT_LOGO = motPixel("MINI-", "OUTILS", "#ffffff", "#0A1F8C");
+  // Recherche du menu sans résultat : « ERREUR 471 » en blanc, dessiné comme le logo (« 471 » penché comme « OUTILS »).
+  var MOT_ERREUR = motPixel("ERREUR ", "471", "#ffffff", "#0A1F8C").replace('class="mot"', 'class="mot erreur-471"');
   // Le « M » seul, pour le menu réduit en bandeau quand la fenêtre est étroite (voir replieMenu). Affiché plus grand que dans le nom,
   // il est dessiné sur une trame deux fois plus fine (demi-cases) : son centre est un vrai « V »,
   // deux diagonales qui descendent des montants et se rejoignent à mi-hauteur.
@@ -275,8 +285,6 @@ window.MiniOutils = (function () {
   // Croix dans un rond plein (Phosphor X Circle) : la même pour effacer une recherche et pour fermer
   // une fenêtre, un volet ou une bulle.
   var ICONE_EFFACER = icone("fermer", 18);
-  // Fantôme (Phosphor Ghost, graisse Fill), en crème, quand la recherche du menu ne trouve rien.
-  var ICONE_FANTOME = '<svg class="fantome" width="28" height="28" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24a96.11,96.11,0,0,0-96,96v96a8,8,0,0,0,13.07,6.19l24.26-19.85L93.6,222.19a8,8,0,0,0,10.13,0L128,202.34l24.27,19.85a8,8,0,0,0,10.13,0l24.27-19.85,24.26,19.85A8,8,0,0,0,224,216V120A96.11,96.11,0,0,0,128,24ZM100,128a12,12,0,1,1,12-12A12,12,0,0,1,100,128Zm56,0a12,12,0,1,1,12-12A12,12,0,0,1,156,128Z"/></svg>';
   // Catégories du menu : Caret Down, tourné d'un quart de tour quand la catégorie est repliée.
   var CHEVRON = icone("caret", 10, "chevron");
   var ICONE_INSTALLER = icone("installer", 16, "icone-installer");
@@ -362,6 +370,82 @@ window.MiniOutils = (function () {
     return b;
   }
 
+  // Accueil : nombre d'outils calculé depuis les listes du menu (jamais écrit en dur), et champ
+  // « Que voulez-vous préparer ? » qui cherche dans les noms et les mots-clés des outils.
+  // Les flèches parcourent les résultats, Entrée ouvre le premier (ou celui mis en avant), Échap vide.
+  function rechercheAccueil() {
+    var nombre = OUTILS.length + ANALYSE.length + DASHBOARD.length;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-nombre-outils]"), function (n) { n.textContent = nombre; });
+    var champ = $("recherche-accueil"), liste = $("resultats-accueil");
+    if (!champ || !liste) return;
+    var simple = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
+    var tous = OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL);
+    var trouves = [], active = 0;
+    var dessine = function () {
+      liste.textContent = "";
+      trouves.forEach(function (o, k) {
+        var li = document.createElement("li"), a = document.createElement("a");
+        li.setAttribute("role", "option");
+        li.id = "resultat-accueil-" + k;
+        li.setAttribute("aria-selected", String(k === active));
+        a.href = o.fichier;
+        a.tabIndex = -1;
+        a.textContent = o.nom;
+        if (o.pro) { var p = document.createElement("span"); p.className = "pastille-pro"; p.textContent = "PRO"; a.appendChild(p); }
+        li.appendChild(a);
+        liste.appendChild(li);
+      });
+      if (!trouves.length && champ.value.trim()) {
+        var rien = document.createElement("li");
+        rien.className = "aucun";
+        rien.textContent = "Aucun outil pour cette recherche. Essayez « TVA », « loyer » ou un numéro de compte.";
+        liste.appendChild(rien);
+      }
+      liste.hidden = !champ.value.trim();
+      champ.setAttribute("aria-expanded", String(!liste.hidden));
+      if (trouves.length && !liste.hidden) champ.setAttribute("aria-activedescendant", "resultat-accueil-" + active);
+      else champ.removeAttribute("aria-activedescendant");
+    };
+    var cherche = function () {
+      var mots = simple(champ.value).split(/\s+/).filter(Boolean);
+      trouves = !mots.length ? [] : tous.filter(function (o) {
+        var t = simple(o.nom + " " + (o.mots || ""));
+        return mots.every(function (m) { return t.indexOf(m) !== -1; });
+      }).slice(0, 8);
+      active = 0;
+      dessine();
+    };
+    champ.setAttribute("role", "combobox");
+    champ.setAttribute("aria-expanded", "false");
+    champ.addEventListener("input", cherche);
+    champ.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (!trouves.length) return;
+        e.preventDefault();
+        active = (active + (e.key === "ArrowDown" ? 1 : trouves.length - 1)) % trouves.length;
+        dessine();
+      } else if (e.key === "Enter") {
+        if (trouves[active]) location.href = trouves[active].fichier;
+      } else if (e.key === "Escape") {
+        champ.value = ""; cherche();
+      }
+    });
+    // Le clic sur un résultat ne fait pas perdre le focus au champ : la liste reste ouverte jusqu'au lien.
+    liste.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    champ.addEventListener("blur", function () { liste.hidden = true; champ.setAttribute("aria-expanded", "false"); });
+    champ.addEventListener("focus", function () { if (champ.value.trim()) cherche(); });
+  }
+
+  // Titres des cadres (« 01 — Configuration ») : des <p class="eyebrow"> dans le HTML, annoncés comme
+  // titres de niveau 2 pour qu'un lecteur d'écran puisse passer d'un cadre à l'autre. Le dessin ne change pas.
+  function titresDesCadres() {
+    Array.prototype.forEach.call(document.querySelectorAll(".panel p.eyebrow"), function (p) {
+      if (p.hasAttribute("role")) return;
+      p.setAttribute("role", "heading");
+      p.setAttribute("aria-level", "2");
+    });
+  }
+
   // Icônes écrites dans le HTML des pages : <span class="icone-texte" data-icone="info"></span>
   // reçoit le SVG du dictionnaire, à la taille du texte (les choix « option » des sélecteurs à
   // segments, qui portent aussi data-icone, sont traités par menusRecherche).
@@ -374,7 +458,7 @@ window.MiniOutils = (function () {
 
   // Remplit <nav id="menu"> et branche l'ouverture du menu sur petit écran.
   // Raccourci de la recherche du menu, écrit comme sur le clavier du poste : ⌘K sur Mac, Ctrl+K ailleurs.
-  var RACCOURCI = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘F" : "Ctrl+F";
+  var RACCOURCI = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl+K";
   // Bouton qui réduit ou rouvre le menu de gauche sur ordinateur : Square Half (Phosphor, graisse Fill).
   var ICONE_REPLIER = '<svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,40H56A16,16,0,0,0,40,56V200a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40ZM56,56h72V200H56Z"/></svg>';
   var replieMenu = function () {};
@@ -408,7 +492,7 @@ window.MiniOutils = (function () {
       '<button type="button" id="replier-menu" aria-controls="menu">' + ICONE_REPLIER + '</button>' +
       '<a class="logo" href="index.html" title="Accueil" aria-label="Mini-outils, accueil"><span class="logo-mot">' + MOT_LOGO + LETTRE_LOGO + '</span></a>' +
       '<div class="recherche-menu"><input id="recherche-menu" type="search" autocomplete="off" spellcheck="false" ' +
-      'placeholder="Chercher un outil en cliquant ' + RACCOURCI + '" aria-label="Rechercher un outil dans le menu" aria-keyshortcuts="Control+F Meta+F" title="Ctrl+F ou ⌘F">' +
+      'placeholder="Chercher un outil ' + RACCOURCI + '" aria-label="Rechercher un outil dans le menu" aria-keyshortcuts="Control+K Meta+K" title="Ctrl+K ou ⌘K">' +
       '<button type="button" id="effacer-recherche" class="effacer-recherche" aria-label="Annuler la recherche" title="Annuler la recherche" hidden>' +
       ICONE_EFFACER + '</button></div>' +
       '<div class="defile">' +
@@ -427,27 +511,27 @@ window.MiniOutils = (function () {
       ' title="Mes dossiers : enregistrements gardés sur ce poste"><span class="num">' + ICONE_DOSSIERS + '</span><span class="lib">Mes dossiers</span></a></div>' +
       rubrique("production", '<span class="long">Outils de </span><span class="court">production</span>', PRODUCTION.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
       rubrique("revision", '<span class="long">Outils de </span><span class="court">révision</span>', REVISION.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
       rubrique("taxes", "Taxes", TAXES.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
       rubrique("analyse", "Analyse", ANALYSE.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
       (!DASHBOARD.length ? "" : rubrique("dashboard", "Dashboard", DASHBOARD.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil")) +
       rubrique("referentiel", "Référentiel", REFERENTIEL.map(function (o, i) {
         return '<a class="entree" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span>' +
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="num">' + deux(i + 1) + '</span><span class="lib">' + o.nom + '</span>' +
                '</a>';
       }).join("")) +
       rubrique("a-propos", "À propos", [
@@ -463,7 +547,7 @@ window.MiniOutils = (function () {
       '<a class="entree" href="ressources.html"' + (page === "ressources.html" ? ' aria-current="page"' : '') +
       ' title="Ressources de communication"><span class="num">' + ICONE_GOODIES + '</span>' +
       '<span class="lib">Ressources de communication</span></a>') +
-      '<span class="entree-vide" id="menu-aucun" hidden>' + ICONE_FANTOME + 'Erreur 471, aucun outil trouvé</span>' +
+      '<span class="entree-vide" id="menu-aucun" hidden>' + MOT_ERREUR + 'Aucun outil pour cette recherche. Essayez « TVA », « loyer » ou un numéro de compte.</span>' +
       // Sous les résultats d'une recherche : ce que la touche Entrée ouvre.
       '<p class="astuce-entree" id="menu-entree" role="status" hidden></p>' +
       '</div>' +
@@ -646,8 +730,8 @@ window.MiniOutils = (function () {
     });
 
     // Recherche du menu : elle filtre les entrées à la frappe, toutes catégories confondues.
-    // Chaque mot saisi doit se retrouver dans le nom de la page ou dans celui de sa
-    // catégorie, sans tenir compte des accents ni des majuscules. Les catégories qui ont
+    // Chaque mot saisi doit se retrouver dans le nom de la page, dans celui de sa catégorie
+    // ou dans ses mots-clés (sigles, comptes : « IK », « 408 »), sans tenir compte des accents ni des majuscules. Les catégories qui ont
     // un résultat se déplient, les autres disparaissent ; vider le champ remet le menu
     // comme il était. Entrée ouvre le premier résultat, Échap vide le champ.
     var champ = $("recherche-menu"), avant = null;
@@ -662,7 +746,7 @@ window.MiniOutils = (function () {
       rubriques().forEach(function (b) {
         var titre = simple(b.textContent);
         Array.prototype.forEach.call($("rubrique-" + b.getAttribute("data-cle")).querySelectorAll(".entree"), function (a) {
-          if (!correspond(mots, titre + " " + simple(a.querySelector(".lib").textContent))) return;
+          if (!correspond(mots, titre + " " + simple(a.querySelector(".lib").textContent + " " + (a.getAttribute("data-mots") || "")))) return;
           var copie = a.cloneNode(true);
           copie.removeAttribute("id");
           zone.appendChild(copie);
@@ -702,7 +786,7 @@ window.MiniOutils = (function () {
       Array.prototype.forEach.call(titres, function (b) {
         var groupe = $("rubrique-" + b.getAttribute("data-cle")), titre = simple(b.textContent), nombre = 0;
         Array.prototype.forEach.call(groupe.querySelectorAll(".entree"), function (a) {
-          a.hidden = !correspond(mots, titre + " " + simple(a.querySelector(".lib").textContent));
+          a.hidden = !correspond(mots, titre + " " + simple(a.querySelector(".lib").textContent + " " + (a.getAttribute("data-mots") || "")));
           if (!a.hidden) nombre++;
         });
         b.parentNode.hidden = !nombre;
@@ -757,20 +841,19 @@ window.MiniOutils = (function () {
     fermer.addEventListener("click", function () { bascule(false); });
     // Petit écran : pas de raccourci clavier.
     var majRecherche = function () {
-      champ.placeholder = petit.matches ? "Chercher un outil" : enBandeau() ? "Chercher un outil " + RACCOURCI : "Chercher un outil en cliquant " + RACCOURCI;
+      champ.placeholder = petit.matches ? "Chercher un outil" : enBandeau() ? "Chercher un outil " + RACCOURCI : "Chercher un outil " + RACCOURCI;
     };
     majRecherche();
     if (petit.addEventListener) petit.addEventListener("change", function () { vide(); remetRubriques(); majRecherche(); });
     if (ouvrir) ouvrir.addEventListener("click", function () { bascule(!document.body.classList.contains("menu-ouvert")); });
     if (fond) fond.addEventListener("click", function () { bascule(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") bascule(false); });
-    // Ctrl+F (Cmd+F sur Mac) place le curseur dans la recherche du menu, en ouvrant le
-    // menu sur petit écran ; le texte déjà tapé est sélectionné pour être remplacé. Le
-    // raccourci remplace volontairement la recherche dans la page du navigateur : il est
-    // capté avant tout autre écouteur (phase de capture).
+    // Ctrl+K (Cmd+K sur Mac) place le curseur dans la recherche du menu, en ouvrant le
+    // menu sur petit écran ; le texte déjà tapé est sélectionné pour être remplacé. Ctrl+F
+    // reste la recherche dans la page du navigateur, utile sur les pages longues.
     document.addEventListener("keydown", function (e) {
       var touche = (e.key || "").toLowerCase();
-      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (touche === "f" || e.code === "KeyF")) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (touche === "k" || e.code === "KeyK")) {
         e.preventDefault();
         bascule(true);
         champ.focus();
@@ -1830,7 +1913,7 @@ window.MiniOutils = (function () {
   }
 
   // Sur téléphone, à l'arrivée sur le site : une page bleue en plein écran prévient que le site
-  // s'utilise surtout sur ordinateur ; le bouton blanc la referme et mène à l'accueil. Affichée une seule fois
+  // s'utilise surtout sur ordinateur ; le bouton blanc la referme et laisse sur la page demandée. Affichée une seule fois
   // par appareil (localStorage : elle ne revient ni d'une page à l'autre ni aux visites suivantes).
   // C'est le CSS (écran de 820 px de large au plus) qui l'affiche : rien sur ordinateur.
   function avisMobile() {
@@ -1847,13 +1930,11 @@ window.MiniOutils = (function () {
       '<h2 id="avis-mobile-titre">Mini-outils s’utilise surtout <em>sur ordinateur.</em></h2>' +
       '<p>Sur téléphone, tous les outils s’utilisent en entier, comme le référentiel. ' +
       'Ceux qui demandent de coller des données ou produisent des écritures à coller restent plus confortables sur ordinateur.</p>' +
-      '<button type="button" class="btn grand">J’ai compris, accéder au site</button>' +
+      '<button type="button" class="btn grand">J’ai compris, continuer</button>' +
       "</div>";
     avis.querySelector("button").addEventListener("click", function () {
       try { localStorage.setItem(CLE, "1"); } catch (e) { /* rien */ }
-      // Le bouton mène à l'accueil : depuis une autre page, l'avis reste affiché jusqu'au changement de page.
-      var page = location.pathname.split("/").pop() || "index.html";
-      if (page !== "index.html") { location.href = "index.html"; return; }
+      // Le bouton referme l'avis sur la page demandée : un lien partagé vers un outil y reste.
       racine.classList.remove("avis-mobile-ouvert");
       avis.remove();
     });
@@ -1938,6 +2019,7 @@ window.MiniOutils = (function () {
         }
         var li = document.createElement("li");
         li.setAttribute("role", "option");
+        li.id = ul.id + "-" + k;
         li.setAttribute("aria-selected", String(k === active));
         li.textContent = c.nom;
         if (c.detail) { var d = document.createElement("small"); d.className = "detail"; d.textContent = c.detail; li.appendChild(d); }
@@ -1952,6 +2034,8 @@ window.MiniOutils = (function () {
       }
       champ.setAttribute("aria-expanded", String(!ul.hidden));
       var a = ul.querySelector('[aria-selected="true"]');
+      // Lecteur d'écran : l'option mise en avant par les flèches est annoncée comme active.
+      if (a && !ul.hidden) champ.setAttribute("aria-activedescendant", a.id); else champ.removeAttribute("aria-activedescendant");
       if (a) a.scrollIntoView({ block: "nearest" });
     };
     var ouvre = function () {
@@ -2218,6 +2302,8 @@ window.MiniOutils = (function () {
   installation();
   favicon();
   iconesDuTexte();
+  titresDesCadres();
+  rechercheAccueil();
   reinitialisation();
   menusRecherche();
   croixRecherche();

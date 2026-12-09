@@ -33,6 +33,9 @@
   --chip: #EBE6D9;
   --rouge: #C62828;   /* anomalie à corriger (contrôle des 100 % d'une décomposition) */
   --line: #E0DACA;
+  /* Champs de saisie : fond blanc et contour à 3,4:1 sur le papier des cadres (WCAG 1.4.11). */
+  --fond-champ: #FFFFFF;
+  --trait-champ: #8F8873;
   --on-blue: #F8F3E6;
   --blue-texte: var(--blue);   /* texte écrit en couleur d'accent sur fond clair (titres, liens, libellés) */
   --on-blue-muted: #DCE1FA;
@@ -157,9 +160,9 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .astuce-entree kbd { display: inline-block; padding: 0 5px; border: 1px solid rgba(248, 243, 230, .6); border-radius: 4px;
                      font-family: var(--mono); font-size: 11px; color: var(--on-blue); white-space: nowrap; }
 @media (max-width: 820px) { .astuce-entree { display: none; } }   /* écran tactile : pas de touche Entrée à montrer */
-/* Recherche sans résultat : fantôme crème centré au-dessus du message. */
-#menu-aucun { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 12px; text-align: center; opacity: 1; }
-#menu-aucun .fantome { color: var(--on-blue); }
+/* Recherche sans résultat : « ERREUR 471 » en lettres pixel blanches, comme le logo, centré au-dessus du message. */
+#menu-aucun { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 12px; text-align: center; opacity: 1; }
+.entree-vide svg.erreur-471 { display: block; width: auto; height: 20px; }
 .entree .num svg { display: block; width: 14px; height: 14px; position: relative; top: 2px; }
 /* Un nom de logiciel garde sa casse, même dans un libellé en majuscules. */
 .nom-propre { text-transform: none; }
@@ -179,7 +182,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .effacer-recherche[hidden] { display: none; }
 .effacer-recherche:hover { opacity: 1; }
 .effacer-recherche:focus-visible { outline: 2px solid var(--on-blue); outline-offset: 2px; border-radius: 50%; }
-/* Texte par défaut en Inter Tight, plus étroite que la mono : « Chercher un outil en cliquant Ctrl+K » tient dans le champ. */
+/* Texte par défaut en Inter Tight, plus étroite que la mono : « Chercher un outil Ctrl+K » tient dans le champ. */
 /* Le texte d'invite est centré ; ce que l'on tape reste aligné à gauche. Champ vide : la croix est
    masquée, on rend donc à l'invite la place gardée pour elle (marges égales de 14 px), sinon la fin
    « ⌘K » est coupée. */
@@ -554,7 +557,7 @@ body::before {
   transition: background .15s, color .15s, border-color .15s;
 }
 #copier-lien:hover { background: var(--chip); }
-#copier-lien:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+#copier-lien:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 #copier-lien.fait { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
 #barre-mobile, #fermer-menu { display: none; }
 .mobile-seul, #avis-mobile { display: none; }
@@ -604,17 +607,17 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 .champ input[type="text"], .champ input[type="number"], .champ input[type="date"], .champ select {
   width: 100%; height: 38px; padding: 0 12px;
   font-family: var(--mono); font-size: 13px; color: var(--ink);
-  background: var(--cream); border: 1px solid var(--line); border-radius: 8px;
+  background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: 8px;
 }
 .saisie {
   display: block; width: 100%; min-height: 240px; padding: 12px; resize: vertical;
   font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--ink); white-space: pre; overflow: auto; tab-size: 12;
-  background: var(--cream); border: 1px solid var(--line); border-radius: 8px;
+  background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: 8px;
 }
-.saisie:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.saisie:focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); box-shadow: 0 0 0 4px var(--voile-bleu); }
 .aide-bloc { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
 .aide-bloc strong { font-weight: 500; color: var(--ink); }
-.champ input:focus, .champ select:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.champ input:focus, .champ select:focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); box-shadow: 0 0 0 4px var(--voile-bleu); }
 /* ---------- Copie réussie : le bouton prend un instant la teinte foncée ---------- */
 .btn.copie-faite, .pile-copier.copie-faite { background: var(--ink); border-color: var(--ink); color: var(--on-blue); transition: none; }
 
@@ -645,7 +648,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
   box-shadow: 0 30px 60px -20px color-mix(in srgb, var(--blue) 38%, transparent), 0 4px 14px color-mix(in srgb, var(--ink) 10%, transparent);
 }
 .cal button { font: inherit; border: 0; background: transparent; cursor: pointer; padding: 0; color: inherit; }
-.cal button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.cal button:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 1px; }
 .cal-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .cal-titre { font-family: var(--sans); font-size: 18px; font-weight: 500; letter-spacing: -0.02em; color: var(--blue-texte); text-transform: capitalize; white-space: nowrap; }
 .cal-titre em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: calc(1.12em * var(--serif-echelle)); letter-spacing: var(--serif-approche); }
@@ -669,7 +672,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 .cal-pied button { font-family: var(--sans); font-size: 13px; font-weight: 500; color: var(--blue-texte); padding: 4px 2px; }
 .cal-pied button:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-.champ input::placeholder { color: var(--muted); opacity: .6; }
+.champ input::placeholder, .saisie::placeholder, .saisie-champ::placeholder { color: var(--muted); opacity: 1; }
 /* Champ en erreur : rouge, pour ne pas se confondre avec le bleu du focus ; le message
    (commun.js, messagesErreur) se place sous le champ, dans la colonne de saisie. */
 .champ input.erreur { border-color: var(--rouge); background: var(--voile-rouge); box-shadow: inset 3px 0 0 var(--rouge); }
@@ -690,7 +693,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 }
 .champ input[type="checkbox"].bascule:checked, input[type="checkbox"].bascule:checked { background: var(--blue); border-color: var(--blue); }
 .champ input[type="checkbox"].bascule:checked::before, input[type="checkbox"].bascule:checked::before { transform: translateX(20px); background: var(--on-blue); }
-.champ input[type="checkbox"].bascule:focus-visible, input[type="checkbox"].bascule:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.champ input[type="checkbox"].bascule:focus-visible, input[type="checkbox"].bascule:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 /* Sélecteur à segments : deux choix nommés (ou plus) côte à côte, le choix actif en bleu.
    Construit par commun.js à partir d'une liste déroulante de classe « segments ». */
 .champ.pleine { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -712,7 +715,7 @@ div.segments button.avec-icone svg { flex: none; width: 18px; height: 18px; fill
 }
 div.segments button:hover { background: var(--chip); }
 div.segments button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
-div.segments button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+div.segments button:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 .champ .valeur { font-family: var(--mono); font-size: 13px; color: var(--ink); }
 .champ .valeur.code { color: var(--blue-texte); }
 .champ.total .valeur { font-family: var(--sans); font-size: 26px; font-weight: 500; letter-spacing: -0.02em; color: var(--blue-texte); text-align: right; }
@@ -742,7 +745,7 @@ div.segments button:focus-visible { outline: 2px solid var(--blue); outline-offs
 /* Côte à côte dans une barre d'actions, les deux boutons ont la même taille. */
 .barre .actions .btn.ghost { height: 38px; padding: 0 18px; font-size: 14px; }
 .btn.ghost:hover:not(:disabled) { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
-.btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.btn:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 .btn:disabled { background: transparent; color: var(--muted); border-color: var(--line); cursor: not-allowed; }
 .etat { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 /* Choix du logiciel de destination, à gauche du bouton de copie (commun.js, choixLogiciel). */
@@ -755,7 +758,7 @@ div.segments button:focus-visible { outline: 2px solid var(--blue); outline-offs
   width: 58px; height: 38px; padding: 0 8px; border-radius: var(--rayon-bouton); border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent);
   background: transparent; color: var(--blue-texte); text-align: center; font-family: var(--mono); font-size: 14px; text-transform: uppercase;
 }
-.journal-sage input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.journal-sage input:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 
 .cadre-table { overflow-x: auto; }
 
@@ -826,7 +829,7 @@ table.choix input[type="checkbox"]:checked {
 }
 table.choix input[type="checkbox"]:hover { background-color: var(--ink); }
 table.choix input[type="checkbox"]:checked:hover { background-color: var(--blue); }
-table.choix input[type="checkbox"]:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+table.choix input[type="checkbox"]:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 table.choix tr.exclu td { color: var(--muted); opacity: .55; }
 table.choix tr.exclu td:first-child { opacity: 1; }
 /* Ligne mise en avant dans un tableau de référence (par exemple le taux retenu). */
@@ -883,6 +886,7 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   box-shadow: 0 20px 40px -28px color-mix(in srgb, var(--blue) 32%, transparent), 0 2px 6px color-mix(in srgb, var(--ink) 5%, transparent);
   transition: box-shadow .15s, transform .15s;
 }
+a.carte:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 3px; }
 a.carte:hover { box-shadow: 0 24px 44px -24px color-mix(in srgb, var(--blue) 45%, transparent), 0 2px 6px color-mix(in srgb, var(--ink) 8%, transparent); transform: translateY(-2px); }
 .carte .num { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--blue-texte); }
 .carte strong { font-size: 19px; font-weight: 500; letter-spacing: -0.02em; color: var(--blue-texte); }
@@ -917,6 +921,28 @@ a.carte:hover { box-shadow: 0 24px 44px -24px color-mix(in srgb, var(--blue) 45%
 .final .final-texte p { color: var(--on-blue); font-size: 20px; margin: 0; }
 .final .final-texte .eyebrow { font-size: 12px; margin: 0 0 14px; color: var(--on-blue-muted); }
 .final .info-installer { color: var(--on-blue); }
+/* Accueil : un seul geste en tête de page, le champ « Que voulez-vous préparer ? » (commun.js, rechercheAccueil). */
+.recherche-accueil { position: relative; margin-top: 28px; max-width: 520px; }
+.recherche-accueil input {
+  width: 100%; height: 56px; padding: 0 20px; border-radius: var(--rayon-l);
+  font-family: var(--sans); font-size: 18px; color: var(--ink);
+  background: var(--fond-champ); border: 1px solid transparent; box-shadow: var(--ombre-flottant);
+}
+.recherche-accueil input::placeholder { color: var(--muted); opacity: 1; }
+.recherche-accueil input:focus { outline: 3px solid var(--on-blue-muted); outline-offset: 2px; }
+.resultats-accueil {
+  position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none;
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--rayon-l); box-shadow: var(--ombre-bulle);
+}
+.resultats-accueil[hidden] { display: none; }
+.resultats-accueil li a {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: var(--rayon-bouton);
+  font-size: 16px; color: var(--ink); text-decoration: none;
+}
+.resultats-accueil li[aria-selected="true"] a, .resultats-accueil li a:hover { background: var(--voile-bleu); color: var(--blue-texte); }
+.resultats-accueil .aucun { padding: 10px 14px; font-size: 15px; color: var(--muted); }
+.final .final-texte p.parcourir { margin-top: 14px; font-size: 15px; }
+.final .parcourir a { color: var(--on-blue); text-underline-offset: 3px; }
 /* L'encart ouvre l'accueil et ferme le manifeste. */
 .accueil > .final:first-child { margin: 0; }
 .accueil > .final + .note-controle { max-width: none; margin-top: 16px; }
@@ -988,7 +1014,7 @@ a.carte:hover { box-shadow: 0 24px 44px -24px color-mix(in srgb, var(--blue) 45%
   transform: rotate(-90deg); transition: transform .15s;
 }
 .faq details[open] summary::after { transform: none; }
-.faq summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.faq summary:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 .faq details p { margin: 10px 0 0; }
 /* Page Goodies : aperçus des stickers et des fonds d'écran. */
 .goodies-stickers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px 28px; margin: 18px 0 22px; max-width: 900px; }
@@ -1021,10 +1047,10 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
 #filtres input[type="search"] {
   display: block; width: 100%; height: 40px; padding: 0 14px;
   font-family: var(--mono); font-size: 13px; color: var(--ink);
-  background: var(--cream); border: 1px solid var(--line); border-radius: var(--rayon-bouton);
+  background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: var(--rayon-bouton);
 }
-#filtres input[type="search"]:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
-#filtres input::placeholder { color: var(--muted); opacity: .7; }
+#filtres input[type="search"]:focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); box-shadow: 0 0 0 4px var(--voile-bleu); }
+#filtres input::placeholder { color: var(--muted); opacity: 1; }
 #filtres header div { align-items: center; }
 #filtres #compteur { margin-left: auto; }
 /* Croix bleue qui annule la recherche du référentiel, cachée tant que le champ est vide. */
@@ -1048,7 +1074,7 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
 .pcg-categorie.vide { margin-top: 0; }   /* sans la marge des encarts « .vide » : la liste ne bouge pas pendant une recherche */
 .pcg-categorie[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); font-weight: 500; }
 .pcg-categorie[aria-pressed="true"] .nb { color: var(--on-blue-muted); }
-.pcg-categorie:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pcg-categorie:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 #filtres footer { padding: 12px 22px; border-top: 1px solid var(--line); }
 #filtres footer button { padding: 4px 0; border: 0; background: none; cursor: pointer; font-family: var(--sans); font-size: 13px; color: var(--blue-texte); }
 #filtres footer button:disabled { color: var(--muted); opacity: .45; cursor: default; }
@@ -1090,7 +1116,7 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   transition: background .15s, color .15s, border-color .15s;
 }
 .pcg-copier:hover { background: var(--chip); border-color: color-mix(in srgb, var(--blue) 35%, transparent); }
-.pcg-copier:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pcg-copier:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 .pcg-copier.fait { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
 .pcg .vide { margin-top: 28px; }
 /* Questions aux clients (questions-clients.html) : même tableau que le plan de comptes,
@@ -1145,6 +1171,8 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   /* Le doigt demande des cibles plus hautes et un texte plus gros ; à 16 px, iOS ne zoome pas dans la recherche. */
   #recherche-menu { height: 44px; font-size: 16px; }
   #recherche-menu::placeholder { font-size: 14px; }
+  .champ input[type="text"], .champ input[type="number"], .champ input[type="date"], .champ select,
+  .saisie, .saisie-champ, #filtres input[type="search"], .menu-liste input, #recherche-accueil { font-size: calc(16px / 0.855); }
   .entree { padding: 11px 12px; font-size: 16px; }
   /* Les catégories d'outils se déplient comme sur ordinateur ; les autres restent dépliées,
      leurs titres ne sont plus des boutons. */
@@ -1199,7 +1227,7 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
 .lecteur-depot { display: grid; gap: 4px; justify-items: center; text-align: center; padding: 22px 16px; border: 1.5px dashed color-mix(in srgb, var(--blue) 45%, transparent);
   border-radius: 10px; background: var(--paper); cursor: pointer; transition: background .15s, border-color .15s; }
 .lecteur-depot:hover, .lecteur-depot.survol { background: var(--chip); border-color: var(--blue); }
-.lecteur-depot:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+.lecteur-depot:focus-within { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 .lecteur-depot.occupe { cursor: progress; opacity: .7; }
 .lecteur-fichier { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .lecteur-titre { font-weight: 700; color: var(--blue-texte); font-size: 15px; }
@@ -1259,7 +1287,7 @@ svg.icone { flex: none; vertical-align: -3px; }
 /* Bouton « i » à côté d'un libellé et sa bulle d'aide (M.boutonInfo) : fond bleu, comme le bandeau Menu. */
 .info { display: inline-flex; vertical-align: -3px; margin-left: 6px; padding: 0; border: 0; background: none; color: var(--blue-texte); cursor: help; }
 .info svg { width: 16px; height: 16px; }
-.info:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 50%; }
+.info:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; border-radius: 50%; }
 .bulle-aide { position: fixed; z-index: 200; max-width: min(440px, 92vw); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px;
   padding: 12px 16px 12px 14px; border-radius: var(--rayon-l); text-align: left; background: var(--blue); color: var(--on-blue); box-shadow: var(--ombre-bulle); }
 .bulle-aide .bulle-icone { display: flex; height: 22px; align-items: center; }
@@ -1278,12 +1306,12 @@ svg.icone { flex: none; vertical-align: -3px; }
   background: transparent; color: var(--blue-texte); cursor: pointer; }
 .btn-icone-seule:hover { color: var(--ink); }
 .btn-icone-seule.danger:hover { color: var(--rouge); }
-.btn-icone-seule:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.btn-icone-seule:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 /* Champ de saisie hors .champ, même dessin ; .dense dans les tableaux de saisie. */
 .saisie-champ { width: 100%; height: 38px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
-  background: var(--cream); border: 1px solid var(--line); border-radius: var(--rayon-m); }
+  background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: var(--rayon-m); }
 .saisie-champ.dense { height: 32px; padding: 0 8px; border-radius: var(--rayon-s); }
-.saisie-champ:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.saisie-champ:focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); box-shadow: 0 0 0 4px var(--voile-bleu); }
 .saisie-champ.erreur { border-color: var(--rouge); background: var(--voile-rouge); box-shadow: inset 3px 0 0 var(--rouge); }
 /* Message d'état : icône + texte (erreur : Warning Circle ; alerte : Warning ; réussite : Check Circle). */
 .message { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 14px; border-radius: var(--rayon-m); font-size: 14px; line-height: 1.5; }

@@ -1013,6 +1013,19 @@ a.carte .num, a.carte .suite { display: none; }   /* numéro sans signification 
    (le voile et le fond suivent déjà l'arrondi, overflow: hidden n'est pas nécessaire ici). */
 .accueil > .final { overflow: visible; }
 .accueil > .final + .note-controle { max-width: none; margin-top: 16px; }
+/* Accueil : trois repères du calcul local sous la recherche, et la preuve « coupez le wifi ». */
+.reperes-local { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+.reperes-local a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--voile-bleu); color: var(--blue-texte); font-size: 15px; font-weight: 500; text-decoration: none; }
+.reperes-local a::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.reperes-local a:hover { background: color-mix(in srgb, var(--blue) 16%, transparent); }
+.final .reperes-local a { background: color-mix(in srgb, var(--on-blue) 12%, transparent); color: var(--on-blue); }
+.final .reperes-local a:hover { background: color-mix(in srgb, var(--on-blue) 22%, transparent); }
+.preuve-local { max-width: 760px; margin: 22px 0; padding: 20px 24px; border-radius: var(--rayon-m); background: var(--voile-bleu); }
+.preuve-local p { margin: 0; }
+.preuve-local .preuve-titre { margin-bottom: 6px; font-weight: 600; color: var(--blue-texte); }
+/* Rappel du calcul local sous une zone de dépôt ou de collage (commun.js, rappelLocal). */
+.fichier-local { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13px; color: var(--blue-texte); }
+.fichier-local svg { flex: none; }
 /* « Le temps gagné » : trois chiffres posés sur la page, sans cadre (ce ne sont pas des liens). */
 .chiffres-cles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px 40px; margin-top: 24px; }
 .chiffre-cle { display: flex; flex-direction: column; gap: 6px; }

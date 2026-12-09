@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.90.0";
+  var VERSION = "1.91.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -658,7 +658,7 @@ window.MiniOutils = (function () {
       // la seconde commence par « Connecté », qui mène à la page du compte et donne l'adresse au survol.
       '<span id="pied-calcul"></span>' +
       '<span><a class="compte-email" id="compte-email" href="connexion.html" hidden>Connecté</a>' +
-      '<span id="pied-envoi">Rien n\'est envoyé</span> — <a class="version" href="versions.html" title="Version ' + VERSION + ' : nouveautés">v' + VERSION + '</a></span></div>';
+      '<span id="pied-envoi">Saisies jamais envoyées</span> — <a class="version" href="versions.html" title="Version ' + VERSION + ' : nouveautés">v' + VERSION + '</a></span></div>';
     // Pastille PRO au bout de l'entrée de chaque outil PRO, et libellé de l'entrée du compte.
     OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).forEach(function (o) {
       var a = (o.pro || o.beta) && nav.querySelector('a.entree[href="' + o.fichier + '"]');
@@ -685,7 +685,7 @@ window.MiniOutils = (function () {
       // Couleurs selon la catégorie du domaine du compte connecté (relue par compte.js, voir
       // « domaines » dans scripts/supabase.sql) : orange pour le cabinet, bleu d'origine sinon.
       document.documentElement.classList.toggle("categorie-cabinet", !!(c && c.categorie === "cabinet"));
-      $("pied-calcul").textContent = c ? "Calcul local — rien n'est envoyé" : "Calcul dans votre navigateur";
+      $("pied-calcul").textContent = c ? "Calcul local — saisies jamais envoyées" : "Calcul dans votre navigateur";
       $("pied-envoi").hidden = !!c;
       $("compte-email").hidden = !c;
       $("compte-email").title = c ? c.email : "";
@@ -2121,6 +2121,33 @@ window.MiniOutils = (function () {
     h1.parentNode.insertBefore(avis, h1);
   }
 
+  // Calcul local, dit au moment où l'on s'inquiète : sous chaque zone où l'on dépose un fichier
+  // ou colle des données (relevé, grand livre, balance), une ligne rappelle qu'ils restent sur le
+  // poste. Pas pour l'import d'un dossier « .mo », qui est déjà le sien.
+  function rappelLocal() {
+    var contenu = $("contenu");
+    if (!outilPage() || !contenu) return;
+    var ligne = function (texte) {
+      var p = document.createElement("p");
+      p.className = "fichier-local";
+      p.innerHTML = icone("securite", 16) + "<span>" + texte + "</span>";
+      return p;
+    };
+    contenu.querySelectorAll('input[type="file"]').forEach(function (f) {
+      if (/\.mo\b/.test(f.accept || "")) return;
+      var zone = f.closest(".lecteur-depot, .depot, .depot-referentiel, .depot-liasse") || f.parentNode;
+      if (zone.nextElementSibling && zone.nextElementSibling.classList.contains("fichier-local")) return;
+      zone.parentNode.insertBefore(ligne(f.multiple ? "Ces fichiers sont lus sur votre poste. Ils ne sont envoyés nulle part."
+        : "Ce fichier est lu sur votre poste. Il n'est envoyé nulle part."), zone.nextSibling);
+    });
+    contenu.querySelectorAll("textarea.saisie").forEach(function (t) {
+      if (t.hidden || t.readOnly) return;
+      var avant = t.previousElementSibling;
+      if (avant && avant.classList.contains("fichier-local")) return;
+      t.parentNode.insertBefore(ligne("Ce que vous collez reste sur votre poste. Rien n'en est envoyé."), t.nextSibling);
+    });
+  }
+
   // Téléphone : barre fixée en bas de l'écran qui garde le résultat sous les yeux pendant la
   // saisie (sur une colonne, le résultat est loin sous les champs). Elle reprend le titre et le
   // montant du résultat principal (.resultat) et, s'il y en a un, le bouton de copie. Elle
@@ -2528,6 +2555,7 @@ window.MiniOutils = (function () {
   calendrier();
   menu();
   avisMobile();
+  rappelLocal();
   barreResultat();
   pied();
   consentement();

@@ -53,6 +53,11 @@
                  placeholder="Que voulez-vous préparer ? FNP, IK, 408…" aria-controls="resultats-accueil" aria-autocomplete="list">
           <ul id="resultats-accueil" class="resultats-accueil" role="listbox" aria-label="Outils trouvés" hidden></ul>
         </div>
+        <ul class="reperes-local" aria-label="Où se fait le calcul">
+          <li><a href="#vos-donnees">Calcul sur votre poste</a></li>
+          <li><a href="#vos-donnees">Saisies jamais envoyées</a></li>
+          <li><a href="#vos-donnees">Sans intelligence artificielle</a></li>
+        </ul>
         <p class="parcourir"><a href="#outils">ou parcourir les <span data-nombre-outils>29</span> outils ↓</a></p>
       </div>
     </section>
@@ -336,10 +341,14 @@
       </div>
     </section>
 
-    <section>
+    <section id="vos-donnees">
       <p class="eyebrow">04 — Vos données</p>
       <h2>Vos saisies restent <em>sur votre poste.</em></h2>
       <p>Les calculs se font dans votre navigateur. Les dates, comptes, libellés, montants et relevés que vous saisissez ou collez ne sont envoyés nulle part, ni à l'éditeur ni à un serveur : ils disparaissent quand vous fermez la page.</p>
+      <div class="preuve-local">
+        <p class="preuve-titre">La preuve, en dix secondes</p>
+        <p>Ouvrez un outil, coupez le wifi, continuez à saisir : le calcul ne s'arrête pas, parce qu'il ne dépend d'aucun serveur. Les outils fonctionnent avec des règles fixes, sans intelligence artificielle : le même résultat à chaque fois, et chaque montant s'explique.</p>
+      </div>
       <p>Les outils gratuits ne demandent aucun compte ; seuls les outils marqués PRO demandent une connexion. Le site ne mesure son audience, avec Google Analytics, que si vous l'acceptez ; cette mesure porte sur les pages visitées, jamais sur ce que vous saisissez. Le détail figure dans les <a href="mentions-legales.html#cookies">mentions légales</a>.</p>
       <p class="note-controle">Les écritures, montants et calculs préparés par Mini-outils sont à contrôler avant leur utilisation : le professionnel reste responsable de ses écritures. Voir les <a href="cgu.html">conditions d'utilisation</a>.</p>
     </section>
@@ -349,7 +358,7 @@
 <footer class="site-footer">
   <div class="conteneur">
     <span>Mini-outils — générateurs d'écritures pour ACDCompta et Sage Génération Experts, sur <a href="https://mini-outils.fr/">mini-outils.fr</a></span>
-    <span>Calcul effectué dans votre navigateur, rien n'est envoyé.</span>
+    <span>Calcul effectué dans votre navigateur : vos saisies ne sont jamais envoyées.</span>
   </div>
 </footer>
 </div>

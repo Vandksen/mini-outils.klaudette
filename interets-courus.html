@@ -321,9 +321,9 @@
       var p = titres || (c.length >= 8 ? CONSULTATION_ACD : SEPT_COLONNES);
       var d = M.lireDate(c[p.date] || ""), refus = "";
       if (titres && titres.manque) refus = "colonne « " + titres.manque + " » absente de la ligne de titres";
-      else if (!titres && c.length < 6) refus = c.length + " colonne" + (c.length > 1 ? "s" : "") + " au lieu de 7";
-      else if (!d) refus = "date illisible";
-      else if (isNaN(M.centimes(c[p.debit] || "")) || isNaN(M.centimes(c[p.credit] || ""))) refus = "le débit ou le crédit n'est pas un nombre";
+      else if (!titres && c.length < 6) refus = M.refusColonnes(c.length, 7);
+      else if (!d) refus = M.refusDate(c[p.date]);
+      else if (isNaN(M.centimes(c[p.debit] || "")) || isNaN(M.centimes(c[p.credit] || ""))) refus = M.refusMontants(c[p.debit], c[p.credit]);
       if (refus) {
         ignorees++;
         if (ignorees <= 5) alertes.push("Ligne " + (i + 1) + " ignorée : " + refus + ".");

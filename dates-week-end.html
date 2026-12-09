@@ -219,7 +219,7 @@
       var p = titres || (c.length >= 8 ? CONSULTATION_ACD : SEPT_COLONNES);
       var date = M.lireDate(c[p.date] || "");
       var debit = p.debit === -1 ? 0 : M.centimes(c[p.debit] || ""), credit = p.credit === -1 ? 0 : M.centimes(c[p.credit] || "");
-      var refus = !date ? "date illisible (« " + (c[p.date] || "") + " »)" : (isNaN(debit) || isNaN(credit) ? "le débit ou le crédit n'est pas un nombre" : "");
+      var refus = !date ? M.refusDate(c[p.date]) : (isNaN(debit) || isNaN(credit) ? M.refusMontants(c[p.debit], c[p.credit]) : "");
       if (refus) {
         ignorees++;
         if (ignorees <= 5) alertes.push("Ligne " + (i + 1) + " ignorée : " + refus + ".");

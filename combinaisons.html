@@ -214,7 +214,7 @@ tr.combinaison .btn { height: auto; min-height: 32px; padding-top: 4px; padding-
       var date = M.lireDate(c[p.date] || "");
       var debit = p.debit === -1 || !c[p.debit] ? 0 : M.centimes(c[p.debit]);
       var credit = p.credit === -1 || !c[p.credit] ? 0 : M.centimes(c[p.credit]);
-      var refus = !date ? "date illisible (« " + (c[p.date] || "") + " »)" : (isNaN(debit) || isNaN(credit) ? "le débit ou le crédit n'est pas un nombre" : "");
+      var refus = !date ? M.refusDate(c[p.date]) : (isNaN(debit) || isNaN(credit) ? M.refusMontants(c[p.debit], c[p.credit]) : "");
       if (refus) {
         ignorees++;
         if (ignorees <= 5) alertes.push("Ligne " + (i + 1) + " ignorée : " + refus + ".");

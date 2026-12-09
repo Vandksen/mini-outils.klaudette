@@ -1415,6 +1415,13 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   body { display: block; }
   #avis-mobile, #barre-resultat { display: none !important; }
   #menu, #barre-mobile, .btn { display: none !important; }
+  /* Rien d'interactif ni de passager sur le papier. */
+  #nouveautes, #avis-outil, .reprise-saisie, .evitement, .bulle-aide, .choix-apparence, .pastille-nouveau,
+  .message.premiers-pas, #copier-lien, .aller-ligne { display: none !important; }
+  /* Tableaux : en-tête répété sur chaque page, aucune ligne coupée en deux. */
+  thead { display: table-header-group; }
+  tr, .carte { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
 }
 
 /* ---------- Menus à recherche (listes déroulantes) ----------

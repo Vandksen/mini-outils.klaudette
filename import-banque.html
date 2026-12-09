@@ -154,7 +154,7 @@
       if (!d) { if (!/^date$/i.test(c[0])) ignorees++; return; }
       var deb = M.centimes(c[2] || ""), cre = M.centimes(c[3] || "");
       if (isNaN(deb) || isNaN(cre)) {
-        alertes.push("Ligne " + (i + 1) + " ignorée : le débit ou le crédit n'est pas un nombre.");
+        alertes.push("Ligne " + (i + 1) + " ignorée : " + M.refusMontants(c[2], c[3]) + ".");
         return;
       }
       // Numéro de pièce : préfixe + date AAMMJJ + rang de l'opération dans la journée.

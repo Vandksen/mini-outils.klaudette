@@ -323,7 +323,7 @@
       var debit = p.debit === -1 ? 0 : M.centimes(c[p.debit] || ""), credit = p.credit === -1 ? 0 : M.centimes(c[p.credit] || "");
       if (!date || isNaN(debit) || isNaN(credit)) {
         ignorees++;
-        if (ignorees <= 5) alertes.push("Ligne " + (i + 1) + " ignorée : " + (!date ? "date illisible" : "le débit ou le crédit n'est pas un nombre") + ".");
+        if (ignorees <= 5) alertes.push("Ligne " + (i + 1) + " ignorée : " + (!date ? M.refusDate(c[p.date]) : M.refusMontants(c[p.debit], c[p.credit])) + ".");
         return;
       }
       lignes.push({ date: date, journal: (c[p.journal] || "").toUpperCase(), piece: p.piece === -1 ? "" : (c[p.piece] || ""),

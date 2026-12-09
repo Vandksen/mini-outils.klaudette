@@ -147,16 +147,16 @@
       // 8 colonnes ou plus : débit et crédit en 7e et 8e. 6 ou 7 colonnes : en 5e et 6e.
       var iDebit = c.length >= 8 ? 6 : 4;
       if (c.length < 6) {
-        alertes.push("Ligne " + (i + 1) + " ignorée : " + c.length + " colonne" + (c.length > 1 ? "s" : "") + " au lieu de 6 ou 8.");
+        alertes.push("Ligne " + (i + 1) + " ignorée : " + M.refusColonnes(c.length, "6 ou 8") + ".");
         return;
       }
       var debit = M.centimes(c[iDebit]), credit = M.centimes(c[iDebit + 1]);
       if (isNaN(debit) || isNaN(credit)) {
-        alertes.push("Ligne " + (i + 1) + " ignorée : le débit ou le crédit n'est pas un nombre.");
+        alertes.push("Ligne " + (i + 1) + " ignorée : " + M.refusMontants(c[iDebit], c[iDebit + 1]) + ".");
         return;
       }
       if (!c[2]) {
-        alertes.push("Ligne " + (i + 1) + " ignorée : compte manquant.");
+        alertes.push("Ligne " + (i + 1) + " ignorée : le compte (3e colonne) est vide.");
         return;
       }
       // Écritures qui ne se contre-passent pas à l'ouverture : dotations et reprises (68, 78),

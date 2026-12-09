@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.100.1";
+  var VERSION = "1.101.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -412,6 +412,9 @@ window.MiniOutils = (function () {
       applique();
     });
     if (media && media.addEventListener) media.addEventListener("change", applique);
+    // Le papier est blanc : on imprime toujours en clair, puis on revient au thème choisi.
+    window.addEventListener("beforeprint", function () { document.documentElement.classList.remove("theme-sombre"); });
+    window.addEventListener("afterprint", applique);
     applique();
   }
   // Lien d'évitement, premier arrêt de la tabulation : « Aller au contenu » saute le menu.
@@ -1071,6 +1074,38 @@ window.MiniOutils = (function () {
     return Math.round(parseFloat(s) * 100);
   }
   function deux(n) { return (n < 10 ? "0" : "") + n; }
+  // Motifs précis d'une ligne collée refusée : on cite la valeur fautive et, si on la devine,
+  // la correction (« Ligne 12 ignorée : le crédit « 1.250,00 » n'est pas un nombre … »).
+  function cite(v) { v = String(v == null ? "" : v).trim(); return "« " + (v.length > 24 ? v.slice(0, 23) + "…" : v) + " »"; }
+  function refusMontant(nom, v) {
+    v = String(v == null ? "" : v).trim();
+    var motif = nom + " " + cite(v) + " n'est pas un nombre";
+    if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(v.replace(/\s/g, ""))) return motif + " (retirez le point des milliers)";
+    if (/^\(.*\)$/.test(v)) return motif + " (écrivez un négatif avec un signe moins)";
+    if (/[a-z]/i.test(v) && /\d/.test(v)) return motif + " (lettre mêlée aux chiffres)";
+    return motif;
+  }
+  function refusMontants(debit, credit) {
+    var d = isNaN(centimes(debit == null ? "" : debit)), c = isNaN(centimes(credit == null ? "" : credit));
+    if (d && c) return "le débit " + cite(debit) + " et le crédit " + cite(credit) + " ne sont pas des nombres";
+    return d ? refusMontant("le débit", debit) : c ? refusMontant("le crédit", credit) : "";
+  }
+  function refusDate(v) {
+    v = String(v == null ? "" : v).trim();
+    if (!v) return "date vide";
+    var m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/.exec(v) || /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (m) {
+      var j = +(m[1].length === 4 ? m[3] : m[1]), mo = +m[2];
+      if (mo < 1 || mo > 12) return "la date " + cite(v) + " n'existe pas (mois " + mo + ")";
+      if (m[1].length !== 4 && m[3].length !== 4) return "la date " + cite(v) + " doit avoir une année sur quatre chiffres (JJ/MM/AAAA)";
+      return "la date " + cite(v) + " n'existe pas";
+    }
+    return "date illisible " + cite(v) + " (attendue sous la forme JJ/MM/AAAA)";
+  }
+  function refusColonnes(n, attendu) {
+    return n + " colonne" + (n > 1 ? "s" : "") + " au lieu de " + attendu +
+      (n <= 1 ? " : les colonnes doivent être séparées par des tabulations, comme dans une copie depuis un tableur" : "");
+  }
   // Code de pièce de six caractères, lettres majuscules et chiffres (« 7K2QF9 »), calculé
   // à partir d'un texte : le même texte redonne toujours le même code.
   function code6(texte) {
@@ -2931,7 +2966,7 @@ window.MiniOutils = (function () {
   document.addEventListener("DOMContentLoaded", recoitScanner);
   chargeDossiers();
 
-  return { VERSION: VERSION, $: $, centimes: centimes, deux: deux, code6: code6, affiche: affiche, lireDate: lireDate,
+  return { VERSION: VERSION, $: $, centimes: centimes, refusMontants: refusMontants, refusDate: refusDate, refusColonnes: refusColonnes, deux: deux, code6: code6, affiche: affiche, lireDate: lireDate,
            decale: decale, dateFr: dateFr, copierTexte: copierTexte, pressePapiers: pressePapiers, fete: fete, tempsGagne: tempsGagne, verifieVersion: verifieVersion, rendre: rendre, texteACopier: texteACopier, brancher: brancher,
            envoieScanner: envoieScanner, aLaLigne: aLaLigne, afficheNote: afficheNote, calculs: calculs,
            TRACE_COMPTE: TRACE_COMPTE, icone: icone, TRACES: TRACES, boutonInfo: boutonInfo, cacheBulleInfo: cacheBulleInfo, confirmer: confirmer, outilPage: outilPage, compteConnecte: compteConnecte, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },

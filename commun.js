@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.83.4";
+  var VERSION = "1.84.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -71,6 +71,7 @@ window.MiniOutils = (function () {
   // Catégorie « Analyse » du menu : contrôles et revues à partir de données collées.
   // Pour y ajouter une page : une ligne ici, de la même forme que dans OUTILS.
   var ANALYSE = [
+    { fichier: "lecteur-fec.html", nom: "Lecteur de FEC", type: "detail" },
     { fichier: "controle-coherence.html", nom: "Contrôle de cohérence", type: "balance" },
     { fichier: "dates-week-end.html", nom: "Dates de week-end", type: "detail" },
     { fichier: "analyse-achats.html", nom: "Analyse des achats et ventes", type: "detail" }
@@ -2078,12 +2079,13 @@ window.MiniOutils = (function () {
   // ---------- Champs envoyés par le Mini-scanner ----------
   // mini-scanner.html lit une carte grise et range dans
   // l'onglet (sessionStorage) les champs à remplir d'un outil :
-  // { page, source, champs: [{ id, valeur, libelle }] } ; une date est un objet {a, m, j}.
+  // { page, source, champs: [{ id, valeur, libelle }], origine } ; une date est un objet {a, m, j}.
+  // origine : nom de la page d'envoi, « Mini-scanner » si absent (le Lecteur de FEC s'en sert aussi).
   // La page visée les reprend une fois son propre script branché, les surligne jusqu'à ce
   // que l'utilisateur les modifie, puis les efface de la mémoire.
   var CLE_SCANNER = "mini-outils-scanner";
-  function envoieScanner(page, source, champs) {
-    try { sessionStorage.setItem(CLE_SCANNER, JSON.stringify({ page: page, source: source, champs: champs })); return true; }
+  function envoieScanner(page, source, champs, origine) {
+    try { sessionStorage.setItem(CLE_SCANNER, JSON.stringify({ page: page, source: source, champs: champs, origine: origine || "" })); return true; }
     catch (e) { return false; }
   }
   function remplitChamp(c) {
@@ -2110,8 +2112,8 @@ window.MiniOutils = (function () {
     if (!faits || !panneau) return;
     var avis = document.createElement("p");
     avis.className = "scanner-recu";
-    avis.textContent = faits + " champ" + (faits > 1 ? "s repris" : " repris") + " du Mini-scanner" + (d.source ? " (« " + d.source + " »)" : "") +
-                       " : " + (faits > 1 ? "ils sont surlignés" : "il est surligné") + " ci-dessous. Vérifiez-les avant de copier les écritures.";
+    avis.textContent = faits + " champ" + (faits > 1 ? "s repris" : " repris") + " du " + (d.origine || "Mini-scanner") + (d.source ? " (« " + d.source + " »)" : "") +
+                       " : " + (faits > 1 ? "ils sont surlignés" : "il est surligné") + " ci-dessous." + (d.origine ? "" : " Vérifiez-les avant de copier les écritures.");
     var titre = panneau.querySelector(".barre") || panneau.querySelector(".eyebrow");
     panneau.insertBefore(avis, titre ? titre.nextSibling : panneau.firstChild);
   }

@@ -613,7 +613,7 @@ body::before {
 #copier-lien:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 #copier-lien.fait { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
 #barre-mobile, #fermer-menu { display: none; }
-.mobile-seul, #avis-mobile { display: none; }
+.mobile-seul, #avis-mobile, #barre-resultat { display: none; }
 #fond { display: none; }
 
 main { padding: 56px 0 72px; }
@@ -1280,21 +1280,22 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
     background: transparent; color: var(--on-blue); border: 1px solid rgba(248, 243, 230, .30);
     font-family: var(--sans); font-size: 14px; font-weight: 500; letter-spacing: 0;
   }
-  /* Téléphone : avis d'arrivée (avisMobile, commun.js), page bleue en plein écran au-dessus
-     de tout, bandeau de mesure d'audience compris ; la page ne défile pas dessous. */
-  html.avis-mobile-ouvert { overflow: hidden; }
-  #avis-mobile {
-    display: flex; position: fixed; z-index: 100; inset: 0; overflow-y: auto;
-    padding: 32px 24px; background: var(--blue); color: var(--on-blue);
-  }
-  .avis-mobile-texte { margin: auto; max-width: 460px; }
-  #avis-mobile .eyebrow { margin: 0 0 14px; color: var(--on-blue-muted); }
-  #avis-mobile h2 { margin: 0 0 16px; color: var(--on-blue); font-size: clamp(32px, 9vw, 44px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.06; }
-  #avis-mobile h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: calc(-0.01em + var(--serif-approche)); font-size: calc(1.08em * var(--serif-echelle)); }
-  #avis-mobile p:not(.eyebrow) { margin: 0 0 28px; font-size: 18px; line-height: 1.5; }
-  #avis-mobile .btn { width: 100%; height: auto; min-height: 52px; padding: 12px 20px; white-space: normal; background: #fff; color: var(--blue-texte); border-color: #fff; }
-  #avis-mobile .btn:hover { background: var(--on-blue); border-color: var(--on-blue); color: var(--ink); }
-  #avis-mobile .btn:focus-visible { outline-color: #fff; }
+  /* Téléphone : bandeau « plus confortable sur ordinateur » au-dessus du titre d'un outil où l'on
+     colle des données (avisMobile, commun.js), fermé d'un geste. */
+  #avis-mobile { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 16px; padding: 10px 10px 10px 14px;
+    border-radius: var(--rayon-m); background: var(--voile-bleu); color: var(--ink); font-size: 14px; line-height: 1.45; }
+  #avis-mobile p { margin: 0; flex: 1; }
+  #avis-mobile .btn-icone-seule { flex: none; background: transparent; color: var(--blue-texte); }
+  /* Barre de résultat fixée en bas (barreResultat, commun.js). */
+  #barre-resultat { display: flex; position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; align-items: center; gap: 12px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--surface-elevee); border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 20px color-mix(in srgb, var(--ink) 10%, transparent); transform: translateY(110%); transition: transform .2s; }
+  #barre-resultat.visible { transform: none; }
+  #barre-resultat .br-voir { display: flex; flex-direction: column; flex: 1; min-width: 0; color: var(--ink); text-decoration: none; }
+  #barre-resultat .br-lib { overflow: hidden; font-size: 12px; color: var(--muted); white-space: nowrap; text-overflow: ellipsis; }
+  #barre-resultat .br-val { overflow: hidden; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: var(--blue-texte); white-space: nowrap; text-overflow: ellipsis; }
+  #barre-resultat .br-copier { flex: none; height: 40px; }
+  body.avec-barre-resultat { padding-bottom: 72px; }
   .final { min-height: 360px; padding: 32px 22px; }
   .final::before { background: color-mix(in srgb, var(--bleu-nuit) 55%, transparent); }
 }
@@ -1330,7 +1331,7 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
   body { display: block; }
-  #avis-mobile { display: none !important; }
+  #avis-mobile, #barre-resultat { display: none !important; }
   #menu, #barre-mobile, .btn { display: none !important; }
 }
 

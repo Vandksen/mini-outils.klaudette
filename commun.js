@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.89.0";
+  var VERSION = "1.90.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -2101,30 +2101,68 @@ window.MiniOutils = (function () {
   // s'utilise surtout sur ordinateur ; le bouton blanc la referme et laisse sur la page demandée. Affichée une seule fois
   // par appareil (localStorage : elle ne revient ni d'une page à l'autre ni aux visites suivantes).
   // C'est le CSS (écran de 820 px de large au plus) qui l'affiche : rien sur ordinateur.
+  // Téléphone : sur un outil où l'on colle ou dépose des données, un bandeau discret en haut de
+  // l'outil signale qu'il est plus confortable sur ordinateur. On le ferme d'un geste, une fois
+  // pour toutes. Les autres pages s'utilisent sans avertissement.
   function avisMobile() {
     var CLE = "mini-outils-avis-mobile";
     try { if (localStorage.getItem(CLE)) return; } catch (e) { /* stockage indisponible : on affiche */ }
-    var racine = document.documentElement;
+    var contenu = $("contenu"), h1 = document.querySelector("main > .conteneur > h1");
+    if (!outilPage() || !contenu || !h1 || !contenu.querySelector("textarea, input[type=file]")) return;
     var avis = document.createElement("div");
     avis.id = "avis-mobile";
-    avis.setAttribute("role", "dialog");
-    avis.setAttribute("aria-modal", "true");
-    avis.setAttribute("aria-labelledby", "avis-mobile-titre");
-    avis.innerHTML = '<div class="avis-mobile-texte">' +
-      '<p class="eyebrow">Sur téléphone</p>' +
-      '<h2 id="avis-mobile-titre">Mini-outils s’utilise surtout <em>sur ordinateur.</em></h2>' +
-      '<p>Sur téléphone, tous les outils s’utilisent en entier, comme le référentiel. ' +
-      'Ceux qui demandent de coller des données ou produisent des écritures à coller restent plus confortables sur ordinateur.</p>' +
-      '<button type="button" class="btn grand">J’ai compris, continuer</button>' +
-      "</div>";
+    avis.setAttribute("role", "note");
+    avis.innerHTML = '<p>Cet outil demande de coller ou de déposer des données : il est plus confortable sur ordinateur.</p>' +
+      '<button type="button" class="btn-icone-seule" aria-label="Fermer ce message">' + icone("fermer", 16) + '</button>';
     avis.querySelector("button").addEventListener("click", function () {
       try { localStorage.setItem(CLE, "1"); } catch (e) { /* rien */ }
-      // Le bouton referme l'avis sur la page demandée : un lien partagé vers un outil y reste.
-      racine.classList.remove("avis-mobile-ouvert");
       avis.remove();
     });
-    racine.classList.add("avis-mobile-ouvert");
-    document.body.appendChild(avis);
+    h1.parentNode.insertBefore(avis, h1);
+  }
+
+  // Téléphone : barre fixée en bas de l'écran qui garde le résultat sous les yeux pendant la
+  // saisie (sur une colonne, le résultat est loin sous les champs). Elle reprend le titre et le
+  // montant du résultat principal (.resultat) et, s'il y en a un, le bouton de copie. Elle
+  // s'efface quand le résultat lui-même est à l'écran. Visible sous 820 px seulement (CSS).
+  function barreResultat() {
+    if (!outilPage()) return;
+    var res = document.querySelector("#contenu .resultat"), copier = $("copier");
+    if (!res && !copier) return;
+    var cadre = (res || copier).closest(".panel") || res || copier;
+    var barre = document.createElement("div");
+    barre.id = "barre-resultat";
+    barre.innerHTML = '<a class="br-voir" href="#"><span class="br-lib"></span><strong class="br-val"></strong></a>' +
+      (copier ? '<button type="button" class="btn br-copier">Copier</button>' : "");
+    document.body.appendChild(barre);
+    var lib = barre.querySelector(".br-lib"), val = barre.querySelector(".br-val"), btn = barre.querySelector(".br-copier");
+    barre.querySelector(".br-voir").addEventListener("click", function (e) {
+      e.preventDefault();
+      cadre.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    if (btn) {
+      // Le libellé du bouton de la page s'il est court (« Copier le tableau »), sinon « Copier ».
+      var nom = copier.textContent.trim();
+      if (nom && nom.length <= 18) btn.textContent = nom;
+      btn.addEventListener("click", function () { copier.click(); });
+    }
+    var visibleCadre = false;
+    var maj = function () {
+      // Libellé : celui posé juste au-dessus du montant s'il y en a un, sinon le titre du cadre.
+      var avant = res && res.previousElementSibling, titre = cadre.querySelector(".eyebrow");
+      lib.textContent = avant && avant.classList.contains("sous-titre") && avant.textContent.trim() ? avant.textContent.trim()
+        : titre ? titre.textContent.replace(/^\s*\d+\s*—\s*/, "") : "Résultat";
+      val.textContent = res ? res.textContent.trim() : "Écritures prêtes";
+      if (btn) btn.disabled = copier.disabled;
+      var vide = !val.textContent || (res && res.offsetParent === null);
+      barre.classList.toggle("visible", !vide && !visibleCadre);
+      document.body.classList.toggle("avec-barre-resultat", !vide && !visibleCadre);
+    };
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (l) { visibleCadre = l[0].isIntersecting; maj(); }, { threshold: 0.15 }).observe(cadre);
+    }
+    new MutationObserver(maj).observe(cadre, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["disabled", "hidden"] });
+    maj();
   }
 
   // Sélecteur à segments : une liste déroulante de classe « segments » est remplacée à
@@ -2490,6 +2528,7 @@ window.MiniOutils = (function () {
   calendrier();
   menu();
   avisMobile();
+  barreResultat();
   pied();
   consentement();
   installation();

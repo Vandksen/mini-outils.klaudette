@@ -1,6 +1,26 @@
 {
-  "maj": "2026-12-08T08:22:51+01:00",
+  "maj": "2026-12-09T06:46:45+01:00",
   "jours": [
+    {
+      "date": "2026-12-09",
+      "fiches": [
+        {
+          "id": "2026-12-09-cdhr-acompte",
+          "theme": "Rémunération",
+          "etiquette": "Dividendes",
+          "impact": "fort",
+          "titre": "CDHR : acompte de 95 % à déclarer et payer entre le 1er et le 15 décembre 2026 pour les dirigeants à hauts revenus",
+          "lignes": [
+            "Ce qui change : les foyers redevables de la contribution différentielle sur les hauts revenus versent un acompte égal à 95 % de la contribution estimée sur leurs revenus 2026.",
+            "Qui est concerné : les dirigeants dont le revenu de référence dépasse 250 000 € (seul) ou 500 000 € (couple) avec un taux moyen d'imposition sous 20 %, souvent via des dividendes au PFU.",
+            "À partir de quand : déclaration et paiement du 1er au 15 décembre 2026 dans « Gérer mon prélèvement à la source » ; un acompte insuffisant de plus de 20 % est majoré de 20 %.",
+            "À faire au cabinet : repérer les dirigeants ayant distribué des dividendes ou cédé des titres en 2026, estimer leur CDHR avec le simulateur de la DGFiP et les alerter avant le 15 décembre."
+          ],
+          "source": { "nom": "impots.gouv.fr — professionnels", "url": "https://www.impots.gouv.fr/actualite/contribution-differentielle-sur-les-hauts-revenus-cdhr-0" },
+          "officiel": null
+        }
+      ]
+    },
     {
       "date": "2026-12-08",
       "fiches": [

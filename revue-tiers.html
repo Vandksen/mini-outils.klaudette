@@ -28,6 +28,8 @@
 <style>
 /* Couleur propre à la page : violet des écritures d'à-nouveaux (A-N), repère de donnée sans équivalent dans le thème. */
 :root { --violet-an: #6D28D9; }
+/* Mode sombre : violet éclairci, lisible sur les fonds bleu nuit (pastille « AN » en texte foncé). */
+html.theme-sombre { --violet-an: #B79CFF; }
 /* Récapitulatif : quatre chiffres côte à côte. */
 .chiffres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 4px 0 12px; }
 .chiffres div { background: var(--cream); border-radius: var(--rayon-l); padding: 12px 14px; }

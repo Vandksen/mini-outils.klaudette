@@ -40,7 +40,7 @@
   <div class="conteneur">
     <p class="eyebrow">Générateur d'écritures — comptes 64x</p>
     <h1>Rémunération <em>gérance.</em></h1>
-    <p class="lead">Cet outil comptabilise la rémunération mensuelle du gérant sur plusieurs mois, par le crédit de son compte. Il peut aussi provisionner les charges sociales, en pourcentage de la rémunération.</p>
+    <p class="lead">Cet outil comptabilise la rémunération mensuelle du gérant sur plusieurs mois, par le crédit de son compte. Il peut aussi provisionner les charges sociales, en pourcentage de la rémunération : un taux saisi, ou un taux calculé au barème des travailleurs non salariés de l'année, sur la nouvelle assiette sociale unique.</p>
     <p class="lead">Renseignez la configuration. Les écritures sont générées aussitôt, prêtes à être copiées puis collées dans ACDCompta ou Sage Génération Experts.</p>
 
     <div class="grille">
@@ -80,8 +80,15 @@
             <label for="provision">Provisionner les charges</label>
             <input id="provision" type="checkbox" class="bascule" role="switch">
           </div>
+          <div class="champ prov pleine">
+            <label for="modeTaux">Taux de charges</label>
+            <select id="modeTaux" class="segments">
+              <option value="calcule">Calculé (gérant majoritaire)</option>
+              <option value="saisi">Saisi</option>
+            </select>
+          </div>
           <div class="champ prov">
-            <label for="taux">% de charges sociales</label>
+            <label for="taux">% de charges sociales<span class="aide" id="aideTaux"></span></label>
             <input id="taux" class="droite" type="text" inputmode="decimal" value="45">
           </div>
           <div class="champ prov">
@@ -147,12 +154,29 @@
 </div>
 
 <script src="commun.js"></script>
+<script src="remuneration-moteur.js"></script>
 <script>
 (function () {
   "use strict";
   var M = window.MiniOutils, $ = M.$;
   var ids = ["date", "mois", "gerant", "cptGerant", "cptCharge", "montant", "piece",
-             "provision", "taux", "cptDette", "cptCotis", "pieceProv"];
+             "provision", "modeTaux", "taux", "cptDette", "cptCotis", "pieceProv"];
+  var R = window.MoteurRemuneration;
+
+  // Taux de cotisations d'un gérant majoritaire (travailleur non salarié) pour une rémunération
+  // annuelle nette de cotisations, en centièmes de pour cent. L'assiette sociale part du revenu
+  // avant cotisations (rémunération + cotisations) : on cherche le point fixe où
+  // revenu - cotisations(revenu) = rémunération, comme le moteur de Rémunération du dirigeant.
+  function tauxTNS(remunerationAnnuelle) {
+    if (!(remunerationAnnuelle > 0)) return NaN;
+    var cotis = 0;
+    for (var tour = 0; tour < 60; tour++) {
+      var suivant = R.cotisationsTNS(R.assietteTNS(remunerationAnnuelle + cotis)).total;
+      if (Math.abs(suivant - cotis) <= 1) { cotis = suivant; break; }
+      cotis = suivant;
+    }
+    return Math.round(cotis * 10000 / remunerationAnnuelle);
+  }
 
   function calcule() {
     var v = {};
@@ -169,7 +193,19 @@
     Array.prototype.forEach.call(document.querySelectorAll(".champ.prov"), function (c) { c.hidden = !provision; });
 
     var montant = M.centimes(v.montant);
-    var taux = M.centimes(v.taux); // en centièmes de pour cent : 45 % -> 4500
+    var tauxCalcule = provision && $("modeTaux").value === "calcule";
+    var taux;
+    if (tauxCalcule) {
+      // Rémunération mensuelle portée sur 12 mois, quel que soit le nombre de mois générés.
+      taux = isNaN(montant) ? NaN : tauxTNS(montant * 12);
+      $("taux").value = isNaN(taux) ? "" : M.affiche(taux);
+    } else {
+      taux = M.centimes(v.taux); // en centièmes de pour cent : 45 % -> 4500
+    }
+    $("taux").readOnly = tauxCalcule;
+    $("aideTaux").textContent = tauxCalcule
+      ? "Barème TNS " + R.BAREMES.annee + ", sur 12 mois, hors dividendes"
+      : "Pourcentage de la rémunération";
     $("montant").classList.toggle("erreur", isNaN(montant));
     $("taux").classList.toggle("erreur", provision && isNaN(taux));
     // Charges = arrondi au centime de montant × taux, comme ROUND(montant*taux;2).

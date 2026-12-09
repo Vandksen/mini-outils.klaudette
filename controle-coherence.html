@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1136DB">
-<meta name="description" content="Contrôle de cohérence d'une balance comparative collée depuis ACDCompta ou Sage Génération Experts : variations de plus de 30 %, variations significatives, comptes nouveaux ou soldés, soldes de sens inversé. Gratuit, sans envoi de données.">
+<meta name="description" content="Contrôle de cohérence d'une balance comparative collée depuis ACDCompta ou Sage Génération Experts : variations de plus de 30 %, variations significatives, comptes nouveaux ou soldés, soldes de sens inversé, et soldes anormaux (comptes d'attente, caisse créditrice, compte courant débiteur). Gratuit, sans envoi de données.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
 <title>Contrôle de cohérence — Mini-outils</title>
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Mini-outils">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Contrôle de cohérence — Mini-outils">
-<meta property="og:description" content="Contrôle de cohérence d'une balance comparative collée depuis ACDCompta ou Sage Génération Experts : variations de plus de 30 %, variations significatives, comptes nouveaux ou soldés, soldes de sens inversé. Gratuit, sans envoi de données.">
+<meta property="og:description" content="Contrôle de cohérence d'une balance comparative collée depuis ACDCompta ou Sage Génération Experts : variations de plus de 30 %, variations significatives, comptes nouveaux ou soldés, soldes de sens inversé, et soldes anormaux (comptes d'attente, caisse créditrice, compte courant débiteur). Gratuit, sans envoi de données.">
 <meta property="og:url" content="https://mini-outils.fr/controle-coherence.html">
 <link rel="canonical" href="https://mini-outils.fr/controle-coherence.html">
 <meta property="og:image" content="https://mini-outils.fr/images/og-tempete.jpg">
@@ -52,7 +52,7 @@ td.constats { min-width: 150px; }
   <div class="conteneur">
     <p class="eyebrow">Revue analytique — comparaison N / N-1</p>
     <h1>Contrôle de <em>cohérence.</em></h1>
-    <p class="lead">Cet outil repère, dans une balance sur deux exercices, les comptes dont l'évolution demande une explication. Il retient les fortes variations, en pourcentage ou en valeur, et y signale les comptes nouveaux, soldés ou de sens inversé.</p>
+    <p class="lead">Cet outil repère, dans une balance sur deux exercices, les comptes dont l'évolution demande une explication. Il retient les fortes variations, en pourcentage ou en valeur, et y signale les comptes nouveaux, soldés ou de sens inversé. Il relève aussi, quel que soit N-1, les soldes qui ne devraient pas exister à la clôture : compte d'attente non soldé, caisse créditrice, compte courant d'associé débiteur…</p>
     <p class="lead">Collez la balance copiée depuis ACDCompta ou Sage Génération Experts. L'analyse est faite aussitôt ; elle désigne les points à regarder, elle ne les explique pas.</p>
 
     <div class="grille">
@@ -94,6 +94,7 @@ td.constats { min-width: 150px; }
           <p class="eyebrow">02 — Balance comparative</p>
           <p class="aide-bloc">Copiez les lignes dans ACDCompta ou Sage Génération Experts, en-tête compris si possible, puis collez-les ici. Colonnes attendues : cycle, compte, intitulé, collaborateur, superviseur, solde N, solde N-1. Les sous-totaux sont reconnus et recalculés.</p>
           <textarea id="source" class="saisie" spellcheck="false" wrap="off" aria-label="Balance comparative à coller">Cyc&#9;N° de compte&#9;Intitulé&#9;Collab.&#9;Superv.&#9;Sld. 31/12/2025&#9;Solde N-1&#9;Variation N/N-1&#9;% var. N/N-1
+B&#9;471000&#9;Compte d'attente&#9;&#9;&#9;350,00&#9;0,00&#9;350,00&#9;0,00
 D&#9;606100&#9;Énergie&#9;&#9;&#9;2 480,00&#9;2 310,00&#9;170,00&#9;7,36
 D&#9;606400&#9;Fournitures administratives&#9;&#9;&#9;640,00&#9;1 250,00&#9;-610,00&#9;-48,80
  &#9;60&#9; &#9; &#9; &#9;3 120,00&#9;3 560,00&#9;-440,00&#9;-12,36
@@ -121,6 +122,7 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
           <div class="champ"><span class="etiquette">Autres points à regarder</span><span class="valeur droite" id="nbAutres"></span></div>
           <div class="champ"><span class="etiquette">Comptes sans remarque</span><span class="valeur droite" id="nbCalmes"></span></div>
           <div class="champ"><span class="etiquette">Comptes masqués, sous les seuils</span><span class="valeur droite" id="nbMasques"></span></div>
+          <div class="champ"><span class="etiquette">Soldes anormaux</span><span class="valeur droite" id="nbAnormaux"></span></div>
           </div>
         </section>
       </div>
@@ -139,8 +141,22 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
         </section>
 
         <section class="panel">
+          <p class="eyebrow">05 — Soldes anormaux</p>
+          <p class="aide-bloc">Soldes de clôture qui demandent une explication quelle que soit l'année précédente, même sous les seuils : comptes d'attente, virements internes, caisse créditrice, compte courant d'associé débiteur, TVA de sens inversé, fournisseurs débiteurs, clients créditeurs, amortissements débiteurs, charges créditrices et produits débiteurs, capitaux propres inférieurs à la moitié du capital.</p>
+          <div class="cadre-table">
+            <table>
+              <thead>
+                <tr><th>Compte</th><th>Intitulé</th><th class="droite"><span class="exoN">N</span></th><th class="constats">Constat</th></tr>
+              </thead>
+              <tbody id="anormaux"></tbody>
+            </table>
+          </div>
+          <div class="vide" id="videAnormaux" hidden></div>
+        </section>
+
+        <section class="panel">
           <div class="barre">
-            <p class="eyebrow">05 — Analyse par compte</p>
+            <p class="eyebrow">06 — Analyse par compte</p>
             <div class="actions">
               <span class="etat" id="etatPdf" role="status"></span>
               <button class="btn ghost" id="pdf" type="button">Télécharger le justificatif PDF</button>
@@ -160,7 +176,7 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
 
         <section class="panel">
           <div class="barre">
-            <p class="eyebrow">06 — Note de contrôle</p>
+            <p class="eyebrow">07 — Note de contrôle</p>
             <div class="actions">
               <span class="etat" id="etat" role="status"></span>
               <button class="btn" id="copier" type="button">Copier la note</button>
@@ -269,6 +285,51 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
     return l;
   }
 
+  // Soldes anormaux : règles sur le seul solde N (positif = débiteur, négatif = créditeur),
+  // indépendantes des seuils et de N-1. [motif du compte, sens interdit, constat, explication]
+  // Sens : "D" débiteur interdit, "C" créditeur interdit, "0" tout solde non nul.
+  var SOLDES_INTERDITS = [
+    [/^47[1-5]/, "0", "Compte d'attente non soldé", "À ventiler sur les bons comptes avant la clôture."],
+    [/^58/, "0", "Virement interne non soldé", "Les deux mouvements du virement ne sont pas passés à la même date ou sur les mêmes montants."],
+    [/^53/, "C", "Caisse créditrice", "Une caisse ne peut pas être négative : recettes non saisies ou dépenses payées par un autre moyen. Point relevé en contrôle fiscal."],
+    [/^455/, "D", "Compte courant d'associé débiteur", "Interdit dans une SARL ou une SA pour un associé personne physique (Code de commerce, L223-21 et L225-43), avec des intérêts à facturer et un risque d'abus de biens sociaux."],
+    [/^4456/, "C", "TVA déductible créditrice", "Avoir mal imputé ou régularisation à vérifier."],
+    [/^4457/, "D", "TVA collectée débitrice", "Avoir mal imputé ou déclaration à rapprocher."],
+    [/^401/, "D", "Fournisseurs débiteurs", "À reclasser en 409 (avances, acomptes et avoirs à recevoir) ou à lettrer."],
+    [/^411/, "C", "Clients créditeurs", "À reclasser en 419 (avances, acomptes et avoirs à établir) ou à lettrer."],
+    [/^(28|29|39|49)/, "D", "Amortissement ou dépréciation débiteur", "Une sortie d'immobilisation ou une reprise a dépassé le cumul."],
+    [/^6/, "C", "Charge créditrice", "Hors 603, 609, 619, 629 et 649, qui peuvent être créditeurs selon le PCG."],
+    [/^7/, "D", "Produit débiteur", "Hors 709 (rabais accordés) et 713 (variation des en-cours), qui peuvent être débiteurs."]
+  ];
+  var ADMIS_ANORMAUX = /^(603|609|619|629|649|709|713)/;
+  function soldesAnormaux(comptes) {
+    var liste = [];
+    comptes.forEach(function (l) {
+      if (!l.n || ADMIS_ANORMAUX.test(l.compte)) return;
+      for (var i = 0; i < SOLDES_INTERDITS.length; i++) {
+        var r = SOLDES_INTERDITS[i];
+        if (!r[0].test(l.compte)) continue;
+        if (r[1] === "0" || (r[1] === "D" && l.n > 0) || (r[1] === "C" && l.n < 0))
+          liste.push({ compte: l.compte, intitule: l.intitule, n: l.n, constat: r[2], explication: r[3] });
+        break;
+      }
+    });
+    // Capitaux propres inférieurs à la moitié du capital (Code de commerce, L223-42 et L225-248) :
+    // calculés seulement si la balance contient le capital (101) et des produits (classe 7).
+    var capital = 0, propres = 0, avecCapital = false, avecProduits = false;
+    comptes.forEach(function (l) {
+      if (/^101/.test(l.compte)) { capital -= l.n; avecCapital = true; }
+      if (/^7/.test(l.compte)) avecProduits = true;
+      if (/^1[0-4]/.test(l.compte) || /^[67]/.test(l.compte)) propres -= l.n;
+    });
+    if (avecCapital && avecProduits && capital > 0 && propres < capital / 2) {
+      liste.push({ compte: "10 à 14", intitule: "Capitaux propres, résultat de l'exercice compris", n: -propres,
+                   constat: "Capitaux propres inférieurs à la moitié du capital",
+                   explication: "Capitaux propres de " + M.affiche(propres) + " € pour un capital de " + M.affiche(capital) + " €. L'assemblée doit décider dans les 4 mois de l'approbation des comptes s'il y a lieu de dissoudre la société (Code de commerce, L223-42 et L225-248)." });
+    }
+    return liste;
+  }
+
   function ligneTable(l, colonnes) {
     var tr = document.createElement("tr");
     tr.className = l.rang === 2 ? "prioritaire" : (l.rang === 0 ? "calme" : "");
@@ -311,7 +372,8 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
 
     var exo = r.exercice || "N";
     Array.prototype.forEach.call(document.querySelectorAll(".exoN"), function (e) { e.textContent = exo; });
-    var corpsPostes = $("postes"), corpsComptes = $("comptes"), seuils = null;
+    var corpsPostes = $("postes"), corpsComptes = $("comptes"), corpsAnormaux = $("anormaux"), seuils = null;
+    corpsAnormaux.textContent = "";
     corpsPostes.textContent = "";
     corpsComptes.textContent = "";
     synthese = "";
@@ -325,6 +387,28 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
       var texte = function (c) { return M.affiche(c).replace(/,00$/, "") + " %"; };
       seuils = { pct: sPct / 100, pctTexte: texte(sPct), euros: Math.round(baseN * sTotal / 10000), totalTexte: texte(sTotal), min: min };
       r.comptes.forEach(function (l) { analyse(l, seuils, false); });
+      var anormaux = soldesAnormaux(r.comptes);
+      anormaux.forEach(function (a) {
+        var tr = document.createElement("tr");
+        [[a.compte, "compte"], [a.intitule, "lib"], [M.affiche(a.n), "droite"]].forEach(function (c) {
+          var td = document.createElement("td");
+          td.textContent = c[0];
+          td.className = c[1];
+          tr.appendChild(td);
+        });
+        var td = document.createElement("td"), s = document.createElement("span");
+        td.className = "constats";
+        s.className = "pastille-etat constat ok";
+        s.textContent = a.constat;
+        s.title = a.explication;
+        td.appendChild(s);
+        tr.appendChild(td);
+        tr.title = a.explication;
+        corpsAnormaux.appendChild(tr);
+      });
+      $("nbAnormaux").textContent = anormaux.length;
+      $("videAnormaux").hidden = anormaux.length > 0;
+      $("videAnormaux").textContent = "Aucun solde anormal.";
 
       // Postes : regroupement des comptes sur leurs deux premiers chiffres.
       var postes = [], parRacine = {};
@@ -388,7 +472,7 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
                               " aucun des deux seuils." : "");
       dernier = { dossier: v.dossier, exo: exo, seuils: seuils, tous: v.vue === "tous", nbComptes: r.comptes.length,
                   totalN: totalN, totalP: totalP, prioritaires: prioritaires, autres: signales.length - prioritaires,
-                  calmes: visibles.length - signales.length, masquer: masquer, masques: masques, postes: lignesPostes,
+                  calmes: visibles.length - signales.length, masquer: masquer, masques: masques, postes: lignesPostes, anormaux: anormaux,
                   comptes: v.vue === "tous" ? visibles : tries };
 
       // Note prête à copier : elle liste les comptes du périmètre de contrôle, ceux qui
@@ -407,11 +491,16 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
                  (perimetre.length ? pluriel(perimetre.length, "compte dans le périmètre, à justifier", "comptes dans le périmètre, à justifier") +
                                      " :\n" + perimetre.map(decrit).join("\n")
                                    : "Aucun compte dans le périmètre : aucune variation ne dépasse ces seuils.") +
-                 (reste ? "\n" + pluriel(reste, "compte reste", "comptes restent") + " hors périmètre." : "");
+                 (reste ? "\n" + pluriel(reste, "compte reste", "comptes restent") + " hors périmètre." : "") +
+                 (anormaux.length ? "\n" + pluriel(anormaux.length, "solde anormal", "soldes anormaux") + ", quel que soit N-1 :\n" +
+                                    anormaux.map(function (a) { return "- " + a.compte + " " + a.intitule + " : " + M.affiche(a.n) + " - " + a.constat.toLowerCase() + ". " + a.explication; }).join("\n")
+                                  : "\nAucun solde anormal.");
     } else {
-      ["nbComptes", "totalN", "totalP", "varTotale", "seuilEuros", "nbPrioritaires", "nbAutres", "nbCalmes", "nbMasques"].forEach(function (id) { $(id).textContent = "—"; });
+      ["nbComptes", "totalN", "totalP", "varTotale", "seuilEuros", "nbPrioritaires", "nbAutres", "nbCalmes", "nbMasques", "nbAnormaux"].forEach(function (id) { $(id).textContent = "—"; });
       $("vide").hidden = false;
       $("vide").textContent = blocage;
+      $("videAnormaux").hidden = false;
+      $("videAnormaux").textContent = blocage;
       $("legende").textContent = "";
     }
 
@@ -452,7 +541,8 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
      .ligne("Variation d'ensemble", signe(d.totalN - d.totalP) + " €")
      .ligne("Points prioritaires", String(d.prioritaires)).ligne("Autres points à regarder", String(d.autres))
      .ligne("Comptes sans remarque", String(d.calmes))
-     .ligne("Comptes non listés, sous les deux seuils", d.masquer ? String(d.masques) : "");
+     .ligne("Comptes non listés, sous les deux seuils", d.masquer ? String(d.masques) : "")
+     .ligne("Soldes anormaux", String(d.anormaux.length));
     f.section("Analyse par poste");
     f.tableau([{ nom: "Poste", largeur: 60 }, { nom: d.exo, largeur: 75, droite: true }, { nom: "N-1", largeur: 75, droite: true },
                { nom: "Variation", largeur: 75, droite: true }, { nom: "%", largeur: 54, droite: true }, { nom: "Constats", largeur: 160, taille: 7.5 }],
@@ -461,6 +551,14 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
                 r.gras = l.compte === "Total" || l.rang === 2;
                 return r;
               }));
+    f.section("Soldes anormaux");
+    if (d.anormaux.length) {
+      // Les cellules du PDF sont coupées à leur largeur : l'explication suit le tableau.
+      f.tableau([{ nom: "Compte", largeur: 48 }, { nom: "Intitulé", largeur: 140 }, { nom: d.exo, largeur: 66, droite: true },
+                 { nom: "Constat", largeur: 245, taille: 7.5 }],
+                d.anormaux.map(function (a) { return [a.compte, a.intitule, M.affiche(a.n), a.constat]; }));
+      d.anormaux.forEach(function (a) { f.texte(a.compte + " - " + a.constat + " : " + a.explication); });
+    } else f.ligne("Résultat", "Aucun solde anormal");
     f.section(d.tous ? "Analyse par compte" : "Comptes à justifier");
     if (d.comptes.length) {
       f.tableau([{ nom: "Compte", largeur: 48 }, { nom: "Intitulé", largeur: 104 }, { nom: d.exo, largeur: 60, droite: true },

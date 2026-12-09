@@ -133,7 +133,7 @@
     var prefixe = $("prefixe").value || "Extourne - ", piece = $("piece").value.trim();
     $("date").classList.toggle("erreur", !d);
 
-    var alertes = [], ecritures = [], lues = 0;
+    var alertes = [], ecritures = [], lues = 0, aNePasExtourner = [];
     var lignes = $("source").value.split(/\r?\n/);
     lignes.forEach(function (ligne, i) {
       if (!ligne.trim()) return;
@@ -158,6 +158,10 @@
         alertes.push("Ligne " + (i + 1) + " ignorée : compte manquant.");
         return;
       }
+      // Écritures qui ne se contre-passent pas à l'ouverture : dotations et reprises (68, 78),
+      // amortissements et dépréciations (28, 29, 39, 49), provisions (15), impôt sur les bénéfices
+      // (695, 699) et résultat (12). Elles sont générées quand même, mais signalées.
+      if (/^(68|78|28|29|39|49|15|695|699|12)/.test(c[2]) && aNePasExtourner.indexOf(c[2]) === -1) aNePasExtourner.push(c[2]);
       // Inversion : le crédit d'origine passe au débit, et inversement.
       // Une case vide à l'origine reste vide, un 0,00 reste 0,00, comme dans le classeur.
       ecritures.push({
@@ -170,6 +174,13 @@
         debut: false
       });
     });
+
+    if (aNePasExtourner.length) {
+      alertes.push((aNePasExtourner.length > 1 ? "Les comptes " + aNePasExtourner.slice(0, -1).join(", ") + " et " + aNePasExtourner.slice(-1)
+                                               : "Le compte " + aNePasExtourner[0]) +
+                   " ne s'extournent pas d'habitude : dotations, reprises, amortissements, dépréciations, provisions, impôt sur les bénéfices et résultat restent acquis. " +
+                   "Retirez ces lignes si elles ont été copiées par erreur.");
+    }
 
     var blocage = "";
     if (!d) { blocage = "Renseignez la date de l'extourne."; ecritures = []; }

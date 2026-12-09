@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.93.0";
+  var VERSION = "1.94.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -725,15 +725,19 @@ window.MiniOutils = (function () {
         $("rubrique-" + b.getAttribute("data-cle")).hidden = !oui;
       });
     };
+    // Pile ouverte : ancrée sous son bouton. Elle reste ouverte quand on clique dans la page, ouvre
+    // une catégorie ou change d'outil (mémorisé dans l'onglet), et ne se referme que par son bouton.
+    var CLE_PILE_ANCREE = "mini-outils-pile-ancree";
     var montrePile = function (etat) {
       nav.classList.toggle("pile-ouverte", etat);
       boutonPile.setAttribute("aria-expanded", String(etat));
+      boutonPile.title = etat ? "Refermer la pile" : boutonPile.title.replace(/^Refermer la pile$/, "Écritures empilées");
+      try { if (etat) sessionStorage.setItem(CLE_PILE_ANCREE, "1"); else sessionStorage.removeItem(CLE_PILE_ANCREE); } catch (e) {}
     };
     // Bandeau : liste ouverte sous son titre, sans dépasser du bord droit de la fenêtre.
     var ouverteA = 0, minuteur = 0;
     var ouvreListe = function (b) {
       var cle = b.getAttribute("data-cle"), liste = $("rubrique-" + cle);
-      montrePile(false);
       $("resultats-bandeau").hidden = true;
       if (b.getAttribute("aria-expanded") === "true") return;
       deplie(cle);
@@ -744,14 +748,12 @@ window.MiniOutils = (function () {
       clearTimeout(minuteur);
       if (!enBandeau()) return;
       deplie();
-      montrePile(false);
       $("resultats-bandeau").hidden = true;
     };
     // Catégories dans leur état de départ : fermées dans le bandeau ; à gauche, celle de la page dépliée.
     var remetRubriques = function () {
       var ici = nav.querySelector(".rubrique.ici:not([data-cle='site'])");
       deplie(!enBandeau() && ici ? ici.getAttribute("data-cle") : undefined);
-      montrePile(false);
       $("resultats-bandeau").hidden = true;
     };
     replieMenu = function (etat, memorise) {
@@ -794,13 +796,13 @@ window.MiniOutils = (function () {
       if (!survole(e)) return;
       clearTimeout(minuteur);
       var b = e.target.closest(".rubrique");
-      if (b && $("resultats-bandeau").hidden && !nav.classList.contains("pile-ouverte")) ouvreListe(b);
+      if (b && $("resultats-bandeau").hidden) ouvreListe(b);
     });
     nav.addEventListener("pointerleave", function (e) {
       if (!survole(e)) return;
       clearTimeout(minuteur);
       minuteur = setTimeout(function () {
-        if ($("resultats-bandeau").hidden && !nav.classList.contains("pile-ouverte")) fermeListes();
+        if ($("resultats-bandeau").hidden) fermeListes();
       }, 280);
     });
     boutonPile.addEventListener("click", function () {
@@ -808,12 +810,14 @@ window.MiniOutils = (function () {
       fermeListes();
       montrePile(etat);
     });
+    // Pile ancrée sur la page précédente : elle reste ouverte sur celle-ci.
+    try { if (sessionStorage.getItem(CLE_PILE_ANCREE) && !boutonPile.hidden) montrePile(true); } catch (e) {}
     // Un clic ailleurs, le focus parti dans la page ou Échap referment la liste ouverte.
     document.addEventListener("pointerdown", function (e) { if (!nav.contains(e.target) && !e.target.closest("dialog")) fermeListes(); });
     nav.addEventListener("focusout", function (e) { if (e.relatedTarget && !nav.contains(e.relatedTarget) && !e.relatedTarget.closest("dialog")) fermeListes(); });
     nav.addEventListener("keydown", function (e) {
       if (e.key !== "Escape" || !enBandeau() || e.target === champ) return;
-      var b = nav.querySelector(".rubrique[aria-expanded='true']") || (nav.classList.contains("pile-ouverte") && boutonPile);
+      var b = nav.querySelector(".rubrique[aria-expanded='true']");
       fermeListes();
       if (b) b.focus();
     });
@@ -1314,6 +1318,23 @@ window.MiniOutils = (function () {
     // Désactivé jusqu'au prochain calcul, pour ne pas empiler deux fois les mêmes lignes.
     $("empiler").disabled = true;
     majPile(true);
+    explicationPile();
+  }
+  // Premier empilage : une explication courte sous la barre de copie, une seule fois.
+  function explicationPile() {
+    var CLE = "mini-outils-pile-explique";
+    try { if (localStorage.getItem(CLE)) return; localStorage.setItem(CLE, "1"); } catch (e) { return; }
+    var barre = $("copier") && $("copier").closest(".barre");
+    if (!barre || $("explication-pile")) return;
+    var m = document.createElement("div");
+    m.id = "explication-pile";
+    m.className = "message succes explication-pile";
+    m.setAttribute("role", "status");
+    m.innerHTML = icone("info", 16) + '<p><strong>Écritures mises de côté.</strong> Ouvrez un autre outil et empilez ses écritures de la même façon : ' +
+      'la pile, en haut de l\'écran, les réunit pour les copier en une seule fois dans le logiciel. Elle reste là tant que l\'onglet est ouvert.</p>' +
+      '<button type="button" class="btn-icone-seule" aria-label="Fermer l\'explication">' + icone("fermer", 16) + '</button>';
+    m.querySelector("button").addEventListener("click", function () { m.remove(); });
+    barre.parentNode.insertBefore(m, barre.nextSibling);
   }
   function majPile(anime) {
     var zone = $("pile-zone");
@@ -1323,12 +1344,14 @@ window.MiniOutils = (function () {
     zone.textContent = "";
     if (!lignes.length) {
       $("menu").classList.remove("pile-ouverte");
+      try { sessionStorage.removeItem("mini-outils-pile-ancree"); } catch (e) {}
       bouton.setAttribute("aria-expanded", "false");
       return;
     }
     bouton.title = lignes.length + " lignes empilées";
     bouton.setAttribute("aria-label", "Écritures empilées : " + lignes.length + " lignes");
-    bouton.innerHTML = '<span class="pile-icone' + (anime ? ' anime' : '') + '">' + ICONE_PILE + '<span class="pile-nombre">' + lignes.length + '</span></span>';
+    bouton.innerHTML = '<span class="pile-icone' + (anime ? ' anime' : '') + '">' + ICONE_PILE + '<span class="pile-nombre">' + lignes.length + '</span></span>' +
+      '<span class="pile-libelle">Pile · ' + p.lots.length + (p.lots.length > 1 ? ' outils' : ' outil') + '</span>';
     var totD = 0, totC = 0;
     lignes.forEach(function (e) { totD += e.debit || 0; totC += e.credit || 0; });
     var bloc = document.createElement("div");

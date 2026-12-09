@@ -220,7 +220,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 /* Pastille des outils PRO et des outils en bêta (même dessin) : au bout de l'entrée du menu, sur la carte de l'accueil, sur la page. */
 .pastille-pro {
   display: inline-flex; align-items: center; height: 16px; padding: 0 6px; border-radius: 4px; flex: none; align-self: center;
-  background: var(--blue); color: var(--on-blue); font-family: var(--mono); font-size: 9px; font-weight: 700; letter-spacing: .08em;
+  background: var(--blue); color: var(--on-blue); font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .08em;
   font-style: normal; white-space: nowrap; vertical-align: 2px;
 }
 .entree .pastille-pro { background: var(--cream); color: var(--blue-texte); }
@@ -233,7 +233,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   background: var(--voile-attention); color: var(--attention-texte); border: 1px solid var(--trait-attention);
 }
 .pastille-exemple[hidden] { display: none; }
-.carte .pastille-pro { font-size: 9px; }   /* sinon « .carte span » l'agrandit */
+.carte .pastille-pro { font-size: 10px; }   /* sinon « .carte span » l'agrandit */
 /* Outil PRO verrouillé (compte.js, verrouPro) : l'outil reste visible, flouté et hors d'atteinte,
    derrière le cadre de connexion. */
 .zone-pro { position: relative; }
@@ -353,15 +353,15 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .pile-lots { list-style: none; margin: 10px 0 0; padding: 0; max-height: 104px; overflow-y: auto; font-size: 13px; color: var(--on-blue-muted); }
 .pile-lots li { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; }
 .pile-lots li span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pile-lots li span:last-child { flex: none; font-family: var(--mono); font-size: 11px; }
-.pile-total { margin: 8px 0 10px; padding-top: 8px; border-top: 1px solid rgba(248, 243, 230, .16); font-family: var(--mono); font-size: 11px; color: var(--on-blue-muted); }
+.pile-lots li span:last-child { flex: none; font-family: var(--mono); font-size: 12px; }
+.pile-total { margin: 8px 0 10px; padding-top: 8px; border-top: 1px solid rgba(248, 243, 230, .16); font-family: var(--mono); font-size: 12px; color: var(--on-blue-muted); }
 .pile-total:empty { margin: 0 0 10px; padding: 0; border: 0; }
 .pile-copier {
   display: block; width: 100%; height: 32px; padding: 0 14px; cursor: pointer; border: 0; border-radius: var(--rayon-bouton);
   background: var(--cream); color: var(--blue-texte); font-family: var(--sans); font-size: 13px; font-weight: 500;
 }
 .pile-copier:hover { background: #ffffff; }
-.pile-etat { display: block; margin-top: 6px; font-family: var(--mono); font-size: 11px; color: var(--on-blue-muted); }
+.pile-etat { display: block; margin-top: 6px; font-family: var(--mono); font-size: 12px; color: var(--on-blue-muted); }
 .pile-etat:empty { display: none; }
 .pile-nombre {
   position: absolute; top: -8px; right: -10px; min-width: 18px; height: 16px; padding: 0 4px; border-radius: 9999px;
@@ -524,10 +524,11 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   body.menu-replie #menu .pile-zone .pile { padding: 4px; border: 0; background: none; }
   body.menu-replie #menu :is(#menu-aucun, #menu-entree) { display: none; }
   body.menu-replie .resultats-bandeau .entree-vide { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px; text-align: center; opacity: 1; }
-  body.menu-replie .pile-bandeau { display: grid; place-items: center; flex: none; width: 40px; height: 34px; padding: 0; border: 0; border-radius: var(--rayon-bouton); background: transparent; color: var(--on-blue); cursor: pointer; }
+  body.menu-replie .pile-bandeau { display: flex; align-items: center; gap: 2px; flex: none; height: 34px; padding: 0 10px 0 4px; border: 0; border-radius: var(--rayon-bouton); background: transparent; color: var(--on-blue); cursor: pointer; }
   body.menu-replie .pile-bandeau:hover, body.menu-replie .pile-bandeau[aria-expanded="true"] { background: rgba(248, 243, 230, .16); }
   .pile-bandeau .pile-icone { margin: 4px 6px 0 0; border-radius: var(--rayon-s); }
   .pile-bandeau .pile-icone.anime { animation: pile-arrivee .6s ease; }
+  .pile-bandeau .pile-libelle { font-size: 13px; font-weight: 500; white-space: nowrap; }
   /* Feuilles tournées vers le haut : mêmes dépassements, mêmes teintes, même trait. */
   body.menu-replie #feuilles { top: calc(var(--bandeau, 0px) + var(--ligne)); left: 0; }
   body.menu-replie .pile-feuilles {
@@ -653,10 +654,10 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 .panel > .champ:last-of-type { border-bottom: 0; }
 /* Libellés des champs à l'encre foncée ; leur aide (« Facultatif… ») en gris plein, sans transparence. */
 .champ label, .champ .etiquette {
-  font-family: var(--mono); font-size: 11px; text-transform: uppercase;
+  font-family: var(--mono); font-size: 12px; text-transform: uppercase;
   letter-spacing: 0.05em; color: var(--ink); line-height: 1.4;
 }
-.champ .aide { display: block; text-transform: none; letter-spacing: 0; font-size: 11px; margin-top: 2px; color: var(--muted); }
+.champ .aide { display: block; text-transform: none; letter-spacing: 0; font-size: 12px; margin-top: 2px; color: var(--muted); }
 .champ input[type="text"], .champ input[type="number"], .champ input[type="date"], .champ select {
   width: 100%; height: 38px; padding: 0 12px;
   font-family: var(--mono); font-size: 13px; color: var(--ink);
@@ -710,7 +711,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 .cal-nav button:hover { background: var(--chip); }
 .cal-grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .cal-jour-nom {
-  font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em;
+  font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
   color: var(--muted); text-align: center; padding: 6px 0;
 }
 .cal .cal-jour {
@@ -830,16 +831,16 @@ div.segments button:focus-visible { outline: 2px solid var(--blue-texte); outlin
 .type-outil {
   display: inline-flex; align-items: center; height: 20px; padding: 0 9px; border-radius: 9999px;
   border: 1px solid color-mix(in srgb, var(--blue) 40%, transparent); background: color-mix(in srgb, var(--blue) 6%, transparent); color: var(--blue-texte);
-  font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
+  font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
   white-space: nowrap; vertical-align: 2px;
 }
 .eyebrow .type-outil { margin-left: 12px; }
 /* Repère « Local » à la suite du surtitre d'un outil (commun.js, etiquettesType). */
 .eyebrow .repere-local { display: inline-flex; align-items: center; gap: 4px; height: 20px; margin-left: 8px; padding: 0 9px; border-radius: 9999px;
-  background: var(--voile-bleu); color: var(--blue-texte); font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .06em;
+  background: var(--voile-bleu); color: var(--blue-texte); font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .06em;
   text-transform: uppercase; text-decoration: none; white-space: nowrap; vertical-align: 2px; }
 .eyebrow .repere-local:hover { background: color-mix(in srgb, var(--blue) 16%, transparent); }
-.carte .type-outil { align-self: flex-start; margin-top: 4px; font-size: 10px; } /* sinon « .carte span » l'agrandit */
+.carte .type-outil { align-self: flex-start; margin-top: 4px; font-size: 11px; } /* sinon « .carte span » l'agrandit */
 
 /* Fenêtre (élément <dialog>) : un cadre bleuté au centre, sur un fond assombri. Le contenu est
    dans .fenetre-corps, pour qu'un clic sur le fond, hors du cadre, la ferme. */
@@ -867,7 +868,7 @@ dialog.fenetre::backdrop { background: color-mix(in srgb, var(--ink) 40%, transp
 .btn.lien-indices { justify-self: stretch; width: 100%; }
 table { width: 100%; border-collapse: collapse; }
 thead th {
-  font-family: var(--mono); font-size: 11px; font-weight: 400; text-transform: uppercase;
+  font-family: var(--mono); font-size: 12px; font-weight: 400; text-transform: uppercase;
   letter-spacing: 0.05em; color: var(--muted); text-align: left;
   padding: 4px 12px 8px 0; border-bottom: 1px solid var(--line);
 }
@@ -1042,7 +1043,7 @@ a.carte .num, a.carte .suite { display: none; }   /* numéro sans signification 
 .filtres-outils { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 4px; padding: 4px; border-radius: var(--rayon-bouton); background: var(--chip); width: fit-content; max-width: 100%; }
 .filtres-outils button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 0; border-radius: var(--rayon-bouton-int);
   background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
-.filtres-outils button .compte { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.filtres-outils button .compte { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .filtres-outils button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
 .filtres-outils button[aria-pressed="true"] .compte { color: var(--on-blue-muted); }
 .filtres-outils button:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
@@ -1404,7 +1405,7 @@ svg.icone { flex: none; vertical-align: -3px; }
 .bulle-aide .bulle-titre { font-size: 15px; font-weight: 700; line-height: 22px; }
 .bulle-aide .bulle-texte { grid-column: 2; font-size: 14px; line-height: 1.5; color: var(--on-blue-muted); white-space: pre-line; }
 /* Petit titre de sous-partie dans un cadre : mono, capitales, bleu. */
-.sous-titre { margin: 18px 0 8px; font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--blue-texte); }
+.sous-titre { margin: 18px 0 8px; font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--blue-texte); }
 /* Petit bouton d'une ligne de tableau ou de liste. */
 .btn.petit, .btn.ghost.petit { height: 32px; padding: 0 12px; font-size: 12px; }
 /* Bouton qui détruit (supprimer, retirer) : rouge, icône Trash. */
@@ -1424,6 +1425,9 @@ svg.icone { flex: none; vertical-align: -3px; }
 .saisie-champ:focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); box-shadow: 0 0 0 4px var(--voile-bleu); }
 .saisie-champ.erreur { border-color: var(--rouge); background: var(--voile-rouge); }
 /* Message d'état : icône + texte (erreur : Warning Circle ; alerte : Warning ; réussite : Check Circle). */
+/* Explication du premier empilage (commun.js, explicationPile). */
+.explication-pile p { margin: 0; flex: 1; }
+.explication-pile .btn-icone-seule { flex: none; background: transparent; color: inherit; }
 .message { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 14px; border-radius: var(--rayon-m); font-size: 14px; line-height: 1.5; }
 .message svg.icone { margin-top: 2px; vertical-align: 0; }
 .message.erreur { background: var(--voile-rouge); color: var(--rouge); }
@@ -1431,7 +1435,7 @@ svg.icone { flex: none; vertical-align: -3px; }
 .message.succes { background: var(--voile-bleu); color: var(--blue-texte); }
 /* Pastille d'état (« Retenue », « À confirmer »…). */
 .pastille-etat { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: var(--rayon-pilule);
-  font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; background: var(--chip); color: var(--ink); }
+  font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; background: var(--chip); color: var(--ink); }
 .pastille-etat svg.icone { width: 12px; height: 12px; vertical-align: 0; }
 .pastille-etat.ok { background: var(--blue); color: var(--on-blue); }
 /* Ligne de total d'un tableau : bleu gras, trait au-dessus. */

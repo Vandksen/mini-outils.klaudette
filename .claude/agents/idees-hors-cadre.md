@@ -38,7 +38,7 @@ Vérifie par une recherche web que l'idée n'est pas déjà banale chez les édi
 - Site statique (HTML/JS, pas de serveur applicatif) ; calculs dans le navigateur ; Supabase seulement pour les comptes et les outils PRO.
 - Confidentialité forte : pas d'envoi de données client à un tiers.
 - Petits outils autonomes, sobres, utilisables en quelques secondes.
-- Exemples avec des noms fictifs (famille MARCHAL, Catherine MAITRE, Restaurant MIRABELLE).
+- Exemples avec des noms fictifs (famille MARCHAL, Catherine MAITRE, MIRABELLE ENTREPRISE).
 
 Une idée qui viole une contrainte n'est pas éliminée d'office : signale-la comme « hors contrainte » si elle vaut le débat.
 

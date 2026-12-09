@@ -194,7 +194,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
             </div>
             <div class="champ">
               <label for="holdingNom">Société transmise<span class="aide">La holding dont les titres sont donnés</span></label>
-              <input id="holdingNom" type="text" value="SAS HOLDING EXEMPLE">
+              <input id="holdingNom" type="text" value="HOLDING MARCHAL">
             </div>
             <div class="champ">
               <label for="pctTransmis">Part des titres donnée<span class="aide">En % du capital</span></label>
@@ -659,7 +659,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
   // Données d'exemple : un dossier fictif.
   function exemple() {
     var a = nouvelleSociete("exploitation");
-    a.nom = "SARL EXEMPLE CONSEIL"; a.detention = "99"; a.mCa = "1,2";
+    a.nom = "PEGASE CONSEIL"; a.detention = "99"; a.mCa = "1,2";
     var d = [
       { ca: 620000, personnel: 210000, ebe: 150000, rex: 138000, rf: -2000, rexc: 0, is: 33000, resultat: 103000, cp: 420000, treso: 210000, ac: 330000, dettes: 95000, remReel: 70000, remNorm: 80000 },
       { ca: 655000, personnel: 225000, ebe: 158000, rex: 146000, rf: -1500, rexc: 0, is: 35000, resultat: 109500, cp: 380000, treso: 190000, ac: 310000, dettes: 90000, remReel: 75000, remNorm: 80000 },
@@ -668,7 +668,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     ];
     a.exercices.forEach(function (e, i) { Object.keys(d[i]).forEach(function (k) { e.v[k] = String(d[i][k]); }); });
     var b = nouvelleSociete("immobiliere");
-    b.nom = "SCI EXEMPLE MURS"; b.detention = "100"; b.expertise = "520000"; b.taux = "7";
+    b.nom = "SCI STRAIFFY"; b.detention = "100"; b.expertise = "520000"; b.taux = "7";
     var e = [
       null,
       { ca: 36000, ebe: 31000, rex: 14000, rf: -6000, resultat: 8000, cp: 12000, aib: 480000, ac: 18000, dettes: 330000 },
@@ -679,7 +679,7 @@ dialog.fenetre.import { width: min(860px, calc(100vw - 32px)); }
     return {
       societes: [a, b],
       actifs: [
-        { libelle: "Compte courant SCI EXEMPLE MURS", montant: "60000", eligible: false },
+        { libelle: "Compte courant SCI STRAIFFY", montant: "60000", eligible: false },
         { libelle: "Trésorerie", montant: "85000", eligible: false }
       ],
       passifs: [

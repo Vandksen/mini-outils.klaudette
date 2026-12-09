@@ -74,7 +74,7 @@ var edi = [
   "N°3310-CA3-SD",
   "TAXE SUR LA VALEUR AJOUTÉE ET TAXES ASSIMILÉES",
   "PÉRIODE DE DÉCLARATION Du  01 / 04 / 2026  au  30 / 06 / 2026",
-  "Nom ou dénomination  RESTAURANT MIRABELLE",
+  "Nom ou dénomination  MIRABELLE ENTREPRISE",
   "N° d'identification de l'établissement (SIRET) |9|8|7|6|5|4|3|2|1| |0|0|0|1|8|",
   "A1   Ventes, prestations de services     0979   30 000      E1   Exportations hors UE     0032   …………………",
   "A2   Autres opérations imposables        0981   …………………     E2   Autres opérations non imposables   0033   1 500",
@@ -100,7 +100,7 @@ verifie("EDI : une déclaration", d.length, 1);
 d = d[0];
 verifie("EDI : présentation formulaire", d.presentation, "formulaire");
 verifie("EDI : période 2e trimestre", C.libellePeriode(d.periode), "2e trimestre 2026");
-verifie("EDI : nom", d.nom, "RESTAURANT MIRABELLE");
+verifie("EDI : nom", d.nom, "MIRABELLE ENTREPRISE");
 verifie("EDI : SIRET dans les cases", d.siret, "98765432100018");
 verifie("EDI : A1 (cadre A sur deux colonnes)", d.v.A1, { m: 3000000 });
 verifie("EDI : E2 (colonne de droite)", d.v.E2, { m: 150000 });
@@ -147,7 +147,7 @@ var ca12 = [
   "N°3517-S-SD",
   "CA 12 (1)",
   "DÉCLARATION RELATIVE À L'EXERCICE OU À LA PÉRIODE DU 01/01/2025  AU 31/12/2025",
-  "Nom ou dénomination  Cabinet MARCHAL",
+  "Nom ou dénomination  MARCHAL GLOBAL",
   "Si vous n'avez à remplir aucune ligne de ce formulaire (déclaration \"néant\"), veuillez cocher la case à droite  0010",
   "Taux  5%  9005",
   "01 Achats en franchise ......................................  0037  ....................................  04",

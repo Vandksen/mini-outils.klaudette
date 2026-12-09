@@ -14,7 +14,7 @@ Dépôt : la racine du projet. Le dépôt est publié tel quel sur mini-outils.f
 - **Rien n'est publié par la routine** : ni commit, ni push, ni modification des outils. Elle contrôle, met à jour la copie locale de la documentation (`documentation/`, exclue de git) et écrit son rapport. Toute correction d'un outil est proposée dans le rapport, pour que Simon la décide.
 - Les sources se lisent réellement à chaque passage : aucun chiffre, aucune date, aucune idée « de mémoire ».
 - Le rapport ne contient ni nom de client, ni adresse mail, ni secret. Il est lisible par tous les administrateurs du site.
-- Les exemples utilisent les noms fictifs habituels (Henri, Arthur ou Cécile MARCHAL, Catherine MAITRE, Cabinet MARCHAL, Restaurant MIRABELLE).
+- Les exemples utilisent les noms fictifs habituels (Henri, Arthur ou Cécile MARCHAL, Catherine MAITRE, MARCHAL GLOBAL, MIRABELLE ENTREPRISE).
 - Avant de commencer, lis le rapport précédent (le plus récent de `scripts/routine/rapports/`) : ne repropose pas une idée déjà écartée ou déjà notée, et indique ce qui a changé depuis.
 
 ## 10. Contrôler tous les outils

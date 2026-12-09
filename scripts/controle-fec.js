@@ -17,7 +17,7 @@ var fec = [TITRES,
   ligne(["AC", "Achats", "1", "20260115", "40100000", "Fournisseurs", "F0001", "ÉNERGIE DU SUD", "F12", "20260115", "Électricité janvier", "0,00", "120,00", "AA", "20260210", "20260131", "", ""]),
   ligne(["BQ", "Banque", "2", "20260210", "40100000", "Fournisseurs", "F0001", "ÉNERGIE DU SUD", "VIR", "20260210", "Règlement F12", "120,00", "0,00", "AA", "20260210", "20260228", "", ""]),
   ligne(["BQ", "Banque", "2", "20260210", "51200000", "Banque", "", "", "VIR", "20260210", "Règlement F12", "0,00", "120,00", "", "", "20260228", "", ""]),
-  ligne(["VE", "Ventes", "3", "20260320", "41100000", "Clients", "C0001", "CABINET MARCHAL", "V7", "20260320", "Prestation mars", "600,00", "0,00", "", "", "", "", ""]),
+  ligne(["VE", "Ventes", "3", "20260320", "41100000", "Clients", "C0001", "MARCHAL GLOBAL", "V7", "20260320", "Prestation mars", "600,00", "0,00", "", "", "", "", ""]),
   ligne(["VE", "Ventes", "3", "20260320", "70600000", "Prestations", "", "", "V7", "20260320", "Prestation mars", "0,00", "500,00", "", "", "", "", ""]),
   ligne(["VE", "Ventes", "3", "20260320", "44571000", "TVA collectée", "", "", "V7", "20260320", "Prestation mars", "0,00", "90,00", "", "", "", "", ""]),
   ligne(["OD", "Divers", "4", "pas une date", "47100000", "Attente", "", "", "X", "", "Ligne cassée", "1,00", "", "", "", "", "", ""])

@@ -81,7 +81,7 @@ verifie("suggestion avec la liste : vêtements vendus en ligne -> 25 et 35", [25
 verifie("suggestion avec la liste : « traiteurs » ne rejoint pas « traitement »", M.suggere("traiteur", N, 6, L).some(function (s) { return s.numero === 40; }), false);
 
 // Calendrier
-var depot = { office: "inpi", marque: "MIRABELLE, la vraie", client: "Restaurant Mirabelle", numero: "5012345",
+var depot = { office: "inpi", marque: "MIRABELLE, la vraie", client: "MIRABELLE ENTREPRISE", numero: "5012345",
               dateDepot: d(2026, 12, 2), classes: [29, 43], priorite: true };
 var ics = M.calendrier([depot, Object.assign({}, depot, { office: "euipo", priorite: false })], new Date(Date.UTC(2026, 11, 2, 10, 0, 0)));
 var lignes = ics.split("\r\n");

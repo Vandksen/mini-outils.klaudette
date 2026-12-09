@@ -129,7 +129,7 @@ details.explication .lecture { padding: 10px 12px; background: var(--paper); bor
           </div>
           <div class="champ">
             <label for="dossier">Dossier<span class="aide">Facultatif</span></label>
-            <input id="dossier" type="text" value="Restaurant MIRABELLE">
+            <input id="dossier" type="text" value="MIRABELLE ENTREPRISE">
           </div>
           <div class="champ">
             <label for="compte">Compte analysé<span class="aide">Facultatif, pour la note</span></label>
@@ -394,10 +394,10 @@ details.explication .lecture { padding: 10px 12px; background: var(--paper); bor
   var TERMES = {
     achats: { signe: 1, tiers: "fournisseur", Tiers: "Fournisseur", tiersP: "fournisseurs", TiersP: "Fournisseurs", unTiers: "un fournisseur",
               compteDe: "d'achat", opsPonct: "achats ponctuels", OpsPonct: "Achats ponctuels", aucunePonct: "Aucun achat ponctuel",
-              titre: "Analyse des achats", fichier: "Analyse achats", dossier: "Restaurant MIRABELLE", compte: "607000" },
+              titre: "Analyse des achats", fichier: "Analyse achats", dossier: "MIRABELLE ENTREPRISE", compte: "607000" },
     ventes: { signe: -1, tiers: "client", Tiers: "Client", tiersP: "clients", TiersP: "Clients", unTiers: "un client",
               compteDe: "de vente", opsPonct: "ventes ponctuelles", OpsPonct: "Ventes ponctuelles", aucunePonct: "Aucune vente ponctuelle",
-              titre: "Analyse des ventes", fichier: "Analyse ventes", dossier: "Cabinet MARCHAL", compte: "706000" }
+              titre: "Analyse des ventes", fichier: "Analyse ventes", dossier: "MARCHAL GLOBAL", compte: "706000" }
   };
   function termes() { return TERMES[$("nature").value] || TERMES.achats; }
 
@@ -430,7 +430,7 @@ details.explication .lecture { padding: 10px 12px; background: var(--paper); bor
     ajoute(14, 11, "IMPRIMERIE DU PORT - Cartes", "94,80");
     ajoute(2, 7, "FLEURS DU MARCHÉ", "45,00");
     ajoute(19, 10, "QUINCAILLERIE DE LA GARE 1903", "38,90");
-    ajoute(28, 2, "Cabinet MARCHAL - Formation hygiène", "350,00");
+    ajoute(28, 2, "MARCHAL GLOBAL - Formation hygiène", "350,00");
     return consultation(l, "AC");
   }
   function consultation(l, journal) {
@@ -453,7 +453,7 @@ details.explication .lecture { padding: 10px 12px; background: var(--paper); bor
       l.push({ j: j, m: m, date: M.deux(j) + "/" + M.deux(m) + "/2026", client: client, objet: objet, credit: credit || "", debit: debit || "" });
     };
     for (var m = 1; m <= 12; m++) {
-      ajoute(5, m, "Restaurant MIRABELLE", "Honoraires 2026." + M.deux(m), euros(480, 560));
+      ajoute(5, m, "MIRABELLE ENTREPRISE", "Honoraires 2026." + M.deux(m), euros(480, 560));
       ajoute(6, m, "BOULANGERIE DU CENTRE", "Honoraires 2026." + M.deux(m), euros(260, 320));
       ajoute(12, m, "GARAGE DE LA GARE", "Tenue 2026." + M.deux(m), euros(380, 640));
       if (m % 3 === 0) ajoute(20, m, "Catherine MAITRE", "Mission trimestrielle", euros(300, 420));
@@ -475,7 +475,7 @@ details.explication .lecture { padding: 10px 12px; background: var(--paper); bor
       return { date: x.date, piece: "VT" + (200 + k), facture: fa,
                libelle: (k % 3 ? x.client + " - " + x.objet : fa + " " + x.client + " - " + x.objet), credit: x.credit, debit: x.debit };
     });
-    lignes.push({ date: "15/07/2026", piece: "VT290", facture: "AV2026-001", libelle: "Avoir Restaurant MIRABELLE - Remise", credit: "", debit: "120,00" });
+    lignes.push({ date: "15/07/2026", piece: "VT290", facture: "AV2026-001", libelle: "Avoir MIRABELLE ENTREPRISE - Remise", credit: "", debit: "120,00" });
     return consultation(lignes, "VT");
   }
   var EXEMPLES = { achats: exempleAchats(), ventes: exempleVentes() };
@@ -523,8 +523,8 @@ details.explication .lecture { padding: 10px 12px; background: var(--paper); bor
   function simple(s) {
     return s.toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Z0-9' &]/g, " ").replace(/\s+/g, " ").trim();
   }
-  // Une référence en tête (« FA2026-012 Restaurant MIRABELLE ») est sautée ; si le premier morceau
-  // du libellé ne contient aucun nom (« FA2026-012 - Restaurant MIRABELLE »), on lit le suivant.
+  // Une référence en tête (« FA2026-012 MIRABELLE ENTREPRISE ») est sautée ; si le premier morceau
+  // du libellé ne contient aucun nom (« FA2026-012 - MIRABELLE ENTREPRISE »), on lit le suivant.
   function fournisseur(libelle, nbMots) {
     var morceaux = libelle.replace(/\s+/g, " ").trim().split(/ [-–—\/|:] |[*#(]/);
     for (var m = 0; m < morceaux.length; m++) {

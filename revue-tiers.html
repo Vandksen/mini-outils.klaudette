@@ -369,7 +369,7 @@ body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
           </div>
           <div class="champ">
             <label for="client">Client<span class="aide">Nom du dossier, en tête du PDF</span></label>
-            <input id="client" type="text" value="Restaurant MIRABELLE">
+            <input id="client" type="text" value="MIRABELLE ENTREPRISE">
           </div>
           <div class="champ">
             <label for="cabinet">Cabinet<span class="aide">Facultatif</span></label>
@@ -1896,7 +1896,7 @@ body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
       milliers(lecture.comptes.length) + (lecture.comptes.length > 1 ? " comptes, " : " compte, ") + milliers(nb) + (nb > 1 ? " écritures." : " écriture.");
   }
   // Classeur Excel (tableur.js) ou édition PDF d'ACD (lecteur.js), lus dans le navigateur.
-  var CLIENT_EXEMPLE = "Restaurant MIRABELLE";
+  var CLIENT_EXEMPLE = "MIRABELLE ENTREPRISE";
   function lireFichier(f) {
     if (!f) return;
     var etat = $("etatLecture"), fin = function (txt) { delete etat.dataset.occupe; etat.textContent = txt || ""; };

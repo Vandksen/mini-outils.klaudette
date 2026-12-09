@@ -17,7 +17,7 @@ verifie("Taux 2025 : 1,438 %", C.TAUX[2025], 1.438);
 verifie("Taux 2026 : 1,531 %", C.TAUX[2026], 1.531);
 verifie("Taux 2027 : 1,531 %", C.TAUX[2027], 1.531);
 
-// --- Exemple de la page : Restaurant MIRABELLE, CET 2025, régime réel ---
+// --- Exemple de la page : MIRABELLE ENTREPRISE, CET 2025, régime réel ---
 var resto = C.calcule({ annee: 2025, etablissements: etab(4820), assujettiMinimum: false, cotisationMinimum: 1050, cvae: 0,
   regime: "reel", mois: 12, postes: { ventes: 380000, achats: 140000, services: 45000, taxes: 6000, autresCharges: 2000 } });
 verifie("Restaurant : valeur ajoutée 187 000 €", resto.va.retenue, 187000);

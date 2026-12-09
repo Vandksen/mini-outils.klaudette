@@ -217,6 +217,22 @@ window.MiniCompte = (function () {
       return (l || []).map(function (x) { return { id: x.id, faitLe: x.fait_le, action: x.action, cible: x.cible || "", outil: x.outil || "", par: x.par || "" }; });
     });
   }
+  // Rapports de la routine (table « rapports_routine », lisible par les seuls administrateurs) :
+  // les plus récents d'abord ; le contenu complet n'est lu que pour le rapport ouvert.
+  function rapportsRoutine(nombre) {
+    return jeton().then(function (j) {
+      return appel("GET", "/rest/v1/rapports_routine?select=id,cree_le,titre,resume&order=cree_le.desc,id.desc&limit=" + (nombre || 100), null, j);
+    }).then(function (l) {
+      return (l || []).map(function (x) { return { id: x.id, creeLe: x.cree_le, titre: x.titre, resume: x.resume || "" }; });
+    });
+  }
+  function rapportRoutine(id) {
+    return jeton().then(function (j) { return appel("GET", "/rest/v1/rapports_routine?select=contenu&id=eq." + Number(id), null, j); })
+      .then(function (l) { return (l && l[0] && l[0].contenu) || ""; });
+  }
+  function supprimeRapportRoutine(id) {
+    return jeton().then(function (j) { return appel("DELETE", "/rest/v1/rapports_routine?id=eq." + Number(id), null, j); });
+  }
   // Inscrit au journal une invitation qui vient de partir (le mail ne passe pas par la base).
   function noteInvitation(email) {
     return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/note_invitation", { adresse: email }, j); });
@@ -281,6 +297,6 @@ window.MiniCompte = (function () {
 
   return { configure: configure, session: session, aAcces: aAcces, demandeLien: demandeLien, retourLien: retourLien, retourPrevu: retourPrevu,
            profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces,
-           invite: invite, bloqueCompte: bloqueCompte, definitAdmin: definitAdmin, supprimeCompte: supprimeCompte, journal: journal, noteInvitation: noteInvitation, noteAnnonce: noteAnnonce, annonces: annonces, noteActivite: noteActivite,
+           invite: invite, bloqueCompte: bloqueCompte, definitAdmin: definitAdmin, supprimeCompte: supprimeCompte, journal: journal, rapportsRoutine: rapportsRoutine, rapportRoutine: rapportRoutine, supprimeRapportRoutine: supprimeRapportRoutine, noteInvitation: noteInvitation, noteAnnonce: noteAnnonce, annonces: annonces, noteActivite: noteActivite,
            verrouPro: verrouPro };
 })();

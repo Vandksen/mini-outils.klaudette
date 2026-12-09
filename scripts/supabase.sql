@@ -419,6 +419,66 @@ revoke execute on function public.definit_admin(uuid, boolean) from public, anon
 grant execute on function public.definit_admin(uuid, boolean) to authenticated;
 
 -- ---------------------------------------------------------------------------------------------
+-- Journal de la routine (page journal-routine.html, réservée aux administrateurs).
+-- La routine lancée à la main depuis Claude Code (/routine-mini-outils) dépose son rapport par
+-- depose_rapport_routine, avec un jeton gardé hors du dépôt (scripts/routine/.jeton). La base ne
+-- garde que l'empreinte SHA-256 du jeton, dans une table que personne ne peut lire depuis le site.
+-- Pour installer ou changer le jeton (à lancer à part, l'empreinte est donnée par la routine) :
+--   delete from public.routine_jeton;
+--   insert into public.routine_jeton (empreinte) values ('<empreinte sha-256 en hexadécimal>');
+-- ---------------------------------------------------------------------------------------------
+create table if not exists public.rapports_routine (
+  id bigint generated always as identity primary key,
+  cree_le timestamptz not null default now(),
+  titre text not null,
+  resume text,
+  contenu text not null
+);
+create index if not exists rapports_routine_cree_le on public.rapports_routine (cree_le desc);
+
+alter table public.rapports_routine enable row level security;
+drop policy if exists "rapports routine : lire, admin seulement" on public.rapports_routine;
+create policy "rapports routine : lire, admin seulement" on public.rapports_routine
+  for select to authenticated using ((select public.est_admin()));
+drop policy if exists "rapports routine : supprimer, admin seulement" on public.rapports_routine;
+create policy "rapports routine : supprimer, admin seulement" on public.rapports_routine
+  for delete to authenticated using ((select public.est_admin()));
+revoke all on public.rapports_routine from anon, authenticated;
+grant select, delete on public.rapports_routine to authenticated;
+
+-- Empreinte du jeton : sécurité de ligne active et aucune règle, donc illisible depuis le site.
+create table if not exists public.routine_jeton (empreinte text primary key);
+alter table public.routine_jeton enable row level security;
+revoke all on public.routine_jeton from anon, authenticated;
+
+create or replace function public.depose_rapport_routine(jeton text, titre text, resume text, contenu text)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  nouvel_id bigint;
+begin
+  if jeton is null or not exists (
+    select 1 from public.routine_jeton r where r.empreinte = encode(sha256(convert_to(jeton, 'UTF8')), 'hex')
+  ) then
+    raise exception 'Jeton de la routine refusé' using errcode = '42501';
+  end if;
+  if coalesce(length(contenu), 0) = 0 or length(contenu) > 500000 then
+    raise exception 'Rapport vide ou trop long';
+  end if;
+  insert into public.rapports_routine (titre, resume, contenu)
+    values (left(depose_rapport_routine.titre, 200), left(depose_rapport_routine.resume, 2000), depose_rapport_routine.contenu)
+    returning id into nouvel_id;
+  return nouvel_id;
+end;
+$$;
+
+revoke execute on function public.depose_rapport_routine(text, text, text, text) from public;
+grant execute on function public.depose_rapport_routine(text, text, text, text) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------------------------
 -- Nommer le premier administrateur : à lancer à part, APRÈS s'être connecté une première fois sur le site
 -- avec cette adresse (le compte doit exister). Remplacer l'adresse, puis retirer les deux tirets.
 -- Les administrateurs suivants se nomment depuis admin.html (colonne « Admin »).

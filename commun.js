@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.92.0";
+  var VERSION = "1.93.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -2131,6 +2131,52 @@ window.MiniOutils = (function () {
     h1.parentNode.insertBefore(avis, h1);
   }
 
+  // Accueil : au-dessus des cartes d'outils, les plus utilisés en raccourcis, puis un filtre par
+  // rubrique (Tous, Production, Clôture…) qui n'affiche que le groupe choisi.
+  var PLUS_UTILISES = ["fnp.html", "import-banque.html", "abo-mensuel.html", "indemnites-km.html", "extournes.html"];
+  function filtresAccueil() {
+    var section = $("outils"), titres = section ? section.querySelectorAll("h3.cartes-titre") : [];
+    if (!titres.length) return;
+    var premier = titres[0];
+    var tous = OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL);
+    var raccourcis = document.createElement("div");
+    raccourcis.className = "plus-utilises";
+    raccourcis.innerHTML = '<span class="plus-utilises-titre">Les plus utilisés</span>';
+    PLUS_UTILISES.forEach(function (f) {
+      var o = tous.filter(function (x) { return x.fichier === f; })[0];
+      if (!o) return;
+      var a = document.createElement("a");
+      a.href = o.fichier;
+      a.textContent = o.nom;
+      raccourcis.appendChild(a);
+    });
+    var groupes = Array.prototype.map.call(titres, function (h) {
+      return { titre: h, cartes: h.nextElementSibling, nom: h.textContent.replace(/^Outils de /, "").replace(/ au dirigeant$/, "") };
+    });
+    var filtre = document.createElement("div");
+    filtre.className = "filtres-outils";
+    filtre.setAttribute("role", "group");
+    filtre.setAttribute("aria-label", "Afficher une rubrique");
+    var bouton = function (nom, n, groupe) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = "<span></span> <span class=\"compte\"></span>";
+      b.firstChild.textContent = nom.charAt(0).toUpperCase() + nom.slice(1);
+      b.lastChild.textContent = n === null ? "" : n;
+      b.setAttribute("aria-pressed", groupe ? "false" : "true");
+      b.addEventListener("click", function () {
+        filtre.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        groupes.forEach(function (g) { var vu = !groupe || g === groupe; g.titre.hidden = !vu; g.cartes.hidden = !vu; });
+      });
+      filtre.appendChild(b);
+    };
+    // « Tous » sans nombre : le titre annonce les outils, Référentiel compris ici, les deux différeraient.
+    bouton("Tous", null, null);
+    groupes.forEach(function (g) { bouton(g.nom, g.cartes.querySelectorAll("a.carte").length, g); });
+    premier.parentNode.insertBefore(raccourcis, premier);
+    premier.parentNode.insertBefore(filtre, premier);
+  }
+
   // Calcul local, dit au moment où l'on s'inquiète : sous chaque zone où l'on dépose un fichier
   // ou colle des données (relevé, grand livre, balance), une ligne rappelle qu'ils restent sur le
   // poste. Pas pour l'import d'un dossier « .mo », qui est déjà le sien.
@@ -2574,6 +2620,7 @@ window.MiniOutils = (function () {
   iconesDuTexte();
   titresDesCadres();
   rechercheAccueil();
+  filtresAccueil();
   enteteCourt();
   ligneConfiance();
   etapeSuivante();

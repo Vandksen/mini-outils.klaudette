@@ -1033,6 +1033,19 @@ a.carte .num, a.carte .suite { display: none; }   /* numéro sans signification 
 /* Rappel du calcul local sous une zone de dépôt ou de collage (commun.js, rappelLocal). */
 .fichier-local { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13px; color: var(--blue-texte); }
 .fichier-local svg { flex: none; }
+/* Accueil : raccourcis « Les plus utilisés » et filtre par rubrique (commun.js, filtresAccueil). */
+.plus-utilises { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 28px 0 0; }
+.plus-utilises-titre { margin-right: 6px; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.plus-utilises a { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 999px; background: var(--surface-elevee);
+  border: 1px solid var(--line); color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; }
+.plus-utilises a:hover { border-color: var(--trait-bleu); color: var(--blue-texte); }
+.filtres-outils { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 4px; padding: 4px; border-radius: var(--rayon-bouton); background: var(--chip); width: fit-content; max-width: 100%; }
+.filtres-outils button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 0; border-radius: var(--rayon-bouton-int);
+  background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.filtres-outils button .compte { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.filtres-outils button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
+.filtres-outils button[aria-pressed="true"] .compte { color: var(--on-blue-muted); }
+.filtres-outils button:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 /* « Le temps gagné » : trois chiffres posés sur la page, sans cadre (ce ne sont pas des liens). */
 .chiffres-cles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px 40px; margin-top: 24px; }
 .chiffre-cle { display: flex; flex-direction: column; gap: 6px; }

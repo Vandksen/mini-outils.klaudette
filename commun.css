@@ -1156,6 +1156,9 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   /* Téléphone : le bouton redevient un rond, avec l'icône seule. */
   #copier-lien { top: 95px; right: 10px; width: 40px; padding: 0; border-radius: var(--rayon-bouton); }
   #copier-lien .texte { display: none; }
+  /* Le surtitre laisse la place à ce bouton ; l'étiquette du type d'outil passe à la ligne si besoin. */
+  main > .conteneur > .eyebrow:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-right: 52px; }
+  main > .conteneur > .eyebrow:first-child > * { margin-left: 0; }
 
   /* Téléphone : l'installation de l'application se fait depuis un ordinateur. */
   #installer, #installer-info, [data-installer], .info-installer { display: none !important; }

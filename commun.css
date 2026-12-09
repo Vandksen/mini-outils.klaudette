@@ -70,15 +70,25 @@
 }
 /* Compte connecté dont le domaine est rangé « cabinet » dans l'administration (classe posée par commun.js) :
    la dominante bleue devient orange #F90 pour les fonds ; le texte en couleur passe en orange foncé #9E5500,
-   et le texte posé sur l'orange passe à l'encre.
+   et le texte posé sur l'orange passe en noir.
    Les externes, les domaines sans catégorie et les visiteurs non connectés gardent le bleu d'origine. */
 html.categorie-cabinet {
   --blue: #FF9900;
   --blue-texte: #9E5500;      /* orange foncé pour le texte sur le crème : contraste 4,9 */
-  --on-blue: var(--ink);
+  --on-blue: #141414;
   --on-blue-muted: #4A3510;
   --bleu-nuit: #5A3300;
 }
+/* Sur l'image de la tempête (accueil, manifeste, encart du menu), le fond reste sombre : le texte y garde
+   le crème d'origine et le voile son bleu nuit ; les boutons crème y prennent l'orange foncé. */
+html.categorie-cabinet :is(.final, .tete-tempete, .encart) { --on-blue: #F8F3E6; --on-blue-muted: #F2E2B8; --bleu-nuit: #2B1F00; }
+/* Pour le cabinet, la tempête est passée en camaïeu jaune (images/fond-tempete-cabinet.webp), avec un voile brun à gauche. */
+html.categorie-cabinet .final:not(.final-sans-image), html.categorie-cabinet .tete-tempete-image, html.categorie-cabinet .encart {
+  background-image: url("images/fond-tempete-cabinet.webp"); background-color: #3A2A00; }
+html.categorie-cabinet .tete-tempete { background-color: #3A2A00; }
+/* Menu : les entrées, écrites en crème translucide sur le bleu, passent en noir sur l'orange. */
+html.categorie-cabinet .entree { color: color-mix(in srgb, #141414 88%, transparent); }
+html.categorie-cabinet .final .btn:not(.ghost), html.categorie-cabinet .final .btn.ghost:hover:not(:disabled) { color: var(--blue-texte); }
 * { box-sizing: border-box; }
 /* Safari sur iPhone grossit de lui-même le texte des blocs plus larges que l'écran (tableaux défilants) : on le lui interdit. */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

@@ -834,6 +834,11 @@ div.segments button:focus-visible { outline: 2px solid var(--blue-texte); outlin
   white-space: nowrap; vertical-align: 2px;
 }
 .eyebrow .type-outil { margin-left: 12px; }
+/* Repère « Local » à la suite du surtitre d'un outil (commun.js, etiquettesType). */
+.eyebrow .repere-local { display: inline-flex; align-items: center; gap: 4px; height: 20px; margin-left: 8px; padding: 0 9px; border-radius: 9999px;
+  background: var(--voile-bleu); color: var(--blue-texte); font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .06em;
+  text-transform: uppercase; text-decoration: none; white-space: nowrap; vertical-align: 2px; }
+.eyebrow .repere-local:hover { background: color-mix(in srgb, var(--blue) 16%, transparent); }
 .carte .type-outil { align-self: flex-start; margin-top: 4px; font-size: 10px; } /* sinon « .carte span » l'agrandit */
 
 /* Fenêtre (élément <dialog>) : un cadre bleuté au centre, sur un fond assombri. Le contenu est
@@ -1022,6 +1027,8 @@ a.carte .num, a.carte .suite { display: none; }   /* numéro sans signification 
 .final .reperes-local a:hover { background: color-mix(in srgb, var(--on-blue) 22%, transparent); }
 .preuve-local { max-width: 760px; margin: 22px 0; padding: 20px 24px; border-radius: var(--rayon-m); background: var(--voile-bleu); }
 .preuve-local p { margin: 0; }
+.preuve-local a { color: var(--blue-texte); font-weight: 500; text-underline-offset: 3px; }
+#vos-donnees .contre-ia { font-size: 19px; color: var(--ink); max-width: 760px; }
 .preuve-local .preuve-titre { margin-bottom: 6px; font-weight: 600; color: var(--blue-texte); }
 /* Rappel du calcul local sous une zone de dépôt ou de collage (commun.js, rappelLocal). */
 .fichier-local { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13px; color: var(--blue-texte); }

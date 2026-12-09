@@ -1,8 +1,8 @@
 /* Mini-outils — service worker : rend l'application installable et utilisable hors ligne.
 
    Stratégie :
-   - pages HTML, version.json et veille.json (mise à jour chaque jour sans changement de
-     version) : le réseau d'abord, en revalidant auprès du serveur
+   - pages HTML, commun.css, commun.js, avant.js, version.json et veille.json (mise à jour
+     chaque jour sans changement de version) : le réseau d'abord, en revalidant auprès du serveur
      (cache: "no-cache") pour ne pas resservir la copie que le navigateur garde
      10 minutes ; la copie en cache si le réseau ne répond pas.
    - styles, scripts, polices, images et données : le cache d'abord, la copie gardée est
@@ -22,7 +22,7 @@
    fichier du site demandé.
 
    Quand un outil est ajouté, ajouter sa page à FICHIERS et augmenter VERSION. */
-const VERSION = "mini-outils-v250";
+const VERSION = "mini-outils-v251";
 const FICHIERS = [
   "./",
   "index.html",
@@ -139,6 +139,9 @@ self.addEventListener("fetch", (e) => {
   // qui exige le serveur (cache "reload", "no-store" ou "no-cache" : rechargeFrais de commun.js).
   const reseauDabord = req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/version.json") ||
                        url.pathname.endsWith("/veille.json") ||
+                       // Le style et le script communs suivent la page : servis d'un cache plus ancien
+                       // qu'elle, ses nouveaux éléments s'affichaient sans style juste après une publication.
+                       /\/(commun\.css|commun\.js|avant\.js)$/.test(url.pathname) ||
                        req.cache === "reload" || req.cache === "no-store" || req.cache === "no-cache";
   if (reseauDabord) { e.respondWith(reseau(req, url)); return; }
 

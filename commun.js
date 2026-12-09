@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.91.0";
+  var VERSION = "1.92.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -481,8 +481,9 @@ window.MiniOutils = (function () {
     p.id = "ligne-confiance";
     p.className = "ligne-confiance";
     var ref = REFERENCES[o.fichier];
-    p.innerHTML = (ref ? "<span>Référence : </span>" : "") + '<span class="version"></span> · <a></a>';
-    if (ref) p.firstChild.textContent = "Référence : " + ref + " · ";
+    p.innerHTML = '<span class="regles">Règles fixes, sans intelligence artificielle : même saisie, même résultat</span> · ' +
+      (ref ? "<span>Référence : </span>" : "") + '<span class="version"></span> · <a></a>';
+    if (ref) p.children[1].textContent = "Référence : " + ref + " · ";
     p.querySelector(".version").textContent = "Mini-outils " + VERSION;
     var a = p.querySelector("a");
     a.textContent = "Signaler une erreur";
@@ -1650,6 +1651,15 @@ window.MiniOutils = (function () {
     var outil = tous.filter(function (o) { return o.fichier === page; })[0];
     var surtitre = document.querySelector("main .conteneur > .eyebrow");
     if (outil && surtitre) { var e = etiquette(outil); if (e) surtitre.appendChild(e); }
+    // Repère « Local » : même icône et même mot sur chaque outil ; il mène à la page Sécurité.
+    if (outil && surtitre) {
+      var l = document.createElement("a");
+      l.className = "repere-local";
+      l.href = "securite.html#verifier";
+      l.title = "Calcul sur votre poste : vos saisies et vos fichiers ne sont jamais envoyés. Règles fixes, sans intelligence artificielle.";
+      l.innerHTML = icone("securite", 12) + "<span>Local</span>";
+      surtitre.appendChild(l);
+    }
     Array.prototype.forEach.call(document.querySelectorAll("a.carte[href]"), function (carte) {
       var o = tous.filter(function (x) { return x.fichier === carte.getAttribute("href"); })[0];
       var e = o && etiquette(o), suite = carte.querySelector(".suite");

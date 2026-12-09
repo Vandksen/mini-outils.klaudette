@@ -34,8 +34,7 @@
 
 <nav id="menu" aria-label="Outils"></nav>
 
-<!-- Second menu : recherche et filtre par catégorie. Une colonne à gauche, que le chevron de
-     son en-tête replie (commun.js, secondMenu) : la recherche passe alors au-dessus de la liste.
+<!-- Second menu : recherche et filtre par catégorie. Une colonne à gauche, toujours affichée sur ordinateur.
      Sur téléphone, un volet ouvert par le bouton « Filtres » de la barre du haut. -->
 <aside id="filtres" aria-label="Recherche et filtres">
   <header>
@@ -205,13 +204,6 @@ function demarre() {
     $("titre-filtre").textContent = categorie === -1 ? "Toutes les catégories" : CATEGORIES[categorie];
     $("aucun").hidden = nombre > 0;
     $("effacer").disabled = !filtre;
-    // Barre du haut (second menu replié) : le compteur et, s'il y en a, les filtres actifs
-    // autres que la recherche, pour qu'un filtre ne reste pas appliqué sans être visible.
-    var autres = [];
-    if (categorie !== -1) autres.push("catégorie « " + CATEGORIES[categorie] + " »");
-    if (reforme === 1) autres.push("nouveau plan (PCG 2025)");
-    if (reforme === 2) autres.push("ancien plan (avant 2025)");
-    repli.maj(nombre, autres);
   }
 
   // Met à jour le nombre affiché sur chaque bouton d'un filtre, et estompe ceux à zéro.
@@ -305,9 +297,6 @@ function demarre() {
   $("fond").addEventListener("click", function () { volet(false); });
   $("ouvrir").addEventListener("click", function () { volet(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") volet(false); });
-
-  // Ordinateur : le second menu se replie (voir secondMenu dans commun.js).
-  var repli = window.MiniOutils.secondMenu(["compte", "comptes"]);
 
   boutonsCategories();
   if (!AVEC_REFORME) { $("titre-reforme").hidden = true; $("reforme").hidden = true; }

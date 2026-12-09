@@ -1393,69 +1393,6 @@ window.MiniOutils = (function () {
     });
   }
 
-  // Second menu repliable des pages du référentiel (colonne #filtres) : un chevron en haut de
-  // la colonne la replie sur ordinateur. Le champ de recherche (le même, avec sa croix) passe
-  // alors au-dessus de la liste (#liste), avec le nombre de résultats, un bouton « Filtres »
-  // qui rouvre la colonne et le rappel des filtres restés actifs. La colonne est affichée à
-  // chaque visite ; sur téléphone, elle reste un volet.
-  //   var repli = M.secondMenu(["compte", "comptes"]);
-  //   repli.maj(nombre, ["catégorie « D. Charges »"]);   // à la fin de chaque affichage
-  var CHEVRON_GAUCHE = icone("caretGauche", 14);
-  var CHEVRON_DROITE = icone("caretDroite", 12);
-  function secondMenu(unite) {
-    var filtres = $("filtres"), liste = $("liste"), champ = $("recherche");
-    if (!filtres || !liste || !champ) return { maj: function () {} };
-    var cadre = champ.parentNode, ancre = cadre.nextElementSibling;
-    var replier = document.createElement("button");
-    replier.type = "button";
-    replier.id = "replier-filtres";
-    replier.className = "replier-filtres";
-    replier.setAttribute("aria-controls", "filtres");
-    replier.setAttribute("aria-expanded", "true");
-    replier.setAttribute("aria-label", "Replier la recherche et les filtres");
-    replier.title = "Replier la recherche et les filtres";
-    replier.innerHTML = CHEVRON_GAUCHE;
-    filtres.querySelector("header div").appendChild(replier);
-    var barre = document.createElement("div");
-    barre.className = "pcg-recherche-haut";
-    barre.id = "recherche-haut";
-    barre.hidden = true;
-    barre.innerHTML = '<div class="ligne"><div class="emplacement" id="emplacement-haut"></div><span class="etat" id="compteur-haut"></span>' +
-      '<button id="deplier-filtres" class="btn ghost" type="button" aria-controls="filtres" aria-expanded="false" ' +
-      'title="Afficher la recherche et les filtres">Filtres ' + CHEVRON_DROITE + '</button></div>' +
-      '<p class="filtre-actif" id="filtre-haut" hidden><span id="filtre-haut-texte"></span> <button type="button" id="effacer-haut">Tout afficher</button></p>';
-    liste.parentNode.insertBefore(barre, liste);
-    var large = window.matchMedia("(min-width: 821px)"), choisi = false;
-    // Une version précédente gardait le repli du plan de comptes d'une visite à l'autre.
-    try { localStorage.removeItem("mini-outils-pcg-filtres-replies"); } catch (e) {}
-    var replie = function (etat) {
-      etat = etat && large.matches;
-      document.body.classList.toggle("filtres-replies", etat);
-      barre.hidden = !etat;
-      if (etat) $("emplacement-haut").appendChild(cadre);
-      else filtres.querySelector(".defile").insertBefore(cadre, ancre);
-      replier.setAttribute("aria-expanded", String(!etat));
-      $("deplier-filtres").setAttribute("aria-expanded", String(!etat));
-    };
-    var choisit = function (etat) {
-      choisi = etat;
-      replie(etat);
-      (etat ? champ : replier).focus();
-    };
-    replier.addEventListener("click", function () { choisit(true); });
-    $("deplier-filtres").addEventListener("click", function () { choisit(false); });
-    $("effacer-haut").addEventListener("click", function () { if ($("effacer")) $("effacer").click(); });
-    var suit = function () { replie(choisi); };
-    if (large.addEventListener) large.addEventListener("change", suit); else if (large.addListener) large.addListener(suit);
-    return {
-      maj: function (nombre, actifs) {
-        $("compteur-haut").textContent = ($("compteur") ? $("compteur").textContent : String(nombre)) + " " + unite[nombre > 1 ? 1 : 0];
-        $("filtre-haut").hidden = !actifs.length;
-        $("filtre-haut-texte").textContent = actifs.length ? "Filtre actif : " + actifs.join(", ") + "." : "";
-      }
-    };
-  }
-
   // Étiquette du type d'outil (Calcul, Balance, Détail d'un compte) : sur la page de l'outil, à la
   // suite du surtitre au-dessus du titre ; sur l'accueil, sur la carte de chaque outil.
   function etiquettesType() {
@@ -2285,7 +2222,7 @@ window.MiniOutils = (function () {
 
   return { VERSION: VERSION, $: $, centimes: centimes, deux: deux, code6: code6, affiche: affiche, lireDate: lireDate,
            decale: decale, dateFr: dateFr, copierTexte: copierTexte, pressePapiers: pressePapiers, fete: fete, tempsGagne: tempsGagne, verifieVersion: verifieVersion, rendre: rendre, texteACopier: texteACopier, brancher: brancher,
-           envoieScanner: envoieScanner, secondMenu: secondMenu, aLaLigne: aLaLigne, afficheNote: afficheNote, calculs: calculs,
+           envoieScanner: envoieScanner, aLaLigne: aLaLigne, afficheNote: afficheNote, calculs: calculs,
            TRACE_COMPTE: TRACE_COMPTE, icone: icone, TRACES: TRACES, boutonInfo: boutonInfo, cacheBulleInfo: cacheBulleInfo, confirmer: confirmer, outilPage: outilPage, compteConnecte: compteConnecte, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
            // Outils PRO : { cle (nom de la page sans « .html », utilisé dans la table « acces »), nom, fichier }.
            outilsPro: OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).filter(function (o) { return o.pro; }).map(function (o) {

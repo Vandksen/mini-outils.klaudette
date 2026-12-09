@@ -387,7 +387,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   .pile-feuilles i:nth-child(2) { left: var(--feuille); top: calc(var(--jour) + var(--marche)); bottom: calc(var(--jour) + var(--marche)); background: color-mix(in srgb, var(--blue) 25%, #fff); }
   .bord-page { left: var(--page); top: var(--jour); bottom: var(--jour); }
   /* La page commence après les feuilles ; avec un second menu (plan de comptes), c'est lui qui se décale. */
-  body:not(.menu-replie, .avec-filtres) #contenu, body.filtres-replies:not(.menu-replie) #contenu, body:not(.menu-replie) #filtres { margin-left: var(--page); }
+  body:not(.menu-replie, .avec-filtres) #contenu, body:not(.menu-replie) #filtres { margin-left: var(--page); }
 }
 
 /* ---------- Menu réduit en bandeau (ordinateur) ----------
@@ -400,7 +400,6 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   body.menu-replie { --ligne: 48px; --barre: calc(var(--ligne) + var(--page)); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   body.menu-replie:has(> .consentement:not([hidden])) { grid-template-rows: auto auto 1fr; }
   body.menu-replie.avec-filtres { grid-template-columns: 300px minmax(0, 1fr); }
-  body.menu-replie.avec-filtres.filtres-replies { grid-template-columns: minmax(0, 1fr); }
   body.menu-replie #contenu { --barre-page: calc(var(--barre) / 0.855); }
   body.menu-replie .plein-ecran { --barre-page: 0px; }
   html:has(body.menu-replie) { scroll-padding-top: 58px; }   /* --barre : une ancre ne s'arrête pas sous le bandeau */
@@ -460,7 +459,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   body.menu-replie .pile-feuilles i:nth-child(2) { top: var(--feuille); left: calc(var(--jour) + var(--marche)); right: calc(var(--jour) + var(--marche)); }
   body.menu-replie .bord-page { top: var(--page); left: var(--jour); right: var(--jour); }
   body.menu-replie #contenu { margin: calc(var(--page) / 0.855) calc(var(--jour) / 0.855) 0; }
-  body.menu-replie.avec-filtres:not(.filtres-replies) #contenu { margin-left: 0; }
+  body.menu-replie.avec-filtres #contenu { margin-left: 0; }
   /* Second menu (plan de comptes) : il commence sous le bandeau et les feuilles. */
   body.menu-replie #filtres { top: calc(var(--bandeau, 0px) + var(--barre)); height: calc(100vh - var(--bandeau, 0px) - var(--barre)); margin: var(--page) 0 0 var(--jour); }
 }
@@ -990,41 +989,16 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   display: block; margin: 20px 8px 8px; color: var(--muted);
   font-family: var(--mono); font-size: 11px; font-weight: 500; line-height: 1.4; letter-spacing: .14em; text-transform: uppercase;
 }
-#filtres input[type="search"], .pcg-recherche-haut input[type="search"] {
+#filtres input[type="search"] {
   display: block; width: 100%; height: 40px; padding: 0 14px;
   font-family: var(--mono); font-size: 13px; color: var(--ink);
   background: var(--cream); border: 1px solid var(--line); border-radius: var(--rayon-bouton);
 }
-#filtres input[type="search"]:focus, .pcg-recherche-haut input[type="search"]:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
-#filtres input::placeholder, .pcg-recherche-haut input::placeholder { color: var(--muted); opacity: .7; }
-/* Bouton qui replie le second menu, en haut à droite de sa colonne. */
+#filtres input[type="search"]:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+#filtres input::placeholder { color: var(--muted); opacity: .7; }
 #filtres header div { align-items: center; }
-#filtres .replier-filtres {
-  display: grid; place-items: center; width: 28px; height: 28px; margin-left: 4px; padding: 0; flex: none;
-  border: 1px solid var(--line); border-radius: var(--rayon-bouton); background: transparent; color: var(--blue); cursor: pointer;
-}
-#filtres .replier-filtres:hover { background: var(--chip); }
 #filtres #compteur { margin-left: auto; }
-/* Second menu replié : la page reprend sa largeur, la recherche passe sous l'introduction. */
-body.avec-filtres.filtres-replies { grid-template-columns: var(--menu) minmax(0, 1fr); }
-body.filtres-replies #filtres { display: none; }
-.pcg-recherche-haut { margin: 22px 0 8px; }
-.pcg-recherche-haut .ligne { display: flex; align-items: center; gap: 12px; }
-.pcg-recherche-haut .emplacement { flex: 1; max-width: 640px; }
-/* Recherche du haut : fond blanc et champ plus grand, pour qu'elle se voie sur la page. */
-.pcg-recherche-haut input[type="search"] { height: 52px; padding-left: 22px; font-size: 16px; background: #fff; border-color: color-mix(in srgb, var(--blue) 35%, transparent); }
-.pcg-recherche-haut .recherche-ref input[type="search"] { padding-right: 48px; }
-.pcg-recherche-haut .recherche-ref .effacer-recherche { top: 15px; right: 16px; width: 22px; height: 22px; }
-.pcg-recherche-haut .recherche-ref .effacer-recherche svg { width: 22px; height: 22px; }
-.pcg-recherche-haut .etat { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
-.pcg-recherche-haut .btn { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
-.pcg-recherche-haut .filtre-actif { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
-.pcg-recherche-haut .filtre-actif button {
-  margin-left: 6px; padding: 0; border: 0; background: none; cursor: pointer;
-  font: inherit; color: var(--blue); text-decoration: underline; text-underline-offset: 3px;
-}
 /* Croix bleue qui annule la recherche du référentiel, cachée tant que le champ est vide. */
-/* Le même champ passe en haut de la page quand le second menu est replié (pcg.html). */
 .recherche-ref { position: relative; }
 .recherche-ref input[type="search"] { padding-right: 40px; }
 .recherche-ref input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
@@ -1160,9 +1134,8 @@ body.filtres-replies #filtres { display: none; }
   .panel { padding: 20px 18px; }
   /* Téléphone : le second menu est un volet, comme le menu principal ; le bouton
      « Filtres » de la barre du haut l'ouvre. */
-  body.avec-filtres, body.avec-filtres.filtres-replies { grid-template-columns: minmax(0, 1fr); }
+  body.avec-filtres { grid-template-columns: minmax(0, 1fr); }
   body.avec-filtres .conteneur { padding: 0 10px; }
-  #filtres .replier-filtres { display: none; }
   #filtres { position: fixed; z-index: 40; inset: 0 auto 0 0; width: min(300px, 86vw); height: auto; transform: translateX(-102%); transition: transform .25s ease; }
   body.filtres-ouverts #filtres { transform: none; box-shadow: 0 0 60px color-mix(in srgb, var(--bleu-nuit) 50%, transparent); }
   body.filtres-ouverts #fond { display: block; position: fixed; z-index: 35; inset: 0; background: color-mix(in srgb, var(--ink) 35%, transparent); }

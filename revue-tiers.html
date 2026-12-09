@@ -406,7 +406,7 @@ body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
 
       <div class="colonne">
         <section class="panel">
-          <p class="eyebrow">05 — Résultat</p>
+          <p class="eyebrow">03 — Résultat</p>
           <div class="chiffres">
             <div><strong id="nbComptes">—</strong><span>comptes lus</span></div>
             <div><strong id="nbOk">—</strong><span>comptes OK</span></div>
@@ -421,7 +421,7 @@ body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
 
         <section class="panel">
           <div class="barre">
-            <p class="eyebrow">06 — PDF client et PDF supervision</p>
+            <p class="eyebrow">04 — PDF client et PDF supervision</p>
             <div class="actions">
               <span class="etat" id="etatPdf" role="status"></span>
               <button class="btn ghost" id="pdfSupervision" type="button" title="Document interne : comptes validés ou supervisés, comptes OK, comptes non traités et notes de supervision">PDF supervision</button>
@@ -447,7 +447,7 @@ body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
 
     <div class="trio">
       <section class="panel">
-        <p class="eyebrow">03 — Journaux</p>
+        <p class="eyebrow">05 — Journaux</p>
         <p class="aide-bloc">Le type de chaque journal dit ce que portent ses lignes : factures et avoirs (achats, ventes), paiements (banque), ou opérations diverses, signalées sur chaque compte. La page propose un type pour chaque journal, d'après son code et le grand livre : validez chaque proposition, ou corrigez-la puis validez le nouveau type (changer un type déjà validé le remet « à valider »).</p>
         <div class="barre-journaux" id="barreJournaux" hidden>
           <span class="etat" id="etatJournaux"></span>
@@ -465,7 +465,7 @@ body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
       </section>
 
       <section class="panel">
-        <p class="eyebrow">04 — Lettrage automatique</p>
+        <p class="eyebrow">06 — Lettrage automatique</p>
         <div class="champ">
           <label for="maxPieces">Pièces par paiement<span class="aide">Au plus, entre 1 et 12</span></label>
           <input id="maxPieces" class="droite" type="text" inputmode="numeric" value="6">
@@ -676,7 +676,7 @@ body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
     var autreSens = numeros.filter(function (n) { return clients ? /^40/.test(n) : /^41/.test(n); });
     if (numeros.length && autreSens.length === numeros.length) alertes.push("Les comptes lus ressemblent à des comptes " + (clients ? "fournisseurs (40…)" : "clients (41…)") + " : vérifiez le choix « Fournisseurs » ou « Clients ».");
     var aValider = listeJournaux.filter(function (j) { return !journalValide(j); });
-    if (aValider.length) alertes.push((aValider.length > 1 ? aValider.length + " journaux à valider" : "1 journal à valider") + " (03 — Journaux) : " +
+    if (aValider.length) alertes.push((aValider.length > 1 ? aValider.length + " journaux à valider" : "1 journal à valider") + " (05 — Journaux) : " +
                                       aValider.map(function (j) { return j.code || "sans code"; }).join(", ") + ". En attendant, le type proposé s'applique.");
     if (lecture.comptes.length === 1 && !lecture.comptes[0].numero && nbLignes) alertes.push("Aucune ligne de titre de compte reconnue : tout le grand livre est lu comme un seul compte.");
     resultat = blocage ? null : R.analyser(lecture, reglages);
@@ -2104,7 +2104,7 @@ body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
   });
   boutonOuvrir.classList.add("secondaire");
   // « Télécharger un PDF » à côté : il demande lequel (questions client ou supervision), puis
-  // fait la même chose que les boutons du cadre 06 ; même disponibilité.
+  // fait la même chose que les boutons du cadre 04 ; même disponibilité.
   var choixPdf = document.createElement("ul");
   choixPdf.className = "choix-pdf"; choixPdf.id = "choixPdf"; choixPdf.hidden = true;
   choixPdf.setAttribute("role", "menu"); choixPdf.setAttribute("aria-label", "PDF à télécharger");

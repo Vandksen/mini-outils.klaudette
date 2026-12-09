@@ -357,7 +357,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .pile-total { margin: 8px 0 10px; padding-top: 8px; border-top: 1px solid rgba(248, 243, 230, .16); font-family: var(--mono); font-size: 11px; color: var(--on-blue-muted); }
 .pile-total:empty { margin: 0 0 10px; padding: 0; border: 0; }
 .pile-copier {
-  display: block; width: 100%; height: 34px; padding: 0 14px; cursor: pointer; border: 0; border-radius: var(--rayon-bouton);
+  display: block; width: 100%; height: 32px; padding: 0 14px; cursor: pointer; border: 0; border-radius: var(--rayon-bouton);
   background: var(--cream); color: var(--blue-texte); font-family: var(--sans); font-size: 13px; font-weight: 500;
 }
 .pile-copier:hover { background: #ffffff; }
@@ -390,7 +390,8 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .pile-fermer:hover { color: var(--ink); }
 .pile-lot td { background: var(--chip); font-weight: 500; }
 .pile-lot span { margin-right: 12px; }
-.pile-lot .btn.ghost { height: 26px; padding: 0 10px; font-size: 12px; }
+.pile-lot /* Trois hauteurs de bouton seulement : 32 (petit, secondaire), 40 (courant), 48 (grand). */
+.btn.ghost { height: 32px; padding: 0 10px; font-size: 12px; }
 .pile-dialogue tfoot td { font-family: var(--mono); font-size: 12px; font-weight: 700; border-top: 1px solid var(--line); padding-top: 10px; }
 /* Fenêtre de confirmation au style du site (vider la pile). */
 .confirmation {
@@ -404,7 +405,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .confirmation-titre { margin: 14px 0 6px; font-size: 19px; font-weight: 500; letter-spacing: -0.02em; color: var(--blue-texte); }
 .confirmation-texte { margin: 0 0 20px; font-size: 14px; color: var(--muted); }
 .confirmation-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.confirmation-actions .btn.ghost { height: 38px; padding: 0 18px; font-size: 14px; }
+.confirmation-actions .btn.ghost { height: 40px; padding: 0 18px; font-size: 14px; }
 /* Bouton « Empiler les écritures » des outils, avec l'icône de la pile. */
 /* Même réglage pour tout bouton qui porte une icône devant son libellé (Ouvrir, Enregistrer, Réinitialiser). */
 .bouton-empiler svg, .btn-icone svg { vertical-align: -3px; margin-right: 7px; }
@@ -791,14 +792,14 @@ div.segments button:focus-visible { outline: 2px solid var(--blue-texte); outlin
 .barre .actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .btn {
   font-family: var(--sans); font-size: 14px; font-weight: 500;
-  height: 38px; padding: 0 18px; border-radius: var(--rayon-bouton); cursor: pointer;
+  height: 40px; padding: 0 18px; border-radius: var(--rayon-bouton); cursor: pointer;
   background: var(--blue); color: var(--on-blue); border: 1px solid var(--blue);
   transition: background .15s, color .15s;
 }
 .btn:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
 .btn.ghost { height: 32px; padding: 0 14px; font-size: 13px; background: transparent; color: var(--blue-texte); border-color: var(--trait-bleu); }
 /* Côte à côte dans une barre d'actions, les deux boutons ont la même taille. */
-.barre .actions .btn.ghost { height: 38px; padding: 0 18px; font-size: 14px; }
+.barre .actions .btn.ghost { height: 40px; padding: 0 18px; font-size: 14px; }
 .btn.ghost:hover:not(:disabled) { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
 .btn:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 .btn:disabled { background: transparent; color: var(--muted); border-color: var(--line); cursor: not-allowed; }
@@ -930,8 +931,8 @@ tbody tr.retenu td { color: var(--blue-texte); font-weight: 700; }
 .accueil section > p { max-width: 760px; margin: 0 0 20px; }
 .boutons { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin-top: 28px; }
 a.btn { display: inline-flex; align-items: center; text-decoration: none; }
-.btn.grand { height: 46px; padding: 0 24px; font-size: 16px; }
-.btn.ghost.grand { height: 46px; padding: 0 24px; font-size: 16px; }
+.btn.grand { height: 48px; padding: 0 24px; font-size: 16px; }
+.btn.ghost.grand { height: 48px; padding: 0 24px; font-size: 16px; }
 .info-installer { flex-basis: 100%; font-size: 14px; color: var(--muted); }
 /* auto-fill : une rubrique d'une seule carte garde la largeur des autres cartes. */
 .cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
@@ -1012,6 +1013,15 @@ a.carte .num, a.carte .suite { display: none; }   /* numéro sans signification 
    (le voile et le fond suivent déjà l'arrondi, overflow: hidden n'est pas nécessaire ici). */
 .accueil > .final { overflow: visible; }
 .accueil > .final + .note-controle { max-width: none; margin-top: 16px; }
+/* « Le temps gagné » : trois chiffres posés sur la page, sans cadre (ce ne sont pas des liens). */
+.chiffres-cles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px 40px; margin-top: 24px; }
+.chiffre-cle { display: flex; flex-direction: column; gap: 6px; }
+.chiffre-cle .chiffre { font-size: 40px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; color: var(--blue-texte); }
+.chiffre-cle strong { font-size: 19px; font-weight: 500; letter-spacing: -0.02em; color: var(--ink); }
+.chiffre-cle span:not(.chiffre) { font-size: 15px; color: var(--muted); }
+/* Sous la barre de copie des écritures : rappel court que les écritures sont à contrôler (commun.js, brancher). */
+.a-controler { margin: 6px 0 0; font-size: 12px; color: var(--muted); text-align: right; }
+.a-controler a { color: var(--blue-texte); text-underline-offset: 3px; }
 .manifeste > .final { margin-top: 48px; }
 /* Manifeste : en-tête illustré par la tempête, en parallaxe (script de manifeste.html). L'image
    dépasse du cadre en haut, de quoi descendre sans laisser de vide ; le voile bleu à gauche garde
@@ -1266,7 +1276,7 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   body.filtres-ouverts #filtres { transform: none; box-shadow: 0 0 60px color-mix(in srgb, var(--bleu-nuit) 50%, transparent); }
   body.filtres-ouverts #fond { display: block; position: fixed; z-index: 35; inset: 0; background: color-mix(in srgb, var(--ink) 35%, transparent); }
   #ouvrir-filtres {
-    display: block; margin-left: auto; height: 36px; padding: 0 16px; border-radius: var(--rayon-bouton); cursor: pointer;
+    display: block; margin-left: auto; height: 40px; padding: 0 16px; border-radius: var(--rayon-bouton); cursor: pointer;
     background: transparent; color: var(--on-blue); border: 1px solid rgba(248, 243, 230, .30);
     font-family: var(--sans); font-size: 14px; font-weight: 500; letter-spacing: 0;
   }
@@ -1362,13 +1372,13 @@ svg.icone { flex: none; vertical-align: -3px; }
 /* Petit titre de sous-partie dans un cadre : mono, capitales, bleu. */
 .sous-titre { margin: 18px 0 8px; font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--blue-texte); }
 /* Petit bouton d'une ligne de tableau ou de liste. */
-.btn.petit, .btn.ghost.petit { height: 28px; padding: 0 12px; font-size: 12px; }
+.btn.petit, .btn.ghost.petit { height: 32px; padding: 0 12px; font-size: 12px; }
 /* Bouton qui détruit (supprimer, retirer) : rouge, icône Trash. */
 .btn.ghost.danger { color: var(--rouge); border-color: var(--trait-rouge); }
 .btn.ghost.danger:hover:not(:disabled) { background: var(--rouge); border-color: var(--rouge); color: var(--on-blue); }
 .btn svg.icone, .pile-copier svg.icone { margin-right: 6px; }
 /* Bouton à icône seule (supprimer une ligne, fermer) : même taille partout. */
-.btn-icone-seule { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--rayon-bouton);
+.btn-icone-seule { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--rayon-bouton);
   background: transparent; color: var(--blue-texte); cursor: pointer; }
 .btn-icone-seule:hover { color: var(--ink); }
 .btn-icone-seule.danger:hover { color: var(--rouge); }

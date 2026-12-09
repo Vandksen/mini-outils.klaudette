@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.88.1";
+  var VERSION = "1.89.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -1262,6 +1262,15 @@ window.MiniOutils = (function () {
     empiler.innerHTML = ICONE_PILE + "Empiler les écritures";
     $("copier").parentNode.insertBefore(empiler, choix);
     empiler.addEventListener("click", empile);
+    // Rappel court sous la barre de copie ; le texte complet est dans les conditions d'utilisation.
+    var barre = $("copier").closest(".barre");
+    if (barre && !$("a-controler")) {
+      var rappel = document.createElement("p");
+      rappel.id = "a-controler";
+      rappel.className = "a-controler";
+      rappel.innerHTML = 'À contrôler avant import : le professionnel reste responsable de ses écritures (<a href="cgu.html">conditions</a>).';
+      barre.parentNode.insertBefore(rappel, barre.nextSibling);
+    }
     majLogiciel();
     calcule();
   }

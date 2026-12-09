@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.97.0";
+  var VERSION = "1.98.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -792,6 +792,11 @@ window.MiniOutils = (function () {
       var ici = nav.querySelector(".rubrique.ici:not([data-cle='site'])");
       deplie(!enBandeau() && ici ? ici.getAttribute("data-cle") : undefined);
       $("resultats-bandeau").hidden = true;
+      // Téléphone : Référentiel et À propos restent dépliés (commun.css) ; leurs titres le disent.
+      Array.prototype.forEach.call(nav.querySelectorAll("h2:not(.outil) .rubrique"), function (b) {
+        if (petit.matches) { b.setAttribute("aria-expanded", "true"); b.setAttribute("aria-disabled", "true"); }
+        else b.removeAttribute("aria-disabled");
+      });
     };
     replieMenu = function (etat, memorise) {
       document.body.classList.toggle("menu-replie", etat);
@@ -815,7 +820,7 @@ window.MiniOutils = (function () {
 
     nav.addEventListener("click", function (e) {
       var b = e.target.closest(".rubrique");
-      if (!b) return;
+      if (!b || b.getAttribute("aria-disabled") === "true") return;
       var ouvrir = b.getAttribute("aria-expanded") !== "true";
       if (enBandeau()) {
         // Le survol vient d'ouvrir la liste : le clic qui suit ne la referme pas.
@@ -1277,6 +1282,8 @@ window.MiniOutils = (function () {
   // Le libellé du bouton devient « Copié » (coche) pendant 1,5 s, puis revient.
   function fete(bouton) {
     if (!bouton) return;
+    noteUsage();
+    setTimeout(demandeAvis, 1600);
     if (!bouton.classList.contains("copie-faite")) bouton.libelleAvant = bouton.innerHTML;
     bouton.classList.remove("copie-faite");
     void bouton.offsetWidth;
@@ -1289,6 +1296,41 @@ window.MiniOutils = (function () {
     }, 1500);
   }
 
+  // Usage sur ce poste (localStorage, jamais envoyé) : nombre de copies réussies par outil. Il
+  // classe « Les plus utilisés » de l'accueil.
+  var CLE_USAGE = "mini-outils-usage", CLE_AVIS = "mini-outils-avis";
+  function litJson(cle) { try { return JSON.parse(localStorage.getItem(cle) || "{}") || {}; } catch (e) { return {}; } }
+  function noteUsage() {
+    var o = outilPage();
+    if (!o) return;
+    var u = litJson(CLE_USAGE);
+    u[o.fichier] = (u[o.fichier] || 0) + 1;
+    try { localStorage.setItem(CLE_USAGE, JSON.stringify(u)); } catch (e) {}
+  }
+  // Après une copie, une fois par outil et à partir de la deuxième : « Cet outil vous a fait gagner
+  // du temps ? Oui · Non ». La réponse reste sur ce poste, rien n'est envoyé.
+  function demandeAvis() {
+    var o = outilPage(), u = litJson(CLE_USAGE), avis = litJson(CLE_AVIS);
+    if (!o || (u[o.fichier] || 0) < 2 || avis[o.fichier] || $("avis-outil")) return;
+    var b = document.createElement("div");
+    b.id = "avis-outil";
+    b.setAttribute("role", "status");
+    b.innerHTML = '<p>Cet outil vous a fait gagner du temps ?</p><button type="button" class="btn">Oui</button><button type="button" class="btn ghost">Non</button>' +
+      '<button type="button" class="btn-icone-seule" aria-label="Fermer sans répondre">' + icone("fermer", 16) + '</button>';
+    var repond = function (r) {
+      var a = litJson(CLE_AVIS);
+      a[o.fichier] = { reponse: r, le: new Date().toISOString().slice(0, 10) };
+      try { localStorage.setItem(CLE_AVIS, JSON.stringify(a)); } catch (e) {}
+      b.innerHTML = "<p>" + (r === "oui" ? "Merci. Pensez à « Recommander l'outil » à un confrère."
+                                         : r === "non" ? "Merci. Un mot sur ce qui manque ? « Signaler une erreur » en bas de page." : "") + "</p>";
+      setTimeout(function () { b.remove(); }, r ? 4000 : 0);
+    };
+    var bs = b.querySelectorAll("button");
+    bs[0].addEventListener("click", function () { repond("oui"); });
+    bs[1].addEventListener("click", function () { repond("non"); });
+    bs[2].addEventListener("click", function () { repond(""); });
+    document.body.appendChild(b);
+  }
   // Met un texte dans le presse-papiers et affiche le message dans #etat.
   function copierTexte(txt, message, gain) {
     // Le bouton cliqué (« Copier la note », « Copier le tableau »…) affiche « Copié », pas forcément #copier.
@@ -1456,6 +1498,8 @@ window.MiniOutils = (function () {
           ecritPile({ lots: [] });
           majPile(false);
           majListePile();
+          // Le bouton « Vider » a disparu avec la pile : le focus va à la recherche du menu.
+          setTimeout(function () { if ($("recherche-menu")) $("recherche-menu").focus(); }, 0);
         });
     });
     zone.appendChild(bloc);
@@ -2275,8 +2319,12 @@ window.MiniOutils = (function () {
     var tous = OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL);
     var raccourcis = document.createElement("div");
     raccourcis.className = "plus-utilises";
-    raccourcis.innerHTML = '<span class="plus-utilises-titre">Les plus utilisés</span>';
-    PLUS_UTILISES.forEach(function (f) {
+    // Sur ce poste : les outils les plus copiés d'abord (au moins deux copies), complétés par la liste fixe.
+    var usage = litJson(CLE_USAGE), perso = Object.keys(usage).filter(function (f) { return usage[f] >= 2; })
+      .sort(function (a, b) { return usage[b] - usage[a]; });
+    var liste = perso.concat(PLUS_UTILISES.filter(function (f) { return perso.indexOf(f) < 0; })).slice(0, 5);
+    raccourcis.innerHTML = '<span class="plus-utilises-titre">' + (perso.length ? "Vos plus utilisés" : "Les plus utilisés") + '</span>';
+    liste.forEach(function (f) {
       var o = tous.filter(function (x) { return x.fichier === f; })[0];
       if (!o) return;
       var a = document.createElement("a");

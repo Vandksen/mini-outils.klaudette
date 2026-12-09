@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.81.0";
+  var VERSION = "1.82.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -59,6 +59,7 @@ window.MiniOutils = (function () {
   // Catégorie « Taxes » du menu : calcul et déclaration des taxes annuelles.
   var TAXES = [
     { fichier: "tvs.html", nom: "Taxes véhicules (ex-TVS)", type: "document" },
+    { fichier: "cfe-plafonnement.html", nom: "Plafonnement de la CFE", type: "document" },
     { fichier: "recap-ca3.html", nom: "Récapitulatif des CA3", type: "document" },
     { fichier: "taxes-marque.html", nom: "Taxes de dépôt de marque", type: "calcul", pro: true }
   ];

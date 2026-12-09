@@ -538,6 +538,52 @@ window.MiniDossiers = (function () {
     lit(id).then(function (f) { if (f && f.outil === outil.fichier) ouvreFiche(f); }, function () {});
   }
 
+  // ---------- Reprise de la dernière saisie ----------
+  // La saisie en cours de chaque outil est gardée dans le navigateur (localStorage, sur ce poste,
+  // jamais envoyée), quelques instants après chaque modification. En rouvrant l'outil, un bandeau
+  // propose de la reprendre ; rien n'est rempli sans clic, pour ne pas mêler deux dossiers.
+  // Tant que le bandeau attend une réponse, la saisie gardée n'est pas remplacée.
+  function reprise(outil) {
+    var CLE = "mini-outils-reprise-" + outil.fichier;
+    var depart = JSON.stringify(releve().champs), attente = false, minuteur = 0;
+    var garde = function () {
+      if (attente || enRestauration) return;
+      var r = releve();
+      try {
+        if (JSON.stringify(r.champs) === depart && !r.etat) localStorage.removeItem(CLE);
+        else localStorage.setItem(CLE, JSON.stringify({ quand: new Date().toISOString(), champs: r.champs, etat: r.etat }));
+      } catch (e) { /* stockage plein ou indisponible : pas de reprise */ }
+    };
+    var programme = function () { clearTimeout(minuteur); minuteur = setTimeout(garde, 700); };
+    var contenu = $("contenu");
+    contenu.addEventListener("input", programme);
+    contenu.addEventListener("change", programme);
+    window.addEventListener("pagehide", garde);
+
+    var f = null;
+    try { f = JSON.parse(localStorage.getItem(CLE) || "null"); } catch (e) {}
+    if (!f || !f.champs || JSON.stringify(f.champs) === depart) return;
+    attente = true;
+    var bandeau = document.createElement("div");
+    bandeau.className = "reprise-saisie";
+    bandeau.setAttribute("role", "region");
+    bandeau.setAttribute("aria-label", "Reprendre la saisie précédente");
+    bandeau.innerHTML = M.icone("info", 18) + '<p></p>' +
+      '<button type="button" class="btn">Reprendre</button><button type="button" class="btn ghost">Ignorer</button>';
+    bandeau.querySelector("p").textContent = "Une saisie de cet outil a été gardée sur ce poste le " + jourFr(f.quand) + ". La reprendre ?";
+    var ferme = function () { bandeau.remove(); attente = false; };
+    bandeau.querySelector(".btn:not(.ghost)").addEventListener("click", function () { ferme(); restaure(f); });
+    bandeau.querySelector(".btn.ghost").addEventListener("click", function () {
+      try { localStorage.removeItem(CLE); } catch (e) {}
+      ferme();
+      garde();
+    });
+    // Juste sous l'encadré « Menu » (ses boutons Ouvrir, Enregistrer…), sinon au-dessus des cadres.
+    var menu = document.querySelector("main .cadre-dossier"), grille = document.querySelector("main .conteneur .grille");
+    if (menu) menu.parentNode.insertBefore(bandeau, menu.nextSibling);
+    else if (grille) grille.parentNode.insertBefore(bandeau, grille);
+  }
+
   // Feuille de style des dossiers, à part de commun.css.
   var style = document.createElement("link");
   style.rel = "stylesheet";
@@ -547,7 +593,7 @@ window.MiniDossiers = (function () {
   // Sur un outil : une fois la page prête, et après que « Réinitialiser » a relevé ses valeurs de départ.
   var o = M.outilPage && M.outilPage();
   if (o) {
-    var pret = function () { setTimeout(function () { installe(o); }, 0); };
+    var pret = function () { setTimeout(function () { installe(o); reprise(o); }, 0); };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pret); else pret();
   }
 

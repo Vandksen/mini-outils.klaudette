@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.94.0";
+  var VERSION = "1.95.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -62,7 +62,7 @@ window.MiniOutils = (function () {
   ];
   // Catégorie « Conseil » : aide à la décision du dirigeant et recouvrement.
   var CONSEIL = [
-    { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", mots: "dividendes salaire tns sas sarl is ir" },
+    { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", mots: "dividendes salaire tns sas sarl is ir", nouveau: "2026-12-09" },
     { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true, mots: "evaluation cession valorisation titres" },
     { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul", mots: "interets moratoires retard paiement 40" }
   ];
@@ -295,6 +295,9 @@ window.MiniOutils = (function () {
   // Pastille des outils PRO : au bout de leur entrée du menu, sur leur carte et sur leur page.
   var PASTILLE_PRO = '<span class="pastille-pro" title="Outil PRO : réservé aux comptes qui y ont accès">PRO</span>';
   // Outil en bêta (beta: true) : gratuit pendant la bêta, il passera ensuite dans l'offre PRO.
+  // Pastille « Nouveau » : pendant 30 jours après la date « nouveau » d'un outil (ajouté ou refait).
+  var PASTILLE_NOUVEAU = '<span class="pastille-pro pastille-nouveau" title="Outil ajouté ou refait récemment">NOUVEAU</span>';
+  function estNouveau(o) { return !!o.nouveau && (Date.now() - new Date(o.nouveau).getTime()) < 30 * 864e5; }
   var PASTILLE_BETA = '<span class="pastille-pro pastille-beta" title="Outil en bêta : gratuit pendant la bêta, il passera ensuite dans l\u2019offre PRO">BÊTA</span>';
   // Compte (Phosphor User Circle, graisse Fill) : entrée « Connexion » du menu, page de connexion, verrou des outils PRO.
   var TRACE_COMPTE = "M172,120a44,44,0,1,1-44-44A44.05,44.05,0,0,1,172,120Zm60,8A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88.09,88.09,0,0,0-91.47-87.93C77.43,41.89,39.87,81.12,40,128.25a87.65,87.65,0,0,0,22.24,58.16A79.71,79.71,0,0,1,84,165.1a4,4,0,0,1,4.83.32,59.83,59.83,0,0,0,78.28,0,4,4,0,0,1,4.83-.32,79.71,79.71,0,0,1,21.79,21.31A87.62,87.62,0,0,0,216,128Z";
@@ -489,6 +492,13 @@ window.MiniOutils = (function () {
     a.textContent = "Signaler une erreur";
     a.href = "mailto:simon@structurre.fr?subject=" + encodeURIComponent("Erreur sur « " + o.nom + " » (version " + VERSION + ")") +
       "&body=" + encodeURIComponent("Bonjour,\n\nSur l'outil « " + o.nom + " », j'ai relevé : \n\n(décrivez la saisie, le résultat obtenu et le résultat attendu)\n\nMerci.");
+    // « Recommander l'outil » : un courriel prérempli avec le lien de l'outil, rien d'autre.
+    var reco = document.createElement("a");
+    reco.textContent = "Recommander l'outil";
+    reco.href = "mailto:?subject=" + encodeURIComponent("Un outil pour le cabinet : " + o.nom) +
+      "&body=" + encodeURIComponent("Bonjour,\n\nJe te recommande « " + o.nom + " », un outil gratuit de Mini-outils : les calculs se font dans le navigateur et les saisies ne sont jamais envoyées.\n\nhttps://mini-outils.fr/" + o.fichier + "\n");
+    p.appendChild(document.createTextNode(" · "));
+    p.appendChild(reco);
     main.appendChild(p);
   }
 
@@ -664,6 +674,8 @@ window.MiniOutils = (function () {
     OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).forEach(function (o) {
       var a = (o.pro || o.beta) && nav.querySelector('a.entree[href="' + o.fichier + '"]');
       if (a) a.insertAdjacentHTML("beforeend", o.pro ? PASTILLE_PRO : PASTILLE_BETA);
+      var n = estNouveau(o) && nav.querySelector('a.entree[href="' + o.fichier + '"]');
+      if (n) n.insertAdjacentHTML("beforeend", PASTILLE_NOUVEAU);
     });
     var majCompte = function () {
       var c = compteConnecte(), a = $("entree-compte");
@@ -1701,6 +1713,37 @@ window.MiniOutils = (function () {
         nom.insertAdjacentHTML("beforeend", " " + PASTILLE_BETA);
       });
     });
+    tous.filter(estNouveau).forEach(function (o) {
+      if (o.fichier === page && surtitre) surtitre.insertAdjacentHTML("beforeend", PASTILLE_NOUVEAU);
+      Array.prototype.forEach.call(document.querySelectorAll('a.carte[href="' + o.fichier + '"] strong'), function (nom) {
+        nom.insertAdjacentHTML("beforeend", " " + PASTILLE_NOUVEAU);
+      });
+    });
+  }
+
+  // Après une mise à jour du site, une fois : « Nouveau dans la 1.95 », avec les premières lignes
+  // de la version dans versions.html et un lien vers le journal. Pas à la toute première visite.
+  function nouveautes() {
+    var CLE = "mini-outils-version-vue", vue = null;
+    try { vue = localStorage.getItem(CLE); localStorage.setItem(CLE, VERSION); } catch (e) { return; }
+    if (!vue || vue === VERSION || pageCourante() === "versions.html") return;
+    var numero = VERSION.split(".").slice(0, 2).join(".");
+    fetch("versions.html").then(function (r) { return r.ok ? r.text() : ""; }).then(function (html) {
+      var d = new DOMParser().parseFromString(html, "text/html");
+      var bloc = d.querySelector(".version-bloc");
+      var lignes = bloc ? Array.prototype.slice.call(bloc.querySelectorAll("li"), 0, 3) : [];
+      if (!lignes.length) return;
+      var m = document.createElement("div");
+      m.id = "nouveautes";
+      m.setAttribute("role", "status");
+      m.innerHTML = '<div class="nouveautes-tete"><strong></strong><button type="button" class="btn-icone-seule" aria-label="Fermer">' + icone("fermer", 16) + '</button></div>' +
+        '<ul></ul><a href="versions.html">Tout le journal des versions</a>';
+      m.querySelector("strong").textContent = "Nouveau dans la " + numero;
+      var ul = m.querySelector("ul");
+      lignes.forEach(function (li) { var x = document.createElement("li"); x.textContent = li.textContent.trim(); ul.appendChild(x); });
+      m.querySelector("button").addEventListener("click", function () { m.remove(); });
+      document.body.appendChild(m);
+    }).catch(function () {});
   }
 
   // Ajoute « Réinitialiser » en tête du premier panneau de saisie : tous les champs
@@ -2634,6 +2677,7 @@ window.MiniOutils = (function () {
   calendrier();
   menu();
   avisMobile();
+  nouveautes();
   rappelLocal();
   barreResultat();
   pied();

@@ -78,3 +78,9 @@ dialog.fenetre-dossier { width: min(460px, calc(100vw - 32px)); }
 .un-dossier td.date { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
 .un-dossier td.action { text-align: right; white-space: nowrap; width: 1%; }
 .un-dossier td.action .btn { margin-left: 6px; }
+
+/* Reprise de la dernière saisie (dossiers.js, reprise) : bandeau sous l'encadré « Menu ». */
+.reprise-saisie { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 20px; padding: 12px 16px;
+  border-radius: var(--rayon-m); background: var(--voile-bleu); color: var(--ink); }
+.reprise-saisie svg { flex: none; color: var(--blue-texte); }
+.reprise-saisie p { flex: 1 1 260px; margin: 0; font-size: 15px; }

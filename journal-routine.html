@@ -205,6 +205,19 @@
     message("Chargement…");
     C.profil().then(function (p) {
       if (!p.admin) { message("Cette page est réservée aux administrateurs."); return; }
+      // Le service worker sert compte.js depuis son cache : juste après la publication du
+      // journal, il peut encore servir l'ancien, sans les fonctions des rapports. On le
+      // redemande au serveur et on recharge la page, une seule fois.
+      if (typeof C.rapportsRoutine !== "function") {
+        if (sessionStorage.getItem("journal-routine-recharge")) {
+          message("Le site n'est pas encore à jour sur ce poste : rechargez la page dans quelques minutes.", true);
+          return;
+        }
+        sessionStorage.setItem("journal-routine-recharge", "1");
+        message("Mise à jour du site…");
+        return fetch("compte.js", { cache: "reload" }).catch(function () {}).then(function () { location.reload(); });
+      }
+      sessionStorage.removeItem("journal-routine-recharge");
       return C.rapportsRoutine(100).then(affiche, function (err) {
         message(err.statut === 404 ? "Le journal de la routine n'est pas encore installé : relancez scripts/supabase.sql dans l'éditeur SQL de Supabase."
                                    : "Les rapports n'ont pas pu être lus (" + err.message + ").", err.statut !== 404);

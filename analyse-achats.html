@@ -57,7 +57,7 @@ td.droite + td:not(.droite), th.droite + th:not(.droite) { padding-left: 18px; }
 details.explication { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--rayon-m); background: var(--cream); font-size: 14px; line-height: 1.55; }
 /* Flèche de l'accordéon : caret (Phosphor Caret Down, Fill) en bleu, tourné vers la droite tant que
    l'explication est repliée, vers le bas une fois ouverte. Triangle natif masqué. */
-details.explication summary { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--blue); font-weight: 700; list-style: none; }
+details.explication summary { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--blue-texte); font-weight: 700; list-style: none; }
 details.explication summary::-webkit-details-marker { display: none; }
 details.explication summary::before {
   content: ""; flex: none; width: 16px; height: 16px; background: currentColor; transform: rotate(-90deg); transition: transform .15s;
@@ -72,7 +72,7 @@ details.explication .etape { display: grid; place-items: center; width: 22px; he
 details.explication ul { margin: 6px 0 0; padding-left: 20px; }
 details.explication li { margin: 3px 0; }
 details.explication ul.exemples { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: var(--mono); font-size: 13px; }
-details.explication ul.exemples strong { color: var(--blue); }
+details.explication ul.exemples strong { color: var(--blue-texte); }
 details.explication table { width: 100%; margin: 8px 0 0; border-collapse: collapse; font-size: 13px; background: var(--paper); border-radius: var(--rayon-s); }
 details.explication table th, details.explication table td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: center; }
 details.explication table th:first-child { text-align: left; font-weight: 700; white-space: nowrap; }
@@ -91,7 +91,7 @@ details.explication table.niveaux td { text-align: left; font-family: var(--sans
 details.explication table.niveaux td:first-child { font-family: var(--mono); white-space: nowrap; }
 details.explication .lecture { padding: 10px 12px; border-left: 3px solid var(--blue); background: var(--paper); border-radius: 0 var(--rayon-s) var(--rayon-s) 0; }
 .verdict { margin: 14px 0 0; padding: 10px 12px; border-radius: var(--rayon-m); background: var(--cream); font-size: 14px; }
-.verdict strong { color: var(--blue); }
+.verdict strong { color: var(--blue-texte); }
 /* Écart à la loi : message d'alerte commun (.message.alerte), le niveau en rouge. */
 .verdict.message.alerte { padding: 10px 14px; background: var(--chip); }
 .verdict.alerte strong { color: var(--rouge); }

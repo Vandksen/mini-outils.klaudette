@@ -31,7 +31,7 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 .ligne-facture { margin: 4px 0 14px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: var(--rayon-m); font-family: var(--mono); font-size: 14px; }
 .pastille-etat.a-confirmer { margin-left: 6px; vertical-align: middle; }
 .sources { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
-.sources a { color: var(--blue); }
+.sources a { color: var(--blue-texte); }
 .zone-activite { width: 100%; min-height: 76px; padding: 10px 12px; resize: vertical; font-family: var(--sans); font-size: 15px; line-height: 1.4;
                  color: var(--ink); background: var(--cream); border: 1px solid var(--line); border-radius: var(--rayon-m); }
 .zone-activite:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
@@ -41,14 +41,14 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 .liste-classes li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .liste-classes .num-classe { display: inline-grid; place-items: center; height: 30px; border-radius: var(--rayon-m); background: var(--blue); color: var(--on-blue);
                              font-family: var(--mono); font-weight: 700; font-size: 14px; }
-.liste-classes .proposee .num-classe { background: var(--chip); color: var(--blue); }
+.liste-classes .proposee .num-classe { background: var(--chip); color: var(--blue-texte); }
 .liste-classes .intitule { font-size: 14px; line-height: 1.4; color: var(--ink); }
 .liste-classes .pourquoi { display: block; margin-top: 3px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .liste-classes .btn.ghost { white-space: nowrap; }
 .sous-titre .actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .etat-liste { margin: -4px 0 6px; min-height: 0; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .etat-liste:empty { display: none; }
-.etat-liste button { margin-left: 6px; padding: 0; border: 0; background: none; font: inherit; color: var(--blue); text-decoration: underline; cursor: pointer; text-transform: none; }
+.etat-liste button { margin-left: 6px; padding: 0; border: 0; background: none; font: inherit; color: var(--blue-texte); text-decoration: underline; cursor: pointer; text-transform: none; }
 .liste-classes .vide { display: block; padding: 12px 16px; font-size: 14px; color: var(--muted); }
 .ajout-classe { position: relative; }
 .encadre { margin: 20px 0 0; padding: 4px 16px 8px; border: 1px solid var(--line); border-radius: var(--rayon-l); background: var(--paper); }
@@ -59,11 +59,11 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
 /* Menu de recherche des classes : dessin commun de .choix-liste, numéro de classe en colonne. */
 .menu-classes { z-index: 20; max-height: 320px; }
 .menu-classes li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; line-height: 1.35; }
-.menu-classes li strong { font-family: var(--mono); color: var(--blue); }
+.menu-classes li strong { font-family: var(--mono); color: var(--blue-texte); }
 .menu-classes li.deja { color: var(--muted); }
 .menu-classes li.aucune { display: block; cursor: default; color: var(--muted); background: none; }
 .pastilles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.pastille { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: var(--rayon-bouton); border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent); background: transparent; color: var(--blue);
+.pastille { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: var(--rayon-bouton); border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent); background: transparent; color: var(--blue-texte);
             font-family: var(--sans); font-size: 13px; line-height: 1.35; text-align: left; cursor: pointer; }
 .pastille:hover { background: color-mix(in srgb, var(--blue) 8%, transparent); }
 .pastille.choisie { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }

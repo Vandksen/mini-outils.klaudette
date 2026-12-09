@@ -27,14 +27,14 @@
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Code de la rubrique de la carte grise devant le libellé d'un champ (« A », « V.7 »). */
-.code-cg { display: inline-block; min-width: 30px; margin-right: 4px; padding: 0 5px; border-radius: 4px; background: var(--chip); color: var(--blue); text-align: center; font-weight: 700; }
+.code-cg { display: inline-block; min-width: 30px; margin-right: 4px; padding: 0 5px; border-radius: 4px; background: var(--chip); color: var(--blue-texte); text-align: center; font-weight: 700; }
 .periodes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .periodes .entete { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--muted); }
 .actions-parc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 #detail td .pourquoi, #tParc td .pourquoi { display: block; font-size: 12px; color: var(--muted); white-space: normal; margin-top: 2px; }
-#detail tr.calcul td .pourquoi { color: var(--blue); }   /* lignes de calcul (tarif, taxes dues), en bleu */
+#detail tr.calcul td .pourquoi { color: var(--blue-texte); }   /* lignes de calcul (tarif, taxes dues), en bleu */
 #detail td.lib { white-space: normal; }
-#detail tr.titre td { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--blue); font-weight: 700; padding-top: 14px; }
+#detail tr.titre td { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--blue-texte); font-weight: 700; padding-top: 14px; }
 #tParc tr.courant td { background: color-mix(in srgb, var(--blue) 6%, transparent); }
 #tParc td.actions-ligne { white-space: nowrap; text-align: right; }
 #tParc td.actions-ligne .btn + .btn { margin-left: 6px; }
@@ -58,7 +58,7 @@
 .lexique details { border-top: 1px solid var(--line); padding: 10px 0; }
 .lexique details:first-of-type { border-top: 0; }
 /* Thème du lexique : caret commun à la place du triangle natif, tourné quand le thème est replié. */
-.lexique summary { display: flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; font-weight: 700; color: var(--blue); }
+.lexique summary { display: flex; align-items: center; gap: 6px; list-style: none; cursor: pointer; font-weight: 700; color: var(--blue-texte); }
 .lexique summary::-webkit-details-marker { display: none; }
 .lexique summary svg.chevron { transform: rotate(-90deg); transition: transform .15s; }
 .lexique details[open] > summary svg.chevron { transform: none; }
@@ -67,7 +67,7 @@
 .lexique td { white-space: normal; vertical-align: top; font-size: 14px; line-height: 1.5; }
 .lexique td:first-child { font-weight: 500; }
 .lexique td .code-cg { margin-bottom: 2px; }
-.lexique .usage { display: block; margin-top: 4px; color: var(--blue); font-size: 13px; }
+.lexique .usage { display: block; margin-top: 4px; color: var(--blue-texte); font-size: 13px; }
 .recherche-lexique { max-width: 420px; margin: 4px 0 8px; }
 </style>
 </head>

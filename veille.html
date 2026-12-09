@@ -33,7 +33,7 @@
 .filtres-veille input { width: 260px; max-width: 100%; }
 .filtres-veille input:focus, .filtres-veille select:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 .choix-theme { display: inline-flex; border: 1px solid var(--blue); border-radius: var(--rayon-bouton); overflow: hidden; }
-.choix-theme button { height: 36px; padding: 0 16px; font-family: var(--sans); font-size: 14px; background: transparent; color: var(--blue); border: 0; cursor: pointer; }
+.choix-theme button { height: 36px; padding: 0 16px; font-family: var(--sans); font-size: 14px; background: transparent; color: var(--blue-texte); border: 0; cursor: pointer; }
 .choix-theme button + button { border-left: 1px solid rgba(17, 54, 219, .35); }
 .choix-theme button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
 .choix-theme button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
@@ -41,31 +41,31 @@
 
 .jour-veille { margin: 34px 0 0; }
 .jour-veille h2 { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; font-size: 13px; font-family: var(--mono); font-weight: 500;
-  letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+  letter-spacing: .1em; text-transform: uppercase; color: var(--blue-texte); }
 .jour-veille h2::after { content: ""; flex: 1; height: 1px; background: rgba(17, 54, 219, .25); }
 .fiches { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
 .fiche { display: flex; flex-direction: column; gap: 10px; padding: 18px 22px 18px; background: var(--paper); border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, .8);
   box-shadow: 0 20px 40px -28px rgba(17, 54, 219, .32), 0 2px 6px rgba(27, 36, 80, .05); }
 .fiche-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; }
-.fiche-tete .theme { text-transform: uppercase; font-weight: 700; color: var(--blue); }
+.fiche-tete .theme { text-transform: uppercase; font-weight: 700; color: var(--blue-texte); }
 .fiche.comptabilite .fiche-tete .theme { color: var(--ink); }
 .fiche.juridique .fiche-tete .theme { color: var(--muted); }
 .fiche.remuneration .fiche-tete .theme { color: var(--rouge); }
 .fiche-tete .etiquette { padding: 2px 8px; border-radius: var(--rayon-pilule); background: var(--chip); color: var(--ink); }
 .fiche-tete .impact { margin-left: auto; padding: 2px 8px; border-radius: var(--rayon-pilule); box-shadow: inset 0 0 0 1px currentColor; color: var(--muted); }
 .fiche-tete .impact.fort { color: var(--rouge); }
-.fiche-tete .impact.suivre { color: var(--blue); }
+.fiche-tete .impact.suivre { color: var(--blue-texte); }
 .fiche h3 { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); }
 .fiche ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 15px; line-height: 1.45; }
-.fiche li strong { font-weight: 500; color: var(--blue); }
+.fiche li strong { font-weight: 500; color: var(--blue-texte); }
 .fiche-pied { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: auto; padding-top: 6px; }
 .fiche-pied .source { font-size: 13px; color: var(--muted); margin-right: auto; }
 .fiche-pied .btn.ghost { height: 30px; padding: 0 12px; font-size: 13px; display: inline-flex; align-items: center; text-decoration: none; }
 .fiche { scroll-margin-top: 80px; transition: box-shadow .3s; }
 .fiche.ciblee { box-shadow: 0 0 0 3px var(--blue), 0 24px 44px -24px rgba(17, 54, 219, .45); }
 .prose .fiche h3 a { color: var(--ink); text-decoration: none; }
-.prose .fiche h3 a:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.prose .fiche h3 a:hover { color: var(--blue-texte); text-decoration: underline; text-underline-offset: 3px; }
 .fiche-pied .lien-fiche, .fiche-pied .teams-fiche { gap: 6px; }
 .fiche-pied .lien-fiche svg, .fiche-pied .teams-fiche svg { width: 14px; height: 14px; }
 .fiche-pied .lien-fiche.copie-faite, .fiche-pied .teams-fiche.copie-faite { background: var(--ink); border-color: var(--ink); color: var(--on-blue); }

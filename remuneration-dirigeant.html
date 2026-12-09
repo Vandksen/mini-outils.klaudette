@@ -27,7 +27,7 @@
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Colonne de la répartition qui laisse le plus au dirigeant. */
-td.meilleur, th.meilleur { color: var(--blue); font-weight: 700; background: color-mix(in srgb, var(--blue) 6%, transparent); }
+td.meilleur, th.meilleur { color: var(--blue-texte); font-weight: 700; background: color-mix(in srgb, var(--blue) 6%, transparent); }
 /* Tableau de comparaison : un trait sous chaque ligne, un bandeau gris par groupe de lignes,
    un bandeau bleu pour le résultat. */
 /* Les six colonnes de montants ont la même largeur ; un titre trop long passe à la ligne. */
@@ -45,14 +45,14 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
           padding: 12px 18px 12px 14px; border-radius: var(--rayon-l); text-align: left; background: var(--paper); color: var(--ink);
           border: 1px solid var(--line); box-shadow: var(--ombre-bulle); }
 #calcul[hidden] { display: none; }
-#calcul .numero { font-family: var(--mono); font-size: 13px; font-weight: 700; line-height: 22px; color: var(--blue); }
+#calcul .numero { font-family: var(--mono); font-size: 13px; font-weight: 700; line-height: 22px; color: var(--blue-texte); }
 #calcul .libelle { font-family: var(--sans); font-size: 15px; font-weight: 700; line-height: 22px; }
 #calcul .detail { grid-column: 2; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
 #tModes td[data-calcul] { cursor: copy; }
 #calcul .aide-copie { grid-column: 2; display: flex; align-items: center; gap: 6px; margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--line); font-family: var(--sans); font-size: 12px; color: var(--muted); }
 #tModes tr.groupe td { padding: 5px 10px; background: var(--chip); color: var(--muted); font-family: var(--mono); font-size: 11px; font-weight: 700;
                        letter-spacing: .05em; text-transform: uppercase; border-bottom: 0; }
-#tModes tr.resultat-ligne td { background: color-mix(in srgb, var(--blue) 10%, transparent); color: var(--blue); font-weight: 700; border-bottom-color: var(--blue); }
+#tModes tr.resultat-ligne td { background: color-mix(in srgb, var(--blue) 10%, transparent); color: var(--blue-texte); font-weight: 700; border-bottom-color: var(--blue); }
 #tModes tr.resultat-ligne td:first-child, #tModes tr.sous td:first-child { padding-left: 10px; }
 #tModes tr.sous td { color: var(--muted); }
 #tModes tr.sous td:first-child { padding-left: 22px; }
@@ -70,12 +70,12 @@ body.sans-defilement { overflow: hidden; }
 .rep-bloc.droite { text-align: right; }
 .rep-lib { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .rep-mt { font-size: clamp(24px, 3.2vw, 32px); font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.rep-pc { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--blue); margin: 0 6px; }
+.rep-pc { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--blue-texte); margin: 0 6px; }
 .rep-bloc.droite .rep-pc { color: #8A6D1E; }
 .rep-det { white-space: pre-line; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .rep-zone { --r: 14px; position: relative; height: 118px; margin: 22px 0 4px; }
 .rep-zone .x { position: absolute; left: calc(var(--r) + (100% - 2 * var(--r)) * var(--x)); }
-.rep-scen { top: 14px; transform: translateX(-50%); font-family: var(--mono); font-size: 11px; color: var(--blue); white-space: nowrap; }
+.rep-scen { top: 14px; transform: translateX(-50%); font-family: var(--mono); font-size: 11px; color: var(--blue-texte); white-space: nowrap; }
 .rep-scen.haut { top: 0; }
 .rep-scen.bord-g { transform: translateX(calc(-1 * var(--r))); }
 .rep-scen.bord-d { transform: translateX(calc(-100% + var(--r))); }

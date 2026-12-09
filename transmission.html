@@ -41,12 +41,12 @@ table.saisie-table input:focus, .entete-societe input:focus, .entete-societe sel
 table.saisie-table td.lib { font-family: var(--sans); font-size: 14px; white-space: normal; min-width: 170px; }
 table.saisie-table th { padding-right: 8px; }
 table.saisie-table td.calcule { color: var(--muted); }
-table.saisie-table td.moy { color: var(--blue); font-weight: 700; text-align: right; }
+table.saisie-table td.moy { color: var(--blue-texte); font-weight: 700; text-align: right; }
 /* Retraitement de la rémunération : un bloc teinté, de la saisie (rémunérations) au résultat
    (EBE et REX normatifs), avec l'écart mis en évidence entre les deux. */
 table.saisie-table tr.retraitement td { background: color-mix(in srgb, var(--blue) 4%, transparent); }
 table.saisie-table tr.retraitement td:first-child { box-shadow: inset 3px 0 0 var(--blue); padding-left: 12px; }
-table.saisie-table tr.titre-groupe.titre-retraitement td { padding: 14px 12px 8px; background: color-mix(in srgb, var(--blue) 9%, transparent); color: var(--blue); font-weight: 700; box-shadow: inset 3px 0 0 var(--blue); }
+table.saisie-table tr.titre-groupe.titre-retraitement td { padding: 14px 12px 8px; background: color-mix(in srgb, var(--blue) 9%, transparent); color: var(--blue-texte); font-weight: 700; box-shadow: inset 3px 0 0 var(--blue); }
 table.saisie-table tr.titre-groupe.titre-retraitement td .aide-retraitement { display: block; margin-top: 4px; font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
 table.saisie-table tr.sous td { padding-top: 1px; padding-bottom: 5px; font-size: 12px; }
 table.saisie-table tr.sous td.lib { padding-left: 26px; white-space: nowrap; font-size: 13px; color: var(--muted); }
@@ -54,7 +54,7 @@ table.saisie-table tr.sous td.calcule, table.saisie-table tr.sous td.moy { font-
 table.saisie-table td.lib .coef { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-family: var(--mono); font-size: 12px; color: var(--ink); }
 table.saisie-table td.lib .coef input { width: 62px; height: 26px; }
 table.saisie-table tr.ligne-ecart td { border-top: 1px dashed color-mix(in srgb, var(--blue) 35%, transparent); padding-top: 7px; padding-bottom: 7px; font-weight: 700; }
-table.saisie-table tr.ligne-ecart td.positif { color: var(--blue); }
+table.saisie-table tr.ligne-ecart td.positif { color: var(--blue-texte); }
 table.saisie-table tr.ligne-ecart td.negatif { color: var(--rouge); }
 table.saisie-table tr.normatif td { font-weight: 700; color: var(--ink); }
 table.saisie-table tr.normatif td.calcule { color: var(--ink); }
@@ -67,12 +67,12 @@ table.saisie-table tr.retraitement + tr.titre-retraitement td,
 table.saisie-table tr.titre-retraitement + tr.titre-retraitement td { border-top: 1px solid color-mix(in srgb, var(--blue) 30%, transparent); }
 .tete-accordeon { display: flex; align-items: center; gap: 12px; }
 .bouton-accordeon { display: inline-flex; align-items: center; gap: 8px; flex: 1; min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
-  font: inherit; font-weight: 700; letter-spacing: inherit; text-transform: inherit; color: var(--blue); }
+  font: inherit; font-weight: 700; letter-spacing: inherit; text-transform: inherit; color: var(--blue-texte); }
 .bouton-accordeon svg.chevron { transform: rotate(-90deg); transition: transform .15s; }
 .bouton-accordeon[aria-expanded="true"] svg.chevron { transform: none; }
 .bouton-accordeon .etat-accordeon { font-weight: 400; color: var(--muted); }
 .bouton-accordeon:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
-.resume-accordeon { font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--blue); white-space: nowrap; }
+.resume-accordeon { font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--blue-texte); white-space: nowrap; }
 table.saisie-table .btn.ghost.vider { text-transform: none; letter-spacing: 0; }
 table.saisie-table tr.accordeon td .aide-retraitement { margin: 2px 0 4px 20px; }
 table.saisie-table tr.ligne-ecart.suite td { border-top: 0; padding-top: 0; }
@@ -85,7 +85,7 @@ table.saisie-table tr.titre-groupe td { padding-top: 10px; font-family: var(--mo
 /* Icône de la nature de la société : usine (exploitation), maison (immobilière). */
 .icone-societe { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--blue); color: var(--on-blue); }
 .icone-societe svg { width: 22px; height: 22px; }
-.icone-ligne { margin-right: 7px; color: var(--blue); }
+.icone-ligne { margin-right: 7px; color: var(--blue-texte); }
 .entete-societe label, .parametres label { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); margin-bottom: 4px; }
 .entete-societe .boutons { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 760px) { .entete-societe { grid-template-columns: auto minmax(0, 1fr); } .entete-societe > div:not(.icone-societe) { grid-column: 1 / -1; } .entete-societe > div:nth-child(2) { grid-column: 2; } .entete-societe .boutons { justify-content: flex-start; } }
@@ -100,7 +100,7 @@ table.saisie-table tr.titre-groupe td { padding-top: 10px; font-family: var(--mo
 .encart-decote .champs-decote input.droite { text-align: right; }
 .encart-decote .champs-decote input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
 .encart-decote .explication-decote { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
-.encart-decote .titre-encart { margin: 0 0 8px; font-weight: 700; color: var(--blue); }
+.encart-decote .titre-encart { margin: 0 0 8px; font-weight: 700; color: var(--blue-texte); }
 .encart-decote dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 6px 16px; margin: 0; }
 .encart-decote dt { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); padding-top: 3px; }
 .encart-decote dd { margin: 0; color: var(--ink); }
@@ -116,10 +116,10 @@ table.saisie-table tr.titre-groupe td { padding-top: 10px; font-family: var(--mo
 .methode .montant { font-family: var(--mono); font-size: 17px; color: var(--ink); }
 .methode .calcul { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: pre-line; }
 .methode.retenue { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
-.methode.retenue .montant { color: var(--blue); font-weight: 700; }
+.methode.retenue .montant { color: var(--blue-texte); font-weight: 700; }
 .methode.memoire { cursor: default; background: transparent; border-style: dashed; }
 .valeur-retenue { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; padding: 10px 14px; border-radius: var(--rayon-m); background: color-mix(in srgb, var(--blue) 8%, transparent); font-size: 14px; }
-.valeur-retenue strong { font-family: var(--mono); color: var(--blue); }
+.valeur-retenue strong { font-family: var(--mono); color: var(--blue-texte); }
 .ajouts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
 /* Actif et passif de la holding : mêmes colonnes dans les deux tableaux. */
 table.bilan-holding { table-layout: fixed; width: 100%; }
@@ -139,12 +139,12 @@ table.resultats td.calc { font-family: var(--mono); font-size: 12px; color: var(
 table.resultats tr.sous td.lib { padding-left: 16px; color: var(--muted); }
 table.resultats th:not(:first-child) { text-align: right; }
 table.resultats td.droite { white-space: nowrap; }
-.retenue-ligne td { color: var(--blue); }
+.retenue-ligne td { color: var(--blue-texte); }
 textarea.justification { display: block; width: 100%; min-height: 84px; padding: 10px 12px; font-family: var(--sans); font-size: 14px; color: var(--ink);
   background: var(--cream); border: 1px solid var(--line); border-radius: var(--rayon-m); resize: vertical; }
 textarea.justification:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .ratio { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin: 14px 0; }
-.ratio .grand { font-size: 34px; font-weight: 500; letter-spacing: -0.03em; color: var(--blue); }
+.ratio .grand { font-size: 34px; font-weight: 500; letter-spacing: -0.03em; color: var(--blue-texte); }
 .bareme-emoluments { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .bareme-emoluments input { text-align: right; }
 @media (max-width: 760px) { .bareme-emoluments { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

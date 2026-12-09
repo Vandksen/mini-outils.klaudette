@@ -21,7 +21,7 @@
 }
 .consentement[hidden] { display: none; }
 .consentement p { flex: 1 1 320px; max-width: 1100px; margin: 0; }
-.consentement a { color: var(--blue); }
+.consentement a { color: var(--blue-texte); }
 .consentement-choix { display: flex; flex: none; gap: 8px; }
 .consentement-choix button {
   min-width: 100px;
@@ -30,7 +30,7 @@
   border: 1px solid var(--blue);
   border-radius: var(--rayon-bouton);
   background: transparent;
-  color: var(--blue);
+  color: var(--blue-texte);
   font: 500 14px/1 var(--sans);
   cursor: pointer;
   transition: background .15s, color .15s;
@@ -60,5 +60,5 @@ body:has(> .consentement:not([hidden])) { grid-template-rows: auto 1fr; }
   font: inherit;
   cursor: pointer;
 }
-.lien-cookies:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
-p .lien-cookies { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.lien-cookies:hover { color: var(--blue-texte); text-decoration: underline; text-underline-offset: 3px; }
+p .lien-cookies { color: var(--blue-texte); text-decoration: underline; text-underline-offset: 3px; }

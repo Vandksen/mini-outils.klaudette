@@ -9,7 +9,7 @@
 /* À gauche de l'encadré : le titre « Menu », l'enregistrement ouvert dessous. */
 .tete-dossier { display: grid; gap: 4px; min-width: 0; }
 .titre-dossier { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
-.rappel-dossier { margin: 0; min-width: 0; font-family: var(--mono); font-size: 11px; color: var(--blue); overflow-wrap: anywhere; }
+.rappel-dossier { margin: 0; min-width: 0; font-family: var(--mono); font-size: 11px; color: var(--blue-texte); overflow-wrap: anywhere; }
 .rappel-dossier.sans-fiche { color: var(--muted); }
 /* Message d'export ou d'import : une ligne entière, sous le rappel et les boutons. */
 .cadre-dossier .message-dossier { flex-basis: 100%; margin: 0; }
@@ -69,9 +69,9 @@ dialog.fenetre-dossier { width: min(460px, calc(100vw - 32px)); }
 .un-dossier > summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; cursor: pointer; list-style: none; }
 .un-dossier > summary::-webkit-details-marker { display: none; }
 /* Caret (dossiers.html) : pointe à droite quand le dossier est replié, vers le bas une fois ouvert. */
-.un-dossier > summary .caret-dossier { color: var(--blue); transform: rotate(-90deg); transition: transform .15s; }
+.un-dossier > summary .caret-dossier { color: var(--blue-texte); transform: rotate(-90deg); transition: transform .15s; }
 .un-dossier[open] > summary .caret-dossier { transform: none; }
-.un-dossier .nom-dossier { font-size: 17px; font-weight: 500; color: var(--blue); min-width: 0; overflow-wrap: anywhere; }
+.un-dossier .nom-dossier { font-size: 17px; font-weight: 500; color: var(--blue-texte); min-width: 0; overflow-wrap: anywhere; }
 .un-dossier .nb-fiches { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-right: auto; }
 .un-dossier .actions-dossier { gap: 6px; }
 .un-dossier .cadre-table { padding: 0 18px 12px; }

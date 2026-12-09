@@ -29,11 +29,11 @@
 /* Récapitulatif : quatre chiffres côte à côte. */
 .chiffres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 4px 0 12px; }
 .chiffres div { background: var(--cream); border-radius: var(--rayon-l); padding: 12px 14px; }
-.chiffres strong { display: block; font-family: var(--mono); font-size: 20px; color: var(--blue); }
+.chiffres strong { display: block; font-family: var(--mono); font-size: 20px; color: var(--blue-texte); }
 .chiffres span { font-size: 12px; color: var(--muted); }
 /* Journaux trouvés : code, nombre de lignes, type choisi. */
 .journaux td { padding: 6px 8px 6px 0; vertical-align: middle; }
-.journaux td:first-child { font-family: var(--mono); color: var(--blue); overflow-wrap: anywhere; }
+.journaux td:first-child { font-family: var(--mono); color: var(--blue-texte); overflow-wrap: anywhere; }
 .journaux td.nb { color: var(--muted); font-size: 13px; width: 70px; }
 /* Listes des journaux et du remplacement de question : même champ que les réglages. */
 .journaux .menu-liste input, .zone-question .tete .menu-liste input {
@@ -57,13 +57,13 @@ table.journaux { width: 100%; table-layout: fixed; }
 .raccourcis .bulle-sauvegarde { position: absolute; right: 0; bottom: calc(100% + 10px); width: min(360px, calc(100vw - 56px)); padding: 12px 34px 12px 14px;
   font-size: 13px; line-height: 1.45; color: var(--ink); background: var(--paper); border: 1px solid #B8AF98; border-radius: var(--rayon-l); box-shadow: var(--ombre-bulle); }
 .raccourcis .bulle-sauvegarde[hidden] { display: none; }
-.raccourcis .bulle-sauvegarde a { color: var(--blue); font-weight: 700; }
+.raccourcis .bulle-sauvegarde a { color: var(--blue-texte); font-weight: 700; }
 .raccourcis .fermer-bulle { position: absolute; top: 6px; right: 6px; display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--rayon-bouton); background: none; color: var(--muted); cursor: pointer; }
 .raccourcis .fermer-bulle:hover { color: var(--ink); }
 .raccourcis .bouton-flottant { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; background: var(--blue); color: var(--on-blue);
   border: 0; border-radius: var(--rayon-l); box-shadow: var(--ombre-flottant); cursor: pointer; }
 .raccourcis .bouton-flottant:hover { filter: brightness(1.08); }
-.raccourcis .bouton-flottant.secondaire { background: var(--paper); color: var(--blue); box-shadow: 0 0 0 1.5px var(--blue), var(--ombre-flottant); }
+.raccourcis .bouton-flottant.secondaire { background: var(--paper); color: var(--blue-texte); box-shadow: 0 0 0 1.5px var(--blue), var(--ombre-flottant); }
 .raccourcis .bouton-flottant.secondaire:hover { filter: none; background: #EEF1FD; }
 .raccourcis .bouton-flottant:disabled { opacity: .5; cursor: default; filter: none; }
 .raccourcis .bouton-flottant:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
@@ -73,7 +73,7 @@ table.journaux { width: 100%; table-layout: fixed; }
 .raccourcis .choix-pdf[hidden] { display: none; }
 .raccourcis .choix-pdf button { display: block; width: 100%; padding: 10px 12px; text-align: left; font: inherit; color: var(--ink); background: none; border: 0; border-radius: 8px; cursor: pointer; }
 .raccourcis .choix-pdf button:hover, .raccourcis .choix-pdf button:focus-visible { background: #EEF1FD; outline: none; }
-.raccourcis .choix-pdf strong { display: block; font-size: 14px; color: var(--blue); }
+.raccourcis .choix-pdf strong { display: block; font-size: 14px; color: var(--blue-texte); }
 .raccourcis .choix-pdf span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
 @media print { .raccourcis { display: none; } }
 main { padding-bottom: 110px; }
@@ -97,7 +97,7 @@ main { padding-bottom: 110px; }
 .filtres button { font: 500 13px var(--sans); padding: 4px 11px; border-radius: var(--rayon-bouton); border: 1px solid color-mix(in srgb, var(--on-blue) 55%, transparent); background: transparent; color: var(--on-blue); cursor: pointer; }
 .filtres button:hover { background: rgba(248, 243, 230, .16); border-color: var(--on-blue); }
 .filtres button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
-.filtres button[aria-pressed="true"] { background: var(--cream); border-color: var(--cream); color: var(--blue); }
+.filtres button[aria-pressed="true"] { background: var(--cream); border-color: var(--cream); color: var(--blue-texte); }
 /* Filtres des états posés par les boutons de la fiche, séparés des filtres par situation. */
 .filtres button[data-filtre="demandees"] { margin-left: 10px; }
 /* Nombre de comptes de chaque filtre (recherche comprise) ; un filtre sans compte est atténué. */
@@ -164,7 +164,7 @@ main { padding-bottom: 110px; }
 .fiche-tiers.validee .zone-question textarea { background: #DDF0E1; border-color: #A9D5B3; }
 .fiche-tiers.validee .zone-question .menu-liste input { background: #DDF0E1; border-color: #A9D5B3; }
 .fiche-tiers.validee .btn.ghost:not(.valider-fiche) { background: #F1F9F2; border-color: #8FC79B; }
-.aide-fiche { position: relative; display: inline-flex; align-items: center; color: var(--blue); cursor: help; border-radius: 50%; }
+.aide-fiche { position: relative; display: inline-flex; align-items: center; color: var(--blue-texte); cursor: help; border-radius: 50%; }
 .aide-fiche:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .aide-fiche .infobulle-fiche { display: none; position: absolute; z-index: 30; right: -6px; top: calc(100% + 8px); width: min(480px, 80vw); padding: 12px 14px; border-radius: var(--rayon-l);
   background: var(--blue); color: var(--on-blue); font: 400 13px/1.5 var(--sans); text-align: left; box-shadow: var(--ombre-bulle); }
@@ -202,7 +202,7 @@ main { padding-bottom: 110px; }
   height: min(640px, calc(100vh - var(--bandeau, 0px) - var(--barre-page, 0px) - 190px)); background: #D9D9D9; border-radius: var(--rayon-pilule);
   display: flex; flex-direction: column; align-items: center; justify-content: space-between; touch-action: none; user-select: none; }
 .index-alpha li { display: flex; }
-.index-alpha button { display: block; width: 22px; height: 18px; padding: 0; border: 0; background: none; font: 700 12px/18px var(--mono); color: var(--blue); cursor: pointer; border-radius: var(--rayon-s); }
+.index-alpha button { display: block; width: 22px; height: 18px; padding: 0; border: 0; background: none; font: 700 12px/18px var(--mono); color: var(--blue-texte); cursor: pointer; border-radius: var(--rayon-s); }
 .index-alpha button:disabled { color: #8C93AE; font-weight: 400; cursor: default; }
 .index-alpha button.point { font-size: 9px; }
 .index-alpha button.actif { background: var(--blue); color: var(--on-blue); }
@@ -218,8 +218,8 @@ main { padding-bottom: 110px; }
    pastilles du bas et la bulle de l'index restent au-dessus. */
 .panel.plein-ecran { position: fixed; inset: 0; z-index: 44; margin: 0 !important; border-radius: 0; border: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px 62px 110px 32px; }
 body.revue-plein-ecran { overflow: hidden; }
-.quitter-plein { height: 32px; padding: 0 14px; font-size: 13px; background: var(--cream); border-color: var(--cream); color: var(--blue); }
-.quitter-plein:hover:not(:disabled) { background: #fff; border-color: #fff; color: var(--blue); }
+.quitter-plein { height: 32px; padding: 0 14px; font-size: 13px; background: var(--cream); border-color: var(--cream); color: var(--blue-texte); }
+.quitter-plein:hover:not(:disabled) { background: #fff; border-color: #fff; color: var(--blue-texte); }
 .panel.plein-ecran .index-alpha { position: fixed; top: 0; bottom: 0; right: 18px; }
 .panel.plein-ecran .index-alpha ol { position: static; margin-top: 90px; height: min(640px, calc(100vh - 200px)); }
 /* Fiches plus contrastées : bordure marquée, en-tête teinté, textes foncés (contraste AA d'au
@@ -229,7 +229,7 @@ body.revue-plein-ecran { overflow: hidden; }
 /* Encart de la revue sur un fond crème plus soutenu : les fiches, plus claires, s'en détachent. */
 .panel.cadre-revue { background: #F1ECDF; }
 .fiche-tiers header { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0 -18px; padding: 12px 18px; background: var(--cream); border-bottom: 1px solid #D3CBB6; border-radius: 11px 11px 0 0; }
-.fiche-tiers header .numero { font-family: var(--mono); font-weight: 700; color: var(--blue); }
+.fiche-tiers header .numero { font-family: var(--mono); font-weight: 700; color: var(--blue-texte); }
 .fiche-tiers header .nom { font-weight: 500; }
 .fiche-tiers header .solde { margin-left: auto; font-family: var(--mono); font-size: 13px; color: #2E3658; }
 .puces { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
@@ -294,7 +294,7 @@ body.revue-plein-ecran { overflow: hidden; }
 .comptes-ok li { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 8px; padding: 8px 14px; background: #EAF6EC; border: 1px solid #8FC79B; border-radius: var(--rayon-l); color: var(--ink); }
 .comptes-ok li .repere-ok { display: inline-flex; align-items: center; gap: 4px; font: 700 12px var(--sans); color: #fff; background: #1E6B3A; border-radius: var(--rayon-pilule); padding: 2px 9px; }
 .comptes-ok li .texte-ok { flex: 1 1 auto; min-width: 0; }
-.comptes-ok li .numero { font-family: var(--mono); color: var(--blue); margin-right: 6px; }
+.comptes-ok li .numero { font-family: var(--mono); color: var(--blue-texte); margin-right: 6px; }
 details.ecartees { margin-top: 12px; font-size: 13px; }
 .depot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px; border: 1.5px dashed var(--line); border-radius: var(--rayon-l); }
 .depot.survol { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 6%, transparent); }
@@ -308,7 +308,7 @@ table.journaux .libelle-journal { display: block; font-family: var(--sans); font
 .journaux td.statut .valide { display: inline-flex; align-items: center; gap: 4px; color: #1E6B3A; font-weight: 700; }
 .journaux td.statut .btn { padding: 4px 10px; font-size: 12px; }
 .depot-referentiel { margin-top: 14px; }
-details.ecartees summary { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--blue); list-style: none; }
+details.ecartees summary { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--blue-texte); list-style: none; }
 details.ecartees summary::-webkit-details-marker { display: none; }
 details.ecartees summary svg.icone { transition: transform .15s; }
 details.ecartees:not([open]) summary svg.icone { transform: rotate(-90deg); }

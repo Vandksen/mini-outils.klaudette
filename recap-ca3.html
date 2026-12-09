@@ -35,14 +35,14 @@
 #tCorrespondance { min-width: 1180px; table-layout: fixed; }
 #tCorrespondance thead th { padding-right: 8px; white-space: normal; vertical-align: top; line-height: 1.35;
                             font-family: var(--sans); font-size: 12px; text-transform: none; letter-spacing: 0; hyphens: auto; }
-#tCorrespondance thead th .lettre { display: block; color: var(--blue); font-weight: 700; font-size: 12px; }
+#tCorrespondance thead th .lettre { display: block; color: var(--blue-texte); font-weight: 700; font-size: 12px; }
 /* Largeurs posées sur les <col> : en mise en page fixe, la première ligne de titres (groupes
    fusionnés) ne peut pas les porter. « Autres taux » a la liste la plus longue. */
 #tCorrespondance col.premiere { width: 64px; }
 #tCorrespondance col.large { width: 150px; }
 #tCorrespondance col.moyen { width: 116px; }
 #tCorrespondance td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; line-height: 1.45; padding-right: 8px; font-size: 12px; }
-#tCorrespondance td:first-child { font-weight: 700; color: var(--blue); font-size: 13px; }
+#tCorrespondance td:first-child { font-weight: 700; color: var(--blue-texte); font-size: 13px; }
 #tCorrespondance td + td, #tCorrespondance th + th { border-left: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); padding-left: 8px; }
 #tCorrespondance td.sep, #tCorrespondance th.sep { border-left: 2px solid color-mix(in srgb, var(--ink) 38%, transparent); padding-left: 8px; }
 /* Grand écran du récapitulatif (05) : le cadre occupe tout l'écran, le tableau s'y étale. */
@@ -55,27 +55,27 @@
 body.grand-ecran-ouvert { overflow: hidden; }
 #recap thead th { padding-right: 8px; white-space: nowrap; }
 #recap thead tr.groupes th { border-bottom: 0; padding-bottom: 0; color: var(--ink); }
-#recap thead th .lignes { display: block; margin-top: 2px; font-size: 10px; color: var(--blue); text-transform: none; letter-spacing: 0; }
+#recap thead th .lignes { display: block; margin-top: 2px; font-size: 10px; color: var(--blue-texte); text-transform: none; letter-spacing: 0; }
 #recap tbody td { padding-right: 8px; }
 #recap tbody td.droite, #recap thead th.droite { padding-left: 8px; }
 #recap tbody tr.vide td { color: var(--muted); }
-#recap tbody tr.tva td { color: var(--blue); }
+#recap tbody tr.tva td { color: var(--blue-texte); }
 #recap td.lib.alerte, td .alerte { color: var(--rouge); }
 /* Traits verticaux : un trait fin entre chaque colonne, un trait marqué entre deux groupes. */
 #recap td + td, #recap th + th { border-left: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
 #recap td.sep, #recap th.sep { border-left: 2px solid color-mix(in srgb, var(--ink) 38%, transparent); }
 #detail { min-width: 100%; }
-#detail td.calcule { color: var(--blue); }
+#detail td.calcule { color: var(--blue-texte); }
 #declarations td.lib { font-size: 14px; white-space: normal; }
 #declarations td .sous { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 #declarations td input[type="date"] { width: 140px; }
 #declarations td.actions-ligne { text-align: right; white-space: nowrap; }
-.etat-ok { color: var(--blue); }
+.etat-ok { color: var(--blue-texte); }
 /* Contrôles : icône Valide sur fond neutre, ou message d'erreur commun (.message.erreur) en cas d'écart. */
 .controles { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .controles li { display: flex; gap: 8px; align-items: flex-start; padding: 10px 14px; border-radius: var(--rayon-m); background: var(--chip); font-size: 14px; line-height: 1.5; }
 .controles li.message { margin: 0; }
-.controles li > svg.icone { margin-top: 2px; vertical-align: 0; color: var(--blue); }
+.controles li > svg.icone { margin-top: 2px; vertical-align: 0; color: var(--blue-texte); }
 .controles li.message > svg.icone { color: inherit; }
 .controles li .titre { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--muted); }
 /* Points de lecture à vérifier : une ligne de titre, puis une ligne par alerte (cliquer pour la
@@ -89,7 +89,7 @@ body.grand-ecran-ouvert { overflow: hidden; }
 #alertesLecture { margin: 0; padding: 0 12px 6px; list-style: none; max-height: 9.4em; overflow-y: auto; }
 #alertesLecture li { padding: 4px 0; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 #alertesLecture li.ouverte { white-space: normal; }
-#alertesLecture li .quand { margin-right: 6px; font-weight: 700; color: var(--blue); }
+#alertesLecture li .quand { margin-right: 6px; font-weight: 700; color: var(--blue-texte); }
 #alertesLecture li.fichier { cursor: default; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 </style>
 </head>

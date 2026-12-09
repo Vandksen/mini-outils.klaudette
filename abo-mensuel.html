@@ -238,6 +238,20 @@
     M.rendre(ecritures, blocage, alertes);
   }
 
+  // Comptes proposés selon le sens : un produit ne doit pas partir avec un compte de charge
+  // ni avec de la TVA déductible. On ne remplace que les valeurs proposées, jamais une saisie.
+  var DEFAUTS = {
+    charge: { cptPrincipal: "613400", cptTva: "445600" },
+    produit: { cptPrincipal: "706000", cptTva: "445710" }
+  };
+  $("sens").addEventListener("change", function () {
+    var avant = DEFAUTS[this.value === "produit" ? "charge" : "produit"], apres = DEFAUTS[this.value];
+    ["cptPrincipal", "cptTva"].forEach(function (id) {
+      if ($(id).value.trim() === avant[id]) $(id).value = apres[id];
+    });
+    calcule();
+  });
+
   M.brancher(ids, calcule);
 })();
 </script>

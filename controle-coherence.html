@@ -238,6 +238,10 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
   // deux : c'est ce qui écarte les petites lignes à fort pourcentage.
   // Les autres constats (sens inversé, charge créditrice) ne s'affichent que sur une ligne
   // mise en avant par l'une de ces deux règles.
+  var CREDITEUR_ADMIS = /^(603|609|619|629|649)/;
+  var NOTE_CREDITEUR = "Compte de charge qui peut être créditeur selon le PCG : 603 quand le stock augmente, " +
+    "609, 619 et 629 pour les rabais, remises et ristournes obtenus, 649 pour les remboursements de charges de personnel. " +
+    "Vérifier seulement que le montant est cohérent.";
   function analyse(l, seuils, poste) {
     // La variation est l'écart entre les deux soldes, en valeur absolue : une baisse de
     // 1 000 et une hausse de 1 000 donnent toutes deux 1 000. Le sens se lit sur les soldes.
@@ -253,7 +257,11 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
     }
     if (enValeur) constats.push("Variation en valeur");
     if (l.n * l.p < 0) constats.push("Sens inversé");
-    if (!poste && l.compte.charAt(0) === "6" && (l.n < 0 || l.p < 0)) constats.push("Charge créditrice");
+    // Le PCG prévoit que certains comptes de classe 6 soient créditeurs : 603 (variation de stock,
+    // quand le stock augmente), 609, 619 et 629 (rabais, remises et ristournes obtenus), 649
+    // (remboursements de charges de personnel). Leur solde créditeur n'est donc qu'une note.
+    if (!poste && l.compte.charAt(0) === "6" && (l.n < 0 || l.p < 0))
+      constats.push(CREDITEUR_ADMIS.test(l.compte) ? "Créditeur admis" : "Charge créditrice");
     if (!enPct && !enValeur) constats = [];
     l.constats = constats;
     // Prioritaire : la ligne dépasse les deux seuils à la fois.
@@ -273,6 +281,7 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
           // Pleine pour une ligne prioritaire, et toujours pour une charge créditrice.
           s.className = "pastille-etat constat" + (l.rang === 2 || texte === "Charge créditrice" ? " ok" : "");
           s.textContent = texte;
+          if (texte === "Créditeur admis") s.title = NOTE_CREDITEUR;
           td.appendChild(s);
         });
       } else td.textContent = c[0];
@@ -374,7 +383,7 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
       $("vide").textContent = "Aucun compte ne dépasse les seuils.";
       $("legende").textContent = "Variation en % : plus de " + seuils.pctTexte + " du solde N-1. Variation en valeur : plus de " + seuils.totalTexte +
         " du total des soldes " + exo + ", soit " + M.affiche(seuils.euros) +
-        " €." + (min ? " Écart minimal : " + M.affiche(min) + " €." : "") + " Pastille pleine : le compte dépasse les deux seuils, ou le compte de charge est créditeur. La variation et son pourcentage sont donnés en valeur absolue, sans signe ; le pourcentage est rapporté au solde N-1." +
+        " €." + (min ? " Écart minimal : " + M.affiche(min) + " €." : "") + " Pastille pleine : le compte dépasse les deux seuils, ou le compte de charge est créditeur. « Créditeur admis » : les comptes 603, 609, 619, 629 et 649 peuvent être créditeurs selon le PCG (variation de stock, rabais obtenus, remboursements de charges de personnel) ; c'est une note, pas une anomalie. La variation et son pourcentage sont donnés en valeur absolue, sans signe ; le pourcentage est rapporté au solde N-1." +
         (masquer && masques ? " " + masques + (masques > 1 ? " comptes ne sont pas listés : ils ne dépassent" : " compte n'est pas listé : il ne dépasse") +
                               " aucun des deux seuils." : "");
       dernier = { dossier: v.dossier, exo: exo, seuils: seuils, tous: v.vue === "tous", nbComptes: r.comptes.length,
@@ -424,7 +433,7 @@ D&#9;626000&#9;Frais postaux et télécommunications&#9;&#9;&#9;1 320,00&#9;1 29
   // Justificatif PDF, comme pour les autres outils : identification et seuils, synthèse,
   // analyse par poste puis par compte. Les pages suivantes s'ajoutent si la balance est longue.
   // Pastilles du PDF : constats en clair ; ligne en gras si elle est prioritaire.
-  var COURT = { "Sens inversé": "Sens inv.", "Charge créditrice": "CHARGE CRÉDITRICE" };
+  var COURT = { "Sens inversé": "Sens inv.", "Charge créditrice": "CHARGE CRÉDITRICE", "Créditeur admis": "Créd. admis" };
   function constatsPdf(l) {
     return l.constats.map(function (c) { return COURT[c] || c.replace(/^Variation/, "Var."); }).join(", ");
   }

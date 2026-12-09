@@ -101,11 +101,11 @@
           </div>
           <div class="champ">
             <label for="cptDebit">Compte débité</label>
-            <input id="cptDebit" type="text" inputmode="numeric" placeholder="644006" value="644006">
+            <input id="cptDebit" type="text" inputmode="numeric" placeholder="641700" value="641700">
           </div>
           <div class="champ">
             <label for="cptCredit">Compte crédité</label>
-            <input id="cptCredit" type="text" inputmode="numeric" placeholder="644007" value="644007">
+            <input id="cptCredit" type="text" inputmode="numeric" placeholder="641150" value="641150">
           </div>
           <div class="champ">
             <label for="piece">Pièce<span class="aide">Vide : code automatique de 6 caractères</span></label>
@@ -204,8 +204,8 @@
   function calcule() {
     var v = {};
     ids.forEach(function (id) { v[id] = $(id).value.trim(); });
-    v.cptDebit = v.cptDebit || "644006";
-    v.cptCredit = v.cptCredit || "644007";
+    v.cptDebit = v.cptDebit || "641700";
+    v.cptCredit = v.cptCredit || "641150";
     var achat = v.mode === "achat", recent = v.age !== "ancien";
     var carburant = $("carburant").checked, electrique = $("electrique").checked;
     var alertes = [], ecritures = [], blocage = "";

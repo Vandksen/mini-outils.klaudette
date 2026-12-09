@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.95.0";
+  var VERSION = "1.96.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -828,6 +828,9 @@ window.MiniOutils = (function () {
     document.addEventListener("pointerdown", function (e) { if (!nav.contains(e.target) && !e.target.closest("dialog")) fermeListes(); });
     nav.addEventListener("focusout", function (e) { if (e.relatedTarget && !nav.contains(e.relatedTarget) && !e.relatedTarget.closest("dialog")) fermeListes(); });
     nav.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && nav.classList.contains("pile-ouverte") && !nav.querySelector(".rubrique[aria-expanded='true']")) {
+        var bp = $("pile-bandeau"); if (bp) bp.click(); if (bp) bp.focus(); return;
+      }
       if (e.key !== "Escape" || !enBandeau() || e.target === champ) return;
       var b = nav.querySelector(".rubrique[aria-expanded='true']");
       fermeListes();
@@ -941,9 +944,16 @@ window.MiniOutils = (function () {
     var ouvrir = $("ouvrir"), fond = $("fond"), fermer = $("fermer-menu");
     if (ouvrir) ouvrir.innerHTML = ICONE_MENU;
     // Le volet ouvert, la croix prend le focus ; refermé, le focus revient au bouton de la barre.
+    // Petit écran : le volet fermé sort de la tabulation ; ouvert, c'est la page dessous qui en sort.
+    var inertes = function () {
+      var ouvert = document.body.classList.contains("menu-ouvert");
+      nav.inert = petit.matches && !ouvert;
+      if ($("contenu")) $("contenu").inert = petit.matches && ouvert;
+    };
     var bascule = function (etat) {
       var etait = document.body.classList.contains("menu-ouvert");
       document.body.classList.toggle("menu-ouvert", etat);
+      inertes();
       if (ouvrir) ouvrir.setAttribute("aria-expanded", String(etat));
       if (etat === etait || !ouvrir || !ouvrir.offsetParent) return;
       if (etat) fermer.focus(); else ouvrir.focus();
@@ -954,7 +964,8 @@ window.MiniOutils = (function () {
       champ.placeholder = petit.matches ? "Chercher un outil" : enBandeau() ? "Chercher un outil " + RACCOURCI : "Chercher un outil " + RACCOURCI;
     };
     majRecherche();
-    if (petit.addEventListener) petit.addEventListener("change", function () { vide(); remetRubriques(); majRecherche(); });
+    inertes();
+    if (petit.addEventListener) petit.addEventListener("change", function () { vide(); remetRubriques(); majRecherche(); inertes(); });
     if (ouvrir) ouvrir.addEventListener("click", function () { bascule(!document.body.classList.contains("menu-ouvert")); });
     if (fond) fond.addEventListener("click", function () { bascule(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") bascule(false); });
@@ -1361,7 +1372,7 @@ window.MiniOutils = (function () {
       return;
     }
     bouton.title = lignes.length + " lignes empilées";
-    bouton.setAttribute("aria-label", "Écritures empilées : " + lignes.length + " lignes");
+    bouton.setAttribute("aria-label", "Pile · " + p.lots.length + (p.lots.length > 1 ? " outils, " : " outil, ") + lignes.length + " lignes empilées");
     bouton.innerHTML = '<span class="pile-icone' + (anime ? ' anime' : '') + '">' + ICONE_PILE + '<span class="pile-nombre">' + lignes.length + '</span></span>' +
       '<span class="pile-libelle">Pile · ' + p.lots.length + (p.lots.length > 1 ? ' outils' : ' outil') + '</span>';
     var totD = 0, totC = 0;

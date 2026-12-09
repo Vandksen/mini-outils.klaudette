@@ -71,7 +71,7 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
 .cartes-scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
 .carte-scenario { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-elevee); }
 .carte-scenario.retenu { border: 2px solid var(--blue); padding: 13px 15px; background: var(--voile-bleu); }
-.carte-scenario.ecarte { opacity: .78; }
+.carte-scenario.ecarte { border-style: dashed; }
 .carte-tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .carte-nom { font-size: 15px; font-weight: 700; line-height: 1.25; color: var(--ink); }
 .carte-scenario.retenu .carte-nom { color: var(--blue-texte); }
@@ -137,7 +137,8 @@ body.sans-defilement { overflow: hidden; }
 #curseur::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border-radius: 50%; background: var(--surface-elevee); border: 3px solid var(--blue); box-shadow: 0 2px 8px var(--trait-bleu); }
 #curseur::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--surface-elevee); border: 3px solid var(--blue); box-shadow: 0 2px 8px var(--trait-bleu); }
 #curseur:focus-visible { outline: none; }
-#curseur:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--trait-bleu); outline-offset: 2px; }
+#curseur:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
+#curseur:focus-visible::-moz-range-thumb { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 .rep-bande { position: absolute; left: var(--r); right: var(--r); top: 74px; height: 9px; display: flex; border-radius: 4px; overflow: hidden; }
 .rep-bande span { height: 100%; }
 .t0 { background: var(--tranche-0); } .t1100 { background: var(--tranche-1100); } .t3000 { background: var(--tranche-3000); } .t4100 { background: var(--tranche-4100); } .t4500 { background: var(--tranche-4500); }
@@ -1154,6 +1155,7 @@ body.sans-defilement { overflow: hidden; }
                   "dividende brut " + euro(s.dividende) + (p.cible ? " · laissé dans la société " + euro(s.reserve) : ""));
     var r = $("curseur");
     r.value = String(Math.round(x * 1000));
+    r.setAttribute("aria-valuetext", "Rémunération " + euro(dec) + ", dividendes " + euro(env - dec));
     r.style.setProperty("--pos", x);
     $("repMontant").value = M.affiche(dec);
 

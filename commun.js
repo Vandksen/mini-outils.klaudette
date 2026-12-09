@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.80.13";
+  var VERSION = "1.81.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -46,6 +46,7 @@ window.MiniOutils = (function () {
     { fichier: "tva-annee.html", nom: "TVA de l'année", type: "detail" },
     { fichier: "interets-courus.html", nom: "Intérêts courus", type: "detail" },
     { fichier: "decomposition-immeuble.html", nom: "Décomposition immeuble", type: "calcul" },
+    { fichier: "subventions.html", nom: "Reprise des subventions", type: "calcul" },
     { fichier: "plafond-vehicule.html", nom: "Plafond véhicule", type: "calcul" },
     { fichier: "medecins-secteur1.html", nom: "Médecins secteur 1", type: "calcul" },
     { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail" },

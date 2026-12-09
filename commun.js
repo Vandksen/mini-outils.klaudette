@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.82.2";
+  var VERSION = "1.82.4";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -533,8 +533,9 @@ window.MiniOutils = (function () {
       barre.parentNode.appendChild(feuillesBarre);
     }
     // Menu réduit sur ordinateur (classe « menu-replie ») : le CSS en fait un bandeau en haut de la
-    // page, où chaque catégorie ouvre sa liste au survol ou au clic. Le choix est gardé sur ce poste
-    // et repris sur toutes les pages. Sur petit écran, le menu reste un volet dans les deux cas.
+    // page, où chaque catégorie ouvre sa liste au survol ou au clic. C'est l'affichage par défaut depuis
+    // la 1.82.3 ; le menu à gauche n'est repris que si on l'a choisi sur ce poste (valeur « 0 »), et ce
+    // choix vaut pour toutes les pages. Sur petit écran, le menu reste un volet dans les deux cas.
     var CLE_REPLIE = "mini-outils-menu-replie", boutonReplier = $("replier-menu"), boutonPile = $("pile-bandeau");
     var petit = window.matchMedia("(max-width: 820px)");
     var enBandeau = function () { return document.body.classList.contains("menu-replie") && !petit.matches; };
@@ -582,10 +583,10 @@ window.MiniOutils = (function () {
       boutonReplier.title = etat ? "Remettre le menu à gauche" : "Réduire le menu en bandeau";
       boutonReplier.setAttribute("aria-label", boutonReplier.title);
       remetRubriques();
-      if (memorise) try { if (etat) localStorage.setItem(CLE_REPLIE, "1"); else localStorage.removeItem(CLE_REPLIE); } catch (e) {}
+      if (memorise) try { if (etat) localStorage.removeItem(CLE_REPLIE); else localStorage.setItem(CLE_REPLIE, "0"); } catch (e) {}
     };
-    var replieAuDepart = false;
-    try { replieAuDepart = localStorage.getItem(CLE_REPLIE) === "1"; } catch (e) {}
+    var replieAuDepart = true;
+    try { replieAuDepart = localStorage.getItem(CLE_REPLIE) !== "0"; } catch (e) {}
     replieMenu(replieAuDepart, false);
     boutonReplier.addEventListener("click", function () {
       vide();   // une recherche en cours n'a pas le même affichage des deux côtés

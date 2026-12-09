@@ -407,13 +407,19 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   body.menu-replie #menu {
     grid-column: 1 / -1; z-index: 28; top: var(--bandeau, 0px); height: var(--ligne); flex-direction: row; align-items: center; gap: 4px; padding: 0 14px;
   }
-  body.menu-replie #menu :is(.encart-zone, .pied) { display: none; }
+  body.menu-replie #menu .encart-zone { display: none; }
+  /* Pied du menu (calcul local, compte, version) : à droite de la recherche, sur deux lignes, sans
+     le bouton d'installation. */
+  body.menu-replie #menu .pied { order: 4; display: flex; flex-direction: column; justify-content: center; gap: 0; margin: 0; padding: 0 6px 0 12px;
+    border: 0; font-size: 11px; line-height: 1.35; }
+  body.menu-replie #menu .pied :is(#installer, #installer-info) { display: none; }
+  body.menu-replie #menu:has(.pile-zone:not([hidden])) .pied > span:not(#installer-info) { display: block; }
   body.menu-replie #menu .logo { order: 1; padding: 0 12px 0 4px; }
   body.menu-replie .logo svg.mot { height: 16px; }
   body.menu-replie #menu .defile { order: 2; flex: 1; min-height: 0; display: flex; align-items: center; gap: 2px; padding: 0; overflow: visible; }
   body.menu-replie #menu .recherche-menu { order: 3; flex: 0 1 200px; min-width: 120px; padding: 0; }
-  body.menu-replie #menu .pile-bandeau { order: 4; }
-  body.menu-replie #menu #replier-menu { order: 5; position: static; flex: none; }
+  body.menu-replie #menu .pile-bandeau { order: 5; }
+  body.menu-replie #menu #replier-menu { order: 6; position: static; flex: none; }
   body.menu-replie #recherche-menu { height: 32px; }
   body.menu-replie #menu .effacer-recherche { top: 7px; right: 9px; margin: 0; }
   /* Titres des catégories : en clair plutôt qu'en petites capitales, pour se lire d'un coup d'œil. */

@@ -60,9 +60,10 @@
     return (c < 0 ? "-" : "") + Math.floor(a / 100) + "," + deux(a % 100);
   }
 
-  // Nom du fichier normalisé : SIREN + « FEC » + date de clôture AAAAMMJJ.
+  // Nom du fichier normalisé : SIREN + « FEC » + date de clôture AAAAMMJJ. Certains logiciels
+  // glissent un mot entre les deux (« 981923956ExportStructureFEC20261231.txt ») : il est admis.
   function lireNom(nom) {
-    var m = /(\d{9})\s*FEC\s*(\d{8})/i.exec(String(nom || ""));
+    var m = /(\d{9})[^\d]*?FEC[^\d]*?(\d{8})/i.exec(String(nom || ""));
     return m ? { siren: m[1], cloture: lireDate(m[2]) } : { siren: "", cloture: null };
   }
 

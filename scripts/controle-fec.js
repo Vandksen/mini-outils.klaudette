@@ -70,6 +70,9 @@ verifie("Sens C au crédit", r2.lignes[1].credit, 25000);
 verifie("Pas de clôture sans nom normalisé", r2.cloture, null);
 verifie("Débit négatif passé au crédit", F.lire(TITRES + "\nOD|D|1|20260101|658|Charges||||||-5,00|0,00||||||", "").lignes[0].credit, 500);
 verifie("Colonnes manquantes signalées", F.lire("Date;Compte;Montant\n01/01/2026;601;10", "").manquantes.length > 0, true);
+var exp = F.lireNom("981923956ExportStructureFEC20261231.txt");
+verifie("Nom avec un mot entre SIREN et FEC : SIREN", exp.siren, "981923956");
+verifie("Nom avec un mot entre SIREN et FEC : clôture", F.dateFr(exp.cloture), "31/12/2026");
 verifie("Centimes avec milliers", F.centimes("1.234,56"), 123456);
 
 console.log(echecs ? echecs + " échec(s)" : "Tous les contrôles sont bons.");

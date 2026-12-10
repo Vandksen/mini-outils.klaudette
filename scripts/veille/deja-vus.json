@@ -88,6 +88,7 @@
 "http://www.conseil-etat.fr/avis-consultatifs/derniers-avis-rendus/au-gouvernement/avis-sur-un-projet-de-loi-portant-diverses-dispositions-d-adaptation-au-droit-de-l-union-europeenne-en-matiere-economique-financiere-energetique": "2026-12-06",
 "http://www.conseil-etat.fr/decisions-de-justice/jurisprudence/analyses-de-jurisprudence/fiches-mensuelles-d-analyse-de-jurisprudence/analyses-du-conseil-d-etat-du-16-au-30-avril-2026": "2026-12-06",
 "http://www.conseil-etat.fr/decisions-de-justice/jurisprudence/analyses-de-jurisprudence/fiches-mensuelles-d-analyse-de-jurisprudence/analyses-du-conseil-d-etat-du-16-au-30-juin-2026": "2026-12-06",
+"http://www.conseil-etat.fr/decisions-de-justice/jurisprudence/analyses-de-jurisprudence/fiches-mensuelles-d-analyse-de-jurisprudence/analyses-du-conseil-d-etat-du-16-au-30-novembre-2026": "2026-12-10",
 "http://www.conseil-etat.fr/decisions-de-justice/jurisprudence/analyses-de-jurisprudence/fiches-mensuelles-d-analyse-de-jurisprudence/analyses-du-conseil-d-etat-du-16-au-31-mai-2026": "2026-12-06",
 "http://www.conseil-etat.fr/decisions-de-justice/jurisprudence/analyses-de-jurisprudence/fiches-mensuelles-d-analyse-de-jurisprudence/analyses-du-conseil-d-etat-du-16-au-31-mars-2026": "2026-12-06",
 "http://www.conseil-etat.fr/decisions-de-justice/jurisprudence/analyses-de-jurisprudence/fiches-mensuelles-d-analyse-de-jurisprudence/analyses-du-conseil-d-etat-du-16-au-31-octobre-2026": "2026-12-06",
@@ -106,6 +107,7 @@
 "http://www.conseil-etat.fr/decisions-de-justice/jurisprudence/analyses-de-jurisprudence/fiches-mensuelles-d-analyse-de-jurisprudence/analyses-du-tribunal-des-conflits-de-juillet-2026": "2026-12-06",
 "http://www.conseil-etat.fr/decisions-de-justice/jurisprudence/analyses-de-jurisprudence/fiches-mensuelles-d-analyse-de-jurisprudence/analyses-du-tribunal-des-conflits-de-juin-2026": "2026-12-06",
 "http://www.conseil-etat.fr/decisions-de-justice/jurisprudence/analyses-de-jurisprudence/fiches-mensuelles-d-analyse-de-jurisprudence/analyses-du-tribunal-des-conflits-de-mai-2026": "2026-12-06",
+"http://www.conseil-etat.fr/decisions-de-justice/jurisprudence/analyses-de-jurisprudence/fiches-mensuelles-d-analyse-de-jurisprudence/analyses-du-tribunal-des-conflits-de-novembre-2026": "2026-12-10",
 "https://blog.avocats.deloitte.fr/directive-faster-linteroperabilite-au-coeur-des-enjeux-de-mise-en-oeuvre": "2026-12-06",
 "https://blog.avocats.deloitte.fr/directive-pay-transparency-comprendre-et-anticiper-le-nouveau-cadre-europeen": "2026-12-06",
 "https://blog.avocats.deloitte.fr/directive-pay-transparency-la-france-franchit-une-nouvelle-etape": "2026-12-06",
@@ -138,6 +140,7 @@
 "https://bofip.impots.gouv.fr/bofip/15174-PGP.html/ACTU-2026-00143": "2026-12-06",
 "https://bofip.impots.gouv.fr/bofip/15176-PGP.html/ACTU-2026-00145": "2026-12-06",
 "https://bofip.impots.gouv.fr/bofip/15187-PGP.html/ACTU-2026-00151": "2026-12-06",
+"https://bofip.impots.gouv.fr/bofip/15188-PGP.html/ACTU-2026-00152": "2026-12-10",
 "https://bofip.impots.gouv.fr/bofip/15217-PGP.html/ACTU-2026-00165": "2026-12-06",
 "https://bofip.impots.gouv.fr/bofip/15224-PGP.html/ACTU-2026-00167": "2026-12-06",
 "https://bofip.impots.gouv.fr/bofip/15227-PGP.html/ACTU-2026-00169": "2026-12-06",
@@ -410,6 +413,8 @@
 "https://www.legifiscal.fr/actualites-fiscales/4769-acompte-cdhr-2026-declaration-paiement-15-decembre.html": "2026-12-09",
 "https://www.legifiscal.fr/actualites-fiscales/4770-plfss-2027-premier-493-comptes-2026-securite-sociale.html": "2026-12-09",
 "https://www.legifiscal.fr/actualites-fiscales/4771-abattement-10-retraites-plafonne-1000-couterait-mesure-retenue-493.html": "2026-12-09",
+"https://www.legifiscal.fr/actualites-fiscales/4772-vincent-jeanbrun-dispositif-maprimerenov-recentre-renovations-globales-2027.html": "2026-12-10",
+"https://www.legifiscal.fr/actualites-fiscales/4773-plf-2027-senat-adopte-budget.html": "2026-12-10",
 "https://www.legifiscal.fr/impots-entreprises/impot-benefices/calcul-is/reserve-speciale-participation-2026-cas-pratique-complet.html": "2026-12-06",
 "https://www.legifiscal.fr/jurisprudences-fiscales/1124-indemnite-occupation-percue-ex-conjoint-revenu-foncier-meuble.html": "2026-12-06",
 "https://www.legifiscal.fr/jurisprudences-fiscales/1126-entrees-gratuites-offertes-salaries-presomption-acte-anormal-gestion.html": "2026-12-06",
@@ -441,5 +446,6 @@
 "https://www.oec-paris.fr/actualites/supexpertise-reconnue-par-letat": "2026-12-06",
 "https://www.senat.fr/actualite/projet-de-loi-de-finances-pour-2027-8662.html": "2026-12-06",
 "https://www.vie-publique.fr/loi/305082-projet-de-loi-de-financement-de-la-securite-sociale-pour-plfss-2027": "2026-12-09",
-"https://www.vie-publique.fr/loi/305234-loi-de-finances-de-fin-de-gestion-pour-2026": "2026-12-06"
+"https://www.vie-publique.fr/loi/305234-loi-de-finances-de-fin-de-gestion-pour-2026": "2026-12-06",
+"https://www.conseil-etat.fr/fr/arianeweb/CE/decision/2026-11-18/511305": "2026-12-10"
 }

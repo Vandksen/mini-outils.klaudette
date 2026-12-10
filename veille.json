@@ -1,6 +1,41 @@
 {
-  "maj": "2026-12-09T06:46:45+01:00",
+  "maj": "2026-12-10T06:48:05+01:00",
   "jours": [
+    {
+      "date": "2026-12-10",
+      "fiches": [
+        {
+          "id": "2026-12-10-ce-loyer-minore-associe",
+          "theme": "Rémunération",
+          "etiquette": "Avantages",
+          "impact": "suivre",
+          "titre": "Logement loué à un associé à loyer minoré : le Conseil d'État encadre la preuve de l'acte anormal de gestion",
+          "lignes": [
+            "Ce qui change : le fisc doit comparer d'abord avec des loyers de biens similaires, et un écart né du seul encadrement légal des loyers depuis un bail conclu au prix normal n'est pas anormal.",
+            "Qui est concerné : les sociétés à l'IS qui louent un logement à leurs associés ou dirigeants, taxées sur le manque à gagner, l'occupant l'étant comme revenu distribué.",
+            "À partir de quand : décision du 18 novembre 2026, n° 511305, mentionnée aux tables du recueil Lebon ; l'affaire est renvoyée devant la cour d'appel de Marseille.",
+            "À faire au cabinet : documenter le loyer de marché à la signature du bail et appliquer chaque année les révisions légales, pour pouvoir justifier tout écart lors d'un contrôle."
+          ],
+          "source": { "nom": "Conseil d'État", "url": "https://www.conseil-etat.fr/fr/arianeweb/CE/decision/2026-11-18/511305" },
+          "officiel": null
+        },
+        {
+          "id": "2026-12-10-bofip-tf-batiments-impropres",
+          "theme": "Fiscalité",
+          "etiquette": "Impôts locaux",
+          "impact": "info",
+          "titre": "Taxe foncière : un bâtiment largement démoli et devenu inutilisable peut basculer dans le foncier non bâti",
+          "lignes": [
+            "Ce qui change : le BOFiP précise qu'un bâtiment significativement démoli (travaux, accident, catastrophe) peut être imposé à la taxe foncière non bâtie au lieu de la taxe foncière bâtie.",
+            "Qui est concerné : les entreprises et SCI propriétaires d'un immeuble sinistré ou en cours de démolition lourde.",
+            "À partir de quand : publication au BOFiP (BOI-IF-TFB-10-10-10 et BOI-IF-TFNB-10-30), applicable dès maintenant ; le bien doit être impropre à toute utilisation, même théorique.",
+            "À faire au cabinet : repérer les clients concernés et faire valoir la requalification auprès de l'administration, par réclamation si la taxe foncière bâtie a été mise en recouvrement."
+          ],
+          "source": { "nom": "BOFiP-Impôts", "url": "https://bofip.impots.gouv.fr/bofip/15188-PGP.html/ACTU-2026-00152" },
+          "officiel": null
+        }
+      ]
+    },
     {
       "date": "2026-12-09",
       "fiches": [

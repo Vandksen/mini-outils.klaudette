@@ -312,6 +312,21 @@ window.MiniCompte = (function () {
     return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/note_activite", {}, j); });
   }
 
+  // ---------- Fichier privé (stockage Supabase) ----------
+  // Document protégé d'un outil PRO (guide fiscal BNC…), rangé dans un seau privé du stockage :
+  // la base ne le rend qu'aux comptes qui ont l'accès à l'outil (scripts/supabase.sql, seau
+  // « guides »). chemin : « seau/outil/fichier ». Rend le contenu (ArrayBuffer).
+  function fichierPrive(chemin) {
+    return jeton().then(function (j) {
+      return fetch(URL_PROJET + "/storage/v1/object/authenticated/" + chemin, { headers: { apikey: CLE_PUBLIQUE, Authorization: "Bearer " + j } });
+    }).then(function (rep) {
+      if (rep.ok) return rep.arrayBuffer();
+      var err = new Error(rep.status === 400 || rep.status === 404 ? "Fichier introuvable ou accès refusé" : "Erreur " + rep.status);
+      err.statut = rep.status;
+      throw err;
+    });
+  }
+
   // ---------- Verrou d'un outil PRO ----------
   // zone : élément de classe « zone-pro » qui contient « .contenu-pro » (l'outil) et « .verrou-pro »
   // (le cadre affiché par-dessus). L'outil est débloqué aussitôt d'après la session du poste, puis
@@ -366,5 +381,5 @@ window.MiniCompte = (function () {
            verifieCode: verifieCode, jetonDuLien: jetonDuLien, valideLien: valideLien,
            profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces,
            invite: invite, bloqueCompte: bloqueCompte, definitAdmin: definitAdmin, supprimeCompte: supprimeCompte, journal: journal, rapportsRoutine: rapportsRoutine, rapportRoutine: rapportRoutine, supprimeRapportRoutine: supprimeRapportRoutine, noteInvitation: noteInvitation, noteAnnonce: noteAnnonce, annonces: annonces, noteActivite: noteActivite,
-           verrouPro: verrouPro, domaineDe: domaineDe, categoriesDomaines: categoriesDomaines, definitCategorie: definitCategorie };
+           fichierPrive: fichierPrive, verrouPro: verrouPro, domaineDe: domaineDe, categoriesDomaines: categoriesDomaines, definitCategorie: definitCategorie };
 })();

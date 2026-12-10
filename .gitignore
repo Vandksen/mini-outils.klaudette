@@ -2,3 +2,6 @@ documentation/
 
 # Fichiers du Finder (macOS)
 .DS_Store
+
+# Documents protégés (guide fiscal BNC…) : jamais publiés, déposés dans le stockage privé Supabase
+prive/

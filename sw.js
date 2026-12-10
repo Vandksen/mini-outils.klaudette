@@ -22,7 +22,7 @@
    fichier du site demandé.
 
    Quand un outil est ajouté, ajouter sa page à FICHIERS et augmenter VERSION. */
-const VERSION = "mini-outils-v280";
+const VERSION = "mini-outils-v281";
 const FICHIERS = [
   "./",
   "index.html",
@@ -73,6 +73,7 @@ const FICHIERS = [
   "analyse-achats.html",
   "pcg.html",
   "reglement-pcg.html",
+  "guide-bnc.html",
   "pcg-donnees.js",
   "questions-clients.html",
   "taux-interets.html",

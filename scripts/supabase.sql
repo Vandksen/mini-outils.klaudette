@@ -515,6 +515,43 @@ revoke all on public.domaines from anon, authenticated;
 grant select, insert, update, delete on public.domaines to authenticated;
 
 -- ---------------------------------------------------------------------------------------------
+-- Documents protégés des outils PRO (1.105.0) : seau privé « guides » du stockage Supabase.
+-- Chaque document est rangé dans un dossier au nom de l'outil (« guide-bnc/guide-bnc-2026.pdf ») ;
+-- seuls les comptes qui ont l'accès à cet outil (table « acces »), et les administrateurs, peuvent
+-- le télécharger (compte.js, fichierPrive). Un compte bloqué n'a plus rien. Les fichiers ne sont
+-- jamais dans le dépôt du site : ils se déposent à la main (Storage > guides > dossier de l'outil).
+-- Seul un administrateur peut déposer, remplacer ou retirer un fichier.
+-- ---------------------------------------------------------------------------------------------
+insert into storage.buckets (id, name, public)
+  values ('guides', 'guides', false)
+  on conflict (id) do update set public = false;
+
+drop policy if exists "guides : lire avec l'accès à l'outil" on storage.objects;
+create policy "guides : lire avec l'accès à l'outil" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'guides' and (
+    (select public.est_admin())
+    or (not (select public.est_bloque()) and exists (
+      select 1 from public.acces a
+      where a.compte = (select auth.uid()) and a.outil = (storage.foldername(name))[1]))));
+
+drop policy if exists "guides : déposer, admin seulement" on storage.objects;
+create policy "guides : déposer, admin seulement" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'guides' and (select public.est_admin()));
+
+drop policy if exists "guides : remplacer, admin seulement" on storage.objects;
+create policy "guides : remplacer, admin seulement" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'guides' and (select public.est_admin()))
+  with check (bucket_id = 'guides' and (select public.est_admin()));
+
+drop policy if exists "guides : retirer, admin seulement" on storage.objects;
+create policy "guides : retirer, admin seulement" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'guides' and (select public.est_admin()));
+
+-- ---------------------------------------------------------------------------------------------
 -- Nommer le premier administrateur : à lancer à part, APRÈS s'être connecté une première fois sur le site
 -- avec cette adresse (le compte doit exister). Remplacer l'adresse, puis retirer les deux tirets.
 -- Les administrateurs suivants se nomment depuis admin.html (colonne « Admin »).

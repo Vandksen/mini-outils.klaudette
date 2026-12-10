@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.104.1";
+  var VERSION = "1.105.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -94,6 +94,7 @@ window.MiniOutils = (function () {
   var REFERENTIEL = [
     { fichier: "pcg.html", nom: "Plan de comptes", mots: "pcg comptes plan" },
     { fichier: "reglement-pcg.html", nom: "Règlement du PCG", mots: "anc 2014-03 pcg reglement" },
+    { fichier: "guide-bnc.html", nom: "Guide fiscal BNC", pro: true, nouveau: "2026-12-10", mots: "2035 bnc liberal guide fiscal declaration controlee" },
     { fichier: "questions-clients.html", nom: "Questions aux clients", mots: "questionnaire client" },
     { fichier: "taux-interets.html", nom: "Taux d'intérêts déductibles", mots: "cca taux maximal deductible 39-1 455 compte courant associe" },
     { fichier: "taux-interet-legal.html", nom: "Taux de l'intérêt légal", mots: "taux legal" },

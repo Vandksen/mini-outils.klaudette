@@ -617,6 +617,11 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   body.menu-replie #menu .rubrique .chevron { display: none; }
   body.menu-replie #menu .rubrique { padding: 0 8px; }
 }
+/* Fenêtre de moins de 1 280 px : le bandeau ne tient plus avec le pied (calcul local, version), qui
+   le faisait déborder à droite avec le bouton de remise à gauche. Le pied reste dans le menu de gauche. */
+@media screen and (min-width: 821px) and (max-width: 1280px) {
+  body.menu-replie #menu .pied { display: none; }
+}
 
 /* Ligne en haut de la page, sur toute la largeur, sous la barre de titre de la fenêtre
    (application installée) ou du navigateur. Elle reste visible au défilement et prend le bleu

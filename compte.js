@@ -136,6 +136,40 @@ window.MiniCompte = (function () {
       return profil();
     });
   }
+  // Session rendue par Supabase après vérification d'un code ou d'un jeton (POST /auth/v1/verify).
+  function ouvreSession(r) {
+    if (!r || !r.access_token) throw new Error("Connexion refusée.");
+    var u = r.user || {};
+    ecrit({ acces: r.access_token, rafraichir: r.refresh_token, expire: expiration(r.access_token), id: u.id, email: u.email, admin: false, outils: [] });
+    return profil();
+  }
+  function messageRefus(err) {
+    var code = String(err && (err.code || "") || ""), texte = String(err && err.message || "");
+    if (/expired|invalid|otp/i.test(code + " " + texte)) return new Error("Ce code ou ce lien a expiré, a déjà servi ou n'est pas le bon. Demandez-en un nouveau.");
+    return err;
+  }
+  // Code reçu par mail ({{ .Token }} des modèles) : saisi sur ce poste, il ne peut pas être
+  // « consommé » par l'antivirus d'une messagerie qui ouvre les liens avant l'utilisateur.
+  // Supabase l'accepte en type « email » (connexion) ; une première connexion peut demander
+  // « signup ».
+  function verifieCode(email, code) {
+    if (!configure()) return Promise.reject(new Error("Les comptes ne sont pas encore ouverts."));
+    var corps = function (type) { return { type: type, email: String(email || "").trim(), token: String(code || "").replace(/\s+/g, "") }; };
+    return appel("POST", "/auth/v1/verify", corps("email"))
+      .catch(function (err) { if (err.statut >= 400 && err.statut < 500) return appel("POST", "/auth/v1/verify", corps("signup")).catch(function () { throw err; }); throw err; })
+      .then(ouvreSession, function (err) { throw messageRefus(err); });
+  }
+  // Lien du mail qui porte un jeton (« connexion.html?token_hash=…&type=… ») : la page ne le valide
+  // qu'au clic sur « Terminer la connexion ». Un antivirus qui ouvre le lien ne le consomme pas.
+  function jetonDuLien() {
+    var p = new URLSearchParams(location.search);
+    return p.get("token_hash") ? { jeton: p.get("token_hash"), type: p.get("type") || "email" } : null;
+  }
+  function valideLien(l) {
+    if (!configure()) return Promise.reject(new Error("Les comptes ne sont pas encore ouverts."));
+    return appel("POST", "/auth/v1/verify", { type: l.type, token_hash: l.jeton })
+      .then(function (r) { history.replaceState(null, "", location.pathname); return ouvreSession(r); }, function (err) { throw messageRefus(err); });
+  }
   // Page à rouvrir après la connexion (lue une seule fois) : un fichier du site, rien d'autre.
   function retourPrevu() {
     var r = "";
@@ -329,6 +363,7 @@ window.MiniCompte = (function () {
   }
 
   return { configure: configure, session: session, aAcces: aAcces, demandeLien: demandeLien, retourLien: retourLien, retourPrevu: retourPrevu,
+           verifieCode: verifieCode, jetonDuLien: jetonDuLien, valideLien: valideLien,
            profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces,
            invite: invite, bloqueCompte: bloqueCompte, definitAdmin: definitAdmin, supprimeCompte: supprimeCompte, journal: journal, rapportsRoutine: rapportsRoutine, rapportRoutine: rapportRoutine, supprimeRapportRoutine: supprimeRapportRoutine, noteInvitation: noteInvitation, noteAnnonce: noteAnnonce, annonces: annonces, noteActivite: noteActivite,
            verrouPro: verrouPro, domaineDe: domaineDe, categoriesDomaines: categoriesDomaines, definitCategorie: definitCategorie };

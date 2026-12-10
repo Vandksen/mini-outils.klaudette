@@ -15,6 +15,7 @@
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+.code-connexion { font-size: 20px; letter-spacing: .3em; text-align: center; }
 .page-compte .panel { max-width: 460px; margin: 28px 0 0; }
 .page-compte .carte-compte { max-width: none; text-align: left; justify-items: stretch; }
 .page-compte .logo-compte { justify-self: center; }
@@ -56,6 +57,25 @@
           <button class="btn" id="envoyer" type="submit">Recevoir le lien</button>
         </div>
       </form>
+
+      <!-- Code reçu par mail : saisi sur ce poste. Il remplace le clic sur le lien quand la messagerie
+           l'a déjà ouvert (antivirus) ou quand le mail s'ouvre dans un autre navigateur. -->
+      <form id="formCode" hidden>
+        <div class="carte-compte">
+          <p class="titre-verrou">Ou saisissez le code reçu</p>
+          <label for="code" class="sr-only">Code de connexion reçu par mail</label>
+          <input id="code" class="saisie-champ code-connexion" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,12}" maxlength="12" placeholder="123456" required>
+          <button class="btn ghost" id="valider-code" type="submit">Me connecter avec le code</button>
+        </div>
+      </form>
+
+      <!-- Lien du mail à jeton : la connexion se termine au clic, pas à l'ouverture de la page. -->
+      <div id="blocLien" hidden>
+        <div class="carte-compte">
+          <p class="titre-verrou">Terminer la connexion</p>
+          <button class="btn" id="terminer" type="button">Terminer la connexion</button>
+        </div>
+      </div>
 
       <!-- Connecté : le compte et ses accès. -->
       <div id="blocCompte" hidden>
@@ -107,7 +127,9 @@
   // Affiche le formulaire ou le compte, selon la session du poste.
   function affiche() {
     var s = C.session();
-    $("formConnexion").hidden = !!s || !C.configure();
+    $("formConnexion").hidden = !!s || !C.configure() || !!C.jetonDuLien();
+    $("formCode").hidden = !!s || !C.configure() || !!C.jetonDuLien();
+    $("blocLien").hidden = !!s || !C.configure() || !C.jetonDuLien();
     $("blocCompte").hidden = !s;
     entete(!!s);
     if (!C.configure()) { message("Les comptes ne sont pas encore ouverts : revenez bientôt."); return; }
@@ -146,8 +168,9 @@
         if (e.target === fenetreIndesirables || e.target.closest("button")) fenetreIndesirables.close();
       });
     }
-    $("indesirables-texte").textContent = "Le lien de connexion vient de partir vers " + email + ". S'il n'est pas dans votre boîte de réception d'ici une minute, " +
-      "regardez dans le dossier des courriers indésirables (spam) et marquez le message comme « non indésirable » pour recevoir les suivants. Le lien est valable une heure.";
+    $("indesirables-texte").textContent = "Le mail de connexion vient de partir vers " + email + ". S'il n'est pas dans votre boîte de réception d'ici une minute, " +
+      "regardez dans le dossier des courriers indésirables (spam) et marquez le message comme « non indésirable » pour recevoir les suivants. " +
+      "Le mail contient un bouton et un code : si le bouton ne vous connecte pas, saisissez le code sur cette page. Valable une heure.";
     if (!fenetreIndesirables.open) fenetreIndesirables.showModal();
     fenetreIndesirables.querySelector("button").focus();
   }
@@ -159,7 +182,8 @@
     $("envoyer").disabled = true;
     message("Envoi du lien…");
     C.demandeLien(email, retour).then(function () {
-      message("Lien envoyé à " + email + ". Ouvrez le mail sur ce poste et cliquez sur le lien : il est valable une heure. Pensez à regarder dans les indésirables.");
+      message("Mail envoyé à " + email + ". Cliquez sur son bouton sur ce poste, ou saisissez ci-dessous le code qu'il contient : valable une heure. Pensez à regarder dans les indésirables.");
+      $("code").focus();
       rappelIndesirables(email);
     }, function (err) {
       var attente = err.statut === 429;
@@ -171,16 +195,40 @@
     C.deconnecte().then(function () { previentMenu(); message("Vous êtes déconnecté."); affiche(); });
   });
 
+  // Connexion réussie (lien, code ou jeton) : page prévue, sinon le compte.
+  function connecte() {
+    previentMenu();
+    var page = C.retourPrevu();
+    if (page) { location.replace(page); return; }
+    message("Vous êtes connecté.");
+    affiche();
+  }
+  $("formCode").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("email").value.trim(), code = $("code").value.trim();
+    if (!email) { message("Saisissez d'abord votre adresse mail, au-dessus, puis le code reçu.", true); $("email").focus(); return; }
+    if (!code) return;
+    $("valider-code").disabled = true;
+    message("Vérification du code…");
+    C.verifieCode(email, code).then(connecte, function (err) { message(err.message, true); }).then(function () { $("valider-code").disabled = false; });
+  });
+  $("terminer").addEventListener("click", function () {
+    var l = C.jetonDuLien();
+    if (!l) return;
+    $("terminer").disabled = true;
+    message("Connexion…");
+    C.valideLien(l).then(connecte, function (err) {
+      message(err.message, true);
+      history.replaceState(null, "", location.pathname);
+      affiche();
+    }).then(function () { $("terminer").disabled = false; });
+  });
+
   // Retour du lien magique, sinon session déjà ouverte : on relit les accès.
   affiche();
   C.retourLien().then(function (s) {
-    if (s) {
-      previentMenu();
-      var page = C.retourPrevu();
-      if (page) { location.replace(page); return; }
-      message("Vous êtes connecté.");
-      affiche();
-    } else if (C.session() && C.configure()) {
+    if (s) connecte();
+    else if (C.session() && C.configure()) {
       return C.profil().then(affiche, function () { previentMenu(); affiche(); });
     }
   }, function (err) { message(err.message, true); affiche(); });

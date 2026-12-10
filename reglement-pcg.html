@@ -73,7 +73,9 @@
 /* ---------- Barre de lecture, figée en haut ---------- */
 .rpcg-barre { position: sticky; top: 0; z-index: 20; margin: 18px 0 0; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
   background: var(--blue); color: var(--on-blue); border-radius: 12px; box-shadow: 0 8px 22px rgba(8, 20, 90, .25); }
-.rpcg-barre::before { content: ""; position: absolute; left: -2px; right: -2px; bottom: 100%; height: 12px; background: var(--cream); }
+/* Bande au-dessus de la barre : cache le texte qui défile sous elle. Elle est toujours posée sur une page
+   du PDF (la barre est moins large) : elle en prend le blanc, en thème clair comme en thème sombre. */
+.rpcg-barre::before { content: ""; position: absolute; left: -2px; right: -2px; bottom: 100%; height: 12px; background: #fff; }
 .rpcg-fil { flex: 1 1 320px; min-width: 0; font-size: 13px; line-height: 1.35; }
 .rpcg-fil .haut { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--on-blue-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rpcg-fil .bas { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

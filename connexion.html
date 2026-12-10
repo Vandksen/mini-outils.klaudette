@@ -15,6 +15,15 @@
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Code de connexion : une grande case par chiffre. */
+.cases-code { display: flex; justify-content: center; gap: 8px; }
+.cases-code input { width: 48px; height: 58px; padding: 0; text-align: center; font: 700 26px var(--mono); color: var(--ink);
+                    background: var(--cream); border: 2px solid var(--line); border-radius: 8px; caret-color: var(--blue); }
+/* Case active : la seule bordure passe en bleu, sans contour en plus. */
+.cases-code input:focus, .cases-code input:focus-visible { outline: none; border-color: var(--blue); background: #fff; }
+.cases-code input.rempli { border-color: var(--blue); }
+.cases-code .milieu { margin-right: 10px; }
+@media (max-width: 420px) { .cases-code { gap: 5px; } .cases-code input { width: 40px; height: 50px; font-size: 22px; } .cases-code .milieu { margin-right: 4px; } }
 .page-compte .panel { max-width: 460px; margin: 28px 0 0; }
 .page-compte .carte-compte { max-width: none; text-align: left; justify-items: stretch; }
 .page-compte .logo-compte { justify-self: center; }
@@ -56,6 +65,26 @@
           <button class="btn" id="envoyer" type="submit">Recevoir le lien</button>
         </div>
       </form>
+
+      <!-- Code reçu par mail : saisi sur ce poste. Il remplace le clic sur le lien quand la messagerie
+           l'a déjà ouvert (antivirus) ou quand le mail s'ouvre dans un autre navigateur. -->
+      <form id="formCode" hidden>
+        <div class="carte-compte">
+          <p class="titre-verrou">Ou saisissez le code reçu</p>
+          <!-- Une grande case par chiffre ; le code complet est gardé dans le champ caché « code ». -->
+          <div class="cases-code" id="casesCode" role="group" aria-label="Code de connexion à 6 chiffres reçu par mail"></div>
+          <input id="code" type="hidden">
+          <button class="btn ghost" id="valider-code" type="submit">Me connecter avec le code</button>
+        </div>
+      </form>
+
+      <!-- Lien du mail à jeton : la connexion se termine au clic, pas à l'ouverture de la page. -->
+      <div id="blocLien" hidden>
+        <div class="carte-compte">
+          <p class="titre-verrou">Terminer la connexion</p>
+          <button class="btn" id="terminer" type="button">Terminer la connexion</button>
+        </div>
+      </div>
 
       <!-- Connecté : le compte et ses accès. -->
       <div id="blocCompte" hidden>
@@ -107,7 +136,9 @@
   // Affiche le formulaire ou le compte, selon la session du poste.
   function affiche() {
     var s = C.session();
-    $("formConnexion").hidden = !!s || !C.configure();
+    $("formConnexion").hidden = !!s || !C.configure() || !!C.jetonDuLien();
+    $("formCode").hidden = !!s || !C.configure() || !!C.jetonDuLien();
+    $("blocLien").hidden = !!s || !C.configure() || !C.jetonDuLien();
     $("blocCompte").hidden = !s;
     entete(!!s);
     if (!C.configure()) { message("Les comptes ne sont pas encore ouverts : revenez bientôt."); return; }
@@ -127,6 +158,32 @@
     });
   }
 
+  // Petite fenêtre après l'envoi du lien : le mail tombe souvent dans les indésirables. Même
+  // style que les fenêtres de confirmation du site ; un bouton, Échap ou un clic sur le fond la ferment.
+  var fenetreIndesirables = null;
+  function rappelIndesirables(email) {
+    if (!fenetreIndesirables) {
+      fenetreIndesirables = document.createElement("dialog");
+      fenetreIndesirables.className = "confirmation";
+      fenetreIndesirables.setAttribute("aria-labelledby", "indesirables-titre");
+      fenetreIndesirables.setAttribute("aria-describedby", "indesirables-texte");
+      fenetreIndesirables.innerHTML =
+        '<span class="confirmation-icone" aria-hidden="true">' + M.icone("message", 24) + '</span>' +
+        '<p class="confirmation-titre" id="indesirables-titre">Lien envoyé : pensez aux indésirables</p>' +
+        '<p class="confirmation-texte" id="indesirables-texte"></p>' +
+        '<div class="confirmation-actions"><button class="btn" type="button">J\'ai compris</button></div>';
+      document.body.appendChild(fenetreIndesirables);
+      fenetreIndesirables.addEventListener("click", function (e) {
+        if (e.target === fenetreIndesirables || e.target.closest("button")) fenetreIndesirables.close();
+      });
+    }
+    $("indesirables-texte").textContent = "Le mail de connexion vient de partir vers " + email + ". S'il n'est pas dans votre boîte de réception d'ici une minute, " +
+      "regardez dans le dossier des courriers indésirables (spam) et marquez le message comme « non indésirable » pour recevoir les suivants. " +
+      "Le mail contient un bouton et un code : si le bouton ne vous connecte pas, saisissez le code sur cette page. Valable une heure.";
+    if (!fenetreIndesirables.open) fenetreIndesirables.showModal();
+    fenetreIndesirables.querySelector("button").focus();
+  }
+
   $("formConnexion").addEventListener("submit", function (e) {
     e.preventDefault();
     var email = $("email").value.trim();
@@ -134,7 +191,9 @@
     $("envoyer").disabled = true;
     message("Envoi du lien…");
     C.demandeLien(email, retour).then(function () {
-      message("Lien envoyé à " + email + ". Ouvrez le mail sur ce poste et cliquez sur le lien : il est valable une heure. Pensez à regarder dans les indésirables.");
+      message("Mail envoyé à " + email + ". Cliquez sur son bouton sur ce poste, ou saisissez ci-dessous le code qu'il contient : valable une heure. Pensez à regarder dans les indésirables.");
+      cases[0].focus();
+      rappelIndesirables(email);
     }, function (err) {
       var attente = err.statut === 429;
       message(attente ? "Trop de demandes : patientez une minute avant de redemander un lien." : "Le lien n'a pas pu être envoyé (" + err.message + ").", true);
@@ -145,16 +204,85 @@
     C.deconnecte().then(function () { previentMenu(); message("Vous êtes déconnecté."); affiche(); });
   });
 
+  // Connexion réussie (lien, code ou jeton) : page prévue, sinon le compte.
+  function connecte() {
+    previentMenu();
+    var page = C.retourPrevu();
+    if (page) { location.replace(page); return; }
+    message("Vous êtes connecté.");
+    affiche();
+  }
+  // Six cases, une par chiffre : la saisie passe à la case suivante, Retour arrière revient à la
+  // précédente, un code collé (ou proposé par le téléphone) se répartit ; le dernier chiffre lance
+  // la connexion.
+  var NB_CHIFFRES = 6, cases = [];
+  for (var i = 0; i < NB_CHIFFRES; i++) {
+    var c = document.createElement("input");
+    c.type = "text"; c.inputMode = "numeric"; c.maxLength = NB_CHIFFRES; c.autocomplete = i ? "off" : "one-time-code";
+    c.setAttribute("aria-label", "Chiffre " + (i + 1) + " sur " + NB_CHIFFRES);
+    if (i === NB_CHIFFRES / 2 - 1) c.className = "milieu";
+    $("casesCode").appendChild(c);
+    cases.push(c);
+  }
+  function majCode() {
+    var v = cases.map(function (c) { return c.value; }).join("");
+    $("code").value = v;
+    cases.forEach(function (c) { c.classList.toggle("rempli", !!c.value); });
+    return v;
+  }
+  function remplit(depuis, chiffres) {
+    for (var k = 0; k < chiffres.length && depuis + k < NB_CHIFFRES; k++) cases[depuis + k].value = chiffres[k];
+    var suivante = Math.min(depuis + chiffres.length, NB_CHIFFRES - 1);
+    cases[suivante].focus();
+    if (majCode().length === NB_CHIFFRES) $("formCode").requestSubmit();
+  }
+  cases.forEach(function (c, i) {
+    c.addEventListener("input", function () {
+      var chiffres = c.value.replace(/\D/g, "");
+      c.value = "";
+      if (chiffres) remplit(i, chiffres.split("")); else majCode();
+    });
+    c.addEventListener("keydown", function (e) {
+      if (e.key === "Backspace" && !c.value && i > 0) { e.preventDefault(); cases[i - 1].value = ""; cases[i - 1].focus(); majCode(); }
+      else if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); cases[i - 1].focus(); }
+      else if (e.key === "ArrowRight" && i < NB_CHIFFRES - 1) { e.preventDefault(); cases[i + 1].focus(); }
+    });
+    c.addEventListener("paste", function (e) {
+      var t = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, "");
+      if (!t) return;
+      e.preventDefault();
+      remplit(t.length >= NB_CHIFFRES ? 0 : i, t.split(""));
+    });
+    c.addEventListener("focus", function () { c.select(); });
+  });
+  function videCode() { cases.forEach(function (c) { c.value = ""; }); majCode(); }
+
+  $("formCode").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("email").value.trim(), code = majCode();
+    if (!email) { message("Saisissez d'abord votre adresse mail, au-dessus, puis le code reçu.", true); $("email").focus(); return; }
+    if (code.length < NB_CHIFFRES) { message("Le code compte " + NB_CHIFFRES + " chiffres.", true); cases[code.length].focus(); return; }
+    $("valider-code").disabled = true;
+    message("Vérification du code…");
+    C.verifieCode(email, code).then(connecte, function (err) { message(err.message, true); videCode(); cases[0].focus(); }).then(function () { $("valider-code").disabled = false; });
+  });
+  $("terminer").addEventListener("click", function () {
+    var l = C.jetonDuLien();
+    if (!l) return;
+    $("terminer").disabled = true;
+    message("Connexion…");
+    C.valideLien(l).then(connecte, function (err) {
+      message(err.message, true);
+      history.replaceState(null, "", location.pathname);
+      affiche();
+    }).then(function () { $("terminer").disabled = false; });
+  });
+
   // Retour du lien magique, sinon session déjà ouverte : on relit les accès.
   affiche();
   C.retourLien().then(function (s) {
-    if (s) {
-      previentMenu();
-      var page = C.retourPrevu();
-      if (page) { location.replace(page); return; }
-      message("Vous êtes connecté.");
-      affiche();
-    } else if (C.session() && C.configure()) {
+    if (s) connecte();
+    else if (C.session() && C.configure()) {
       return C.profil().then(affiche, function () { previentMenu(); affiche(); });
     }
   }, function (err) { message(err.message, true); affiche(); });

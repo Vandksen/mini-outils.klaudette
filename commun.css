@@ -703,6 +703,9 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
 .champ input:focus, .champ select:focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); box-shadow: 0 0 0 4px var(--voile-bleu); }
 /* ---------- Copie réussie : le bouton prend un instant la teinte foncée ---------- */
 .btn.copie-faite, .pile-copier.copie-faite { background: var(--ink); border-color: var(--ink); color: var(--on-blue); transition: none; }
+/* Mode sombre : --ink y est clair, comme le texte du bouton : le bouton devenait tout blanc. Il prend le
+   bleu clair du texte, avec un texte foncé. (:where garde la priorité des règles propres à une zone.) */
+:where(html.theme-sombre) :is(.btn, .pile-copier).copie-faite { background: var(--blue-texte); border-color: var(--blue-texte); color: var(--cream); }
 
 /* ---------- Bandeau « nouvelle version disponible » ---------- */
 .maj {
@@ -715,6 +718,7 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
   font: inherit; height: 32px; padding: 0 14px; border-radius: var(--rayon-bouton); border: 0; cursor: pointer;
   background: var(--on-blue); color: var(--blue);
 }
+:where(html.theme-sombre) .maj { background: var(--blue-texte); color: var(--cream); }   /* --ink clair en mode sombre : bandeau blanc sur blanc */
 
 /* ---------- Calendrier maison (construit par commun.js) ---------- */
 .date-champ { position: relative; display: block; }
@@ -827,6 +831,7 @@ div.segments button:focus-visible { outline: 2px solid var(--blue-texte); outlin
   transition: background .15s, color .15s;
 }
 .btn:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); }
+:where(html.theme-sombre) .btn:hover:not(:disabled) { background: var(--blue-texte); border-color: var(--blue-texte); color: var(--cream); }   /* même raison qu'en copie réussie */
 .btn.ghost { height: 32px; padding: 0 14px; font-size: 13px; background: transparent; color: var(--blue-texte); border-color: var(--trait-bleu); }
 /* Côte à côte dans une barre d'actions, les deux boutons ont la même taille. */
 .barre .actions .btn.ghost { height: 40px; padding: 0 18px; font-size: 14px; }

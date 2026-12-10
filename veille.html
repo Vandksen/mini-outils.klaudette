@@ -69,6 +69,7 @@
 .fiche-pied .lien-fiche, .fiche-pied .teams-fiche { gap: 6px; }
 .fiche-pied .lien-fiche svg, .fiche-pied .teams-fiche svg { width: 14px; height: 14px; }
 .fiche-pied .lien-fiche.copie-faite, .fiche-pied .teams-fiche.copie-faite { background: var(--ink); border-color: var(--ink); color: var(--on-blue); }
+:where(html.theme-sombre) .fiche-pied :is(.lien-fiche, .teams-fiche).copie-faite { background: var(--blue-texte); border-color: var(--blue-texte); color: var(--cream); }   /* mode sombre : plus de bouton tout blanc */
 .rien-veille { margin: 0; padding: 16px 20px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 15px; }
 .vide-veille { margin: 30px 0 0; color: var(--muted); }
 .plus-veille { margin: 30px 0 0; text-align: center; }

@@ -83,6 +83,17 @@
 .rpcg-outils button:hover:not(:disabled), .rpcg-outils a:hover { background: rgba(248, 243, 230, .16); }
 .rpcg-outils button:disabled { opacity: .45; cursor: default; }
 .rpcg-outils :focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.rpcg-outils .rpcg-lien-page { display: inline-flex; gap: 6px; }
+.rpcg-lien-page svg { flex: none; }
+.rpcg-lien-page .fleche { font-size: 10px; opacity: .8; }
+.rpcg-liens { position: relative; display: inline-flex; }
+.rpcg-menu-liens { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 250px; padding: 6px; display: grid; gap: 2px;
+  background: var(--surface-elevee, var(--paper)); color: var(--ink); border: 1px solid var(--line); border-radius: var(--rayon-m, 10px); box-shadow: var(--ombre-flottant, 0 8px 24px rgba(0,0,0,.18)); }
+.rpcg-menu-liens[hidden] { display: none; }
+.rpcg-outils .rpcg-menu-liens button { display: grid; justify-items: start; gap: 2px; height: auto; padding: 8px 10px; border: 0; border-radius: var(--rayon-s, 6px); color: var(--ink); text-align: left; }
+.rpcg-outils .rpcg-menu-liens button:hover:not(:disabled), .rpcg-outils .rpcg-menu-liens button:focus-visible { background: var(--voile-bleu, rgba(17,54,219,.08)); outline: none; }
+.rpcg-menu-liens .quoi { font-weight: 600; }
+.rpcg-menu-liens .cible { font-size: 12px; color: var(--muted); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rpcg-page { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; }
 .rpcg-page input { width: 52px; height: 32px; padding: 0 6px; text-align: center; font-family: var(--mono); font-size: 13px; color: var(--ink);
   background: var(--paper); border: 0; border-radius: 8px; }
@@ -184,6 +195,14 @@
         <button id="pagePrec" type="button" title="Page précédente" aria-label="Page précédente"></button>
         <label class="rpcg-page">p. <input id="numPage" type="text" inputmode="numeric" value="1" aria-label="Aller à la page"> <span id="totalPages">/ 183</span></label>
         <button id="pageSuiv" type="button" title="Page suivante" aria-label="Page suivante"></button>
+        <span class="rpcg-liens">
+          <button class="rpcg-lien-page" id="copierLien" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menuLiens" title="Copier un lien à envoyer ou à coller dans un document"><span id="copierLienIcone"></span><span id="copierLienTexte" aria-live="polite">Copier le lien</span><span class="fleche" aria-hidden="true">▾</span></button>
+          <span class="rpcg-menu-liens" id="menuLiens" role="menu" hidden>
+            <button type="button" role="menuitem" data-lien="art"><span class="quoi">Lien vers l'article</span><span class="cible" id="lienArt"></span></button>
+            <button type="button" role="menuitem" data-lien="p"><span class="quoi">Lien vers la page</span><span class="cible" id="lienPage"></span></button>
+            <button type="button" role="menuitem" data-lien="q"><span class="quoi">Lien vers la recherche</span><span class="cible" id="lienRech"></span></button>
+          </span>
+        </span>
         <span class="rpcg-sep rpcg-zoom"></span>
         <button class="rpcg-zoom" id="zoomMoins" type="button" title="Réduire" aria-label="Réduire">−</button>
         <button class="rpcg-zoom" id="zoomLargeur" type="button" title="Ajuster à la largeur">Largeur</button>
@@ -852,6 +871,84 @@
     else if (premier) suit();
   }
   window.addEventListener("hashchange", function () { litAdresse(false); });
+
+  // ---------- Copier le lien de la page affichée (#p=N) ----------
+  $("copierLienIcone").outerHTML = M.icone("lien", 14);
+  var minuteurLien;
+  function copieTexte(t) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    return new Promise(function (ok, ko) {
+      var zone = document.createElement("textarea");
+      zone.value = t; zone.setAttribute("readonly", ""); zone.style.position = "fixed"; zone.style.opacity = "0";
+      document.body.appendChild(zone); zone.select();
+      try { document.execCommand("copy") ? ok() : ko(); } catch (e) { ko(e); }
+      zone.remove();
+    });
+  }
+  // Article affiché : le dernier « Art. » placé au-dessus de la ligne de lecture,
+  // sur la page courante (couche de texte) ou, à défaut, sur les pages précédentes.
+  function articleCourant() {
+    var e = entreeCourante(), p = e.page, ligne = ligneLecture(), trouve = null;
+    var c = cadres[p - 1];
+    if (c && c.couche) {
+      var spans = c.couche.querySelectorAll("span:not(.markedContent):not(.surligne)");
+      for (var i = 0; i < spans.length; i++) {
+        var m = /^art\.(\d{3,4}(?:-\d+){0,2})$/.exec(plie(spans[i].textContent).replace(/\s+/g, ""));
+        if (m && D.articles[m[1]] && spans[i].getBoundingClientRect().top <= ligne) trouve = m[1];
+      }
+      if (trouve) return trouve;
+    }
+    var avant = p - (c && c.couche ? 1 : 0);
+    for (var k = avant; k >= 1 && k > avant - 15; k--) {
+      var texte = plie(D.pages[k - 1]), dernier = -1;
+      Object.keys(D.articles).forEach(function (a) {
+        if (D.articles[a] !== k) return;
+        var r = new RegExp("art\\.\\s*" + a.replace(/-/g, "\\-") + "(?![\\d-])", "g"), m, pos = -1;
+        while ((m = r.exec(texte))) pos = m.index;
+        if (pos > dernier) { dernier = pos; trouve = a; }
+      });
+      if (trouve) return trouve;
+    }
+    return null;
+  }
+  var choixLiens = {};
+  function ouvreMenuLiens(etat) {
+    var menu = $("menuLiens");
+    if (etat) {
+      var art = D ? articleCourant() : null, page = D ? entreeCourante().page : 1, q = $("recherche").value.trim();
+      choixLiens = { art: art && "art=" + art, p: "p=" + page, q: q && "q=" + encodeURIComponent(q) };
+      $("lienArt").textContent = art ? "Art. " + art : "Aucun article à cet endroit";
+      $("lienPage").textContent = "p. " + page;
+      $("lienRech").textContent = q ? "« " + q + " »" : "Aucune recherche en cours";
+      menu.querySelector('[data-lien="art"]').disabled = !art;
+      menu.querySelector('[data-lien="q"]').disabled = !q;
+    }
+    menu.hidden = !etat;
+    $("copierLien").setAttribute("aria-expanded", String(etat));
+    if (etat) { var premier = menu.querySelector("button:not(:disabled)"); if (premier) premier.focus(); }
+  }
+  $("copierLien").addEventListener("click", function () { ouvreMenuLiens($("menuLiens").hidden); });
+  $("menuLiens").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-lien]");
+    if (!b || b.disabled) return;
+    var h = choixLiens[b.dataset.lien], url = location.origin + location.pathname + "#" + h;
+    var nom = b.dataset.lien === "art" ? "de l'article" : b.dataset.lien === "p" ? "de la page" : "de la recherche";
+    ecritAdresse(h);
+    ouvreMenuLiens(false);
+    $("copierLien").focus();
+    var texte = $("copierLienTexte");
+    copieTexte(url).then(function () { texte.textContent = "Lien " + nom + " copié"; }, function () { window.prompt("Copiez ce lien :", url); });
+    clearTimeout(minuteurLien);
+    minuteurLien = setTimeout(function () { texte.textContent = "Copier le lien"; }, 2000);
+  });
+  $("menuLiens").addEventListener("keydown", function (e) {
+    var items = Array.prototype.filter.call($("menuLiens").querySelectorAll("button"), function (b) { return !b.disabled; });
+    var k = items.indexOf(document.activeElement);
+    if (e.key === "Escape") { e.preventDefault(); ouvreMenuLiens(false); $("copierLien").focus(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[(k + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus(); }
+  });
+  document.addEventListener("click", function (e) { if (!$("menuLiens").hidden && !e.target.closest(".rpcg-liens")) ouvreMenuLiens(false); });
+
 
   // ---------- Téléphone : le second menu est un volet ----------
   function volet(etat) {

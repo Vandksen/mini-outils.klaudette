@@ -235,6 +235,9 @@
   var pdf = null, lib = null;
   var LARGEUR_PT = 595.32, HAUTEUR_PT = 841.92;   // A4 : toutes les pages du règlement
   var zoom = 1;            // 1 = largeur de la colonne (plafonnée), puis par pas de 15 %
+  // Sur grand écran, ouverture à deux pas d'agrandissement (1,15 × 1,15) : le texte se lit sans zoomer.
+  // Sur tablette et téléphone, la page tient dans la largeur (les boutons de zoom y sont masqués).
+  if (window.innerWidth > 1180) zoom = 1.15 * 1.15;
   var echelle = 1;         // points PDF → pixels CSS
   var cadres = [];         // un élément par page : { el, rendu, tache, texte }
   var CHEVRON = M.icone("caretDroite", 12);

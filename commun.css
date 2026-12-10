@@ -214,7 +214,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 #recherche-menu::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 /* Croix crème qui annule la recherche, à droite dans le champ. */
 .effacer-recherche {
-  position: absolute; top: 2px; right: 22px; display: grid; place-items: center; width: 32px; height: 32px;
+  position: absolute; top: 0; right: 22px; display: grid; place-items: center; width: 32px; height: 36px;   /* hauteur du champ : croix centrée */
   padding: 0; border: 0; background: none; color: var(--on-blue); cursor: pointer; opacity: .9;
 }
 .effacer-recherche[hidden] { display: none; }
@@ -521,7 +521,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   body.menu-replie #menu .pile-bandeau { order: 5; }
   body.menu-replie #menu #replier-menu { order: 6; position: static; flex: none; }
   body.menu-replie #recherche-menu { height: 32px; }
-  body.menu-replie #menu .effacer-recherche { top: 7px; right: 9px; margin: 0; }
+  body.menu-replie #menu .effacer-recherche { top: 0; right: 9px; height: 32px; margin: 0; }
   /* Titres des catégories : en clair plutôt qu'en petites capitales, pour se lire d'un coup d'œil. */
   body.menu-replie #menu h2 { display: block; flex: none; margin: 0; font-family: var(--sans); font-size: 14px; letter-spacing: 0; text-transform: none; }
   body.menu-replie #menu .rubrique { width: auto; height: 34px; margin: 0; padding: 0 10px; border-radius: var(--rayon-bouton); color: var(--on-blue); white-space: nowrap; }
@@ -1335,6 +1335,7 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   #menu .logo { justify-content: flex-start; padding: 22px 64px 22px 28px; }
   /* Le doigt demande des cibles plus hautes et un texte plus gros ; à 16 px, iOS ne zoome pas dans la recherche. */
   #recherche-menu { height: 44px; font-size: 16px; }
+  #menu .effacer-recherche { height: 44px; }
   #recherche-menu::placeholder { font-size: 14px; }
   .champ input[type="text"], .champ input[type="number"], .champ input[type="date"], .champ select,
   .saisie, .saisie-champ, #filtres input[type="search"], .menu-liste input, #recherche-accueil { font-size: calc(16px / 0.855); }

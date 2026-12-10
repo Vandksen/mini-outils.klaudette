@@ -135,6 +135,11 @@ self.addEventListener("fetch", (e) => {
 
   if (url.origin !== self.location.origin) return;
 
+  // Demandes partielles (en-tête Range) : laissées au navigateur. Le lecteur de PDF (pdf.js) lit le
+  // fichier par morceaux ; servies depuis le cache ou refaites sans leur en-tête, elles renvoyaient le
+  // fichier entier à la place du morceau, et le PDF ne s'ouvrait pas (« Bad end offset »).
+  if (req.headers.has("range")) return;
+
   // Réseau d'abord : les pages, version.json (qui annonce les mises à jour) et toute demande
   // qui exige le serveur (cache "reload", "no-store" ou "no-cache" : rechargeFrais de commun.js).
   const reseauDabord = req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/version.json") ||

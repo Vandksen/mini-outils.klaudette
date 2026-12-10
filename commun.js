@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.102.8";
+  var VERSION = "1.102.9";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -46,7 +46,7 @@ window.MiniOutils = (function () {
     { fichier: "subventions.html", nom: "Reprise des subventions", type: "calcul", mots: "subvention investissement 131 139 777 reprise" },
     { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail", mots: "irl ilc ilat indice loyer bail" },
     { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", type: "detail", mots: "lettrage somme montants rapprochement pointage" },
-    { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", type: "detail", pro: true, mots: "401 411 lettrage fournisseurs clients balance agee" }
+    { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", type: "detail", mots: "401 411 lettrage fournisseurs clients balance agee" }
   ];
   // Catégorie « Fiscalité » : TVA, avantages, véhicules et taxes annuelles (ancienne catégorie « Taxes » comprise).
   var FISCALITE = [

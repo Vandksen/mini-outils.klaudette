@@ -320,8 +320,6 @@ details.ecartees ol { margin: 8px 0 0; padding-left: 20px; max-height: 240px; ov
 details.ecartees li { margin: 2px 0; }
 details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .note-regles { font-size: 14px; color: var(--muted); }
-/* Outil PRO verrouillé : pas de raccourcis flottants (Sauvegarder, PDF) par-dessus le cadre de connexion. */
-body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
 @media (max-width: 900px) { .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
@@ -343,8 +341,6 @@ body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
     <p class="lead">Cet outil examine les comptes fournisseurs ou clients avant la clôture. Déposez le grand livre : il analyse les pièces non lettrées, tente de lettrer les paiements et propose les questions à poser. Après relecture, vous téléchargez un PDF que le client complète.</p>
     <p class="note-regles">Les situations détectées suivent des règles fixes, sans intelligence artificielle ; le grand livre reste dans votre navigateur.</p>
 
-    <div class="zone-pro" id="zonePro">
-    <div class="contenu-pro">
     <div class="grille">
 
       <div class="colonne">
@@ -527,10 +523,6 @@ body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
       <div id="revue"></div>
       <ul class="comptes-ok" id="comptesOk" hidden></ul>
     </section>
-    </div>
-    <!-- Outil PRO : le contenu reste visible, flouté, derrière ce cadre (compte.js, verrouPro). -->
-    <div class="verrou-pro" hidden></div>
-    </div>
   </div>
 </main>
 
@@ -543,7 +535,6 @@ body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
 </div>
 
 <script src="commun.js"></script>
-<script src="compte.js"></script>
 <script src="lettrage.js"></script>
 <script src="questions-donnees.js"></script>
 <script src="revue-tiers-moteur.js"></script>
@@ -2167,11 +2158,9 @@ body:has(.zone-pro.verrouillee) .raccourcis { display: none; }
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "s" || e.key === "S")) {
       e.preventDefault();
-      if ($("zonePro").classList.contains("verrouillee")) return;   // outil PRO fermé à ce compte
       sauvegarder();
     }
   });
-  window.MiniCompte.verrouPro("revue-tiers", $("zonePro"));
 })();
 </script>
 </body>

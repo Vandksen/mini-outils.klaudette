@@ -618,15 +618,12 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   body.menu-replie #menu .rubrique { padding: 0 8px; }
 }
 
-/* Ligne en haut de la page, sur toute la largeur, pour la détacher de la barre de titre
-   de la fenêtre (application installée) ou du navigateur. Elle reste visible au défilement. */
+/* Ligne en haut de la page, sur toute la largeur, sous la barre de titre de la fenêtre
+   (application installée) ou du navigateur. Elle reste visible au défilement et prend le bleu
+   de la barre du haut, en thème clair comme en thème sombre. */
 body::before {
   content: ""; position: fixed; z-index: 50; top: 0; left: 0; right: 0; height: 1px;
-  background: var(--ink); pointer-events: none;
-}
-/* Sur téléphone, la ligne prend le bleu de la barre du haut. */
-@media screen and (max-width: 820px) {
-  body::before { background: var(--blue); }
+  background: var(--blue); pointer-events: none;
 }
 /* Bouton « copier le lien de la page », en haut à droite du contenu. */
 #contenu { position: relative; }

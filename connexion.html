@@ -15,7 +15,14 @@
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-.code-connexion { font-size: 20px; letter-spacing: .3em; text-align: center; }
+/* Code de connexion : une grande case par chiffre. */
+.cases-code { display: flex; justify-content: center; gap: 8px; }
+.cases-code input { width: 48px; height: 58px; padding: 0; text-align: center; font: 700 26px var(--mono); color: var(--ink);
+                    background: var(--cream); border: 1.5px solid var(--line); border-radius: 8px; caret-color: var(--blue); }
+.cases-code input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+.cases-code input.rempli { border-color: var(--blue); }
+.cases-code .milieu { margin-right: 10px; }
+@media (max-width: 420px) { .cases-code { gap: 5px; } .cases-code input { width: 40px; height: 50px; font-size: 22px; } .cases-code .milieu { margin-right: 4px; } }
 .page-compte .panel { max-width: 460px; margin: 28px 0 0; }
 .page-compte .carte-compte { max-width: none; text-align: left; justify-items: stretch; }
 .page-compte .logo-compte { justify-self: center; }
@@ -63,8 +70,9 @@
       <form id="formCode" hidden>
         <div class="carte-compte">
           <p class="titre-verrou">Ou saisissez le code reçu</p>
-          <label for="code" class="sr-only">Code de connexion reçu par mail</label>
-          <input id="code" class="saisie-champ code-connexion" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,12}" maxlength="12" placeholder="123456" required>
+          <!-- Une grande case par chiffre ; le code complet est gardé dans le champ caché « code ». -->
+          <div class="cases-code" id="casesCode" role="group" aria-label="Code de connexion à 6 chiffres reçu par mail"></div>
+          <input id="code" type="hidden">
           <button class="btn ghost" id="valider-code" type="submit">Me connecter avec le code</button>
         </div>
       </form>
@@ -183,7 +191,7 @@
     message("Envoi du lien…");
     C.demandeLien(email, retour).then(function () {
       message("Mail envoyé à " + email + ". Cliquez sur son bouton sur ce poste, ou saisissez ci-dessous le code qu'il contient : valable une heure. Pensez à regarder dans les indésirables.");
-      $("code").focus();
+      cases[0].focus();
       rappelIndesirables(email);
     }, function (err) {
       var attente = err.statut === 429;
@@ -203,14 +211,59 @@
     message("Vous êtes connecté.");
     affiche();
   }
+  // Six cases, une par chiffre : la saisie passe à la case suivante, Retour arrière revient à la
+  // précédente, un code collé (ou proposé par le téléphone) se répartit ; le dernier chiffre lance
+  // la connexion.
+  var NB_CHIFFRES = 6, cases = [];
+  for (var i = 0; i < NB_CHIFFRES; i++) {
+    var c = document.createElement("input");
+    c.type = "text"; c.inputMode = "numeric"; c.maxLength = NB_CHIFFRES; c.autocomplete = i ? "off" : "one-time-code";
+    c.setAttribute("aria-label", "Chiffre " + (i + 1) + " sur " + NB_CHIFFRES);
+    if (i === NB_CHIFFRES / 2 - 1) c.className = "milieu";
+    $("casesCode").appendChild(c);
+    cases.push(c);
+  }
+  function majCode() {
+    var v = cases.map(function (c) { return c.value; }).join("");
+    $("code").value = v;
+    cases.forEach(function (c) { c.classList.toggle("rempli", !!c.value); });
+    return v;
+  }
+  function remplit(depuis, chiffres) {
+    for (var k = 0; k < chiffres.length && depuis + k < NB_CHIFFRES; k++) cases[depuis + k].value = chiffres[k];
+    var suivante = Math.min(depuis + chiffres.length, NB_CHIFFRES - 1);
+    cases[suivante].focus();
+    if (majCode().length === NB_CHIFFRES) $("formCode").requestSubmit();
+  }
+  cases.forEach(function (c, i) {
+    c.addEventListener("input", function () {
+      var chiffres = c.value.replace(/\D/g, "");
+      c.value = "";
+      if (chiffres) remplit(i, chiffres.split("")); else majCode();
+    });
+    c.addEventListener("keydown", function (e) {
+      if (e.key === "Backspace" && !c.value && i > 0) { e.preventDefault(); cases[i - 1].value = ""; cases[i - 1].focus(); majCode(); }
+      else if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); cases[i - 1].focus(); }
+      else if (e.key === "ArrowRight" && i < NB_CHIFFRES - 1) { e.preventDefault(); cases[i + 1].focus(); }
+    });
+    c.addEventListener("paste", function (e) {
+      var t = ((e.clipboardData || window.clipboardData).getData("text") || "").replace(/\D/g, "");
+      if (!t) return;
+      e.preventDefault();
+      remplit(t.length >= NB_CHIFFRES ? 0 : i, t.split(""));
+    });
+    c.addEventListener("focus", function () { c.select(); });
+  });
+  function videCode() { cases.forEach(function (c) { c.value = ""; }); majCode(); }
+
   $("formCode").addEventListener("submit", function (e) {
     e.preventDefault();
-    var email = $("email").value.trim(), code = $("code").value.trim();
+    var email = $("email").value.trim(), code = majCode();
     if (!email) { message("Saisissez d'abord votre adresse mail, au-dessus, puis le code reçu.", true); $("email").focus(); return; }
-    if (!code) return;
+    if (code.length < NB_CHIFFRES) { message("Le code compte " + NB_CHIFFRES + " chiffres.", true); cases[code.length].focus(); return; }
     $("valider-code").disabled = true;
     message("Vérification du code…");
-    C.verifieCode(email, code).then(connecte, function (err) { message(err.message, true); }).then(function () { $("valider-code").disabled = false; });
+    C.verifieCode(email, code).then(connecte, function (err) { message(err.message, true); videCode(); cases[0].focus(); }).then(function () { $("valider-code").disabled = false; });
   });
   $("terminer").addEventListener("click", function () {
     var l = C.jetonDuLien();

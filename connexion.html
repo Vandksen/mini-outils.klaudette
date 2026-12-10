@@ -127,6 +127,31 @@
     });
   }
 
+  // Petite fenêtre après l'envoi du lien : le mail tombe souvent dans les indésirables. Même
+  // style que les fenêtres de confirmation du site ; un bouton, Échap ou un clic sur le fond la ferment.
+  var fenetreIndesirables = null;
+  function rappelIndesirables(email) {
+    if (!fenetreIndesirables) {
+      fenetreIndesirables = document.createElement("dialog");
+      fenetreIndesirables.className = "confirmation";
+      fenetreIndesirables.setAttribute("aria-labelledby", "indesirables-titre");
+      fenetreIndesirables.setAttribute("aria-describedby", "indesirables-texte");
+      fenetreIndesirables.innerHTML =
+        '<span class="confirmation-icone" aria-hidden="true">' + M.icone("message", 24) + '</span>' +
+        '<p class="confirmation-titre" id="indesirables-titre">Lien envoyé : pensez aux indésirables</p>' +
+        '<p class="confirmation-texte" id="indesirables-texte"></p>' +
+        '<div class="confirmation-actions"><button class="btn" type="button">J\'ai compris</button></div>';
+      document.body.appendChild(fenetreIndesirables);
+      fenetreIndesirables.addEventListener("click", function (e) {
+        if (e.target === fenetreIndesirables || e.target.closest("button")) fenetreIndesirables.close();
+      });
+    }
+    $("indesirables-texte").textContent = "Le lien de connexion vient de partir vers " + email + ". S'il n'est pas dans votre boîte de réception d'ici une minute, " +
+      "regardez dans le dossier des courriers indésirables (spam) et marquez le message comme « non indésirable » pour recevoir les suivants. Le lien est valable une heure.";
+    if (!fenetreIndesirables.open) fenetreIndesirables.showModal();
+    fenetreIndesirables.querySelector("button").focus();
+  }
+
   $("formConnexion").addEventListener("submit", function (e) {
     e.preventDefault();
     var email = $("email").value.trim();
@@ -135,6 +160,7 @@
     message("Envoi du lien…");
     C.demandeLien(email, retour).then(function () {
       message("Lien envoyé à " + email + ". Ouvrez le mail sur ce poste et cliquez sur le lien : il est valable une heure. Pensez à regarder dans les indésirables.");
+      rappelIndesirables(email);
     }, function (err) {
       var attente = err.statut === 429;
       message(attente ? "Trop de demandes : patientez une minute avant de redemander un lien." : "Le lien n'a pas pu être envoyé (" + err.message + ").", true);

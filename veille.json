@@ -1,9 +1,24 @@
 {
-  "maj": "2026-12-10T06:48:05+01:00",
+  "maj": "2026-12-10T17:25:00+01:00",
   "jours": [
     {
       "date": "2026-12-10",
       "fiches": [
+        {
+          "id": "2026-12-10-anc-reglements-2026-03-04-homologues",
+          "theme": "Comptabilité",
+          "etiquette": "PCG",
+          "impact": "fort",
+          "titre": "PCG : les règlements ANC 2026-03 (produits des ventes) et 2026-04 (impôt sur les bénéfices) sont homologués",
+          "lignes": [
+            "Ce qui change : un arrêté du 12 août 2026 homologue les deux règlements ; le PCG encadre désormais la comptabilisation des produits des ventes et celle de l'impôt sur les bénéfices.",
+            "Qui est concerné : toutes les entités qui appliquent le PCG ; le 2026-04 vise notamment la contribution exceptionnelle des grandes entreprises et la contribution sociale sur les bénéfices.",
+            "À partir de quand : en vigueur depuis le 4 septembre 2026 ; le 2026-04 s'applique aux exercices en cours à cette date, donc dès les clôtures 2026.",
+            "À faire au cabinet : intégrer ces deux textes aux dossiers de clôture 2026, la version consolidée du PCG au 1er janvier 2026 publiée par l'ANC ne les contenant pas encore."
+          ],
+          "source": { "nom": "ANC — Autorité des normes comptables", "url": "https://www.anc.gouv.fr/normes-comptables-francaises/reglements-de-lanc" },
+          "officiel": { "nom": "Arrêté du 12 août 2026 portant homologation des règlements ANC n° 2026-01 à 2026-04", "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054791025" }
+        },
         {
           "id": "2026-12-10-ce-loyer-minore-associe",
           "theme": "Rémunération",

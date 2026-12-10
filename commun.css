@@ -1217,7 +1217,7 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
 .recherche-ref { position: relative; }
 .recherche-ref input[type="search"] { padding-right: 40px; }
 .recherche-ref input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-.recherche-ref .effacer-recherche { top: 11px; right: 12px; color: var(--blue-texte); }
+.recherche-ref .effacer-recherche { top: 50%; right: 12px; transform: translateY(-50%); color: var(--blue-texte); }   /* centrée sur le champ, quelle que soit sa hauteur */
 .recherche-ref input:placeholder-shown + .effacer-recherche { display: none; }
 .recherche-ref .effacer-recherche:focus-visible { outline-color: var(--blue); }
 .pcg-categories { display: flex; flex-direction: column; gap: 2px; }

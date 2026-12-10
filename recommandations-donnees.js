@@ -1,4 +1,4 @@
-/* Reco client — paquets de cartes de recommandation (reco-client.html).
+/* Recommandations — paquets de cartes de recommandation (recommandations.html).
 
    Un paquet = un thème (Rémunération, puis d'autres). Pour en ajouter un : un objet de plus
    dans RECO_PAQUETS, de la même forme. Pour ajouter une carte : un objet de plus dans « cartes ».

@@ -97,7 +97,7 @@
 
     // Droits acquis en contrepartie des cotisations (estimation, aux valeurs de l'année).
     smic: 1202,                            // Smic horaire brut au 1er janvier 2026 : 12,02 € (seuils des trimestres)
-    smicActuel: 1231,                      // Smic horaire brut depuis le 1er juin 2026 : 12,31 € (plafond des indemnités journalières)
+    smicActuel: 1251,                      // Smic horaire brut depuis le 1er décembre 2026 : 12,51 € (décret n° 2026-1082 ; plafond des indemnités journalières)
     droits: {
       heuresTrimestre: 150,                // un trimestre de retraite de base par tranche de 150 heures de Smic cotisées, 4 au plus
       dureeRequise: 172,                   // trimestres pour le taux plein (générations 1966 et suivantes)

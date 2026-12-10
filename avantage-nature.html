@@ -89,7 +89,7 @@
             <input id="carburant" type="checkbox" class="bascule" role="switch">
           </div>
           <div class="champ">
-            <label for="electrique">Véhicule 100 % électrique<span class="aide">Abattement de 70 %, plafonné à 4 582 €</span></label>
+            <label for="electrique">Véhicule 100 % électrique<span class="aide">Abattement de 70 %, plafonné à 4 641,60 € en 2026</span></label>
             <input id="electrique" type="checkbox" class="bascule" role="switch" checked>
           </div>
           <div class="champ achat">
@@ -199,7 +199,7 @@
   var note = "";
   var dernier = null;   // dernier calcul valide, repris par le justificatif PDF
   // Abattement des véhicules 100 % électriques : 70 % de l'avantage, plafonné (en centimes).
-  var ABATTEMENT = 70, PLAFOND = 458200;
+  var ABATTEMENT = 70, PLAFOND = 464160;   // plafond 2026 de l'Urssaf : 4 641,60 €
   var MODES = { achat: "achat", lld: "location longue durée", cb: "crédit-bail" };
 
   function calcule() {

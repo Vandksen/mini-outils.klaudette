@@ -349,6 +349,11 @@
   .reco-reglage .segments { display: inline-flex; }
   .reco-reglage .segments button { flex: none; padding: 4px 12px; }
   .reco-compte.resultat { font-size: 15px; font-weight: 500; letter-spacing: 0; margin: 0 0 12px; }
+  /* Objet du mail : au-dessus du corps, copié à part (champ « Objet » de la messagerie) */
+  .reco-objet { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 0 0 10px; padding: 10px 14px 10px 22px; background: var(--cream); border-radius: 8px; }
+  .reco-objet[hidden] { display: none; }
+  .reco-objet-lib { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .reco-objet-texte { flex: 1 1 200px; min-width: 0; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
   .reco-mail { background: var(--cream); border-radius: 8px; padding: 18px 22px; font-size: 15.5px; line-height: 1.55; }
   .reco-mail p { margin: 0 0 12px; }
   .reco-mail p:last-child { margin-bottom: 0; }
@@ -371,6 +376,27 @@
                 margin-inline: -18px; padding: 8px 18px 26px; scroll-padding-inline: 18px; }
     .reco-carte { width: 252px; min-height: calc(252px * 88 / 63); scroll-snap-align: center; }
     .reco-mail { padding: 16px 16px; font-size: 15px; }
+  }
+  /* Petites cartes (35 % plus étroites) : bandeau, vignette, titre et sous-titre ; l'accroche et le pied
+     se lisent dans la fenêtre de détail. */
+  .reco-taille { margin-left: auto; }
+  .reco-taille button { flex: none; padding: 4px 10px; white-space: nowrap; }
+  .reco-jeu.petites { grid-template-columns: repeat(auto-fill, 160px); gap: 16px; }
+  .reco-jeu.petites .reco-carte { width: 160px; min-height: 0; }   /* hauteur du contenu ; les cartes d'une rangée restent égales */
+  .reco-jeu.petites .reco-recto { padding: 6px; }
+  .reco-jeu.petites .reco-cadre { padding: 8px 9px 9px; gap: 5px; }
+  .reco-jeu.petites .reco-bandeau { font-size: 10px; letter-spacing: .05em; }
+  .reco-jeu.petites .reco-bandeau span + span { display: none; }
+  .reco-jeu.petites .reco-image { height: 56px; }
+  .reco-jeu.petites .reco-image > svg { right: 4px; bottom: -10px; width: 64px; height: 64px; }
+  .reco-jeu.petites .reco-titre { font-size: 16px; }
+  .reco-jeu.petites .reco-face .reco-sous { font-family: var(--sans); font-size: 12px; letter-spacing: 0; text-transform: none; }
+  .reco-jeu.petites .reco-accroche, .reco-jeu.petites .reco-pied { display: none; }
+  .reco-jeu.petites .reco-badge { left: 8px; padding: 4px 9px 4px 7px; font-size: 10px; }
+  @media (max-width: 820px) {
+    .reco-taille { margin-left: 0; }
+    .reco-jeu.petites { gap: 12px; }
+    .reco-jeu.petites .reco-carte { width: 164px; min-height: 0; }
   }
 
   /* ========== Cartes : matière, lumière, profondeur (proposition graphiste, v3 réalisée) ========== */
@@ -555,6 +581,7 @@
       <div class="reco-tete">
         <div class="segments" id="paquets" role="group" aria-label="Thème des cartes"></div>
         <span class="reco-maj" id="majPaquet"></span>
+        <div class="segments reco-taille" id="taille" role="group" aria-label="Taille des cartes"></div>
       </div>
       <div class="reco-recherche">
         <div class="recherche-ref">
@@ -599,6 +626,11 @@
         <div class="reco-reglage"><span id="libDetail">Version</span><div class="segments" id="detail" role="group" aria-labelledby="libDetail"></div></div>
       </div>
       <p class="resultat reco-compte" id="compte"></p>
+      <div class="reco-objet" id="ligneObjet" hidden>
+        <span class="reco-objet-lib">Objet</span>
+        <span class="reco-objet-texte" id="objet"></span>
+        <button class="btn ghost btn-icone" id="copierObjet" type="button">Copier l'objet</button>
+      </div>
       <div class="reco-mail" id="mail"></div>
     </section>
     </div>
@@ -1212,9 +1244,13 @@
     typoNoeuds($("mail"));   // affichage seulement : mailHtml et mailTexte (copiés) gardent des espaces ordinaires
     $("copier").disabled = !n;
     $("etat").textContent = "";
+    $("objet").textContent = objetMail();
+    $("ligneObjet").hidden = !n;
   }
 
   function maj() { majJeu(); majMain(); majMail(); derniereArrivee = null; }
+  // Objet : « Martin SARL - recommandations », comme le titre du rappel d'agenda.
+  function objetMail() { var c = nomClient(); return c ? c + " - recommandations" : "Recommandations"; }
 
   // ---------- Glisser-déposer ----------
   // Souris : la carte se prend dès que le pointeur bouge de quelques pixels, bouton enfoncé.
@@ -1463,6 +1499,13 @@
     }
   });
 
+  $("copierObjet").innerHTML = M.icone("copier", 16) + "Copier l'objet";
+  $("copierObjet").addEventListener("click", function () {
+    var bouton = $("copierObjet");
+    M.pressePapiers(objetMail(), function () { $("etat").textContent = "Objet copié"; M.fete(bouton); },
+      function () { $("etat").textContent = "Copie impossible dans ce navigateur"; });
+  });
+
   $("viderMain").addEventListener("click", function () { etat.main = []; maj(); });
   var CHOIX_PAQUETS = [["tous", "Toutes"]].concat(PAQUETS.map(function (p) { return [p.cle, p.nom]; }));
 
@@ -1568,6 +1611,14 @@
   segments($("civilite"), CIVILITES, etat.civilite, function (v) { etat.civilite = v; majMail(); });
   segments($("detail"), VERSIONS, etat.version, function (v) { etat.version = v; majMail(); });
   $("copier").innerHTML = M.icone("copier", 16) + "Copier le mail";
+  // Taille des cartes du jeu : retenue sur ce poste (simple confort d'affichage).
+  var CLE_TAILLE = "mini-outils-reco-taille", taille = "grandes";
+  try { if (localStorage.getItem(CLE_TAILLE) === "petites") taille = "petites"; } catch (e) {}
+  $("jeu").classList.toggle("petites", taille === "petites");
+  segments($("taille"), [["grandes", "Grandes"], ["petites", "Petites"]], taille, function (v) {
+    $("jeu").classList.toggle("petites", v === "petites");
+    try { localStorage.setItem(CLE_TAILLE, v); } catch (e) {}
+  });
   // Thèmes à côté du surtitre, dans la barre que commun.js a posée autour de lui.
   (function () {
     var titre = $("cadreJeu").querySelector(".eyebrow"), tete = $("cadreJeu").querySelector(".reco-tete"), barre = titre.parentNode;

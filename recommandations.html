@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1136DB">
-<meta name="description" content="Recommandations au client présentées comme un jeu de cartes : chèques-vacances, Cesu préfinancé, prévoyance du dirigeant. Les cartes choisies composent le mail, prêt à copier. Gratuit, sans envoi de vos saisies.">
+<meta name="description" content="Recommandations au client présentées comme un jeu de cartes : rémunération, fiscalité, patrimoine, protection et pilotage du dirigeant. Les cartes choisies composent le mail, prêt à copier. Gratuit, sans envoi de vos saisies.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-m-180.png">
 <title>Recommandations — Mini-outils</title>
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Mini-outils">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Recommandations — Mini-outils">
-<meta property="og:description" content="Recommandations au client présentées comme un jeu de cartes : chèques-vacances, Cesu préfinancé, prévoyance du dirigeant. Les cartes choisies composent le mail, prêt à copier.">
+<meta property="og:description" content="Recommandations au client présentées comme un jeu de cartes : rémunération, fiscalité, patrimoine, protection et pilotage du dirigeant. Les cartes choisies composent le mail, prêt à copier.">
 <meta property="og:url" content="https://mini-outils.fr/recommandations.html">
 <link rel="canonical" href="https://mini-outils.fr/recommandations.html">
 <link rel="stylesheet" href="commun.css">
@@ -24,6 +24,9 @@
   /* ---------- Jeu de cartes ---------- */
   .reco-tete { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .reco-tete .reco-maj { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  /* Thèmes : un bouton par paquet ; ils passent à la ligne quand ils sont nombreux. */
+  #paquets { flex-wrap: wrap; }
+  #paquets button { flex: none; padding: 4px 12px; }
   .reco-jeu { display: flex; flex-wrap: wrap; gap: 22px; padding: 8px 2px 6px; }
   .reco-carte { position: relative; flex: none; width: 248px; aspect-ratio: 63 / 88; perspective: 1400px; transition: transform .22s cubic-bezier(.2, .7, .2, 1); }
   .reco-carte[hidden] { display: none; }
@@ -182,6 +185,9 @@
     <p class="lead">Chaque carte est une recommandation à proposer au client. Retournez-la pour lire son contenu, puis mettez-la dans la main de conseil.</p>
     <p class="lead">Le mail se compose au fil des cartes en main, dans leur ordre d'ajout, avec la mise en garde commune à la fin. Il ne reste qu'à le copier dans la messagerie.</p>
 
+    <!-- Outil PRO : le contenu est flouté et verrouillé tant que le compte n'y a pas accès (compte.js, verrouPro). -->
+    <div class="zone-pro" id="zonePro">
+    <div class="contenu-pro">
     <section class="panel" id="cadreJeu">
       <div class="barre">
         <p class="eyebrow">01 — Le jeu</p>
@@ -219,6 +225,9 @@
       <p class="resultat reco-compte" id="compte"></p>
       <div class="reco-mail" id="mail"></div>
     </section>
+    </div>
+    <div class="verrou-pro" hidden></div>
+    </div>
   </div>
 </main>
 
@@ -231,6 +240,7 @@
 </div>
 
 <script src="commun.js"></script>
+<script src="compte.js"></script>
 <script src="recommandations-donnees.js"></script>
 <script>
 (function () {
@@ -569,6 +579,8 @@
   rechercheCartes();
   filtre();
   maj();
+  // Outil PRO : verrouillé tant que le compte connecté n'a pas l'accès « recommandations ».
+  window.MiniCompte.verrouPro("recommandations", $("zonePro"));
 })();
 </script>
 </body>

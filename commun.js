@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.105.0";
+  var VERSION = "1.106.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -63,7 +63,7 @@ window.MiniOutils = (function () {
   // Catégorie « Conseil » : aide à la décision du dirigeant et recouvrement.
   var CONSEIL = [
     { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", mots: "dividendes salaire tns sas sarl is ir", nouveau: "2026-12-09" },
-    { fichier: "recommandations.html", nom: "Recommandations", mots: "recommandations conseil mail cartes cheques vacances cesu prefinance prevoyance dirigeant", nouveau: "2026-12-10" },
+    { fichier: "recommandations.html", nom: "Recommandations", pro: true, mots: "recommandations conseil mail cartes cheques vacances cesu prefinance prevoyance dirigeant", nouveau: "2026-12-10" },
     { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true, mots: "evaluation cession valorisation titres" },
     { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul", mots: "interets moratoires retard paiement 40 indemnite forfaitaire recouvrement" }
   ];

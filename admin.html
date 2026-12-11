@@ -40,13 +40,13 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
 /* Tableau des comptes : il défile dans son cadre, à la hauteur de l'écran, et la ligne des titres
    (adresse, dates, outils, Admin, Bloqué) reste en haut même avec une longue liste. */
 #cadreComptes { max-height: calc(100vh - 120px); overflow: auto; overscroll-behavior: contain; }
-/* Barre verticale entre les outils et les colonnes Admin / Bloqué. */
+/* Barres verticales : entre les outils et Admin, puis entre Admin et Bloqué. */
 #tableComptes .separe { border-left: 1px solid var(--ink); }
-#tableComptes thead th { position: sticky; top: 0; z-index: 3; background: var(--fond-titres-comptes, var(--cream)); box-shadow: inset 0 -1px 0 var(--line); }
+#tableComptes thead th { vertical-align: middle; position: sticky; top: 0; z-index: 3; background: var(--fond-titres-comptes, var(--cream)); box-shadow: inset 0 -1px 0 var(--line); }
 /* Colonnes d'accès (un outil PRO, Admin, Bloqué) : toutes de la même largeur ; un nom d'outil
    long passe à la ligne au lieu d'élargir sa colonne. Marges égales à gauche et à droite pour
    que la coche tombe au milieu de son titre. */
-#tableComptes th.acces { width: 112px; min-width: 112px; max-width: 112px; white-space: normal; vertical-align: bottom; line-height: 1.35;
+#tableComptes th.acces { width: 112px; min-width: 112px; max-width: 112px; white-space: normal; vertical-align: middle; line-height: 1.35;
                          padding-left: 6px; padding-right: 6px; overflow-wrap: break-word; hyphens: auto; }
 #comptes td.centre { padding-left: 6px; padding-right: 6px; }
 #comptes .date { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -465,7 +465,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
     var tr = $("entetes");
     tr.textContent = "";
     [["Adresse mail", ""], ["Inscrit le", ""], ["Dernière activité", ""]].concat(M.outilsPro.map(function (o) { return [o.nom, "centre acces"]; }))
-      .concat([["Admin", "centre acces separe"], ["Bloqué", "centre acces"], ["", "centre"]]).forEach(function (c) {
+      .concat([["Admin", "centre acces separe"], ["Bloqué", "centre acces separe"], ["", "centre"]]).forEach(function (c) {
       var th = document.createElement("th");
       th.textContent = c[0];
       if (c[1]) th.className = c[1];
@@ -613,7 +613,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
       tr.appendChild(ca);
       // Blocage : le compte garde ses accès réglés, mais plus aucun outil PRO ne s'ouvre.
       var cb = document.createElement("td"), bb = document.createElement("input");
-      cb.className = "centre";
+      cb.className = "centre separe";
       bb.type = "checkbox"; bb.className = "coche blocage";
       bb.checked = !!c.bloque;
       bb.disabled = c.admin;   // un administrateur ne se bloque pas

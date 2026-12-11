@@ -40,6 +40,8 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
 /* Tableau des comptes : il défile dans son cadre, à la hauteur de l'écran, et la ligne des titres
    (adresse, dates, outils, Admin, Bloqué) reste en haut même avec une longue liste. */
 #cadreComptes { max-height: calc(100vh - 120px); overflow: auto; overscroll-behavior: contain; }
+/* Barre verticale entre les outils et les colonnes Admin / Bloqué. */
+#tableComptes .separe { border-left: 1px solid var(--ink); }
 #tableComptes thead th { position: sticky; top: 0; z-index: 3; background: var(--fond-titres-comptes, var(--cream)); box-shadow: inset 0 -1px 0 var(--line); }
 /* Colonnes d'accès (un outil PRO, Admin, Bloqué) : toutes de la même largeur ; un nom d'outil
    long passe à la ligne au lieu d'élargir sa colonne. Marges égales à gauche et à droite pour
@@ -48,6 +50,8 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
                          padding-left: 6px; padding-right: 6px; overflow-wrap: break-word; hyphens: auto; }
 #comptes td.centre { padding-left: 6px; padding-right: 6px; }
 #comptes .date { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+/* Pastille verte « Aujourd'hui » à la place de la date de dernière activité. */
+#comptes .aujourdhui { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--voile-succes); color: var(--succes); font-family: var(--mono); font-size: 11px; font-weight: 600; white-space: nowrap; }
 #comptes .role { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--blue-texte); margin-left: 8px; }
 /* Coche d'accès : rond vide (rond), ou rond plein coché (valide) en bleu, rouge pour un compte bloqué.
    Le dessin sert de masque sur la couleur du fond, comme table.choix (commun.css). */
@@ -221,6 +225,12 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
     if (texte) m.appendChild(t);
   }
   function dateFr(iso) { var d = M.lireDate(String(iso).slice(0, 10)); return d ? M.dateFr(d) : ""; }
+  // Vrai si la date (jour seul ou horodatage) tombe aujourd'hui, à l'heure de l'ordinateur.
+  function vuAujourdhui(iso) {
+    var t = String(iso), n = new Date(), d = t.length > 10 ? new Date(t) : null;
+    var jour = function (x) { return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+    return (d && !isNaN(d) ? jour(d) : t.slice(0, 10)) === jour(n);
+  }
 
   // ---------- Journal des actions ----------
   // Tenu par la base (scripts/supabase.sql) ; relu après chaque action de la page.
@@ -455,7 +465,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
     var tr = $("entetes");
     tr.textContent = "";
     [["Adresse mail", ""], ["Inscrit le", ""], ["Dernière activité", ""]].concat(M.outilsPro.map(function (o) { return [o.nom, "centre acces"]; }))
-      .concat([["Admin", "centre acces"], ["Bloqué", "centre acces"], ["", "centre"]]).forEach(function (c) {
+      .concat([["Admin", "centre acces separe"], ["Bloqué", "centre acces"], ["", "centre"]]).forEach(function (c) {
       var th = document.createElement("th");
       th.textContent = c[0];
       if (c[1]) th.className = c[1];
@@ -534,7 +544,11 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
       tr.appendChild(td);
       // Dernier jour où le compte a utilisé le site (connexion, ou page ouverte une fois connecté).
       td = document.createElement("td");
-      td.className = "date"; td.textContent = c.vuLe ? dateFr(c.vuLe) : "—";
+      td.className = "date";
+      if (c.vuLe && vuAujourdhui(c.vuLe)) {
+        var aj = document.createElement("span"); aj.className = "aujourdhui"; aj.textContent = "Aujourd'hui";
+        td.appendChild(aj);
+      } else td.textContent = c.vuLe ? dateFr(c.vuLe) : "—";
       td.title = c.vuLe ? "Dernière connexion ou page ouverte une fois connecté" : "Aucune activité enregistrée";
       tr.appendChild(td);
       M.outilsPro.forEach(function (o) {
@@ -566,7 +580,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
       // base (definit_admin). Grisée sur son propre compte (on ne se retire pas le rôle) et sur un
       // compte bloqué (le débloquer d'abord).
       var ca = document.createElement("td"), ba = document.createElement("input"), moi = (C.session() || {}).id;
-      ca.className = "centre";
+      ca.className = "centre separe";
       ba.type = "checkbox"; ba.className = "coche";
       ba.checked = !!c.admin;
       ba.disabled = c.id === moi || (!c.admin && !!c.bloque);

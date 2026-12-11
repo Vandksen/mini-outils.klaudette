@@ -1227,5 +1227,324 @@ window.RECO_PAQUETS = [
         ]
       }
     ]
+  },
+  {
+    cle: "tva",
+    nom: "TVA",
+    maj: "Règles 2026",
+    cartes: [
+      {
+        cle: "tva-fin-regime-simplifie",
+        titre: "Fin du régime simplifié",
+        sous: "TVA au 1er janvier 2027",
+        icone: "calendrier",
+        accroche: "Dès janvier 2027, la CA12 annuelle laisse place à une déclaration CA3 chaque trimestre.",
+        mots: "regime simplifie rsi suppression fin ca12 3517 s ca3 3310 reel normal trimestriel mensuel acomptes juillet decembre 1000000 1100000 loi de finances 2025 article 38 302 septies a 4 mai 2027 e-reporting plateforme agreee",
+        mail: {
+          titre: "Fin du régime simplifié de TVA au 1er janvier 2027",
+          accroche: "Votre entreprise relève du régime simplifié de TVA, qui est supprimé au 1er janvier 2027 : vos déclarations et vos paiements changent de rythme.",
+          conclusion: "Transmettez-nous vos factures du premier trimestre 2027 dès la fin mars : nous préparerons votre première déclaration trimestrielle et le calendrier de vos échéances."
+        },
+        rubriques: [
+          {
+            titre: "Ce qui change",
+            court: "Plus de CA12 ni d'acomptes : une déclaration CA3 chaque trimestre, avec la TVA réellement due sur la période.",
+            detail: "La loi de finances pour 2025 supprime le régime simplifié de TVA à compter du 1er janvier 2027. Les entreprises concernées passent au régime réel normal : la déclaration annuelle CA12 et les acomptes de juillet et de décembre disparaissent. Chaque déclaration CA3 (n° 3310-CA3) porte sur la TVA réellement collectée et déductible de la période. Le régime simplifié des bénéfices, lui, ne change pas."
+          },
+          {
+            titre: "Trimestre ou mois",
+            court: "Chaque trimestre si le chiffre d'affaires ne dépasse pas 1 000 000 € l'année précédente et 1 100 000 € l'année en cours.",
+            detail: "La déclaration est trimestrielle si le chiffre d'affaires, majoré des acquisitions taxables, ne dépasse pas 1 000 000 € l'année précédente et 1 100 000 € l'année en cours. Au-delà, elle est mensuelle. Le passage se fait d'office, sans démarche : l'administration retient le chiffre d'affaires de la dernière déclaration annuelle. Le dépôt mensuel peut être demandé par la messagerie sécurisée de l'espace professionnel ; il s'applique au premier jour du trimestre civil suivant."
+          },
+          {
+            titre: "Transition",
+            court: "Dernière CA12, pour l'exercice 2026, au plus tard le 4 mai 2027 ; pas d'acompte en juillet ni en décembre 2027 pour un exercice civil.",
+            detail: "Le calendrier de transition dépend de la date de clôture :",
+            liste: [
+              "exercice clos le 31 décembre 2026 : dernière déclaration annuelle n° 3517-S (CA12) au plus tard le 4 mai 2027, première CA3 sur le premier trimestre 2027 ;",
+              "exercice clos entre janvier et novembre 2027 : dernière déclaration annuelle dans les 3 mois de la clôture, puis CA3 à partir du mois ou du trimestre suivant ;",
+              "acompte de juillet 2027 dû seulement pour un exercice clos de juillet à novembre 2027, si la TVA de l'exercice précédent dépasse 1 000 € ;",
+              "aucun acompte en décembre 2027."
+            ]
+          },
+          {
+            titre: "Trésorerie",
+            court: "Au printemps 2027, le solde 2026 et la TVA du premier trimestre peuvent se suivre de peu : prévoyez les deux montants.",
+            detail: "La TVA se paie désormais quatre fois par an, d'après l'activité réelle du trimestre. Au printemps 2027, le solde de la CA12 de 2026 et la TVA du premier trimestre 2027 peuvent être dus à quelques semaines d'écart : prévoyez les deux montants. La TVA collectée est à mettre de côté chaque trimestre. En contrepartie, un crédit de TVA pourra être remboursé chaque trimestre, à partir de 760 €."
+          },
+          {
+            titre: "Facture électronique",
+            court: "Indiquez votre nouveau régime à votre plateforme agréée : il fixe le rythme de transmission de vos données à l'administration.",
+            detail: "À partir du 1er septembre 2027, les données de vos opérations seront transmises chaque mois au régime trimestriel, tous les dix jours au régime mensuel, et les données de paiement chaque mois. Votre plateforme agréée doit donc connaître votre régime de TVA et tout changement."
+          }
+        ],
+        sources: [
+          "impots.gouv.fr, le régime simplifié d'imposition à la TVA est supprimé à compter du 1er janvier 2027 : https://www.impots.gouv.fr/actualite/le-regime-simplifie-dimposition-la-tva-est-supprime-compter-du-1er-janvier-2027",
+          "Loi n° 2025-127 du 14 février 2025 de finances pour 2025, art. 38 : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051173121",
+          "CGI, art. 302 septies A (abrogé au 1er janvier 2027) : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000044873380",
+          "BOFiP, BOI-RES-TVA-000253-20261007, § 2.4 (abrogation de l'art. 302 septies A avec la suppression du régime simplifié) : https://bofip.impots.gouv.fr/bofip/14901-PGP.html/identifiant=BOI-RES-TVA-000253-20261007",
+          "impots.gouv.fr, les régimes d'imposition à la TVA (acomptes de 55 % et 40 %, mise à jour du 21 mai 2026) : https://www.impots.gouv.fr/professionnel/les-regimes-dimposition-la-tva"
+        ]
+      },
+      {
+        cle: "tva-facture-electronique",
+        titre: "Facture électronique",
+        sous: "Réception 2026, émission 2027",
+        icone: "message",
+        accroche: "Recevoir vos factures par une plateforme agréée : obligatoire depuis septembre 2026.",
+        mots: "facture electronique facturation electronique dematerialisation plateforme agreee pa pdp annuaire e-reporting e reporting reception emission 1er septembre 2026 2027 factur-x ubl cii siren 289 bis 290 290 a 1737 1788 d",
+        mail: {
+          titre: "Facture électronique : réception depuis 2026, émission en 2027",
+          accroche: "Vous n'avez pas encore confirmé la plateforme agréée par laquelle votre entreprise reçoit ses factures, obligatoire depuis le 1er septembre 2026.",
+          conclusion: "Indiquez-nous la solution retenue pour recevoir vos factures, ou demandez-nous de vous aider à la choisir avant l'échéance d'émission de septembre 2027."
+        },
+        rubriques: [
+          {
+            titre: "Réception",
+            court: "Depuis le 1er septembre 2026, toute entreprise assujettie doit pouvoir recevoir ses factures par une plateforme agréée.",
+            detail: "Depuis le 1er septembre 2026, toutes les entreprises concernées par la réforme doivent pouvoir recevoir des factures électroniques, par l'intermédiaire d'une plateforme agréée. Une facture reçue par courriel, en PDF ou sur papier pour une opération réelle reste payable, et sa TVA reste déductible."
+          },
+          {
+            titre: "Émission",
+            court: "PME, TPE et micro-entreprises émettront leurs factures par une plateforme agréée à partir du 1er septembre 2027.",
+            detail: "Les grandes entreprises et les entreprises de taille intermédiaire émettent leurs factures électroniques depuis le 1er septembre 2026. Les PME, TPE et micro-entreprises y seront tenues à partir du 1er septembre 2027. Un PDF envoyé par courriel ne répond pas à l'obligation : la facture doit être structurée et transmise par une plateforme agréée. Une entreprise peut commencer plus tôt."
+          },
+          {
+            titre: "E-reporting",
+            court: "Ventes aux particuliers, opérations avec l'étranger et encaissements de services : données transmises par la plateforme.",
+            detail: "Le e-reporting suit le même calendrier que l'émission. Il concerne les opérations qui ne donnent pas lieu à une facture électronique entre entreprises établies en France, comme les ventes aux particuliers ou les opérations avec l'étranger, ainsi que les données de paiement des prestations de services. La plateforme agréée transmet ces données à l'administration."
+          },
+          {
+            titre: "Choix de la plateforme",
+            court: "Une plateforme immatriculée par l'administration, en direct ou par votre logiciel, votre banque ou votre expert-comptable.",
+            detail: "Le choix se prépare en quelques étapes :",
+            liste: [
+              "vérifier que la plateforme figure sur la liste des plateformes agréées publiée sur impots.gouv.fr ;",
+              "vérifier son raccordement à votre logiciel de facturation et à votre comptabilité ;",
+              "comparer le coût selon le nombre de factures émises et reçues ;",
+              "compléter le numéro SIREN de chacun de vos clients professionnels ;",
+              "conserver les échanges qui prouvent que la démarche est engagée."
+            ]
+          },
+          {
+            titre: "Sanctions",
+            court: "Pas de sanction automatique au démarrage si la mise en conformité est engagée et documentée ; sinon, amende par facture.",
+            detail: "L'administration n'applique pas de sanction aux entreprises qui rencontrent des difficultés réelles, documentées et suivies d'actions de correction. Ce n'est ni un report ni une suspension. Le défaut d'émission électronique est puni d'une amende par facture ; le défaut de plateforme de réception est sanctionné après une mise en demeure de trois mois."
+          }
+        ],
+        sources: [
+          "impots.gouv.fr, Facturation électronique : guide pratique de démarrage au 1er septembre 2026 (DGFiP, juillet 2026) : https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/guide_pratique_facturation_electronique.pdf",
+          "economie.gouv.fr, tout savoir sur la facturation électronique pour les entreprises : https://www.economie.gouv.fr/tout-savoir-sur-la-facturation-electronique-pour-les-entreprises",
+          "impots.gouv.fr, fiche 3 « À partir de quelle date mon entreprise doit-elle être prête ? » : https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/fiche-3_tpe_a-partir-de-quand-mon-entreprise-doit-etre-prete.pdf",
+          "CGI, art. 289 bis, 290, 290 A, 1737 (IV bis) et 1788 D : https://www.legifrance.gouv.fr"
+        ]
+      },
+      {
+        cle: "tva-carburant",
+        titre: "TVA sur carburant",
+        sous: "Voitures et utilitaires",
+        // Pompe à carburant, dessinée sur la grille de 256 des icônes Phosphor.
+        trace: "M56,40H144a16,16,0,0,1,16,16V208h8a8,8,0,0,1,0,16H32a8,8,0,0,1,0-16h8V56A16,16,0,0,1,56,40ZM64,64v48h72V64ZM160,96h16a16,16,0,0,1,16,16v64a8,8,0,0,0,16,0V88L186.34,66.34a8,8,0,0,1,11.32-11.32l24,24A8,8,0,0,1,224,84v92a24,24,0,0,1-48,0V112H160Z",
+        accroche: "80 % de la TVA sur le carburant d'une voiture, 100 % pour un utilitaire : à récupérer.",
+        mots: "tva carburant gazole essence superethanol e85 gpl electricite recharge borne vehicule de tourisme utilitaire pick up 80 100 50 298 cgi 206 annexe ii carte carburant note de frais deduction",
+        mail: {
+          titre: "Récupération de la TVA sur le carburant",
+          accroche: "La TVA sur le carburant de vos véhicules n'est pas récupérée en totalité, alors qu'une part importante est déductible.",
+          conclusion: "Transmettez-nous la carte grise de chaque véhicule de l'entreprise : nous vérifierons le taux de récupération appliqué à chacun."
+        },
+        rubriques: [
+          {
+            titre: "Taux",
+            court: "Voiture de tourisme : 80 % de la TVA sur gazole, essence et superéthanol. Utilitaire : 100 %.",
+            detail: "Le taux dépend du véhicule et du carburant :",
+            liste: [
+              "voiture de tourisme : 80 % de la TVA sur le gazole, l'essence et le superéthanol E85 ;",
+              "voiture de tourisme au GPL : 50 % ;",
+              "véhicule utilitaire : 100 % de la TVA sur le gazole et l'essence."
+            ],
+            apres: "Ces taux valent aussi pour un véhicule loué sans droit à déduction."
+          },
+          {
+            titre: "Électricité",
+            court: "La TVA sur l'électricité de recharge suit les règles générales : facture au nom de l'entreprise, usage professionnel.",
+            detail: "La limite de 80 % vise les produits pétroliers ; l'électricité n'en fait pas partie. La TVA sur l'électricité de recharge d'un véhicule de l'entreprise se récupère dans les conditions habituelles : facture au nom de l'entreprise et usage pour l'activité. Une recharge payée sur l'abonnement personnel du dirigeant ne permet pas de récupérer la TVA."
+          },
+          {
+            titre: "Conditions",
+            court: "Facture au nom de l'entreprise, carburant utilisé pour l'activité, part privée exclue.",
+            detail: "La déduction suppose :",
+            liste: [
+              "une facture au nom de l'entreprise, par exemple le relevé mensuel d'une carte carburant ;",
+              "un carburant utilisé pour les besoins de l'activité ;",
+              "l'exclusion de la part utilisée à des fins privées par le dirigeant ou les salariés."
+            ]
+          },
+          {
+            titre: "Véhicule",
+            court: "La TVA sur l'achat ou la location d'une voiture de tourisme ne se récupère pas, pick-up à deux rangs de sièges compris.",
+            detail: "La TVA sur l'achat, la location et l'entretien d'un véhicule conçu pour transporter des personnes n'est pas déductible, quel que soit son usage. Un pick-up à deux rangs de places assises ou une camionnette à trois rangs est traité comme une voiture de tourisme. La carte grise (catégorie et carrosserie) permet de trancher."
+          }
+        ],
+        sources: [
+          "BOFiP, BOI-TVA-DED-30-30-40 (produits pétroliers, version du 24 février 2021) : https://bofip.impots.gouv.fr/bofip/1194-PGP.html",
+          "BOFiP, BOI-TVA-DED-30-30-20 (véhicules, pick-up, version du 23 juillet 2025) : https://bofip.impots.gouv.fr/bofip/1192-PGP.html",
+          "CGI, art. 298, 4-1° et 1° bis ; annexe II, art. 206, IV-2 : https://www.legifrance.gouv.fr",
+          "impots.gouv.fr, comment déduire la TVA sur mes achats ? : https://www.impots.gouv.fr/professionnel/questions/comment-deduire-la-tva-sur-mes-achats"
+        ]
+      },
+      {
+        cle: "tva-credit-remboursement",
+        titre: "Crédit de TVA",
+        sous: "Demander le remboursement",
+        icone: "valide",
+        accroche: "Un crédit de TVA de 760 € ou plus peut être remboursé sans attendre la fin de l'année.",
+        mots: "credit de tva remboursement 3519 3517 s ca12 ca3 760 euros 150 euros report imputation immobilisations investissement 271 cgi 242-0 a annexe ii tresorerie",
+        mail: {
+          titre: "Remboursement de votre crédit de TVA",
+          accroche: "Votre entreprise reporte un crédit de TVA d'une déclaration à l'autre, alors qu'il peut vous être remboursé.",
+          conclusion: "Nous préparerons la demande de remboursement avec votre prochaine déclaration de TVA, avec les factures qui la justifient."
+        },
+        rubriques: [
+          {
+            titre: "Principe",
+            court: "Quand la TVA déductible dépasse la TVA collectée, le crédit se reporte sur la déclaration suivante ou se rembourse, sur demande.",
+            detail: "Quand la TVA déductible dépasse la TVA collectée, l'entreprise dispose d'un crédit de TVA. Il se reporte sur les déclarations suivantes, sauf demande de remboursement. Le remboursement n'est pas automatique : un crédit qui se reporte pendant des mois immobilise de la trésorerie."
+          },
+          {
+            titre: "Seuils",
+            court: "760 € au moins pour une demande mensuelle ou trimestrielle ; 150 € au moins pour la demande annuelle.",
+            detail: "Les seuils et dates de dépôt dépendent du régime :",
+            liste: [
+              "réel normal mensuel : chaque mois, à partir de 760 € ;",
+              "réel normal trimestriel : en avril, juillet et octobre, à partir de 760 € ;",
+              "demande annuelle : en janvier, avec la déclaration de décembre ou du quatrième trimestre, à partir de 150 € ;",
+              "régime simplifié, jusqu'à l'exercice 2026 : avec la CA12, à partir de 150 €, et en cours d'année pour la seule TVA sur immobilisations, à partir de 760 €."
+            ]
+          },
+          {
+            titre: "Démarche",
+            court: "Formulaire n° 3519, télétransmis avec la déclaration qui fait apparaître le crédit ; une demande non télétransmise est rejetée.",
+            detail: "La demande se fait sur le formulaire n° 3519, déposé avec la déclaration CA3 qui fait apparaître le crédit (au régime simplifié, directement sur la CA12 n° 3517-S). Elle doit être télétransmise : une demande déposée autrement est rejetée. Pour une demande en cours d'année au régime simplifié, les factures d'immobilisations sont jointes."
+          },
+          {
+            titre: "Contrôle",
+            court: "Le service peut demander les factures ou contrôler la demande : comptabilité à jour et pièces prêtes avant de déposer.",
+            detail: "Avant de rembourser, le service des impôts peut demander les factures d'achat ou contrôler la demande. Une comptabilité à jour et des pièces prêtes évitent un délai supplémentaire. Le crédit doit correspondre à de la TVA réellement déductible : une erreur relevée à ce stade est corrigée avant tout remboursement."
+          },
+          {
+            titre: "À partir de 2027",
+            court: "Avec la fin du régime simplifié, un crédit pourra être remboursé chaque trimestre, à partir de 760 €.",
+            detail: "Avec la suppression du régime simplifié au 1er janvier 2027, les entreprises concernées déposent une CA3 chaque trimestre. Elles peuvent demander le remboursement de leur crédit chaque trimestre, à partir de 760 €, et non plus seulement en fin d'exercice ou pour leurs immobilisations."
+          }
+        ],
+        sources: [
+          "impots.gouv.fr, remboursement de crédit de TVA (seuils et périodes de dépôt) : https://www.impots.gouv.fr/professionnel/remboursement-de-credit-de-tva-0",
+          "impots.gouv.fr, comment faire ma demande de remboursement de crédit de TVA ? : https://www.impots.gouv.fr/professionnel/questions/comment-faire-ma-demande-de-remboursement-de-credit-de-tva",
+          "BOFiP, BOI-TVA-DED-50-20-10 (remboursement, régime général) : https://bofip.impots.gouv.fr/bofip/1435-PGP.html",
+          "CGI, art. 271, IV ; annexe II, art. 242-0 A et suivants : https://www.legifrance.gouv.fr"
+        ]
+      },
+      {
+        cle: "tva-depenses-exclues",
+        titre: "TVA non récupérable",
+        sous: "Cadeaux, hôtel, voitures",
+        icone: "alerte",
+        accroche: "Cadeau de plus de 73 € TTC, nuit d'hôtel, voiture : la TVA ne se récupère pas.",
+        mots: "tva non recuperable non deductible exclusion droit a deduction cadeaux d'affaires 73 euros ttc 28-00 a annexe iv 206 annexe ii hebergement hotel logement dirigeant salaries transport de personnes train avion taxi vehicule de tourisme repas d'affaires note de frais",
+        mail: {
+          titre: "Dépenses dont la TVA ne se récupère pas",
+          accroche: "Certaines dépenses courantes de l'entreprise ne permettent pas de récupérer la TVA : les identifier évite une correction lors d'un contrôle.",
+          conclusion: "Transmettez-nous la liste de vos cadeaux de fin d'année, avec leur valeur et leurs bénéficiaires : nous appliquerons le bon traitement de TVA."
+        },
+        rubriques: [
+          {
+            titre: "Cadeaux",
+            court: "TVA récupérable si les cadeaux ne dépassent pas 73 € TTC par bénéficiaire et par an ; au-delà, aucune récupération.",
+            detail: "La TVA sur un cadeau se récupère si sa valeur ne dépasse pas 73 € TTC par bénéficiaire et par an. Au-delà, rien n'est récupérable, pas même la part sous le seuil. Le montant s'apprécie toutes taxes comprises. Les échantillons sans valeur commerciale ne sont pas concernés. Le cadeau reste une charge déductible du résultat s'il est fait dans l'intérêt de l'entreprise."
+          },
+          {
+            titre: "Hébergement",
+            court: "La TVA sur l'hôtel et le logement du dirigeant et des salariés ne se récupère pas ; celle des clients invités, si.",
+            detail: "La TVA sur le logement et l'hébergement du dirigeant et des salariés n'est pas déductible, y compris les nuits d'hôtel en déplacement. La TVA sur l'hébergement de clients ou de partenaires est déductible. Si une même facture couvre les deux, la part des tiers est récupérable à condition d'indiquer sur la facture l'identité et la qualité des personnes hébergées."
+          },
+          {
+            titre: "Repas",
+            court: "La TVA sur les repas d'affaires et les repas en déplacement se récupère, sur facture au nom de l'entreprise.",
+            detail: "La TVA sur les repas d'affaires et les repas pris en déplacement professionnel est déductible, sur facture au nom de l'entreprise. Notez au dos ou dans la note de frais les noms des invités et l'objet du repas."
+          },
+          {
+            titre: "Transport et voitures",
+            court: "Billets de train ou d'avion, taxi, achat, location et entretien d'une voiture de tourisme : TVA non récupérable.",
+            detail: "La TVA sur le transport de personnes (train, avion, taxi) n'est pas déductible. Celle sur l'achat, la location et l'entretien d'une voiture de tourisme ne l'est pas non plus. Le carburant fait exception : sa TVA se récupère en partie."
+          }
+        ],
+        sources: [
+          "BOFiP, BOI-TVA-DED-30-30-50 (biens cédés sans rémunération, seuil fixé par l'art. 28-00 A de l'annexe IV, apprécié TTC) : https://bofip.impots.gouv.fr/bofip/1196-PGP.html",
+          "BOFiP, BOI-BIC-CHG-40-60-10-20250416 (cadeaux de 73 € TTC au plus par bénéficiaire) : https://bofip.impots.gouv.fr/bofip/992-PGP.html/identifiant=BOI-BIC-CHG-40-60-10-20250416",
+          "BOFiP, BOI-TVA-DED-30-30-10 (dépenses de logement des dirigeants et du personnel) : https://bofip.impots.gouv.fr/bofip/1190-PGP.html",
+          "BOFiP, BOI-TVA-DED-30-30 (version du 17 juin 2026) : https://bofip.impots.gouv.fr/bofip/1186-PGP.html",
+          "CGI, annexe II, art. 206, IV-2 ; annexe IV, art. 28-00 A : https://www.legifrance.gouv.fr",
+          "Service-public, déduction de la TVA sur les achats professionnels : https://entreprendre.service-public.gouv.fr/vosdroits/F23569"
+        ]
+      },
+      {
+        cle: "tva-franchise-en-base",
+        titre: "Franchise en base",
+        sous: "Seuils 2026 et option",
+        icone: "info",
+        accroche: "Sous 85 000 € de ventes ou 37 500 € de services, vous facturez sans TVA.",
+        mots: "franchise en base tva non applicable 293 b 293 f micro entreprise auto entrepreneur seuils 85000 37500 93500 41250 option paiement de la tva renonciation cibs 2027",
+        mail: {
+          titre: "Franchise en base de TVA : seuils 2026 et intérêt d'y renoncer",
+          accroche: "Votre entreprise facture sans TVA, au titre de la franchise en base : ce choix mérite d'être revu selon vos clients et vos achats.",
+          conclusion: "Communiquez-nous votre chiffre d'affaires 2026 et vos projets d'achats pour 2027 : nous vérifierons si la franchise reste adaptée."
+        },
+        rubriques: [
+          {
+            titre: "Seuils 2026",
+            court: "85 000 € pour les ventes et l'hébergement, 37 500 € pour les services ; franchise perdue au-delà de 93 500 € ou 41 250 €.",
+            detail: "Le seuil unique de 25 000 € voté en 2025 a été abandonné : les seuils restent inchangés en 2026. La franchise s'applique si le chiffre d'affaires de l'année précédente ne dépasse pas 85 000 € pour les ventes et l'hébergement, ou 37 500 € pour les services.",
+            liste: [
+              "entre 37 500 € et 41 250 € de services dans l'année : franchise maintenue pour l'année, perdue au 1er janvier suivant ;",
+              "au-delà de 41 250 € de services ou de 93 500 € de ventes : TVA due dès la date du dépassement ;",
+              "activité mixte, par exemple artisan du bâtiment qui fournit les matériaux : les deux seuils s'appliquent."
+            ]
+          },
+          {
+            titre: "Intérêt",
+            court: "Prix plus bas pour les particuliers et formalités réduites ; en contrepartie, aucune TVA récupérable sur vos achats.",
+            detail: "La franchise convient à une clientèle de particuliers : vos prix ne supportent pas de TVA et vous n'avez pas de déclaration à déposer. En contrepartie, vous ne récupérez pas la TVA payée sur vos achats, vos frais et vos investissements."
+          },
+          {
+            titre: "Quand y renoncer",
+            court: "Clients surtout professionnels, achats ou investissements importants : l'option permet de récupérer la TVA sans coût pour eux.",
+            detail: "L'option pour le paiement de la TVA est à étudier dans les cas suivants :",
+            liste: [
+              "vos clients sont surtout des entreprises, qui récupèrent la TVA facturée ;",
+              "vous prévoyez un investissement ou des achats importants ;",
+              "vous démarrez une activité avec de fortes dépenses de lancement ;",
+              "votre chiffre d'affaires approche des seuils."
+            ]
+          },
+          {
+            titre: "Option",
+            court: "Par écrit au service des impôts, pour deux ans au moins, à partir du premier jour du mois de la demande.",
+            detail: "L'option se fait par écrit auprès du service des impôts des entreprises. Elle prend effet le premier jour du mois où elle est déclarée et couvre au moins deux années, celle de l'option comprise. Elle se renouvelle tacitement pour deux ans, sauf dénonciation. Après un remboursement de crédit de TVA, elle est reconduite de plein droit."
+          },
+          {
+            titre: "Factures",
+            court: "Mention « TVA non applicable, art. 293 B du CGI » ; nouvelle référence du code des impositions en 2027, l'ancienne restant admise.",
+            detail: "Vos factures portent la mention « TVA non applicable, art. 293 B du CGI ». Les règles de TVA passent dans le code des impositions sur les biens et services au 1er janvier 2027 : la nouvelle référence remplacera l'ancienne, qui reste admise jusqu'au 30 juin 2028."
+          }
+        ],
+        sources: [
+          "BOFiP, BOI-TVA-DECLA-40-10-10-20260701 (seuils, sortie en cours d'année, activités mixtes) : https://bofip.impots.gouv.fr/bofip/849-PGP.html/identifiant=BOI-TVA-DECLA-40-10-10-20260701",
+          "BOFiP, BOI-TVA-DECLA-40-10-20-20260701 (option, durée, reconduction) : https://bofip.impots.gouv.fr/bofip/1079-PGP.html/identifiant=BOI-TVA-DECLA-40-10-20-20260701",
+          "impots.gouv.fr, les régimes d'imposition à la TVA (mise à jour du 21 mai 2026) : https://www.impots.gouv.fr/professionnel/les-regimes-dimposition-la-tva",
+          "Loi n° 2025-1044 du 3 novembre 2025, art. 1 (maintien des seuils) ; CGI, art. 293 B et 293 F : https://www.legifrance.gouv.fr",
+          "BOFiP, ACTU-2026-00126 du 7 octobre 2026 (transfert de la TVA dans le CIBS au 1er janvier 2027, anciennes références admises jusqu'au 30 juin 2028) : https://bofip.impots.gouv.fr/bofip/15140-PGP.html/ACTU-2026-00126"
+        ]
+      }
+    ]
   }
 ];

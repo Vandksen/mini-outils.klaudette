@@ -1,6 +1,26 @@
 {
-  "maj": "2026-12-10T17:25:00+01:00",
+  "maj": "2026-12-11T06:46:48+01:00",
   "jours": [
+    {
+      "date": "2026-12-11",
+      "fiches": [
+        {
+          "id": "2026-12-11-plf-2027-echec-cmp",
+          "theme": "Fiscalité",
+          "etiquette": "Loi de finances",
+          "impact": "suivre",
+          "titre": "PLF 2027 : échec de la commission mixte paritaire, le budget repart à l'Assemblée avec un probable 49.3",
+          "lignes": [
+            "Ce qui change : députés et sénateurs ne se sont pas accordés le 9 décembre ; l'Assemblée reprend le texte voté par le Sénat, et le Gouvernement devrait engager sa responsabilité.",
+            "Qui est concerné : toutes les entreprises et leurs conseils, car aucune mesure fiscale du budget 2027 n'est encore définitive.",
+            "À partir de quand : adoption définitive visée les 18 ou 19 décembre ; faute de loi promulguée au 31 décembre, une loi spéciale prendrait le relais comme fin 2024 et fin 2025.",
+            "À faire au cabinet : prévenir les clients que les simulations 2027 restent provisoires et préparer le scénario d'une loi spéciale pour les premières échéances de janvier."
+          ],
+          "source": { "nom": "Légifiscal", "url": "https://www.legifiscal.fr/actualites-fiscales/4775-plf-2027-echec-cmp-budget-repart-assemblee-probable-493.html" },
+          "officiel": { "nom": "Sénat — dossier du projet de loi de finances pour 2027", "url": "https://www.senat.fr/actualite/projet-de-loi-de-finances-pour-2027-8662.html" }
+        }
+      ]
+    },
     {
       "date": "2026-12-10",
       "fiches": [

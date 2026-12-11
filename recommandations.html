@@ -325,6 +325,24 @@
   .reco-mini:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 3px; }
 
   /* ---------- Mail ---------- */
+  /* Client et rappel d'agenda */
+  .reco-client { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; margin: 0 0 18px; }
+  .reco-champ { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .reco-champ label { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
+  .reco-champ input {
+    width: 100%; height: 38px; padding: 0 12px;
+    font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: 8px;
+  }
+  .reco-champ input:focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); box-shadow: 0 0 0 4px var(--voile-bleu); }
+  .reco-champ input::placeholder { color: var(--muted); opacity: 1; }
+  .reco-client .btn { height: 38px; }
+  .reco-champ-client { flex: 1 1 240px; max-width: 360px; }
+  .reco-aide-rappel { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+  .reco-aide-rappel[hidden] { display: none; }
+  #rappel:disabled { opacity: .5; cursor: not-allowed; }
+  /* « Mes dossiers » : pas d'exemple à remettre ici, et rien à vider d'autre que la main */
+  #contenu .pastille-exemple, #contenu .premiers-pas, #vider { display: none; }
   .reco-reglages { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0 0 14px; }
   .reco-reglage { display: flex; align-items: center; gap: 10px; }
   .reco-reglage > span { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
@@ -532,12 +550,18 @@
     <div class="zone-pro" id="zonePro">
     <div class="contenu-pro">
     <section class="panel" id="cadreJeu">
-      <div class="barre">
-        <p class="eyebrow">01 — Le jeu</p>
-        <div class="reco-tete">
-          <div class="segments" id="paquets" role="group" aria-label="Thème des cartes"></div>
-          <span class="reco-maj" id="majPaquet"></span>
+      <!-- Surtitre posé seul : commun.js l'entoure d'une barre (boutons de « Mes dossiers ») ; le script y remet ensuite les thèmes. -->
+      <p class="eyebrow">01 — Le jeu</p>
+      <div class="reco-tete">
+        <div class="segments" id="paquets" role="group" aria-label="Thème des cartes"></div>
+        <span class="reco-maj" id="majPaquet"></span>
+      </div>
+      <div class="reco-recherche">
+        <div class="recherche-ref">
+          <input type="search" id="rechercheCartes" placeholder="Chercher une carte : Cesu, arrêt maladie, 7DB…" aria-label="Chercher une carte" autocomplete="off">
+          <button type="button" class="effacer-recherche" title="Annuler la recherche" aria-label="Annuler la recherche"></button>
         </div>
+        <span class="reco-compteur" id="compteur" role="status"></span>
       </div>
       <div class="reco-jeu" id="jeu"></div>
     </section>
@@ -563,6 +587,12 @@
           <span class="etat" id="etat" role="status"></span>
           <button class="btn" id="copier" type="button">Copier le mail</button>
         </div>
+      </div>
+      <div class="reco-client">
+        <div class="reco-champ reco-champ-client"><label for="client">Client</label><input id="client" type="text" placeholder="Nom du client" autocomplete="off"></div>
+        <div class="reco-champ"><label for="dateRappel">Rappel le (à 10 h)</label><input id="dateRappel" type="date"></div>
+        <button class="btn ghost btn-icone" id="rappel" type="button" disabled>Rappel agenda (.ics)</button>
+        <p class="reco-aide-rappel" id="aideRappel">Saisissez le nom du client pour bloquer un rappel dans votre agenda.</p>
       </div>
       <div class="reco-reglages">
         <div class="reco-reglage"><span id="libCivilite">Civilité</span><div class="segments" id="civilite" role="group" aria-labelledby="libCivilite"></div></div>
@@ -666,6 +696,7 @@
     choix.forEach(function (ch) {
       var b = el("button", "", ch[1]);
       b.type = "button";
+      b.dataset.valeur = ch[0];
       b.setAttribute("aria-pressed", String(ch[0] === valeur));
       b.addEventListener("click", function () {
         Array.prototype.forEach.call(conteneur.children, function (x) { x.setAttribute("aria-pressed", String(x === b)); });
@@ -744,27 +775,9 @@
   }
   var champRecherche = null;
   function rechercheCartes() {
-    var zone = el("div", "reco-recherche");
-    var cadre = el("div", "recherche-ref");
-    champRecherche = el("input");
-    champRecherche.type = "search";
-    champRecherche.id = "rechercheCartes";
-    champRecherche.placeholder = "Chercher une carte : Cesu, arrêt maladie, 7DB…";
-    champRecherche.setAttribute("aria-label", "Chercher une carte");
-    champRecherche.autocomplete = "off";
-    var croix = el("button", "effacer-recherche");
-    croix.type = "button";
-    croix.title = "Annuler la recherche";
-    croix.setAttribute("aria-label", "Annuler la recherche");
+    champRecherche = $("rechercheCartes");
+    var croix = document.querySelector(".reco-recherche .effacer-recherche");
     croix.innerHTML = M.icone("fermer", 18);
-    cadre.appendChild(champRecherche);
-    cadre.appendChild(croix);
-    zone.appendChild(cadre);
-    var compteur = el("span", "reco-compteur");
-    compteur.id = "compteur";
-    compteur.setAttribute("role", "status");
-    zone.appendChild(compteur);
-    $("jeu").parentNode.insertBefore(zone, $("jeu"));
     var vide = function () { champRecherche.value = ""; filtre(true); };
     croix.addEventListener("click", function () { vide(); champRecherche.focus(); });
     champRecherche.addEventListener("input", function () { filtre(false); });
@@ -1447,8 +1460,100 @@
   });
 
   $("viderMain").addEventListener("click", function () { etat.main = []; maj(); });
+  var CHOIX_PAQUETS = [["tous", "Toutes"]].concat(PAQUETS.map(function (p) { return [p.cle, p.nom]; }));
 
-  segments($("paquets"), [["tous", "Toutes"]].concat(PAQUETS.map(function (p) { return [p.cle, p.nom]; })), etat.paquet, function (v) {
+  // ---------- Sauvegarde (« Mes dossiers ») ----------
+  // Les champs (client, rappel, recherche) sont gardés par dossiers.js ; la main, la civilité,
+  // la version et le thème passent par cet état.
+  function presse(conteneur, valeur) {
+    Array.prototype.forEach.call(conteneur.children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.valeur === valeur)); });
+  }
+  function valide(liste, v, defaut) { return liste.some(function (c) { return c[0] === v; }) ? v : defaut; }
+  function poseEtat(e) {
+    e = e || {};
+    etat.main = (Array.isArray(e.main) ? e.main : []).filter(function (cle, k, t) { return CARTES[cle] && t.indexOf(cle) === k; });
+    etat.civilite = valide(CIVILITES, e.civilite, "les-deux");
+    etat.version = valide(VERSIONS, e.version, "detaille");
+    etat.paquet = valide(CHOIX_PAQUETS, e.paquet, "tous");
+    presse($("paquets"), etat.paquet); presse($("civilite"), etat.civilite); presse($("detail"), etat.version);
+    filtre(true); maj(); majRappel();
+  }
+  M.etatDossier({
+    lit: function () { return { main: etat.main.slice(), civilite: etat.civilite, version: etat.version, paquet: etat.paquet }; },
+    ecrit: poseEtat
+  });
+  document.addEventListener("mini-outils-reinitialise", function () { dateParDefaut(); poseEtat(null); });
+
+  // ---------- Rappel d'agenda (.ics, RFC 5545) ----------
+  // Un rendez-vous fixe de 10 h à 10 h 30 « Client - recommandations », alerte 15 minutes avant.
+  function deux(n) { return (n < 10 ? "0" : "") + n; }
+  function dateParDefaut() {   // dans un mois
+    var d = new Date(); d.setMonth(d.getMonth() + 1);
+    $("dateRappel").value = d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate());
+  }
+  function echappeIcs(t) { return String(t).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+  function plieIcs(ligne) {   // lignes de 75 octets au plus, suites précédées d'une espace
+    var sortie = [], courant = "", taille = 0;
+    Array.from(ligne).forEach(function (c) {
+      var o = unescape(encodeURIComponent(c)).length;
+      if (taille + o > 75) { sortie.push(courant); courant = " "; taille = 1; }
+      courant += c; taille += o;
+    });
+    sortie.push(courant);
+    return sortie.join("\r\n");
+  }
+  function nomClient() { return $("client").value.trim().replace(/\s+/g, " "); }
+  function majRappel() {
+    var ok = !!nomClient() && /^\d{4}-\d{2}-\d{2}$/.test($("dateRappel").value);
+    $("rappel").disabled = !ok;
+    $("aideRappel").hidden = ok;
+    $("aideRappel").textContent = nomClient() ? "Choisissez la date du rappel." : "Saisissez le nom du client pour bloquer un rappel dans votre agenda.";
+  }
+  function fichierIcs() {
+    var client = nomClient(), titre = client + " - recommandations";
+    var j = $("dateRappel").value.split("-").map(Number);
+    var debut = new Date(j[0], j[1] - 1, j[2], 10, 0), fin = new Date(debut.getTime() + 30 * 60000);
+    var local = function (d) { return d.getFullYear() + deux(d.getMonth() + 1) + deux(d.getDate()) + "T" + deux(d.getHours()) + deux(d.getMinutes()) + "00"; };
+    var t = new Date(), stamp = t.getUTCFullYear() + deux(t.getUTCMonth() + 1) + deux(t.getUTCDate()) + "T" + deux(t.getUTCHours()) + deux(t.getUTCMinutes()) + deux(t.getUTCSeconds()) + "Z";
+    var cartes = etat.main.map(function (cle) { return "- " + CARTES[cle].carte.titre; });
+    var description = cartes.length ? "Recommandations proposées à " + client + " :\n" + cartes.join("\n") : "Point sur les recommandations de " + client + ".";
+    var uid = stamp + "-" + Math.random().toString(36).slice(2, 10) + "@mini-outils.fr";
+    var l = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mini-outils//Recommandations//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+             "BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + stamp,
+             "DTSTART:" + local(debut), "DTEND:" + local(fin),
+             "SUMMARY:" + echappeIcs(titre), "DESCRIPTION:" + echappeIcs(description),
+             "TRANSP:OPAQUE",
+             "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + echappeIcs(titre), "TRIGGER:-PT15M", "END:VALARM",
+             "END:VEVENT", "END:VCALENDAR"];
+    return l.map(plieIcs).join("\r\n") + "\r\n";
+  }
+  function nomFichier() {
+    var base = nomClient().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return (base || "client") + "-recommandations.ics";
+  }
+  ["client", "dateRappel"].forEach(function (id) {
+    $(id).addEventListener("input", majRappel);
+    $(id).addEventListener("change", majRappel);
+  });
+  $("rappel").innerHTML = M.icone("calendrier", 16) + "Rappel agenda (.ics)";
+  $("rappel").addEventListener("click", function () {
+    if (this.disabled) return;
+    var lien = document.createElement("a");
+    lien.href = URL.createObjectURL(new Blob([fichierIcs()], { type: "text/calendar;charset=utf-8" }));
+    lien.download = nomFichier();
+    document.body.appendChild(lien); lien.click(); lien.remove();
+    setTimeout(function () { URL.revokeObjectURL(lien.href); }, 1000);
+    $("aideRappel").textContent = "Rappel téléchargé : ouvrez le fichier « " + lien.download + " » pour l'ajouter à votre agenda.";
+    $("aideRappel").hidden = false;
+  });
+  dateParDefaut();
+  majRappel();
+  if ($("reinit")) {   // « Remettre l'exemple » : ici, repartir d'une main vide
+    $("reinit").lastChild.textContent = "Nouvelle main";
+    $("reinit").title = "Repartir d'une main vide, sans client";
+  }
+
+  segments($("paquets"), CHOIX_PAQUETS, etat.paquet, function (v) {
     etat.paquet = v;
     if (champRecherche && champRecherche.value) champRecherche.value = "";   // choisir un thème annule la recherche
     filtre(true);
@@ -1458,6 +1563,12 @@
   segments($("civilite"), CIVILITES, etat.civilite, function (v) { etat.civilite = v; majMail(); });
   segments($("detail"), VERSIONS, etat.version, function (v) { etat.version = v; majMail(); });
   $("copier").innerHTML = M.icone("copier", 16) + "Copier le mail";
+  // Thèmes à côté du surtitre, dans la barre que commun.js a posée autour de lui.
+  (function () {
+    var titre = $("cadreJeu").querySelector(".eyebrow"), tete = $("cadreJeu").querySelector(".reco-tete"), barre = titre.parentNode;
+    if (!barre.classList.contains("barre")) { barre = el("div", "barre"); titre.parentNode.insertBefore(barre, titre); barre.appendChild(titre); }
+    barre.insertBefore(tete, titre.nextSibling);
+  })();
   dessineJeu();
   rechercheCartes();
   filtre();

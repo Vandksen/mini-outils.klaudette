@@ -192,7 +192,7 @@
       <div class="barre">
         <p class="eyebrow">01 — Le jeu</p>
         <div class="reco-tete">
-          <div class="segments" id="paquets" role="group" aria-label="Thème du paquet"></div>
+          <div class="segments" id="paquets" role="group" aria-label="Thème des cartes"></div>
           <span class="reco-maj" id="majPaquet"></span>
         </div>
       </div>
@@ -251,10 +251,10 @@
     "Afin de vous assurer d'une optimisation bien maîtrisée, revenez vers nous avant d'initier toute dépense.";
   var CIVILITES = [["madame", "Madame"], ["monsieur", "Monsieur"], ["les-deux", "Madame, Monsieur"]];
   var VERSIONS = [["court", "Court"], ["detaille", "Détaillé"]];
-  var NUMEROS = ["10", "20", "30", "40", "50", "60", "70", "80", "90"];
 
   // État de la page : vide à chaque ouverture (rien n'est gardé sur le poste).
-  var etat = { paquet: PAQUETS.length ? PAQUETS[0].cle : "", main: [], civilite: "les-deux", version: "detaille" };
+  // « tous » : toutes les cartes de tous les thèmes, sans filtre (choix de départ).
+  var etat = { paquet: "tous", main: [], civilite: "les-deux", version: "detaille" };
 
   // Toutes les cartes de tous les paquets, par clé : la main peut mêler plusieurs thèmes.
   var CARTES = {};
@@ -425,11 +425,12 @@
     var q = champRecherche ? champRecherche.value.trim() : "";
     var mots = simplifie(q).split(/\s+/).filter(Boolean);
     var paquet = PAQUETS.filter(function (p) { return p.cle === etat.paquet; })[0];
-    $("majPaquet").textContent = paquet ? paquet.maj : "";
+    var nbCartes = Object.keys(elementsJeu).length;
+    $("majPaquet").textContent = etat.paquet === "tous" ? nbCartes + " cartes" : paquet ? paquet.maj : "";
     var n = 0, total = Object.keys(elementsJeu).length;
     Object.keys(elementsJeu).forEach(function (cle) {
       var e = elementsJeu[cle];
-      var montre = mots.length ? mots.every(function (m) { return e.texte.indexOf(m) !== -1; }) : e.paquet === etat.paquet;
+      var montre = mots.length ? mots.every(function (m) { return e.texte.indexOf(m) !== -1; }) : etat.paquet === "tous" || e.paquet === etat.paquet;
       e.carte.hidden = !montre;
       if (montre) n++;
     });
@@ -437,6 +438,7 @@
     $("aucune").textContent = "Aucune carte ne correspond à « " + q + " ». Essayez un autre mot : plafond, impôt, salariés…";
     $("aucune").hidden = !mots.length || n > 0;
     $("paquets").classList.toggle("en-recherche", mots.length > 0);
+    $("jeu").scrollLeft = 0;   // téléphone : la rangée repart de la première carte affichée
   }
 
   function majJeu() {
@@ -487,8 +489,8 @@
       ? "En examinant votre dossier, j'ai relevé plusieurs leviers qui méritent votre attention."
       : "En examinant votre dossier, j'ai relevé un point qui mérite votre attention." });
     var detaille = etat.version === "detaille";
-    cartes.forEach(function (c, i) {
-      blocs.push({ titre: (cartes.length > 1 ? (NUMEROS[i] || String((i + 1) * 10)) + ". " : "") + c.mail.titre });
+    cartes.forEach(function (c) {
+      blocs.push({ titre: c.mail.titre });
       blocs.push({ p: c.mail.accroche });
       blocs.push({ puces: c.rubriques.map(function (r) {
         var texte = detaille && r.detail ? r.detail : r.court;
@@ -567,7 +569,7 @@
 
   $("viderMain").addEventListener("click", function () { etat.main = []; maj(); });
 
-  segments($("paquets"), PAQUETS.map(function (p) { return [p.cle, p.nom]; }), etat.paquet, function (v) {
+  segments($("paquets"), [["tous", "Toutes"]].concat(PAQUETS.map(function (p) { return [p.cle, p.nom]; })), etat.paquet, function (v) {
     etat.paquet = v;
     if (champRecherche && champRecherche.value) champRecherche.value = "";   // choisir un thème annule la recherche
     filtre();

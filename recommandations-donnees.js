@@ -555,6 +555,59 @@ window.RECO_PAQUETS = [
           "BOFiP, BOI-BIC-RICI-20-30-20 (détermination de la réduction d'impôt) : https://bofip.impots.gouv.fr/bofip/6495-PGP.html",
           "impots.gouv.fr, brochure pratique IR 2026, n° 297 (mécénat des entreprises) : https://www.impots.gouv.fr/www2/fichiers/documentation/brochure/ir_2026/pdf_som/15-RICI_2042CPRO_297a304.pdf"
         ]
+      },
+      {
+        cle: "oeuvres-art",
+        titre: "Œuvres d'art",
+        sous: "Artistes vivants",
+        // Phosphor Images, graisse Fill (même icône que « Kit de communication » dans le menu).
+        trace: "M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM172,72a12,12,0,1,1-12,12A12,12,0,0,1,172,72Zm12,128H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V120.69l30.34-30.35a8,8,0,0,1,11.32,0L163.31,140,189,114.34a8,8,0,0,1,11.31,0L216,130.07V168Z",
+        accroche: "Le prix d'une œuvre d'artiste vivant déduit du résultat en 5 ans, si elle est exposée.",
+        mots: "oeuvres d art artiste vivant tableau sculpture photographie achat oeuvre originale instruments de musique 238 bis ab deduction reserve speciale exposition public salaries 2028",
+        mail: {
+          titre: "Achat d'œuvres d'artistes vivants",
+          accroche: "Vous envisagez de décorer vos locaux, ou d'y exposer une œuvre : achetée par l'entreprise à un artiste vivant, elle peut être déduite de son résultat.",
+          conclusion: "Avant tout achat, transmettez-nous le devis et le lieu d'exposition prévu : nous vérifierons les conditions et le montant déductible chaque année."
+        },
+        rubriques: [
+          {
+            titre: "Intérêt",
+            court: "Le prix d'achat est déduit du résultat imposable par cinquièmes, sur l'exercice d'achat et les quatre suivants.",
+            detail: "L'entreprise qui achète une œuvre originale d'un artiste vivant déduit son prix de son résultat imposable, par fractions égales, sur l'exercice d'achat et les quatre exercices suivants. L'œuvre reste dans son patrimoine. Il s'agit d'une déduction du résultat, et non d'une réduction d'impôt comme pour le mécénat."
+          },
+          {
+            titre: "Plafond",
+            court: "Chaque année : 20 000 € ou 5 ‰ du chiffre d'affaires si c'est plus, moins les dons déjà déduits au titre du mécénat.",
+            detail: "La déduction de chaque année est limitée à 20 000 €, ou à 5 ‰ du chiffre d'affaires si ce montant est plus élevé, diminué des dons faits au titre du mécénat. La part qui dépasse cette limite est définitivement perdue : elle ne se reporte pas."
+          },
+          {
+            titre: "Conditions",
+            court: "Œuvre originale, artiste vivant à l'achat, inscrite à l'actif, exposée gratuitement au public ou aux salariés pendant 5 ans.",
+            detail: "Les conditions sont les suivantes :",
+            liste: [
+              "œuvre originale d'un artiste vivant au moment de l'achat (tableau, sculpture, photographie d'art…), ou instrument de musique prêté gratuitement aux artistes-interprètes qui le demandent ;",
+              "inscription à un compte d'immobilisation ;",
+              "exposition gratuite dans un lieu accessible au public ou aux salariés, pendant l'exercice d'achat et les quatre suivants, avec une information du public sur ce lieu ;",
+              "pour une société, somme égale à la déduction inscrite dans une réserve spéciale au passif du bilan ;",
+              "achat réalisé avant le 31 décembre 2028."
+            ]
+          },
+          {
+            titre: "Qui peut en profiter",
+            court: "Les sociétés à l'impôt sur les sociétés et les sociétés de personnes. Les entreprises imposées en BNC en sont exclues.",
+            detail: "Le dispositif vise les sociétés soumises à l'impôt sur les sociétés et les sociétés de personnes. Les entreprises imposées à l'impôt sur le revenu dans la catégorie des bénéfices non commerciaux (professions libérales en nom propre) en sont exclues."
+          },
+          {
+            titre: "Attention",
+            court: "Exposée dans votre bureau ou chez vous, l'œuvre n'y ouvre pas droit. Vente ou retrait de l'exposition : déductions reprises.",
+            detail: "Un bureau personnel, le domicile ou un lieu réservé aux seuls clients ne remplissent pas la condition d'exposition. Si l'œuvre est vendue, n'est plus exposée ou si la réserve spéciale est utilisée, les sommes déduites sont réintégrées au résultat imposable."
+          }
+        ],
+        sources: [
+          "BOFiP, BOI-BIC-CHG-70-10-20260415 (déduction des œuvres d'artistes vivants) : https://bofip.impots.gouv.fr/bofip/1801-PGP.html/identifiant=BOI-BIC-CHG-70-10-20260415",
+          "CGI, art. 238 bis AB",
+          "Loi n° 2026-103 du 19 février 2026 de finances pour 2026, art. 89 (prorogation jusqu'au 31 décembre 2028)"
+        ]
       }
     ]
   },

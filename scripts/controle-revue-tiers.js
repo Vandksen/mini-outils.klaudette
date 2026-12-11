@@ -243,7 +243,7 @@ var e = analyse([
   ["20/11/2026", "OD", "2", "", "Compensation", "40,00", "a", "", ""]
 ]);
 verifie("lettrage partiel repéré", [e.fiches[0].partiel, e.fiches[0].od], [true, true]);
-verifie("OD au débit = paiement", e.fiches[0].ouvertes.map(function (l) { return l.nature; }), ["facture", "reglement"]);
+verifie("OD au débit : écriture interne, pas un paiement", e.fiches[0].ouvertes.map(function (l) { return l.nature; }), ["facture", "od"]);
 
 // Avoir reconnu à sa mention, hors journal d'achats.
 var g = analyse([
@@ -252,7 +252,7 @@ var g = analyse([
   ["16/11/2026", "OD", "13", "", "Avoir commercial", "20,00", "", "", ""],
   ["17/11/2026", "OD", "14", "", "Régularisation", "10,00", "", "", ""]
 ]);
-verifie("avoir à la mention AV ou avoir", g.fiches[0].ouvertes.map(function (l) { return l.nature; }), ["avoir", "avoir", "reglement"]);
+verifie("avoir à la mention AV ou avoir", g.fiches[0].ouvertes.map(function (l) { return l.nature; }), ["avoir", "avoir", "od"]);
 
 // Journal numéroté mappé à la main en banque.
 var h = analyse([
@@ -426,8 +426,11 @@ var an = analyse([
   ["01/01/2026", "AN", "AN3", "", "A NOUVEAU", "90,00", "", "", ""]
 ]);
 verifie("à nouveaux : fiches", an.fiches.map(function (f) { return f.numero + (f.an ? " an" : "") + (f.od ? " od" : ""); }), ["401AN an", "401ANDEB an"]);
-verifie("à nouveaux : solde repris cité", an.fiches[0].question.split("\n")[0], "Merci de m'indiquer quand et comment le solde repris de l'exercice précédent (à nouveau du 01.01.2026 de 800,00 Euros) sera réglé (colonne crédit).");
-verifie("à nouveaux : solde débiteur repris", an.fiches[1].question, "Merci de me transmettre la facture relative au solde repris de l'exercice précédent (à nouveau du 01.01.2026 de 90,00 Euros) (colonne Débit).");
+// À nouveaux : jamais soumis au client, à justifier au cabinet (fiche à contrôler, sans question).
+verifie("à nouveaux : pas de question au client", an.fiches.map(function (f) { return [f.question, f.ok, f.situations.map(function (s) { return s.numero; }).join(",")]; }), [["", false, "30"], ["", false, "30"]]);
+verifie("à nouveaux : écritures internes", an.fiches.map(function (f) { return f.interneTexte; }),
+        ["À justifier au cabinet, hors PDF client : 1 écriture interne (à nouveaux)", "À justifier au cabinet, hors PDF client : 1 écriture interne (à nouveaux)"]);
+verifie("à nouveaux : nature propre", an.fiches[0].ouvertes[0].nature, "an");
 
 // --- Doublons probables (données fictives) ---
 var db = analyse([
@@ -453,6 +456,7 @@ var dbl = {};
 db.fiches.forEach(function (f) { dbl[f.numero] = f; });
 verifie("38 doublon d'une facture lettrée", [resume(dbl["401DBL"]).situations, resume(dbl["401DBL"]).codes, dbl["401DBL"].doublons.length, dbl["401DBL"].doublons[0].doublon.motif], [[38], ["C17"], 1, "même montant et même numéro de facture"]);
 verifie("38 question du doublon", dbl["401DBL"].question.split("\n")[0], "La facture F-2026-118 de 480,00 Euros du 12.10.2026 semble avoir été enregistrée deux fois dans votre comptabilité.");
+verifie("38 question : cases du PDF, plus de « [ ] » dans le texte", dbl["401DBL"].question.split("\n")[1], "Merci de me confirmer s'il s'agit d'un doublon en cochant « Oui, en double » ou « Non » ci-dessous (deux factures distinctes : merci de me transmettre la seconde).");
 verifie("38 deux saisies ouvertes : seule la seconde", [resume(dbl["401DBL2"]).situations, dbl["401DBL2"].doublons.map(function (l) { return l.piece; }), dbl["401DBL2"].okPartiel], [[38], ["5"], "OK : 1 facture du 15/12/2026 de moins de 3 mois"]);
 verifie("numéros de facture différents : pas de doublon", [dbl["401LOUEUR"].situations.map(function (x) { return x.numero; }).indexOf(38), dbl["401LOUEUR"].doublons.length], [-1, 0]);
 verifie("même jour sans numéro, libellés différents : pas de doublon", dbl["401SANSNUM"].doublons.length, 0);
@@ -463,6 +467,37 @@ var dbc = R.analyser(tab([
   ["06/11/2026", "VT", "9", "V-77", "FAC V-77", "300,00", "", "", ""]
 ]), { sens: "clients", dateAnalyse: { a: 2026, m: 12, j: 31 } });
 verifie("48 doublon côté clients", [resume(dbc.fiches[0]).situations, resume(dbc.fiches[0]).codes], [[48], ["E14"]]);
+
+// --- Nature des lignes et règle « Mixte » (données fictives) ---
+var nat = analyse([
+  ["401REMB", "Remboursement reçu"],
+  ["05/11/2026", "BQ", "R1", "", "Virement reçu", "", "", "150,00", ""],
+  ["401FACDEB", "FAC au débit en achats"],
+  ["10/11/2026", "AC", "9", "", "FAC 2026-77 correction", "60,00", "", "", ""],
+  ["401ODSOLDE", "OD pour solde et facture récente"],
+  ["01/07/2026", "OD", "OD1", "", "Pour solde compte", "500,00", "", "", ""],
+  ["20/11/2026", "AC", "F1", "", "FAC 3001", "", "", "240,00", ""],
+  ["401MIXTE", "Paiement ancien, facture récente"],
+  ["10/06/2026", "AC", "F2", "", "FAC 3002", "", "", "400,00", ""],
+  ["15/07/2026", "BQ", "V2", "", "Virement", "90,00", "", "", ""],
+  ["25/11/2026", "AC", "F3", "", "FAC 3003", "", "", "75,00", ""],
+  ["401UNEFAC", "Rapprochement d'une seule facture"],
+  ["10/11/2026", "AC", "F4", "", "FAC 3004", "", "", "320,00", ""],
+  ["20/11/2026", "BQ", "V4", "", "Virement", "320,00", "", "", ""],
+  ["25/11/2026", "AC", "F5", "", "FAC 3005", "", "", "180,00", ""]
+]);
+var fn = {};
+nat.fiches.forEach(function (f) { fn[f.numero] = f; });
+verifie("banque au crédit : remboursement à confirmer", [fn["401REMB"].ouvertes[0].nature, resume(fn["401REMB"]).situations, fn["401REMB"].question],
+        ["remboursement", [39], "Le mouvement de banque de 150,00 Euros reçu le 05.11.2026 (colonne Crédit) semble être un remboursement de ce fournisseur. Merci de me le confirmer et de m'en indiquer l'origine (avoir, trop-perçu, acompte rendu…)."]);
+verifie("« FAC » au débit d'un journal d'achats : écriture interne, pas un avoir", [fn["401FACDEB"].ouvertes[0].nature, fn["401FACDEB"].question], ["od", ""]);
+verifie("OD pour solde : la facture récente n'est pas interrogée", [fn["401ODSOLDE"].question, fn["401ODSOLDE"].ok, fn["401ODSOLDE"].okPartiel, fn["401ODSOLDE"].ouvertes[1].visee || false],
+        ["", false, "OK : 1 facture du 20/11/2026", false]);
+verifie("Mixte : facture plus récente que tous les paiements laissée OK",
+        [resume(fn["401MIXTE"]).situations, fn["401MIXTE"].ouvertes.map(function (l) { return !!l.visee; }), fn["401MIXTE"].okPartiel],
+        [[33, 36, 37], [true, true, false], "OK : 1 facture du 25/11/2026 de moins de 3 mois"]);
+verifie("rapprochement d'une seule facture : texte au singulier", /à la facture ci-dessus/.test(fn["401UNEFAC"].question), true);
+verifie("remboursement : type RF au crédit", R.nature({ genre: "reglement", v: 1000 }, "banque"), "remboursement");
 
 console.log(echecs ? echecs + " contrôle(s) en échec" : "Tous les contrôles sont bons.");
 process.exit(echecs ? 1 : 0);

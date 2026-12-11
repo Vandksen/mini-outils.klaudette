@@ -15,6 +15,12 @@
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Fenêtre « pensez aux indésirables » : filet qui se vide en 4 secondes avant la fermeture. */
+dialog.confirmation { overflow: hidden; }
+.decompte-fenetre { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--blue); transform-origin: left;
+                    animation: decompte-fenetre 4s linear forwards; }
+@keyframes decompte-fenetre { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .decompte-fenetre { animation: none; opacity: .4; } }
 /* Code de connexion : une grande case par chiffre. */
 .cases-code { display: flex; justify-content: center; gap: 8px; }
 .cases-code input { width: 48px; height: 58px; padding: 0; text-align: center; font: 700 26px var(--mono); color: var(--ink);
@@ -159,8 +165,9 @@
   }
 
   // Petite fenêtre après l'envoi du lien : le mail tombe souvent dans les indésirables. Même
-  // style que les fenêtres de confirmation du site ; un bouton, Échap ou un clic sur le fond la ferment.
-  var fenetreIndesirables = null;
+  // style que les fenêtres de confirmation du site. Elle se ferme seule au bout de 4 secondes (un
+  // filet se vide pendant ce temps) ; un bouton, Échap ou un clic sur le fond la ferment avant.
+  var fenetreIndesirables = null, minuteurIndesirables = 0, DUREE_INDESIRABLES = 4000;
   function rappelIndesirables(email) {
     if (!fenetreIndesirables) {
       fenetreIndesirables = document.createElement("dialog");
@@ -171,17 +178,23 @@
         '<span class="confirmation-icone" aria-hidden="true">' + M.icone("message", 24) + '</span>' +
         '<p class="confirmation-titre" id="indesirables-titre">Lien envoyé : pensez aux indésirables</p>' +
         '<p class="confirmation-texte" id="indesirables-texte"></p>' +
-        '<div class="confirmation-actions"><button class="btn" type="button">J\'ai compris</button></div>';
+        '<div class="confirmation-actions"><button class="btn" type="button">J\'ai compris</button></div>' +
+        '<span class="decompte-fenetre" aria-hidden="true"></span>';
       document.body.appendChild(fenetreIndesirables);
+      fenetreIndesirables.addEventListener("close", function () { clearTimeout(minuteurIndesirables); });
       fenetreIndesirables.addEventListener("click", function (e) {
         if (e.target === fenetreIndesirables || e.target.closest("button")) fenetreIndesirables.close();
       });
     }
-    $("indesirables-texte").textContent = "Le mail de connexion vient de partir vers " + email + ". S'il n'est pas dans votre boîte de réception d'ici une minute, " +
-      "regardez dans le dossier des courriers indésirables (spam) et marquez le message comme « non indésirable » pour recevoir les suivants. " +
-      "Le mail contient un bouton et un code : si le bouton ne vous connecte pas, saisissez le code sur cette page. Valable une heure.";
+    // Texte court : la fenêtre ne reste que 4 secondes.
+    $("indesirables-texte").textContent = "Pas reçu d'ici une minute ? Regardez dans vos indésirables (spam). Vous pouvez aussi saisir le code reçu.";
     if (!fenetreIndesirables.open) fenetreIndesirables.showModal();
     fenetreIndesirables.querySelector("button").focus();
+    // Filet relancé à chaque ouverture, puis fermeture automatique.
+    var filet = fenetreIndesirables.querySelector(".decompte-fenetre");
+    filet.style.animation = "none"; void filet.offsetWidth; filet.style.animation = "";
+    clearTimeout(minuteurIndesirables);
+    minuteurIndesirables = setTimeout(function () { if (fenetreIndesirables.open) fenetreIndesirables.close(); }, DUREE_INDESIRABLES);
   }
 
   $("formConnexion").addEventListener("submit", function (e) {

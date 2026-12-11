@@ -1367,7 +1367,7 @@ window.RECO_PAQUETS = [
           {
             titre: "Électricité",
             court: "La TVA sur l'électricité de recharge suit les règles générales : facture au nom de l'entreprise, usage professionnel.",
-            detail: "La limite de 80 % vise les produits pétroliers ; l'électricité n'en fait pas partie. La TVA sur l'électricité de recharge d'un véhicule de l'entreprise se récupère dans les conditions habituelles : facture au nom de l'entreprise et usage pour l'activité. Une recharge payée sur l'abonnement personnel du dirigeant ne permet pas de récupérer la TVA."
+            detail: "La limite de 80 % vise les produits pétroliers ; l'électricité n'en fait pas partie. La TVA sur l'électricité de recharge se récupère dans les conditions habituelles, même pour une voiture de tourisme dont l'achat reste exclu : facture au nom de l'entreprise et usage pour l'activité. Une recharge payée sur l'abonnement personnel du dirigeant ne permet pas de récupérer la TVA."
           },
           {
             titre: "Conditions",
@@ -1389,6 +1389,7 @@ window.RECO_PAQUETS = [
           "BOFiP, BOI-TVA-DED-30-30-40 (produits pétroliers, version du 24 février 2021) : https://bofip.impots.gouv.fr/bofip/1194-PGP.html",
           "BOFiP, BOI-TVA-DED-30-30-20 (véhicules, pick-up, version du 23 juillet 2025) : https://bofip.impots.gouv.fr/bofip/1192-PGP.html",
           "CGI, art. 298, 4-1° et 1° bis ; annexe II, art. 206, IV-2 : https://www.legifrance.gouv.fr",
+          "Réponse ministérielle n° 5886, JO AN du 27 juin 2023, p. 5818 (électricité des véhicules exclus : aucune exclusion, déduction de droit commun) : https://questions.assemblee-nationale.fr/dyn/16/questions/QANR5L16QE5886.pdf",
           "impots.gouv.fr, comment déduire la TVA sur mes achats ? : https://www.impots.gouv.fr/professionnel/questions/comment-deduire-la-tva-sur-mes-achats"
         ]
       },
@@ -1460,7 +1461,7 @@ window.RECO_PAQUETS = [
           {
             titre: "Cadeaux",
             court: "TVA récupérable si les cadeaux ne dépassent pas 73 € TTC par bénéficiaire et par an ; au-delà, aucune récupération.",
-            detail: "La TVA sur un cadeau se récupère si sa valeur ne dépasse pas 73 € TTC par bénéficiaire et par an. Au-delà, rien n'est récupérable, pas même la part sous le seuil. Le montant s'apprécie toutes taxes comprises. Les échantillons sans valeur commerciale ne sont pas concernés. Le cadeau reste une charge déductible du résultat s'il est fait dans l'intérêt de l'entreprise."
+            detail: "La TVA sur un cadeau se récupère si sa valeur ne dépasse pas 73 € TTC par bénéficiaire et par an. Au-delà, rien n'est récupérable, pas même la part sous le seuil. Le montant s'apprécie toutes taxes comprises, frais d'emballage et d'envoi compris. Ce seuil, fixé à 73 € depuis juin 2021, est revu tous les cinq ans. Les échantillons sans valeur commerciale ne sont pas concernés. Le cadeau reste une charge déductible du résultat s'il est fait dans l'intérêt de l'entreprise."
           },
           {
             titre: "Hébergement",
@@ -1483,7 +1484,7 @@ window.RECO_PAQUETS = [
           "BOFiP, BOI-BIC-CHG-40-60-10-20250416 (cadeaux de 73 € TTC au plus par bénéficiaire) : https://bofip.impots.gouv.fr/bofip/992-PGP.html/identifiant=BOI-BIC-CHG-40-60-10-20250416",
           "BOFiP, BOI-TVA-DED-30-30-10 (dépenses de logement des dirigeants et du personnel) : https://bofip.impots.gouv.fr/bofip/1190-PGP.html",
           "BOFiP, BOI-TVA-DED-30-30 (version du 17 juin 2026) : https://bofip.impots.gouv.fr/bofip/1186-PGP.html",
-          "CGI, annexe II, art. 206, IV-2 ; annexe IV, art. 28-00 A : https://www.legifrance.gouv.fr",
+          "CGI, annexe II, art. 206, IV-2 ; annexe IV, art. 28-00 A (73 € depuis l'arrêté du 9 juin 2021) : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043644622",
           "Service-public, déduction de la TVA sur les achats professionnels : https://entreprendre.service-public.gouv.fr/vosdroits/F23569"
         ]
       },
@@ -1542,6 +1543,7 @@ window.RECO_PAQUETS = [
           "BOFiP, BOI-TVA-DECLA-40-10-20-20260701 (option, durée, reconduction) : https://bofip.impots.gouv.fr/bofip/1079-PGP.html/identifiant=BOI-TVA-DECLA-40-10-20-20260701",
           "impots.gouv.fr, les régimes d'imposition à la TVA (mise à jour du 21 mai 2026) : https://www.impots.gouv.fr/professionnel/les-regimes-dimposition-la-tva",
           "Loi n° 2025-1044 du 3 novembre 2025, art. 1 (maintien des seuils) ; CGI, art. 293 B et 293 F : https://www.legifrance.gouv.fr",
+          "BOFiP, BOI-RES-TVA-000253 du 7 octobre 2026 (renvois au CGI admis sur les factures jusqu'au 30 juin 2028) : https://bofip.impots.gouv.fr/bofip/14901-PGP.html/identifiant=BOI-RES-TVA-000253-20261007",
           "BOFiP, ACTU-2026-00126 du 7 octobre 2026 (transfert de la TVA dans le CIBS au 1er janvier 2027, anciennes références admises jusqu'au 30 juin 2028) : https://bofip.impots.gouv.fr/bofip/15140-PGP.html/ACTU-2026-00126"
         ]
       }

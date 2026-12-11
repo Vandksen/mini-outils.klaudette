@@ -2,16 +2,23 @@
      À coller dans Supabase : Authentication > Emails > Templates, pour « Magic link or OTP »
      (connexions d'un compte déjà ouvert). La première connexion, inscription ou invitation,
      reçoit supabase-mail-premiere-connexion.html (« Confirm sign up »).
-     Objet : Votre lien de connexion à Mini-outils
+     Objet (champ « Subject » du modèle) : {{ .Token }} : votre code de connexion à Mini-outils
+       Le code en tête se lit dès la notification ; il change à chaque demande, si bien que deux mails
+       n'ont jamais le même objet et ne sont pas regroupés en conversation. Supabase n'offre pas de
+       variable de date pour l'objet.
      Lien : {{ .SiteURL }}/connexion.html?token_hash={{ .TokenHash }}&type=email (la page termine la
      connexion au clic sur « Terminer la connexion », si bien qu'un antivirus de messagerie qui ouvre le
      lien avant l'utilisateur ne le consomme plus) ; {{ .Token }} : le code à saisir sur la page.
      Site URL de Supabase (Authentication > URL Configuration) : https://mini-outils.fr
-     Images servies par le site : images/logo-mail.png (scripts/logo-mail.py). -->
+     Images servies par le site : images/logo-mail.png (scripts/logo-mail.py) et images/navire-mail.jpg
+     (bandeau du navire dans la tempête, 1040 × 400, tiré de images/fond-tempete.jpg, affiché en 520 de large). -->
 <div style="margin:0;padding:32px 16px;background:#F4EFE3;font-family:'Inter Tight',Inter,'Helvetica Neue',Helvetica,Arial,sans-serif;color:#1B2450;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;margin:0 auto;border-collapse:separate;">
     <tr>
       <td style="background:#1136DB;border-radius:12px 12px 0 0;padding:20px 28px;font-family:'JetBrains Mono','SF Mono',Menlo,Consolas,monospace;font-size:15px;font-weight:700;letter-spacing:.14em;color:#F8F3E6;"><a href="https://mini-outils.fr" style="color:#F8F3E6;text-decoration:none;"><img src="https://mini-outils.fr/images/logo-mail.png" width="195" height="24" alt="MINI-OUTILS" style="display:block;border:0;outline:none;"></a></td>
+    </tr>
+    <tr>
+      <td style="background:#1136DB;padding:0;font-size:0;line-height:0;"><img src="https://mini-outils.fr/images/navire-mail.jpg" width="520" height="200" alt="Un navire dans la tempête : quand la période fiscale se déchaîne, gardez le cap." style="display:block;width:100%;max-width:520px;height:auto;border:0;outline:none;text-decoration:none;"></td>
     </tr>
     <tr>
       <td style="background:#FCF9F1;border:1px solid #E0DACA;border-top:0;border-radius:0 0 12px 12px;padding:32px 28px;">

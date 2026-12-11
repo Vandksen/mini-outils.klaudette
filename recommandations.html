@@ -630,7 +630,7 @@
 
   // État de la page : vide à chaque ouverture (rien n'est gardé sur le poste).
   // « tous » : toutes les cartes de tous les thèmes, sans filtre (choix de départ).
-  var etat = { paquet: "tous", main: [], civilite: "les-deux", version: "detaille" };
+  var etat = { paquet: "tous", main: [], civilite: "les-deux", version: "court" };
 
   // Toutes les cartes de tous les paquets, par clé : la main peut mêler plusieurs thèmes.
   var CARTES = {};
@@ -1147,9 +1147,13 @@
     if (!cartes.length) return [];
     var civ = CIVILITES.filter(function (c) { return c[0] === etat.civilite; })[0][1];
     var blocs = [{ p: "Bonjour " + civ + "," }];
+    // Nom du client saisi : « En examinant le dossier de Martin SARL » (« d' » devant une voyelle).
+    var client = nomClient();
+    var dossier = !client ? "votre dossier"
+      : "le dossier " + (/^[aeiouyhàâäéèêëîïôöùûü]/i.test(client) ? "d'" : "de ") + client;
     blocs.push({ p: cartes.length > 1
-      ? "En examinant votre dossier, j'ai relevé plusieurs leviers qui méritent votre attention."
-      : "En examinant votre dossier, j'ai relevé un point qui mérite votre attention." });
+      ? "En examinant " + dossier + ", j'ai relevé plusieurs leviers qui méritent votre attention."
+      : "En examinant " + dossier + ", j'ai relevé un point qui mérite votre attention." });
     var detaille = etat.version === "detaille";
     cartes.forEach(function (c) {
       blocs.push({ titre: c.mail.titre });
@@ -1473,7 +1477,7 @@
     e = e || {};
     etat.main = (Array.isArray(e.main) ? e.main : []).filter(function (cle, k, t) { return CARTES[cle] && t.indexOf(cle) === k; });
     etat.civilite = valide(CIVILITES, e.civilite, "les-deux");
-    etat.version = valide(VERSIONS, e.version, "detaille");
+    etat.version = valide(VERSIONS, e.version, "court");
     etat.paquet = valide(CHOIX_PAQUETS, e.paquet, "tous");
     presse($("paquets"), etat.paquet); presse($("civilite"), etat.civilite); presse($("detail"), etat.version);
     filtre(true); maj(); majRappel();
@@ -1533,6 +1537,7 @@
   }
   ["client", "dateRappel"].forEach(function (id) {
     $(id).addEventListener("input", majRappel);
+    if (id === "client") $(id).addEventListener("input", majMail);
     $(id).addEventListener("change", majRappel);
   });
   $("rappel").innerHTML = M.icone("calendrier", 16) + "Rappel agenda (.ics)";

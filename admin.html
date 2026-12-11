@@ -37,6 +37,10 @@
 main > .conteneur.prose { max-width: 1400px; }
 main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max-width: 844px; }
 #comptes td.centre, #tableComptes th.centre { text-align: center; }
+/* Tableau des comptes : il défile dans son cadre, à la hauteur de l'écran, et la ligne des titres
+   (adresse, dates, outils, Admin, Bloqué) reste en haut même avec une longue liste. */
+#cadreComptes { max-height: calc(100vh - 120px); overflow: auto; overscroll-behavior: contain; }
+#tableComptes thead th { position: sticky; top: 0; z-index: 3; background: var(--fond-titres-comptes, var(--cream)); box-shadow: inset 0 -1px 0 var(--line); }
 /* Colonnes d'accès (un outil PRO, Admin, Bloqué) : toutes de la même largeur ; un nom d'outil
    long passe à la ligne au lieu d'élargir sa colonne. Marges égales à gauche et à droite pour
    que la coche tombe au milieu de son titre. */
@@ -155,7 +159,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
         <span class="compteur" id="compteur" role="status"></span>
         <button class="btn ghost" id="actualiser" type="button">Actualiser</button>
       </div>
-      <div class="cadre-table">
+      <div class="cadre-table" id="cadreComptes">
         <table id="tableComptes">
           <thead><tr id="entetes"></tr></thead>
           <tbody id="comptes"></tbody>

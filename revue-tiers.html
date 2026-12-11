@@ -138,10 +138,11 @@ main { padding-bottom: 110px; }
 .titre-groupe .nombre-groupe { font-weight: 500; }
 .titre-groupe[hidden] { display: none; }
 /* Chaque groupe se replie d'un clic sur son titre (accordéon) ; les fiches ne changent pas. */
-.bascule-groupe { display: inline-flex; align-items: baseline; gap: 8px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+.bascule-groupe { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .bascule-groupe:hover .libelle-groupe { text-decoration: underline; text-underline-offset: 4px; }
 .bascule-groupe:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
-.bascule-groupe .chevron { display: inline-block; width: 14px; font-size: 14px; transition: transform .15s ease; }
+.bascule-groupe .chevron { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; border: 1.5px solid currentColor; border-radius: 50%; transition: transform .15s ease, background-color .15s ease; }
+.bascule-groupe:hover .chevron { background: color-mix(in srgb, currentColor 10%, transparent); }
 .bascule-groupe[aria-expanded="true"] .chevron { transform: rotate(90deg); }
 .titre-groupe .etat-replie { margin-left: 6px; font-size: 13px; font-weight: 400; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .bascule-groupe .chevron { transition: none; } }
@@ -271,6 +272,8 @@ body.revue-plein-ecran { overflow: hidden; }
 .rappro .actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
 .rappro .etat-rappro { font-size: 12px; color: var(--muted); }
 .bloc-info { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.fiche-tiers .repere-ligne-interne { display: inline-block; vertical-align: 1px; margin-left: 10px; padding: 1px 8px; font: 700 11px var(--sans); color: var(--attention-texte); background: color-mix(in srgb, var(--attention) 15%, var(--paper)); border-radius: var(--rayon-pilule); white-space: nowrap; }
+.note-interne { font-weight: 500; color: var(--attention-texte); }
 .zone-question { margin-top: 14px; }
 .zone-question .tete { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .zone-question .tete span { font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
@@ -507,10 +510,12 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
           <button type="button" data-filtre="avoirs" aria-pressed="false">Avoirs</button>
           <button type="button" data-filtre="paiements" aria-pressed="false">Paiements seuls</button>
           <button type="button" data-filtre="doublons" aria-pressed="false">Doublons</button>
+          <button type="button" data-filtre="remboursements" aria-pressed="false">Remboursements</button>
           <button type="button" data-filtre="anciennes" aria-pressed="false">Factures anciennes</button>
           <button type="button" data-filtre="litiges" aria-pressed="false">Litiges</button>
           <button type="button" data-filtre="od" aria-pressed="false">OD</button>
           <button type="button" data-filtre="an" aria-pressed="false">À nouveaux</button>
+          <button type="button" data-filtre="interne" aria-pressed="false">À justifier au cabinet</button>
           <button type="button" data-filtre="modifiees" aria-pressed="false">Modifiées / supprimées</button>
           <button type="button" data-filtre="ok" aria-pressed="false">Comptes OK</button>
           <button type="button" data-filtre="a-valider" aria-pressed="false">Pas encore validées</button>
@@ -604,7 +609,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       ["401FIBRE", "Fibre Net"],
       l("05/11/2026", "AC", "2660", "FN-2026-11", "Fibre Net - abonnement", "", "", "89,90"),
       l("05/12/2026", "AC", "2790", "FN-2026-12", "Fibre Net - abonnement", "", "", "89,90"),
-      l("15/12/2026", "OD", "OD12", "", "Compensation Fibre Net", "60,00", "", ""),
+      l("15/12/2026", "BQ", "4125", "", "VIR FIBRE NET", "60,00", "", ""),
       ["401GAZ", "Gaz Service"],
       l("02/09/2026", "AC", "2488", "GS-9", "Gaz Service - contrat", "", "A", "312,00"),
       l("30/09/2026", "BQ", "4011", "", "PRLV GAZ SERVICE", "312,00", "A", ""),
@@ -842,6 +847,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     if (sits.indexOf(2) !== -1) tags.push("avoirs");
     if (sits.indexOf(5) !== -1) tags.push("paiements");
     if (sits.indexOf(8) !== -1) tags.push("doublons");
+    if (sits.indexOf(9) !== -1) tags.push("remboursements");
+    if (f.interne && f.interne.length) tags.push("interne");
     if (sits.indexOf(6) !== -1) tags.push("anciennes");
     if (sits.indexOf(7) !== -1 || f.blocs.litige || f.blocs.douteuse) tags.push("litiges");
     if (f.od) tags.push("od");
@@ -1217,7 +1224,9 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       b.type = "button";
       b.setAttribute("aria-expanded", String(!groupesReplies[id]));
       b.title = "Replier ou déplier ce groupe";
-      b.appendChild(el("span", "chevron", "▸"));
+      var chevron = el("span", "chevron");
+      chevron.innerHTML = M.icone("caretDroite", 12);
+      b.appendChild(chevron);
       b.appendChild(el("span", "libelle-groupe", libelle));
       b.appendChild(el("span", "nombre-groupe", ""));
       b.addEventListener("click", function () { groupesReplies[id] = !groupesReplies[id]; appliqueFiltre(); });
@@ -1387,10 +1396,12 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     table.innerHTML = "<thead><tr><th>Date</th><th>Jnl</th><th>Pièce</th><th>Libellé</th><th class=\"droite\">Débit</th><th class=\"droite\">Crédit</th></tr></thead>";
     f.ouvertes.forEach(function (l) {
       var raison = l.visee || l.partiel ? "" : l.regleApres ? "OK · réglée le " + M.dateFr(l.regleApres) : l.aLettrer ? "OK · à lettrer" : l.nature === "facture" && !l.ancienne ? "OK · moins de " + reglages.delai + " mois" : "";
+      var internePiece = !l.visee && !l.aLettrer && !l.regleApres && (l.nature === "an" || l.nature === "od");
       var tr = el("tr", [l.visee ? "" : "hors", raison ? "ok-ligne" : "", l.partiel ? "partiel" : "", l.type === "od" ? "od" : "", l.type === "an" ? "an" : ""].join(" ").trim());
       [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
         var td = el("td", k >= 4 ? "droite" : (k === 3 ? "lib" : ""), t);
         if (k === 3 && raison) { var rep = el("span", "repere-ligne-ok", raison); rep.insertAdjacentHTML("afterbegin", M.icone("valide", 12)); td.appendChild(rep); }
+        if (k === 3 && internePiece) td.appendChild(el("span", "repere-ligne-interne", "Au cabinet · hors PDF client"));
         tr.appendChild(td);
       });
       corps.appendChild(tr);
@@ -1445,6 +1456,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
     a.appendChild(tableLignes(f));
     if (f.okPartiel) { var okp = el("p", "ok-partiel", f.okPartiel); okp.insertAdjacentHTML("afterbegin", M.icone("valide", 14)); a.appendChild(okp); }
+    if (f.interneTexte) a.appendChild(el("p", "bloc-info note-interne", f.interneTexte + "."));
 
     blocsRappro(f, a);
     if (f.blocs.litige) a.appendChild(el("p", "bloc-info", "Le PDF ajoute les cases « litige sur " + (f.blocs.litige.lignes.length > 1 ? "ces factures" : "cette facture") + " ? » et « ce litige fait-il courir un risque à la société ? » (factures de plus de " + reglages.seuilLitige + " mois)."));
@@ -1598,6 +1610,23 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var retour = R.lireDate($("dateRetour").value);
     var COLS = [{ nom: "Date", l: 52 }, { nom: "Jnl", l: 30 }, { nom: "Pièce", l: 62 }, { nom: "Libellé", l: 235 }, { nom: "Débit", l: 60, droite: true }, { nom: "Crédit", l: 60, droite: true }];
 
+    // Lignes d'une fiche dans le PDF. PDF client : sans les écritures internes (à nouveaux, OD
+    // non soumises au client), résumées sur une ligne pour que le tableau reste juste face au
+    // solde. PDF supervision : un compte de plus de 30 lignes d'à nouveaux n'en montre que le total.
+    var colonnesLigne = function (l) { return [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""]; };
+    var resume = function (liste, texte) {
+      var d = liste.reduce(function (t, l) { return t + (l.debit || 0); }, 0), c = liste.reduce(function (t, l) { return t + (l.credit || 0); }, 0);
+      return { resume: true, cols: ["", "", "", texte + " (" + liste.length + (liste.length > 1 ? " lignes)" : " ligne)"), d ? M.affiche(d) : "", c ? M.affiche(c) : ""] };
+    };
+    var lignesPdf = function (f) {
+      var lignes = f.ouvertes, lignesAn = lignes.filter(function (l) { return l.nature === "an"; }), sortent = [], texte = "";
+      if (!supervisionPdf) { sortent = lignes.filter(function (l) { return (f.interne || []).indexOf(l) !== -1; }); texte = "Autres écritures, traitées par le cabinet"; }
+      else if (lignesAn.length > 30) { sortent = lignesAn; texte = "Soldes repris de l'exercice précédent"; }
+      var rangs = lignes.filter(function (l) { return sortent.indexOf(l) === -1; }).map(function (l) { return { l: l, cols: colonnesLigne(l) }; });
+      if (sortent.length) rangs.push(resume(sortent, texte));
+      return rangs;
+    };
+
     // Marque blanche : ni logo ni lien Mini-outils ; le nom du cabinet, s'il est saisi, en tête.
     var blanche = $("marqueBlanche").checked, nomCabinet = $("cabinet").value.trim();
     var saut = function () {
@@ -1675,9 +1704,10 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     y += 6;
     var chiffres = supervisionPdf
       ? [[String(resultat.recap.comptes), "comptes analysés"], [String(avecQuestion().length), "avec question au client"],
-         [String(fichesValidees().length), "validés ou supervisés"], [String(fichesOkPdf().length), "comptes OK"], [String(fichesNonTraitees().length), "non traités"]]
+         [String(fichesValidees().length), "validés ou supervisés"], [String(fichesOkPdf().length), "comptes OK"], [String(fichesNonTraitees().length), "non traités"],
+         [M.affiche(montantQuestion()) + " €", "montant en question"]]
       : [[String(resultat.recap.comptes), "comptes analysés"], [String(compteOk().length), "comptes sans question"],
-         [String(avecQuestion().length), "comptes avec question"], [M.affiche(montantQuestion()) + " €", "montant en question"]];
+         [String(avecQuestion().length), "comptes avec question"]];
     var lc = (W - 6 * (chiffres.length - 1)) / chiffres.length;
     chiffres.forEach(function (c, k) {
       var x = G + k * (lc + 6);
@@ -1692,15 +1722,17 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
     var fiches = avecQuestion();
     if (fiches.length) section("Comptes avec question");
     fiches.forEach(function (f) {
-      var question = questionDe(f);
-      // Champs du PDF en corps 10 fixe (le texte à remplir s'affichait trop grand en corps automatique).
-      var lignesQ = P.couper(question, W - 5, 10).length, hq = Math.max(28, Math.ceil(lignesQ * 11.5 + 7));
+      var question = questionDe(f), rangs = lignesPdf(f);
+      // Question imprimée (lecture seule) ; cadre de réponse à la mesure des pièces visées.
+      var lignesQ = P.couper(question, W - 16, 9.5).length, hq = lignesQ * 12.5 + 12;
+      var nbVisees = f.ouvertes.filter(function (l) { return l.visee; }).length, hr = Math.min(150, Math.max(58, 30 + nbVisees * 14));
+      var doublonsPdf = f.doublons || [];
       // Rapprochements à confirmer par le client : ceux qui ne sont pas validés (un rapprochement
       // validé dans le même compte est à lettrer, sans question).
       var aConfirmer = f.rapprochements.filter(function (r) { return !(r.valide && !r.autreCompte); });
       var rapproTextes = aConfirmer.map(function (r) { return P.couper("Rapprochement proposé : " + texteRappro(f, r), W, 8.5).length; });
-      var hauteur = 30 + (f.okPartiel ? 13 : 0) + 16 + f.ouvertes.length * 14 + rapproTextes.reduce(function (t, n) { return t + n * 11 + 20; }, 0) +
-                    16 + hq + (f.blocs.litige ? 38 : 0) + (f.blocs.douteuse ? 38 : 0) + 16 + 58 + 14;
+      var hauteur = 30 + (f.okPartiel ? 13 : 0) + 16 + rangs.length * 14 + rapproTextes.reduce(function (t, n) { return t + n * 11 + 20; }, 0) +
+                    16 + hq + doublonsPdf.length * 18 + (f.blocs.litige ? 38 : 0) + (f.blocs.douteuse ? 38 : 0) + 16 + hr + 14;
       if (y + hauteur > BAS && hauteur <= BAS - 58) saut();
       var cle = (f.numero || "compte").replace(/[^A-Za-z0-9]/g, "_");
       y += 14;
@@ -1718,13 +1750,15 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         doc.trait(G, y + 4, D, y + 4);
       };
       entete();
-      f.ouvertes.forEach(function (l) {
+      rangs.forEach(function (rg) {
         if (y + 14 > BAS) { saut(); entete(); }
         y += 14;
-        var couleur = l.partiel ? "rouge" : (l.visee ? "encre" : "gris");
-        [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
+        var l = rg.l || {}, couleur = rg.resume ? "gris" : (l.partiel ? "rouge" : (l.visee ? "encre" : "gris"));
+        rg.cols.forEach(function (t, k) {
           if (!t) return;
-          doc.texte(bords[k], y, ajuste(t, COLS[k].l - 6, 8.5, k === 1 && l.type === "od"), { taille: 8.5, couleur: couleur, gras: k === 1 && l.type === "od", align: COLS[k].droite ? "droite" : "" });
+          // Le résumé occupe les colonnes Date à Libellé.
+          var x = rg.resume && k === 3 ? bords[0] : bords[k], larg = rg.resume && k === 3 ? COLS[0].l + COLS[1].l + COLS[2].l + COLS[3].l : COLS[k].l;
+          doc.texte(x, y, ajuste(t, larg - 6, 8.5, k === 1 && l.type === "od"), { taille: 8.5, couleur: couleur, gras: k === 1 && l.type === "od", align: COLS[k].droite ? "droite" : "" });
         });
         doc.trait(G, y + 4, D, y + 4);
       });
@@ -1736,13 +1770,23 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         y += 15;
         cases(G, y, cle + "_rapprochement_" + (k + 1), ["Je confirme ce rapprochement"]);
       });
-      // Question, modifiable dans le PDF.
+      // Question imprimée, en lecture seule : le client répond dans le cadre « Votre réponse ».
       place(16 + hq);
       y += 16;
       doc.texte(G, y, "QUESTION", { taille: 7.5, gras: true, couleur: "bleu" });
       y += 4;
-      doc.champTexte(G, y, W, hq, cle + "_question", question, { info: "Question du compte " + f.numero, taille: 10 });
+      doc.rectangle(G, y, W, hq, "fond");
+      doc.rectangle(G, y, 3, hq, "bleu");
+      doc.paragraphe(G + 10, y + 14, W - 16, question, { taille: 9.5, couleur: "encre", interligne: 12.5 });
       y += hq;
+      // Doublon probable : de vraies cases à cocher, une par facture signalée.
+      doublonsPdf.forEach(function (l, k) {
+        place(18);
+        y += 18;
+        var ref = R.referenceFacture(l);
+        doc.texte(G, y, ajuste("Facture " + (ref ? ref + " " : "") + "du " + M.dateFr(l.dateRef || l.date) + " de " + M.affiche(Math.abs(l.v)) + " € : saisie en double ?", W - 190, 9), { taille: 9 });
+        cases(D - 176, y, cle + "_doublon_" + (k + 1), ["Oui, en double", "Non"]);
+      });
       if (f.blocs.litige) {
         place(38);
         var plus = f.blocs.litige.lignes.length > 1;
@@ -1763,12 +1807,12 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         cases(D - 236, y, cle + "_risque", ["25 %", "50 %", "75 %", "100 %"]);
       }
       // Réponse du client : cadre vide, à remplir à l'écran ou à la main.
-      place(74);
+      place(16 + hr);
       y += 16;
       doc.texte(G, y, "VOTRE RÉPONSE", { taille: 7.5, gras: true, couleur: "bleu" });
       y += 4;
-      doc.champTexte(G, y, W, 58, cle + "_reponse", "", { info: "Votre réponse pour le compte " + f.numero, taille: 10 });
-      y += 58;
+      doc.champTexte(G, y, W, hr, cle + "_reponse", "", { info: "Votre réponse pour le compte " + f.numero, taille: 10 });
+      y += hr;
     });
 
     // Rappel juste après le dernier champ : enregistrer, puis renvoyer.
@@ -1791,7 +1835,8 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       var fond = rouge ? "rougeFond" : "vertFond", trait = rouge ? "rouge" : "vert";
       var sup = supervision(f).trim().replace(/\s+/g, " ");
       var lignesSup = sup ? P.couper("Supervision : " + sup, W - 16, 8.5).length : 0;
-      var hauteur = 14 + 22 + 14 + f.ouvertes.length * 14 + (sup ? lignesSup * 11 + 12 : 0) + (f.aLettrer || []).length * 30;
+      var rangs = lignesPdf(f);
+      var hauteur = 14 + 22 + 14 + rangs.length * 14 + (sup ? lignesSup * 11 + 12 : 0) + (f.aLettrer || []).length * 30;
       if (y + hauteur > BAS && hauteur <= BAS - 58) saut();
       y += 14;
       place(60);
@@ -1808,13 +1853,14 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
         y += 4;
       };
       entete();
-      f.ouvertes.forEach(function (l) {
+      rangs.forEach(function (rg) {
         if (y + 14 > BAS) { saut(); entete(); }
         doc.rectangle(G, y, W, 14, fond);
         y += 10;
-        [M.dateFr(l.date), l.journal, l.piece || l.facture, libelleLigne(l), l.debit ? M.affiche(l.debit) : "", l.credit ? M.affiche(l.credit) : ""].forEach(function (t, k) {
+        rg.cols.forEach(function (t, k) {
           if (!t) return;
-          doc.texte(bords[k] + (k === 0 ? 4 : 0) - (COLS[k].droite ? 4 : 0), y, ajuste(t, COLS[k].l - 8, 8.5), { taille: 8.5, couleur: "encre", align: COLS[k].droite ? "droite" : "" });
+          var larg = rg.resume && k === 3 ? COLS[0].l + COLS[1].l + COLS[2].l + COLS[3].l : COLS[k].l;
+          doc.texte((rg.resume && k === 3 ? bords[0] : bords[k]) + (k === 0 || (rg.resume && k === 3) ? 4 : 0) - (COLS[k].droite ? 4 : 0), y, ajuste(t, larg - 8, 8.5), { taille: 8.5, couleur: rg.resume ? "gris" : "encre", align: COLS[k].droite ? "droite" : "" });
         });
         y += 4;
       });

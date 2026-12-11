@@ -417,15 +417,29 @@
   function estAvoirMentionne(l) {
     return MENTION_AVOIR.test(l.libelle) || /^AV[\s\-_./]?\d/i.test(l.piece) || /^AV[\s\-_./]?\d/i.test(l.facture) || /(^|\s)AV(\s|$)/.test(l.libelle);
   }
+  // Natures internes au cabinet, jamais soumises au client :
+  //   * « an » : solde repris de l'exercice précédent (journal d'à nouveaux) ;
+  //   * « od » : écriture d'opérations diverses (« pour solde compte », reclassement…), ou pièce
+  //     d'achat ou de vente dans le mauvais sens qui n'est pas un avoir (« FAC 123 » au débit d'un
+  //     fournisseur) : à justifier au cabinet.
+  // « remboursement » : mouvement de banque dans le sens d'une facture (crédit d'un fournisseur,
+  // débit d'un client) : un remboursement reçu ou versé, jamais un règlement.
+  var MENTION_FACTURE = /\b(?:FAC|FACT|FACTURE|FA|FC)\b/i;
   function nature(l, type) {
-    // Type de pièce du tableau (FF, RF…) : il prime sur celui du journal.
-    if (l.genre === "reglement") return "reglement";
+    if (type === "an") return "an";
+    // Type de pièce du tableau (FF, RF…) : il prime sur celui du journal, mais pas sur le sens.
+    if (l.genre === "reglement") return l.v < 0 ? "reglement" : "remboursement";
     if (l.genre === "facture") return l.v > 0 ? "facture" : "avoir";
-    if (type === "banque") return "reglement";
+    if (type === "banque") return l.v < 0 ? "reglement" : "remboursement";
+    if (l.v < 0 && estAvoirMentionne(l)) return "avoir";
+    // Journal d'OD reconnu (code, référentiel, colonne Type ou choix du collaborateur) : écriture
+    // interne. Journal inconnu, classé en OD faute de mieux : on garde la lecture par le sens.
+    if (type === "od" && !l.journalIncertain) return "od";
     if (l.v > 0) return "facture";
-    if (type === "achats" || type === "ventes" || estAvoirMentionne(l)) return "avoir";
+    if (type === "achats" || type === "ventes") return MENTION_FACTURE.test(l.libelle || "") ? "od" : "avoir";
     return "reglement";
   }
+  function interne(l) { return l.nature === "an" || l.nature === "od"; }
   // Une seule pièce visée : « cette facture » devient « la facture 40444Z044966 du 02.04.2024 de
   // 656,23 Euros », « ce règlement » devient « le règlement du … de … Euros ». Le numéro de facture
   // est pris dans la colonne N° Facture quand elle est remplie, sinon dans le libellé (« FAC
@@ -440,7 +454,7 @@
     // Ligne d'à nouveaux : le solde repris de l'exercice précédent, pas une pièce de l'exercice.
     if (l.type === "an") {
       var an = "le solde repris de l'exercice précédent (à nouveau du " + datePoints(l.date) + " de " + montant + ")";
-      if (/cette facture/i.test(texte)) return texte.replace(/cette facture sera réglée/i, an + " sera réglé").replace(/si elle l'a déjà été/i, "s'il l'a déjà été").replace(/Si elle l'a déjà été/, "S'il l'a déjà été").replace(/cette facture/i, an);
+      if (/cette facture/i.test(texte)) return texte.replace(/cette facture sera réglée/i, an + " sera réglé").replace(/(s)i elle l'a déjà été/i, function (t, s) { return s + "'il l'a déjà été"; }).replace(/cette facture/i, an);
       if (/ce règlement/i.test(texte)) return texte.replace(/à ce règlement/i, "au " + an.slice(3)).replace(/ce règlement/i, an);
       return texte;
     }
@@ -525,7 +539,10 @@
       teste: function (f) { return f.rapprochements.some(function (r) { return !aLettrerRappro(r); }); },
       applique: function (f, x) {
         f.rapprochements.filter(function (r) { return !aLettrerRappro(r); }).forEach(function (r) {
-          f.parties.push({ code: x.clients ? "E13" : "C14", texte: question(x.clients ? "E13" : "C14", { montant: affiche(Math.abs(r.reglement.v)), date: datePoints(r.reglement.date) }) });
+          var texte = question(x.clients ? "E13" : "C14", { montant: affiche(Math.abs(r.reglement.v)), date: datePoints(r.reglement.date) });
+          if (r.lignes.length === 1) texte = texte.replace("aux factures ci-dessus", r.lignes[0].nature === "avoir" ? "à l'avoir ci-dessus" : "à la facture ci-dessus");
+          else if (r.lignes.some(function (l) { return l.nature !== "facture"; })) texte = texte.replace("aux factures ci-dessus", "aux pièces ci-dessus");
+          f.parties.push({ code: x.clients ? "E13" : "C14", texte: texte });
         });
       } },
     { numero: { fournisseurs: 38, clients: 48 }, nom: "Doublon probable",
@@ -534,24 +551,27 @@
         var code = x.clients ? "E14" : "C17";
         s.doublons.forEach(function (l) {
           var ref = referenceFacture(l), texte = question(code, { montant: affiche(Math.abs(l.v)), date: datePoints(l.dateRef || l.date) });
+          // Les cases du référentiel (« [ ] Oui … [ ] Non … ») deviennent de vraies cases du PDF.
+          texte = texte.replace(/ : \[ \] Oui[\s\S]*$/, " en cochant « Oui, en double » ou « Non » ci-dessous" +
+            (x.clients ? "." : " (deux factures distinctes : merci de me transmettre la seconde)."));
           f.parties.push({ code: code, texte: ref ? texte.replace(/^La facture de/, "La facture " + ref + " de") : texte });
           l.visee = true;
         });
       } },
     { numero: { fournisseurs: 35, clients: 45 }, nom: "Uniquement des paiements",
-      teste: function (f, s) { return s.P.length > 0 && s.F.length === 0; },
+      teste: function (f, s) { return s.P.length > 0 && s.Fmixte.length === 0; },
       applique: function (f, x, s) {
         var code = x.clients ? (s.P.length > 1 ? "E6" : "E5") : (s.P.length > 1 ? "C11" : "C10");
         f.parties.push({ code: code, texte: s.P.length === 1 ? precise(question(code), s.P[0]) : question(code) });
         s.P.forEach(function (l) { l.visee = true; });
       } },
     { numero: { fournisseurs: 33, clients: 43 }, nom: "Factures et paiements sans correspondance",
-      teste: function (f, s) { return s.P.length > 0 && s.F.length > 0; },
+      teste: function (f, s) { return s.P.length > 0 && s.Fmixte.length > 0; },
       applique: function (f, x, s) {
-        var plusieurs = s.P.length > 1 || s.F.length > 1;
+        var plusieurs = s.P.length > 1 || s.Fmixte.length > 1;
         var code = x.clients ? (plusieurs ? "E12" : "E9") : (plusieurs ? "C13" : "C6");
         f.parties.push({ code: code, texte: question(code) });
-        s.P.concat(s.F).forEach(function (l) { l.visee = true; });
+        s.P.concat(s.Fmixte).forEach(function (l) { l.visee = true; });
       } },
     { numero: { fournisseurs: 32, clients: 42 }, nom: "Avoirs restés ouverts",
       teste: function (f, s) { return s.A.length > 0; },
@@ -560,11 +580,22 @@
         f.parties.push({ code: code, texte: s.A.length < 3 ? texteAvoirs(s.A, x.clients) : question(code) });
         s.A.forEach(function (l) { l.visee = true; });
       } },
+    { numero: { fournisseurs: 39, clients: 49 }, nom: "Remboursement à confirmer",
+      teste: function (f, s) { return s.R.length > 0; },
+      applique: function (f, x, s) {
+        var designe = s.R.map(function (l) { return "de " + affiche(Math.abs(l.v)) + " Euros " + (x.clients ? "versé" : "reçu") + " le " + datePoints(l.date); });
+        var un = s.R.length === 1, colonne = x.clients ? "Débit" : "Crédit";
+        var sujet = un ? "Le mouvement de banque " + designe[0] : "Les mouvements de banque " + designe.join(" et ");
+        var texte = sujet + " (colonne " + colonne + ") " + (un ? "semble être un remboursement" : "semblent être des remboursements") +
+          (x.clients ? " à ce client" : " de ce fournisseur") + ". Merci de me le confirmer et de m'en indiquer l'origine (avoir, trop-perçu, acompte rendu…).";
+        f.parties.push({ code: x.clients ? "E-R" : "C-R", texte: texte });
+        s.R.forEach(function (l) { l.visee = true; });
+      } },
     { numero: { fournisseurs: 36, clients: 46 }, nom: "Factures ouvertes de plus de " + "{delai} mois",
       teste: function (f, s) { return s.anciennes.length > 0; },
       applique: function (f, x, s) {
         // Avec des paiements, la question « Mixte » demande déjà quand les factures seront réglées.
-        if (!s.P.length) {
+        if (!s.Fmixte.length) {
           var code = x.clients ? (s.anciennes.length > 1 ? "E8" : "E7") : (s.anciennes.length > 1 ? "C5" : "C4");
           f.parties.push({ code: code, texte: s.anciennes.length === 1 ? precise(question(code), s.anciennes[0]) : question(code) });
         }
@@ -609,8 +640,8 @@
       return res;
     };
     var limiteRetard = rang(moisAvant(x.date, x.delai)), limiteLitige = rang(moisAvant(x.date, x.seuil)), fin = rang(x.date);
-    var propose = {};
-    journaux(lecture, reglages.referentiel).forEach(function (j) { propose[j.code] = j.type; });
+    var propose = {}, incertain = {};
+    journaux(lecture, reglages.referentiel).forEach(function (j) { propose[j.code] = j.type; incertain[j.code] = !j.devine && (!j.source || (j.source === "colonne Type" && j.type === "od")); });
     var typeDe = function (code) { return x.journaux[code] || propose[code] || devineJournal(code).type; };
 
     var fiches = lecture.comptes.map(function (compte) {
@@ -621,6 +652,7 @@
         for (var k in l) copie[k] = l[k];
         copie.v = x.clients ? l.debit - l.credit : l.credit - l.debit;
         copie.type = typeDe(l.journal);
+        copie.journalIncertain = !x.journaux[l.journal] && incertain[l.journal] !== false;
         copie.partiel = !!l.lettrage && /[a-z]/.test(l.lettrage) && !/[A-Z]/.test(l.lettrage);
         copie.lettre = !!l.lettrage && !copie.partiel;
         copie.dateRef = l.dateFacture || l.date;
@@ -642,7 +674,7 @@
       // Règlements postérieurs non lettrés : s'ils soldent exactement une facture ouverte (une
       // seule possibilité), la facture est réglée après la clôture.
       apres.filter(function (l) { return !l.lettre && nature(l, l.type) === "reglement"; }).forEach(function (r) {
-        var libres = f.ouvertes.filter(function (l) { return !l.regleApres && (l.nature === "facture" || l.nature === "avoir"); });
+        var libres = f.ouvertes.filter(function (l) { return !l.regleApres && (l.nature === "facture" || l.nature === "avoir" || l.nature === "an"); });
         var res = cherche(f, libres, -r.v);
         if (res.trouvees.length === 1 && !res.arret) res.trouvees[0].lignes.forEach(function (l) { l.regleApres = r.date; });
       });
@@ -671,7 +703,7 @@
         avance = false;
         var uniques = [];
         restants.forEach(function (p) {
-          var libres = f.ouvertes.filter(function (l) { return !l.regleApres && l.nature !== "reglement" && pris.indexOf(l) === -1 && rang(l.dateRef) <= rang(p.date); });
+          var libres = f.ouvertes.filter(function (l) { return !l.regleApres && (l.nature === "facture" || l.nature === "avoir" || l.nature === "an") && pris.indexOf(l) === -1 && rang(l.dateRef) <= rang(p.date); });
           var res = cherche(f, libres, -p.v);
           if (res.trouvees.length === 1 && !res.arret) uniques.push({ p: p, lignes: res.trouvees[0].lignes });
         });
@@ -752,6 +784,9 @@
         restent = [];
       }
       f.aLettrer.forEach(function (g) { g.lignes.forEach(function (l) { l.aLettrer = true; }); });
+      // Écritures internes (à nouveaux, OD) : jamais soumises au client, à justifier au cabinet.
+      f.interne = restent.filter(interne);
+      restent = restent.filter(function (l) { return !interne(l); });
       var doublons = chercheDoublons(f, restent);
       restent = restent.filter(function (l) { return doublons.indexOf(l) === -1; });
       f.doublons = doublons;
@@ -759,10 +794,16 @@
         doublons: doublons,
         F: restent.filter(function (l) { return l.nature === "facture"; }),
         A: restent.filter(function (l) { return l.nature === "avoir"; }),
-        P: restent.filter(function (l) { return l.nature === "reglement"; })
+        P: restent.filter(function (l) { return l.nature === "reglement"; }),
+        R: restent.filter(function (l) { return l.nature === "remboursement"; })
       };
       s.anciennes = s.F.filter(function (l) { return l.ancienne; });
-      s.recentes = s.F.filter(function (l) { return !l.ancienne; });
+      // Factures mises en regard des paiements (question « Mixte ») : les anciennes, et les
+      // récentes datées au plus tard du dernier paiement. Une facture plus récente que tous les
+      // paiements ne peut pas être réglée par eux : elle reste « OK, moins de N mois ».
+      var dernierP = s.P.reduce(function (m, l) { return Math.max(m, rang(l.date)); }, -Infinity);
+      s.Fmixte = s.P.length ? s.F.filter(function (l) { return l.ancienne || rang(l.dateRef) <= dernierP; }) : [];
+      s.recentes = s.F.filter(function (l) { return !l.ancienne && s.Fmixte.indexOf(l) === -1; });
       s.litige = s.F.filter(function (l) { return l.litige; });
       dansRappro.forEach(function (l) { l.visee = true; });
       SITUATIONS.forEach(function (sit) {
@@ -772,7 +813,7 @@
         f.situations.push({ numero: numero, nom: sit.nom.replace("{delai}", x.delai).replace("{seuil}", x.seuil) });
       });
       // Factures récentes, sans paiement en face : rien à demander, citées sur une ligne « OK ».
-      var recentesOk = s.P.length ? [] : s.recentes;
+      var recentesOk = s.recentes;
       var reglees = f.ouvertes.filter(function (l) { return l.regleApres; });
       var motif = function (liste) {
         var plusVieille = liste.reduce(function (a, b) { return rang(a.dateRef) <= rang(b.dateRef) ? a : b; });
@@ -783,7 +824,13 @@
       if (f.rapprocheAilleurs) complements.push("paiement rapproché d'une facture du compte " + f.rapprocheAilleurs.numero);
       var nbLettrer = f.aLettrer.reduce(function (t, g) { return t + g.lignes.length; }, 0);
       if (nbLettrer) complements.push(pluriel(nbLettrer, "pièce à lettrer", "pièces à lettrer"));
-      if (!f.parties.length) {
+      if (f.interne.length) f.interneTexte = "À justifier au cabinet, hors PDF client : " +
+        pluriel(f.interne.length, "écriture interne", "écritures internes") + " (" +
+        [f.interne.some(function (l) { return l.nature === "an"; }) ? "à nouveaux" : "", f.interne.some(function (l) { return l.nature === "od"; }) ? "opérations diverses" : ""].filter(Boolean).join(", ") + ")";
+      if (!f.parties.length && f.interne.length) {
+        f.situations.unshift({ numero: x.clients ? 40 : 30, nom: "Écritures internes à justifier" });
+        if (recentesOk.length || complements.length) f.okPartiel = "OK : " + (recentesOk.length ? motif(recentesOk) : "") + (complements.length ? (recentesOk.length ? " ; " : "") + complements.join(" ; ") : "");
+      } else if (!f.parties.length) {
         f.ok = true;
         f.situations.unshift({ numero: x.clients ? 41 : 31, nom: "Compte OK" });
         f.motifOk = "OK" + (recentesOk.length ? " : " + motif(recentesOk) : "") + (complements.length ? (recentesOk.length ? " ; " : " : ") + complements.join(" ; ") : "");
@@ -809,7 +856,7 @@
 
   var api = { centimes: centimes, affiche: affiche, lireDate: lireDate, dateFr: dateFr, datePoints: datePoints, moisAvant: moisAvant, rang: rang,
               lire: lire, lireEdition: lireEdition, lireTableau: lireTableau, lireJournaux: lireJournaux, journaux: journaux, devineJournal: devineJournal, TYPES_JOURNAL: TYPES_JOURNAL,
-              analyser: analyser, question: question, referenceFacture: referenceFacture, referentiel: referentiel, SITUATIONS: SITUATIONS, cleRapprochement: cleRapprochement };
+              analyser: analyser, question: question, nature: nature, referenceFacture: referenceFacture, referentiel: referentiel, SITUATIONS: SITUATIONS, cleRapprochement: cleRapprochement };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.MoteurRevueTiers = api;
 })(typeof window !== "undefined" ? window : this);

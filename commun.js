@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.107.7";
+  var VERSION = "1.108.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -57,6 +57,7 @@ window.MiniOutils = (function () {
     { fichier: "medecins-secteur1.html", nom: "Médecins secteur 1", type: "calcul", mots: "medecin 2035 bnc csg" },
     { fichier: "tvs.html", nom: "Taxes véhicules (ex-TVS)", type: "document", mots: "tvs taxe vehicules societes co2" },
     { fichier: "cfe-plafonnement.html", nom: "Plafonnement de la CFE", type: "document", mots: "cfe 1327 valeur ajoutee 63511 cotisation fonciere" },
+    { fichier: "marchand-de-biens.html", nom: "Marchand de biens", type: "calcul", pro: true, nouveau: "2026-12-12", mots: "mdb tva sur marge immobilier achat revente 268 1115 droits mutation lots immeuble neuf" },
     { fichier: "recap-ca3.html", nom: "Récapitulatif des CA3", type: "document", mots: "ca3 tva declarations" },
     { fichier: "taxes-marque.html", nom: "Taxes de dépôt de marque", type: "calcul", pro: true, mots: "inpi marque depot" }
   ];
@@ -521,6 +522,7 @@ window.MiniOutils = (function () {
     "decomposition-immeuble.html": "BOFiP, BOI-ANNX-000115-20141013",
     "indemnites-km.html": "Barème kilométrique fiscal de l'année",
     "interets-courus.html": "CGI, art. 39-1-3°",
+    "marchand-de-biens.html": "CGI, art. 257, 261-5 et 268 ; BOI-TVA-IMM-10-20-10",
     "medecins-secteur1.html": "Barème du groupe III, BOI-BAREME-000025",
     "plafond-vehicule.html": "CGI, art. 39-4 ; BOI-BIC-AMT-20-40-50",
     "rem-gerance.html": "Barème des travailleurs non salariés de l'année",

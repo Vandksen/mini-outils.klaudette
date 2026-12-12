@@ -77,11 +77,11 @@
           <p class="eyebrow">01 — Opération</p>
           <div class="champ">
             <label for="dossier">Dossier<span class="aide">Facultatif, pour la note</span></label>
-            <input id="dossier" type="text" value="SERENISE">
+            <input id="dossier" type="text" value="MARCHAL GLOBAL">
           </div>
           <div class="champ">
             <label for="bien">Bien<span class="aide">Adresse ou désignation</span></label>
-            <input id="bien" type="text" value="Maison, 12 rue des Vignes à KUTTOLSHEIM">
+            <input id="bien" type="text" value="Maison, 6 rue de l'Église à RAMBERVILLERS">
           </div>
           <div class="champ">
             <label for="dateAchat">Date d'acquisition</label>
@@ -111,8 +111,8 @@
           <div class="champ pleine">
             <label for="vendeur">Vendeur du bien</label>
             <select id="vendeur" class="segments">
-              <option value="particulier" selected>Non assujetti (particulier)</option>
-              <option value="assujetti">Assujetti à la TVA</option>
+              <option value="particulier">Non assujetti (particulier)</option>
+              <option value="assujetti" selected>Assujetti à la TVA</option>
             </select>
           </div>
           <div class="champ">
@@ -417,7 +417,7 @@
       o.value = String(k);
       o.textContent = l[0] + " " + l[1];
       o.setAttribute("data-detail", "Droit départemental " + String(l[2].toFixed(2)).replace(".", ",") + " %, taux global " + tauxGlobalTexte(tauxGlobal(k)) + " %");
-      if (l[0] === "67/68") o.selected = true;
+      if (l[0] === "88") o.selected = true;   // département de l'exemple (Vosges)
       sel.appendChild(o);
     });
   })();

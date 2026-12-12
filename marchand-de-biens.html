@@ -45,6 +45,9 @@
 .comparaison td.exclu { color: var(--muted); opacity: .55; }
 .comparaison tr.fort td { font-weight: 700; }
 .comparaison td.meilleur { color: var(--blue-texte); }
+.comparaison .op { display: inline-block; width: 20px; font-family: var(--mono); font-weight: 700; color: var(--blue-texte); }
+.comparaison .sous { padding-left: 20px; }
+.comparaison tr.titre td { padding-top: 18px; font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--blue-texte); }
 .comparaison .sous { display: block; font-size: 11px; font-weight: 400; color: var(--muted); white-space: normal; }
 .precision { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
 </style>
@@ -688,7 +691,13 @@
         else if (opts.debut) tr.className = "debut";
         var th = document.createElement("td");
         th.className = "lib";
-        th.textContent = libelle;
+        // Signe de l'opération devant le libellé : + ajoute, − retranche, = donne le sous-total.
+        var op = document.createElement("span");
+        op.className = "op";
+        op.textContent = opts.op || "";
+        if (opts.op) op.title = { "+": "S'ajoute", "−": "Se retranche", "=": "Résultat du calcul" }[opts.op];
+        th.appendChild(op);
+        th.appendChild(document.createTextNode(libelle));
         if (opts.sous) { var s = document.createElement("span"); s.className = "sous"; s.textContent = opts.sous; th.appendChild(s); }
         tr.appendChild(th);
         REGIMES.forEach(function (R) {
@@ -701,24 +710,36 @@
             td.appendChild(b);
           } else {
             var x = typeof cle === "function" ? cle(s) : s[cle];
-            td.textContent = (opts.signe && x > 0 ? "− " : "") + M.affiche(x);
+            td.textContent = M.affiche(x);
           }
           tr.appendChild(td);
         });
         corpsCmp.appendChild(tr);
       };
+      var titreCmp = function (texte) {
+        var tr = document.createElement("tr"), td = document.createElement("td");
+        tr.className = "titre";
+        td.colSpan = 4;
+        td.textContent = texte;
+        tr.appendChild(td);
+        corpsCmp.appendChild(tr);
+      };
       ligneCmp("Régime", "statut");
-      ligneCmp("Prix payé par l'acquéreur", function () { return prixTotal; }, { debut: true });
-      ligneCmp("TVA collectée", "collectee", { sous: "Sur la vente" });
-      ligneCmp("TVA déductible", "deductible", { sous: "Honoraires, travaux" + (tvaAchat ? ", acquisition" : "") });
-      ligneCmp("TVA déduite à reverser", "regul", { sous: "Régularisation si vente exonérée" });
-      ligneCmp("TVA nette à verser", "nette", { fort: true });
-      ligneCmp("Chiffre d'affaires HT", "caHT", { debut: true });
-      ligneCmp("Coût de revient HT", function () { return coutHT; }, { signe: true });
-      ligneCmp("TVA non récupérée", "regul", { signe: true });
-      ligneCmp("Résultat de l'opération", "resultat", { fort: true });
-      ligneCmp("Impôt sur les sociétés", "is", { signe: true, sous: v.isReduit ? "15 % jusqu'à 42 500 €, 25 % au-delà" : "25 %" });
-      ligneCmp("Résultat net", "net", { fort: true, debut: true });
+      titreCmp("10. TVA à verser au Trésor");
+      ligneCmp("TVA collectée sur la vente", "collectee", { op: "+", sous: "Exonération : aucune. Marge : marge TTC × " + tauxTexte(taux) + " / " + tauxTexte(10000 + taux) + ". Prix total : prix TTC × " + tauxTexte(taux) + " / " + tauxTexte(10000 + taux) });
+      ligneCmp("TVA déductible sur les dépenses", "deductible", { op: "−", sous: "Honoraires, travaux" + (tvaAchat ? ", acquisition" : "") + " : récupérée sur les déclarations" });
+      ligneCmp("TVA déduite à reverser", "regul", { op: "+", sous: "Vente exonérée seulement : la TVA déduite sur les dépenses est rendue" });
+      ligneCmp("TVA nette à verser", "nette", { op: "=", fort: true });
+      titreCmp("20. Résultat de l'opération");
+      ligneCmp("Prix payé par l'acquéreur", function () { return prixTotal; }, { sous: "Identique dans les trois régimes" });
+      if (charges) ligneCmp("Charges augmentatives du prix", function () { return charges; }, { op: "+" });
+      ligneCmp("TVA collectée sur la vente", "collectee", { op: "−", sous: "Reversée au Trésor, elle n'appartient pas à la société" });
+      ligneCmp("Chiffre d'affaires HT", "caHT", { op: "=", fort: true });
+      ligneCmp("Coût de revient HT", function () { return coutHT; }, { op: "−", sous: "Achat, droits, frais, honoraires, travaux, autres charges" });
+      ligneCmp("TVA déduite à reverser", "regul", { op: "−", sous: "Devient une charge : elle n'est pas récupérée" });
+      ligneCmp("Résultat de l'opération", "resultat", { op: "=", fort: true });
+      ligneCmp("Impôt sur les sociétés", "is", { op: "−", sous: v.isReduit ? "15 % jusqu'à 42 500 €, 25 % au-delà" : "25 %" });
+      ligneCmp("Résultat net", "net", { op: "=", fort: true, debut: true });
 
       // Détail de la TVA sur marge par lot.
       lots.concat(lots.length > 1 ? [{ nom: "Total", prix: prixTotal + charges, achat: baseAchat, marge: margeTTC, tvaMarge: tvaMarge, total: true }] : []).forEach(function (l) {

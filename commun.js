@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.108.4";
+  var VERSION = "1.108.5";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -223,6 +223,7 @@ window.MiniOutils = (function () {
   // effacer « fermer » (x-circle), retirer un élément « supprimer » (trash), etc. On ne recopie
   // jamais un tracé dans une page : M.icone("valide", 16) rend le SVG, en couleur du texte.
   var TRACES = {
+    calculatrice: "M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24ZM88,200a12,12,0,1,1,12-12A12,12,0,0,1,88,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,88,160Zm40,40a12,12,0,1,1,12-12A12,12,0,0,1,128,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,128,160Zm40,40a12,12,0,1,1,12-12A12,12,0,0,1,168,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,168,160Zm16-56a8,8,0,0,1-8,8H80a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8h96a8,8,0,0,1,8,8Z",
     valide: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z",
     fermer: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z",
     supprimer: "M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM112,168a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm0-120H96V40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8Z",
@@ -336,9 +337,43 @@ window.MiniOutils = (function () {
   // que la souris est sur l'icône ou sur la bulle (la fermeture attend un court instant).
   //   libelle.appendChild(M.boutonInfo("Titre", "Explication…"));
   var bulleInfo = null, fermetureBulle = null, surBulleInfo = false;
-  function cacheBulleInfo() { clearTimeout(fermetureBulle); surBulleInfo = false; if (bulleInfo) bulleInfo.hidden = true; }
-  function cacheBulleBientot() { clearTimeout(fermetureBulle); fermetureBulle = setTimeout(function () { if (!surBulleInfo) cacheBulleInfo(); }, 200); }
-  function montreBulleInfo(bouton) {
+  var bulleCible = null, ouvertureBulle = null, bulleOuverteLe = 0, pisteEpinglee = false;
+  function eteintSources() {
+    Array.prototype.forEach.call(document.querySelectorAll(".piste-source, .piste-active"), function (e) { e.classList.remove("piste-source", "piste-active"); });
+  }
+  function cacheBulleInfo() {
+    clearTimeout(fermetureBulle); clearTimeout(ouvertureBulle);
+    surBulleInfo = false; pisteEpinglee = false; bulleCible = null;
+    eteintSources();
+    if (bulleInfo) { bulleInfo.hidden = true; bulleInfo.setAttribute("role", "tooltip"); }
+  }
+  function cacheBulleBientot() {
+    clearTimeout(fermetureBulle);
+    fermetureBulle = setTimeout(function () { if (!surBulleInfo && !pisteEpinglee) cacheBulleInfo(); }, 200);
+  }
+  // Place la bulle près de son élément. Piste de calcul : sur grand écran, à gauche du montant et à
+  // sa hauteur, pour ne cacher aucun autre montant de la colonne ; sur téléphone, en panneau en bas
+  // de l'écran, pour laisser le tableau visible. Sinon, dessous, ou dessus en bas d'écran.
+  function placeBulle(el) {
+    var b = bulleInfo, r = el.getBoundingClientRect(), piste = el.pisteCalcul;
+    b.style.right = b.style.bottom = b.style.maxWidth = "";
+    if (piste && window.innerWidth < 820) {
+      b.style.left = b.style.right = "8px";
+      b.style.top = "auto";
+      b.style.bottom = "calc(8px + env(safe-area-inset-bottom, 0px))";
+      b.style.maxWidth = "none";
+      return;
+    }
+    var l = b.offsetWidth, h = b.offsetHeight;
+    if (piste && r.left - l - 12 >= 8) {
+      b.style.left = (r.left - l - 12) + "px";
+      b.style.top = Math.max(8, Math.min(r.top + r.height / 2 - h / 2, window.innerHeight - h - 8)) + "px";
+      return;
+    }
+    b.style.left = Math.max(8, Math.min(r.left, window.innerWidth - l - 8)) + "px";
+    b.style.top = (r.bottom + 8 + h > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + "px";
+  }
+  function montreBulleInfo(bouton, suit) {
     clearTimeout(fermetureBulle);
     if (!bulleInfo) {
       bulleInfo = document.createElement("div");
@@ -347,37 +382,268 @@ window.MiniOutils = (function () {
       bulleInfo.setAttribute("role", "tooltip");
       bulleInfo.addEventListener("mouseenter", function () { surBulleInfo = true; clearTimeout(fermetureBulle); });
       bulleInfo.addEventListener("mouseleave", function () { surBulleInfo = false; cacheBulleBientot(); });
-      window.addEventListener("scroll", cacheBulleInfo, true);
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") cacheBulleInfo(); });
+      // Au toucher, toucher la bulle (ailleurs que sur un bouton) la referme : elle peut recouvrir le montant.
+      bulleInfo.addEventListener("click", function (e) { if (dernierPointeur !== "mouse" && dernierPointeur !== "clavier" && !e.target.closest("button")) cacheBulleInfo(); });
+      // Défilement : une bulle épinglée, ou ouverte à l'instant (le focus clavier fait défiler jusqu'au
+      // montant), suit son montant ; les autres se ferment. Le montant sorti de l'écran la ferme.
+      window.addEventListener("scroll", function () {
+        if (!bulleCible || bulleInfo.hidden) return;
+        var r = bulleCible.getBoundingClientRect();
+        if (!bulleCible.isConnected || r.bottom < 0 || r.top > window.innerHeight) { cacheBulleInfo(); return; }
+        if (pisteEpinglee || Date.now() - bulleOuverteLe < 500) placeBulle(bulleCible);
+        else cacheBulleInfo();
+      }, true);
+      // Échap ferme ; si le focus était dans la bulle, il revient au montant.
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape" || bulleInfo.hidden) return;
+        var cible = bulleCible, dedans = bulleInfo.contains(document.activeElement);
+        cacheBulleInfo();
+        if (dedans && cible && cible.isConnected) rendFocus(cible);
+      });
+      // Clic ou toucher ailleurs : une piste épinglée se referme.
+      document.addEventListener("pointerdown", function (e) {
+        if (!pisteEpinglee || bulleInfo.hidden || bulleInfo.contains(e.target) || (bulleCible && bulleCible.contains(e.target))) return;
+        cacheBulleInfo();
+      }, true);
       document.body.appendChild(bulleInfo);
     }
-    var b = bulleInfo, r = bouton.getBoundingClientRect();
-    b.innerHTML = '<span class="bulle-icone">' + icone("info", 18) + '</span>';
-    var titre = document.createElement("span"), texte = document.createElement("span");
-    titre.className = "bulle-titre";
-    titre.textContent = bouton.getAttribute("data-titre");
-    texte.className = "bulle-texte";
-    texte.textContent = bouton.getAttribute("data-info");
-    b.appendChild(titre); b.appendChild(texte);
+    if (suit && bulleCible === bouton && !bulleInfo.hidden) { placeBulle(bouton); return; }
+    bulleOuverteLe = Date.now();
+    var b = bulleInfo, piste = bouton.pisteCalcul;
+    if (!piste) pisteEpinglee = false;
+    bulleCible = bouton;
+    b.className = "bulle-aide" + (piste ? " piste-calcul" + (pisteEpinglee ? " epinglee" : "") : "");
+    b.setAttribute("role", piste && pisteEpinglee ? "dialog" : "tooltip");
+    if (piste && pisteEpinglee) b.setAttribute("aria-label", "Calcul : " + (piste.titre || "")); else b.removeAttribute("aria-label");
+    b.innerHTML = '<span class="bulle-icone">' + icone(piste ? "calculatrice" : "info", 18) + '</span>';
+    eteintSources();
+    if (piste) {
+      b.appendChild(corpsPiste(piste));
+      if (pisteEpinglee) b.appendChild(piedPiste(bouton, piste));
+      // Les montants qui entrent dans le calcul s'éclairent dans le tableau.
+      bouton.classList.add("piste-active");
+      var cadre = bouton.closest("table") || document;
+      (piste.sources || []).forEach(function (cle) {
+        Array.prototype.forEach.call(cadre.querySelectorAll('[data-piste-cle="' + cle + '"]'), function (e) { if (e !== bouton) e.classList.add("piste-source"); });
+      });
+    } else {
+      var titre = document.createElement("span"), texte = document.createElement("span");
+      titre.className = "bulle-titre";
+      titre.textContent = bouton.getAttribute("data-titre");
+      texte.className = "bulle-texte";
+      texte.textContent = bouton.getAttribute("data-info");
+      b.appendChild(titre); b.appendChild(texte);
+    }
     b.hidden = false;
-    var l = b.offsetWidth, h = b.offsetHeight;
-    b.style.left = Math.max(8, Math.min(r.left, window.innerWidth - l - 8)) + "px";
-    b.style.top = (r.bottom + 8 + h > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + "px";
+    placeBulle(bouton);
   }
-  // La même bulle sur un élément quelconque (montant d'un tableau…) : survol, clavier ou toucher.
-  //   M.bulleSur(cellule, "Titre", "Détail du calcul…");
-  function bulleSur(el, titre, texte) {
-    el.setAttribute("data-titre", titre);
-    el.setAttribute("data-info", texte);
-    el.setAttribute("tabindex", "0");
+  // Contenu d'une piste de calcul : contexte, titre, puis le calcul posé, une opération par ligne
+  // (signe, libellé, montant), le résultat en gras sous un filet, et une réserve éventuelle.
+  function corpsPiste(p) {
+    var corps = document.createElement("span");
+    corps.className = "piste-corps";
+    var ajoute = function (parent, classe, texte) {
+      var e = document.createElement("span");
+      e.className = classe;
+      if (texte !== undefined) e.textContent = texte;
+      parent.appendChild(e);
+      return e;
+    };
+    if (p.contexte || p.numero) ajoute(corps, "piste-contexte", [p.numero, p.contexte].filter(Boolean).join(" · "));
+    if (p.titre) ajoute(corps, "bulle-titre", p.titre);
+    if (p.texte) ajoute(corps, "bulle-texte", p.texte);
+    if (p.lignes && p.lignes.length) {
+      var grille = ajoute(corps, "piste-lignes");
+      p.lignes.forEach(function (lg, k) {
+        var fin = k === p.lignes.length - 1 && lg[0] === "=" ? " piste-fin" : "";
+        ajoute(grille, "piste-op" + fin, lg[0] || "");
+        ajoute(grille, "piste-lib" + fin, lg[1] || "");
+        ajoute(grille, "piste-mt" + fin, typeof lg[2] === "number" ? affiche(lg[2]) : (lg[2] || ""));
+        if (lg[3]) ajoute(grille, "piste-dont", lg[3]);
+      });
+    }
+    if (p.note) ajoute(corps, "piste-note", p.note);
+    return corps;
+  }
+  // Texte brut d'une piste, pour « Copier le calcul » : prêt à coller dans une note ou un mail.
+  function texteDePiste(el, p) {
+    var t = [[p.numero, p.contexte, p.titre].filter(Boolean).join(" — ") + " : " + el.textContent.trim()];
+    if (p.texte) t.push(p.texte);
+    (p.lignes || []).forEach(function (lg) {
+      t.push(((lg[0] || " ") + " " + (lg[1] || "")).trim() + (lg[2] !== undefined && lg[2] !== "" ? " : " + (typeof lg[2] === "number" ? affiche(lg[2]) : lg[2]) : ""));
+      if (lg[3]) t.push("    " + lg[3]);
+    });
+    if (p.note) t.push(p.note);
+    return t.join("\n");
+  }
+  // Pied d'une piste épinglée : « Copier le calcul » et « Fermer ».
+  function piedPiste(el, p) {
+    var pied = document.createElement("span");
+    pied.className = "piste-pied";
+    var copie = document.createElement("button");
+    copie.type = "button";
+    copie.className = "piste-bouton";
+    copie.innerHTML = icone("copier", 14) + "<span>Copier le calcul</span>";
+    copie.addEventListener("click", function () {
+      pressePapiers(texteDePiste(el, p),
+        function () { copie.innerHTML = icone("valide", 14) + "<span>Copié</span>"; },
+        function () { copie.innerHTML = icone("erreur", 14) + "<span>Copie impossible</span>"; });
+    });
+    var fermer = document.createElement("button");
+    fermer.type = "button";
+    fermer.className = "piste-bouton";
+    fermer.textContent = "Fermer";
+    fermer.addEventListener("click", function () { cacheBulleInfo(); if (el.isConnected) rendFocus(el); });
+    pied.appendChild(copie);
+    pied.appendChild(fermer);
+    return pied;
+  }
+  // Piste de calcul : sur un montant, la bulle donne son calcul posé, avec les vrais chiffres.
+  //   M.pisteCalcul(cellule, { contexte: "TVA sur marge", titre: "TVA collectée sur la vente",
+  //     lignes: [["", "Prix de vente", 42500000], ["−", "Prix d'achat retenu", 20142996, "dont acte …"],
+  //              ["=", "Marge TTC", 22357004], ["÷", "1,20"], ["=", "Marge HT", 18630837],
+  //              ["×", "20 %"], ["=", "TVA collectée", 3726167]],
+  //     cle: "marge.collectee", sources: ["marge.prix"], note: "Réserve éventuelle" });
+  // Montants en centimes. Une ligne : [signe, libellé, montant, sous-détail « dont … »]. Un cas sans
+  // calcul : { titre, texte }. « cle » nomme le montant ; « sources » liste les clés des montants qui
+  // entrent dans son calcul : ils s'éclairent quand la piste est ouverte. Règles d'écriture : une
+  // opération par ligne, signes du tableau, libellés exacts des lignes, la dernière ligne « = » égale
+  // au centime le montant affiché.
+  // Souris : aperçu après 350 ms ; un clic épingle la piste (« Copier le calcul », « Fermer »).
+  // Clavier : aperçu au focus, Entrée ou Espace épingle, flèches pour passer d'un montant à l'autre
+  // (M.navigationFleches). Toucher : un toucher épingle, un second toucher ou un toucher ailleurs ferme.
+  var dernierPointeur = "mouse";
+  document.addEventListener("pointerdown", function (e) { dernierPointeur = e.pointerType || "mouse"; }, true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Tab" || e.key.indexOf("Arrow") === 0) dernierPointeur = "clavier"; }, true);
+  // Rend le focus au montant après fermeture, sans rouvrir son aperçu.
+  var sansApercu = false;
+  function rendFocus(el) { sansApercu = true; el.focus(); sansApercu = false; }
+  function epinglePiste(el) { clearTimeout(ouvertureBulle); pisteEpinglee = true; montreBulleInfo(el); }
+  function pisteCalcul(el, piste) {
+    if (typeof piste === "string") piste = { texte: piste };
+    el.pisteCalcul = piste;
+    el.classList.add("a-piste");
+    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+    if (piste.cle) el.setAttribute("data-piste-cle", piste.cle);
     el.setAttribute("aria-describedby", "bulle-info");
-    el.addEventListener("mouseenter", function () { montreBulleInfo(el); });
-    el.addEventListener("focus", function () { montreBulleInfo(el); });
-    el.addEventListener("click", function () { montreBulleInfo(el); });
-    el.addEventListener("mouseleave", cacheBulleBientot);
-    el.addEventListener("blur", cacheBulleBientot);
+    el.setAttribute("aria-label", [el.textContent.trim(), piste.contexte, piste.titre].filter(Boolean).join(", ") + " ; calcul disponible, Entrée pour l'épingler");
+    if (el.pisteBranchee) return el;
+    el.pisteBranchee = true;
+    el.addEventListener("pointerenter", function (e) {
+      if (e.pointerType !== "mouse" || pisteEpinglee) return;
+      clearTimeout(ouvertureBulle); clearTimeout(fermetureBulle);
+      if (bulleCible === el && bulleInfo && !bulleInfo.hidden) return;
+      ouvertureBulle = setTimeout(function () { montreBulleInfo(el); }, 350);
+    });
+    el.addEventListener("pointerleave", function (e) {
+      if (e.pointerType !== "mouse") return;
+      clearTimeout(ouvertureBulle);
+      if (!pisteEpinglee && document.activeElement !== el) cacheBulleBientot();
+    });
+    el.addEventListener("focus", function () {
+      if (dernierPointeur !== "clavier" || sansApercu) return;
+      if (pisteEpinglee && bulleCible !== el) pisteEpinglee = false;
+      montreBulleInfo(el);
+    });
+    el.addEventListener("blur", function (e) {
+      if (bulleCible !== el || pisteEpinglee) return;
+      if (e.relatedTarget && bulleInfo && bulleInfo.contains(e.relatedTarget)) return;
+      cacheBulleBientot();
+    });
+    el.addEventListener("click", function () {
+      if (pisteEpinglee && bulleCible === el && bulleInfo && !bulleInfo.hidden) { cacheBulleInfo(); return; }
+      epinglePiste(el);
+    });
+    el.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      epinglePiste(el);
+      var b = bulleInfo && bulleInfo.querySelector(".piste-bouton");
+      if (b) b.focus();
+    });
     return el;
   }
+  // Flèches du clavier dans un tableau de montants : un seul arrêt de tabulation pour tout le
+  // tableau, puis ← → ↑ ↓ d'un montant à l'autre (même ligne, ou même colonne). À rappeler après
+  // chaque nouveau rendu du tableau.
+  //   M.navigationFleches(corpsDuTableau, ".a-piste");
+  function navigationFleches(conteneur, selecteur) {
+    selecteur = selecteur || ".a-piste";
+    Array.prototype.forEach.call(conteneur.querySelectorAll(selecteur), function (c, k) { c.setAttribute("tabindex", k ? "-1" : "0"); });
+    if (conteneur.flechesBranchees) return;
+    conteneur.flechesBranchees = true;
+    conteneur.addEventListener("focusin", function (e) {
+      var c = e.target.closest && e.target.closest(selecteur);
+      if (!c) return;
+      Array.prototype.forEach.call(conteneur.querySelectorAll(selecteur), function (x) { x.setAttribute("tabindex", x === c ? "0" : "-1"); });
+    });
+    var position = function (x) {
+      var td = x.closest("td, th") || x, tr = td.parentNode;
+      return [tr.rowIndex === undefined ? 0 : tr.rowIndex, td.cellIndex === undefined ? 0 : td.cellIndex];
+    };
+    conteneur.addEventListener("keydown", function (e) {
+      var sens = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+      var c = sens && e.target.closest && e.target.closest(selecteur);
+      if (!c) return;
+      var p = position(c), choisi = null, meilleur = Infinity;
+      Array.prototype.forEach.call(conteneur.querySelectorAll(selecteur), function (x) {
+        if (x === c || !x.offsetParent) return;
+        var q = position(x), dl = q[0] - p[0], dc = q[1] - p[1];
+        var ok = sens[0] ? dc === 0 && dl * sens[0] > 0 : dl === 0 && dc * sens[1] > 0;
+        var d = Math.abs(dl) + Math.abs(dc);
+        if (ok && d < meilleur) { meilleur = d; choisi = x; }
+      });
+      e.preventDefault();
+      if (choisi) choisi.focus();
+    });
+  }
+  // Piste de calcul hors de la bulle. Toutes les pistes d'un tableau, dépliées sous leurs montants
+  // (mode « tout afficher », pour la revue d'un dossier), ou en annexe numérotée pour l'impression.
+  //   M.detailPistes(tableau, true);  M.annexePistes(tableau, cadre, "Annexe — calculs du tableau 06");
+  function detailPistes(table, actif) {
+    Array.prototype.forEach.call(table.querySelectorAll("tr.piste-detail"), function (tr) { tr.parentNode.removeChild(tr); });
+    if (!actif) return;
+    Array.prototype.forEach.call(table.querySelectorAll("tbody tr"), function (tr) {
+      if (!tr.querySelector(".a-piste")) return;
+      var detail = document.createElement("tr");
+      detail.className = "piste-detail";
+      Array.prototype.forEach.call(tr.children, function (td) {
+        var c = document.createElement("td");
+        if (td.colSpan > 1) c.colSpan = td.colSpan;
+        var p = td.classList.contains("a-piste") ? td.pisteCalcul : null;
+        if (p) {
+          var corps = corpsPiste({ texte: p.texte, lignes: p.lignes, note: p.note });
+          corps.classList.add("piste-compacte");
+          c.appendChild(corps);
+        }
+        detail.appendChild(c);
+      });
+      tr.parentNode.insertBefore(detail, tr.nextSibling);
+    });
+  }
+  function annexePistes(table, cadre, titre) {
+    cadre.textContent = "";
+    var cellules = Array.prototype.slice.call(table.querySelectorAll(".a-piste")).filter(function (e) { return e.pisteCalcul; });
+    cellules.sort(function (x, y) { return (x.pisteCalcul.numero || 0) - (y.pisteCalcul.numero || 0); });
+    var h = document.createElement("p");
+    h.className = "eyebrow";
+    h.textContent = titre || "Annexe — détail des calculs";
+    cadre.appendChild(h);
+    cellules.forEach(function (el) {
+      var p = el.pisteCalcul, bloc = document.createElement("div");
+      bloc.className = "annexe-piste";
+      var t = document.createElement("p");
+      t.className = "annexe-titre";
+      t.textContent = [p.numero, p.contexte, p.titre].filter(Boolean).join(" — ") + " : " + el.textContent.trim();
+      bloc.appendChild(t);
+      var corps = corpsPiste({ texte: p.texte, lignes: p.lignes, note: p.note });
+      corps.classList.add("piste-compacte");
+      bloc.appendChild(corps);
+      cadre.appendChild(bloc);
+    });
+  }
+  // Ancien nom (texte simple), gardé le temps de la migration.
+  function bulleSur(el, titre, texte) { return pisteCalcul(el, { titre: titre, texte: texte }); }
   function boutonInfo(titre, texte) {
     var b = document.createElement("button");
     b.type = "button";
@@ -2989,7 +3255,7 @@ window.MiniOutils = (function () {
   return { VERSION: VERSION, $: $, centimes: centimes, refusMontants: refusMontants, refusDate: refusDate, refusColonnes: refusColonnes, deux: deux, code6: code6, affiche: affiche, lireDate: lireDate,
            decale: decale, dateFr: dateFr, copierTexte: copierTexte, pressePapiers: pressePapiers, fete: fete, tempsGagne: tempsGagne, verifieVersion: verifieVersion, rendre: rendre, texteACopier: texteACopier, brancher: brancher,
            envoieScanner: envoieScanner, aLaLigne: aLaLigne, afficheNote: afficheNote, calculs: calculs,
-           TRACE_COMPTE: TRACE_COMPTE, icone: icone, TRACES: TRACES, boutonInfo: boutonInfo, bulleSur: bulleSur, cacheBulleInfo: cacheBulleInfo, confirmer: confirmer, outilPage: outilPage, compteConnecte: compteConnecte, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
+           TRACE_COMPTE: TRACE_COMPTE, icone: icone, TRACES: TRACES, boutonInfo: boutonInfo, pisteCalcul: pisteCalcul, navigationFleches: navigationFleches, detailPistes: detailPistes, annexePistes: annexePistes, bulleSur: bulleSur, cacheBulleInfo: cacheBulleInfo, confirmer: confirmer, outilPage: outilPage, compteConnecte: compteConnecte, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
            // Outils PRO : { cle (nom de la page sans « .html », utilisé dans la table « acces »), nom, fichier }.
            outilsPro: OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).filter(function (o) { return o.pro; }).map(function (o) {
              return { cle: o.fichier.replace(/\.html$/, ""), nom: o.nom, fichier: o.fichier };

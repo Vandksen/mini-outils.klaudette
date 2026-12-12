@@ -44,13 +44,17 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
 #tModes tr:not(.groupe) td { position: relative; padding-top: 6px; padding-bottom: 6px; vertical-align: top; }
 /* Note de calcul : encadré clair, numéro de la note en bleu à gauche, libellé et montant en gras,
    calcul dessous. Il reste affiché tant que la souris est sur le montant ou sur l'encadré. */
-#calcul { position: fixed; z-index: 190; max-width: min(640px, 92vw); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 18px;
-          padding: 12px 18px 12px 14px; border-radius: var(--rayon-l); text-align: left; background: var(--paper); color: var(--ink);
-          border: 1px solid var(--line); box-shadow: var(--ombre-bulle); }
+/* Piste de calcul (même aspect que M.pisteCalcul de commun.js) : bulle bleue, calcul posé ligne par
+   ligne, résultat de chaque ligne aligné à droite en chiffres mono, dernier total en gras sous un filet. */
+#calcul { position: fixed; z-index: 190; max-width: min(640px, 92vw); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px;
+          padding: 12px 16px 12px 14px; border-radius: var(--rayon-l); text-align: left; background: var(--blue); color: var(--on-blue);
+          box-shadow: var(--ombre-bulle); }
 #calcul[hidden] { display: none; }
-#calcul .numero { font-family: var(--mono); font-size: 13px; font-weight: 700; line-height: 22px; color: var(--blue-texte); }
+.aide-piste { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
+#calcul .numero { display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: var(--mono); font-size: 11px; font-weight: 700; line-height: 22px; color: var(--on-blue-muted); }
 #calcul .libelle { font-family: var(--sans); font-size: 15px; font-weight: 700; line-height: 22px; }
-#calcul .detail { grid-column: 2; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
+#calcul .detail { grid-column: 2; margin-top: 0; }
+#calcul .piste-lignes .piste-texte { grid-column: 1 / 4; }
 /* Montant qui porte un calcul : atteignable au clavier (Tab), il ouvre sa note au survol, au focus,
    avec Entrée ou Espace et au toucher. Un léger soulignement pointillé signale qu'il s'explique. */
 #tModes button.montant { padding: 2px 4px; margin: -2px -4px; border: 0; background: none; color: inherit; font: inherit; cursor: help;
@@ -58,14 +62,13 @@ table.modes thead th { white-space: normal; vertical-align: bottom; overflow-wra
 #tModes button.montant:focus { outline: none; }
 #tModes button.montant:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: -2px; border-radius: var(--rayon-s); }
 #tModes button.montant[aria-expanded="true"] { background: var(--voile-bleu); }
-#calcul .aide-copie { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--line);
-                      font-family: var(--sans); font-size: 12px; color: var(--muted); }
-#calcul .copie-calcul { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--trait-bleu); border-radius: var(--rayon-bouton);
-                        background: transparent; color: var(--blue-texte); font-family: var(--sans); font-size: 12px; font-weight: 600; cursor: pointer; }
-#calcul .copie-calcul:hover { background: var(--voile-bleu); }
-#calcul .copie-calcul:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
-#calcul .copie-calcul.fait { color: var(--succes); border-color: var(--succes); }
-#calcul .copie-calcul.refus { color: var(--attention-texte); border-color: var(--attention); }
+#calcul .aide-copie { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; padding-top: 8px;
+                      border-top: 1px solid color-mix(in srgb, var(--on-blue-muted) 40%, transparent); font-family: var(--sans); font-size: 12px; color: var(--on-blue-muted); }
+#calcul .copie-calcul { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--on-blue-muted); border-radius: var(--rayon-bouton);
+                        background: transparent; color: var(--on-blue); font-family: var(--sans); font-size: 12px; font-weight: 600; cursor: pointer; }
+#calcul .copie-calcul:hover { background: color-mix(in srgb, var(--on-blue) 12%, transparent); }
+#calcul .copie-calcul:focus-visible { outline: 2px solid var(--on-blue); outline-offset: 2px; }
+#calcul .copie-calcul.fait, #calcul .copie-calcul.refus { color: var(--on-blue); border-color: var(--on-blue); }
 /* Cartes des trois scénarios, côte à côte : montant net, coût total, écart au scénario recommandé. */
 .titre-cartes { margin: 22px 0 10px; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .cartes-scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
@@ -337,6 +340,7 @@ body.sans-defilement { overflow: hidden; }
                   <button class="btn" id="copier" type="button">Copier le tableau</button>
                 </div>
               </div>
+              <p class="aide-piste">Survolez ou touchez un montant pour voir son calcul ; un clic le garde ouvert, avec « Copier ce calcul ». Au clavier, les flèches passent d'un montant à l'autre.</p>
               <div class="cadre-table">
                 <table class="modes">
                   <thead id="tTete"></thead>
@@ -450,7 +454,22 @@ body.sans-defilement { overflow: hidden; }
     if (!ancre || bulle.hidden) return;
     var r = (ancre.querySelector(".montant") || ancre).getBoundingClientRect();
     if (r.bottom < 0 || r.top > window.innerHeight || !ancre.isConnected) { cacheCalcul(); return; }
+    // Téléphone : panneau en bas de l'écran, pour laisser le tableau visible.
+    bulle.style.right = bulle.style.bottom = bulle.style.maxWidth = "";
+    if (window.innerWidth < 820) {
+      bulle.style.left = bulle.style.right = "8px";
+      bulle.style.top = "auto";
+      bulle.style.bottom = "calc(8px + env(safe-area-inset-bottom, 0px))";
+      bulle.style.maxWidth = "none";
+      return;
+    }
     var l = bulle.offsetWidth, h = bulle.offsetHeight;
+    // Grand écran : à gauche du montant, à sa hauteur, pour ne cacher aucun autre montant de la colonne.
+    if (window.innerWidth >= 820 && r.left - l - 12 >= 8) {
+      bulle.style.left = (r.left - l - 12) + "px";
+      bulle.style.top = Math.max(8, Math.min(r.top + r.height / 2 - h / 2, window.innerHeight - h - 8)) + "px";
+      return;
+    }
     bulle.style.left = Math.max(8, Math.min(r.right - l, window.innerWidth - l - 8)) + "px";
     bulle.style.top = (r.bottom + 5 + h > window.innerHeight - 8 ? Math.max(8, r.top - h - 5) : r.bottom + 5) + "px";
   }
@@ -465,12 +484,19 @@ body.sans-defilement { overflow: hidden; }
     if (ancre && ancre !== td) ancre.setAttribute("aria-expanded", "false");
     if (ancre !== td || bulle.hidden) {
       bulle.textContent = "";
-      [["numero", "data-numero"], ["libelle", "data-libelle"], ["detail", "data-calcul"]].forEach(function (x) {
-        var e = document.createElement("span");
-        e.className = x[0];
-        e.textContent = td.getAttribute(x[1]);
-        bulle.appendChild(e);
-      });
+      var numero = document.createElement("span");
+      numero.className = "numero";
+      numero.innerHTML = M.icone("calculatrice", 18);
+      numero.appendChild(document.createTextNode(td.getAttribute("data-numero")));
+      bulle.appendChild(numero);
+      var titre = document.createElement("span");
+      titre.className = "libelle";
+      titre.textContent = td.getAttribute("data-libelle");
+      bulle.appendChild(titre);
+      var detail = document.createElement("span");
+      detail.className = "detail";
+      detail.appendChild(calculPose(td.getAttribute("data-calcul")));
+      bulle.appendChild(detail);
       var pied = document.createElement("span");
       pied.className = "aide-copie";
       var aide = document.createElement("span");
@@ -494,6 +520,26 @@ body.sans-defilement { overflow: hidden; }
     td.setAttribute("aria-expanded", "true");
     bulle.hidden = false;
     placeCalcul();
+  }
+  // Calcul posé : chaque ligne du calcul (texte « … = montant ») s'affiche avec son résultat aligné à
+  // droite en chiffres mono ; la ligne « Total » (ou la dernière, si c'est un résultat) en gras sous un
+  // filet. Une ligne sans résultat chiffré (explication, seuil) occupe toute la largeur.
+  var RESULTAT = /^(.* = .*?)\s*(−?\d[\d\u00a0\u202f ]*(?:,\d+)?(?: €| %)?)$/;
+  function calculPose(texte) {
+    var grille = document.createElement("span");
+    grille.className = "piste-lignes";
+    var lignes = (texte || "").split("\n").filter(function (l) { return l.trim(); });
+    var dernier = -1;
+    lignes.forEach(function (l, k) { if (RESULTAT.test(l)) dernier = k; });
+    lignes.forEach(function (l, k) {
+      var m = l.match(RESULTAT), fin = k === dernier && (k === lignes.length - 1 || /^Total/.test(l)) && lignes.length > 1 ? " piste-fin" : "";
+      var ajoute = function (classe, t) { var e = document.createElement("span"); e.className = classe; e.textContent = t; grille.appendChild(e); };
+      if (!m) { ajoute("piste-texte", l); return; }
+      ajoute("piste-op" + fin, fin ? "=" : "");
+      ajoute("piste-lib" + fin, m[1].replace(/\s*=\s*$/, ""));
+      ajoute("piste-mt" + fin, m[2]);
+    });
+    return grille;
   }
   function cacheCalcul() {
     clearTimeout(fermetureCalcul);
@@ -524,12 +570,18 @@ body.sans-defilement { overflow: hidden; }
     if (ancre === td && epingle) { cacheCalcul(); return; }
     montreCalcul(td, true);
   });
+  // Survol à la souris : la note s'ouvre après 350 ms, pour ne pas surgir quand on parcourt le tableau.
+  var ouvertureCalcul = null;
   $("tModes").addEventListener("mouseover", function (e) {
     var td = celluleCalcul(e);
-    if (td) { if (!epingle || ancre === td) montreCalcul(td); }
+    clearTimeout(ouvertureCalcul);
+    if (td) {
+      if (ancre === td && !bulle.hidden) { clearTimeout(fermetureCalcul); return; }
+      if (!epingle) ouvertureCalcul = setTimeout(function () { if (!epingle) montreCalcul(td); }, 350);
+    }
     else cacheCalculBientot();
   });
-  $("tModes").addEventListener("mouseleave", cacheCalculBientot);
+  $("tModes").addEventListener("mouseleave", function () { clearTimeout(ouvertureCalcul); cacheCalculBientot(); });
   // Clavier : le focus ouvre la note ; Entrée ou Espace l'épingle et place le focus sur « Copier ce calcul ».
   $("tModes").addEventListener("focusin", function (e) {
     var td = celluleCalcul(e);
@@ -1383,6 +1435,7 @@ body.sans-defilement { overflow: hidden; }
         texte.push(cellules.map(function (t, k) { return k ? t.replace(/\s/g, "") : t; }).join(TAB));
       });
       copie = texte.join("\r\n");
+      M.navigationFleches($("tModes"), "button.montant[data-calcul]");   // un seul arrêt de tabulation, puis les flèches
 
       // Note à copier : la conclusion d'abord, puis les hypothèses et le détail du scénario retenu.
       var detail = function (s) {

@@ -1478,6 +1478,42 @@ svg.icone { flex: none; vertical-align: -3px; }
 .bulle-aide .bulle-icone { display: flex; height: 22px; align-items: center; }
 .bulle-aide .bulle-titre { font-size: 15px; font-weight: 700; line-height: 22px; }
 .bulle-aide .bulle-texte { grid-column: 2; font-size: 14px; line-height: 1.5; color: var(--on-blue-muted); white-space: pre-line; }
+/* Piste de calcul (M.pisteCalcul) : le calcul posé d'un montant, une opération par ligne. */
+.a-piste { text-decoration: underline dotted color-mix(in srgb, var(--blue-texte) 45%, transparent); text-underline-offset: 4px; cursor: pointer; }
+.a-piste:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: -2px; }
+.bulle-aide.piste-calcul { max-width: min(520px, 92vw); }
+.piste-corps { grid-column: 2; display: flex; flex-direction: column; min-width: 0; }
+.piste-contexte { font-family: var(--mono); font-size: 11px; line-height: 16px; letter-spacing: .06em; text-transform: uppercase; color: var(--on-blue-muted); }
+.piste-corps .bulle-texte { grid-column: auto; }
+.piste-lignes { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; column-gap: 0; margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--on-blue-muted); }
+.piste-lignes .piste-op { font-family: var(--mono); font-weight: 700; color: var(--on-blue); }
+.piste-lignes .piste-lib { padding: 0 12px 0 10px; }
+.piste-lignes .piste-mt { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; color: var(--on-blue); }
+.piste-lignes .piste-dont { grid-column: 2 / 4; margin-top: -3px; font-size: 12px; line-height: 1.5; opacity: .85; }
+.piste-lignes .piste-fin { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--on-blue-muted); font-weight: 700; color: var(--on-blue); }
+.piste-note { margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--on-blue-muted); }
+.piste-pied { grid-column: 2; display: flex; gap: 8px; margin-top: 10px; }
+.piste-bouton { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--on-blue-muted); border-radius: var(--rayon-bouton);
+  background: transparent; color: var(--on-blue); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.piste-bouton:hover { background: color-mix(in srgb, var(--on-blue) 12%, transparent); }
+.piste-bouton:focus-visible { outline: 2px solid var(--on-blue); outline-offset: 2px; }
+/* Montant dont la piste est ouverte, et montants qui entrent dans son calcul. */
+.piste-active { box-shadow: inset 0 0 0 2px var(--blue-texte); }
+.piste-source { background: var(--voile-bleu) !important; color: var(--blue-texte); font-weight: 700; }
+/* Pistes hors de la bulle (lot 3) : dépliées sous leurs montants, ou en annexe imprimée. Fond clair. */
+.piste-compacte .piste-lignes { margin-top: 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+.piste-compacte .piste-lignes .piste-op, .piste-compacte .piste-lignes .piste-mt, .piste-compacte .piste-lignes .piste-fin { color: var(--ink); }
+.piste-compacte .piste-lignes .piste-fin { border-top-color: var(--line); }
+.piste-compacte .piste-lignes .piste-lib { padding: 0 6px; }
+.piste-compacte .bulle-texte, .piste-compacte .piste-note { font-size: 11px; line-height: 1.5; color: var(--muted); }
+tr.piste-detail td { padding-top: 0 !important; padding-bottom: 12px !important; vertical-align: top; font-family: var(--sans); font-weight: 400; text-align: left; white-space: normal; }
+.annexe-pistes { display: none; }
+.annexe-piste { break-inside: avoid; margin: 0 0 12px; }
+.annexe-titre { margin: 0 0 2px; font-size: 12px; font-weight: 700; }
+@media print {
+  .annexe-pistes.a-imprimer { display: block; break-before: page; }
+  .a-piste { text-decoration: none; }
+}
 /* Petit titre de sous-partie dans un cadre : mono, capitales, bleu. */
 .sous-titre { margin: 18px 0 8px; font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--blue-texte); }
 /* Petit bouton d'une ligne de tableau ou de liste. */

@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.108.3";
+  var VERSION = "1.108.4";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -363,6 +363,20 @@ window.MiniOutils = (function () {
     var l = b.offsetWidth, h = b.offsetHeight;
     b.style.left = Math.max(8, Math.min(r.left, window.innerWidth - l - 8)) + "px";
     b.style.top = (r.bottom + 8 + h > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + "px";
+  }
+  // La même bulle sur un élément quelconque (montant d'un tableau…) : survol, clavier ou toucher.
+  //   M.bulleSur(cellule, "Titre", "Détail du calcul…");
+  function bulleSur(el, titre, texte) {
+    el.setAttribute("data-titre", titre);
+    el.setAttribute("data-info", texte);
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("aria-describedby", "bulle-info");
+    el.addEventListener("mouseenter", function () { montreBulleInfo(el); });
+    el.addEventListener("focus", function () { montreBulleInfo(el); });
+    el.addEventListener("click", function () { montreBulleInfo(el); });
+    el.addEventListener("mouseleave", cacheBulleBientot);
+    el.addEventListener("blur", cacheBulleBientot);
+    return el;
   }
   function boutonInfo(titre, texte) {
     var b = document.createElement("button");
@@ -2975,7 +2989,7 @@ window.MiniOutils = (function () {
   return { VERSION: VERSION, $: $, centimes: centimes, refusMontants: refusMontants, refusDate: refusDate, refusColonnes: refusColonnes, deux: deux, code6: code6, affiche: affiche, lireDate: lireDate,
            decale: decale, dateFr: dateFr, copierTexte: copierTexte, pressePapiers: pressePapiers, fete: fete, tempsGagne: tempsGagne, verifieVersion: verifieVersion, rendre: rendre, texteACopier: texteACopier, brancher: brancher,
            envoieScanner: envoieScanner, aLaLigne: aLaLigne, afficheNote: afficheNote, calculs: calculs,
-           TRACE_COMPTE: TRACE_COMPTE, icone: icone, TRACES: TRACES, boutonInfo: boutonInfo, cacheBulleInfo: cacheBulleInfo, confirmer: confirmer, outilPage: outilPage, compteConnecte: compteConnecte, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
+           TRACE_COMPTE: TRACE_COMPTE, icone: icone, TRACES: TRACES, boutonInfo: boutonInfo, bulleSur: bulleSur, cacheBulleInfo: cacheBulleInfo, confirmer: confirmer, outilPage: outilPage, compteConnecte: compteConnecte, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
            // Outils PRO : { cle (nom de la page sans « .html », utilisé dans la table « acces »), nom, fichier }.
            outilsPro: OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).filter(function (o) { return o.pro; }).map(function (o) {
              return { cle: o.fichier.replace(/\.html$/, ""), nom: o.nom, fichier: o.fichier };

@@ -31,6 +31,8 @@
 .lots .tete { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .lots input { min-width: 0; }
 .lots input.droite { text-align: right; }
+/* % d'achat proposé automatiquement (au prorata des prix de vente) : en bleu tant qu'il n'est pas saisi. */
+.lots input.auto { color: var(--blue-texte); }
 /* Verdict de la qualification : le régime de la revente en une phrase, puis le détail. */
 .verdict { margin: 0 0 6px; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; color: var(--blue-texte); }
 .verdict-detail { margin: 0; font-size: 15px; color: var(--ink); }
@@ -45,6 +47,9 @@
 .comparaison td.exclu { color: var(--muted); opacity: .55; }
 .comparaison tr.fort td { font-weight: 700; }
 .comparaison td.meilleur { color: var(--blue-texte); }
+/* Montant survolé : la bulle donne le calcul détaillé. */
+.comparaison td[data-info] { cursor: help; }
+.comparaison td[data-info]:hover, .comparaison td[data-info]:focus-visible { background: var(--voile-bleu); outline: none; }
 .comparaison .op { display: inline-block; width: 20px; font-family: var(--mono); font-weight: 700; color: var(--blue-texte); }
 .comparaison .sous { padding-left: 20px; }
 .comparaison tr.titre td { padding-top: 18px; font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--blue-texte); }
@@ -114,8 +119,8 @@
           <div class="champ pleine">
             <label for="vendeur">Vendeur du bien</label>
             <select id="vendeur" class="segments">
-              <option value="particulier">Non assujetti (particulier)</option>
               <option value="assujetti" selected>Assujetti à la TVA</option>
+              <option value="particulier">Non assujetti (particulier)</option>
             </select>
           </div>
           <div class="champ">
@@ -232,11 +237,11 @@
             <label for="charges">Charges augmentatives du prix<span class="aide">Charges du vendeur reportées sur l'acquéreur</span></label>
             <input id="charges" class="droite" type="text" inputmode="decimal" value="0,00">
           </div>
-          <p class="aide-bloc">Un lot par ligne : prix payé par l'acquéreur, TVA comprise s'il y en a, et quote-part du prix d'achat affectée au lot, en %. Un bien vendu d'un seul tenant tient sur une ligne à 100 %.</p>
+          <p class="aide-bloc">Un lot par ligne : prix payé par l'acquéreur, TVA comprise s'il y en a, et quote-part du prix d'achat affectée au lot, en %. Un bien vendu d'un seul tenant tient sur une ligne à 100 %. Le % d'achat est proposé en bleu au prorata des prix de vente (valeurs relatives) : saisissez-le pour le changer, videz-le pour revenir à la proposition.</p>
           <div class="lots">
             <span class="tete">Lot</span><span class="tete">Prix de vente</span><span class="tete">% achat</span>
             <input id="lot1" class="saisie-champ" type="text" aria-label="Lot 1" value="Bien entier">
-            <input id="prix1" class="saisie-champ droite" type="text" inputmode="decimal" aria-label="Prix de vente, lot 1" value="300000,00">
+            <input id="prix1" class="saisie-champ droite" type="text" inputmode="decimal" aria-label="Prix de vente, lot 1" value="425000,00">
             <input id="qp1" class="saisie-champ droite" type="text" inputmode="decimal" aria-label="Quote-part du prix d'achat, lot 1" value="100">
             <input id="lot2" class="saisie-champ" type="text" aria-label="Lot 2">
             <input id="prix2" class="saisie-champ droite" type="text" inputmode="decimal" aria-label="Prix de vente, lot 2">
@@ -258,8 +263,8 @@
           <div class="champ">
             <label for="cle">Clé de répartition du prix d'achat</label>
             <select id="cle" data-natif>
-              <option value="surfaces" selected>Surfaces des lots</option>
-              <option value="valeurs">Valeurs relatives des lots</option>
+              <option value="surfaces">Surfaces des lots</option>
+              <option value="valeurs" selected>Valeurs relatives des lots</option>
               <option value="evaluation">Évaluation établie lors de l'acquisition</option>
               <option value="acte">Ventilation de l'acte d'acquisition</option>
             </select>
@@ -330,10 +335,10 @@
         <section class="panel">
           <p class="eyebrow">10 — Écriture de vente</p>
           <div class="champ pleine">
-            <label for="regimeEcriture">Régime retenu dans l'acte</label>
+            <label for="regimeEcriture">Régime retenu dans l'acte<span class="aide">Par défaut, le plus rentable de la comparaison (06)</span></label>
             <select id="regimeEcriture" class="segments">
-              <option value="exo">Exonération</option>
-              <option value="marge" selected>TVA sur marge</option>
+              <option value="exo" selected>Exonération</option>
+              <option value="marge">TVA sur marge</option>
               <option value="total">TVA sur le prix total</option>
             </select>
           </div>
@@ -420,6 +425,20 @@
     });
   });
   var note = "", message = "";
+
+  // Régime de l'écriture : choisi par l'utilisateur (clic sur un segment), ou à défaut le plus
+  // rentable. « Remettre l'exemple » rend la main au choix automatique.
+  var regimeChoisi = false;
+  function groupeRegime() { var g = $("regimeEcriture").nextElementSibling; return g && g.classList.contains("segments") ? g : null; }
+  function accordeRegime() {
+    var g = groupeRegime(), k = $("regimeEcriture").selectedIndex;
+    if (g) Array.prototype.forEach.call(g.querySelectorAll("button"), function (b, i) { b.setAttribute("aria-pressed", String(i === k)); });
+  }
+  document.addEventListener("click", function (e) {   // les segments sont créés après ce script
+    var g = e.target.closest(".segments");
+    if (g && g === groupeRegime() && e.target.closest("button")) regimeChoisi = true;
+  }, true);
+  document.addEventListener("mini-outils-reinitialise", function () { regimeChoisi = false; });
 
   // Droits de mutation à l'achat, en cent-millièmes de pour cent du prix (0,71498 % -> 71498),
   // ou montant fixe en centimes. Droit commun : taux global du département = taux départemental
@@ -559,7 +578,32 @@
     });
   }
 
+  // % d'achat des lots : proposé au prorata des prix de vente (valeurs relatives), sauf pour les
+  // lots où l'utilisateur l'a saisi lui-même ; les lots proposés se partagent le reste jusqu'à 100 %.
+  // Un champ vidé revient à la proposition ; « Remettre l'exemple » remet tout en proposition.
+  var qpSaisi = {};
+  LOTS.forEach(function (i) {
+    $("qp" + i).addEventListener("input", function (e) { if (e.isTrusted) qpSaisi[i] = this.value.trim() !== ""; });
+  });
+  document.addEventListener("mini-outils-reinitialise", function () { qpSaisi = {}; });
+  function proposeQp() {
+    var reste = 10000, auto = [];
+    LOTS.forEach(function (i) {
+      if (qpSaisi[i]) { var q = M.centimes($("qp" + i).value); if (!isNaN(q)) reste -= q; return; }
+      var p = M.centimes($("prix" + i).value);
+      auto.push({ i: i, prix: isNaN(p) || p < 0 ? 0 : p });
+    });
+    var parts = repartit(Math.max(reste, 0), auto.map(function (a) { return a.prix; }));
+    auto.forEach(function (a, k) {
+      var el = $("qp" + a.i);
+      el.value = a.prix ? M.affiche(parts[k]).replace(/,00$/, "") : "";
+      el.classList.add("auto");
+    });
+    LOTS.forEach(function (i) { if (qpSaisi[i]) $("qp" + i).classList.remove("auto"); });
+  }
+
   function calcule() {
+    proposeQp();
     var v = {};
     ids.forEach(function (id) { var el = $(id); v[id] = el.type === "checkbox" ? el.checked : el.value.trim(); });
     var blocage = "", alertes = [], ecritures = [];
@@ -711,6 +755,8 @@
           } else {
             var x = typeof cle === "function" ? cle(s) : s[cle];
             td.textContent = M.affiche(x);
+            if (opts.calcul) M.bulleSur(td, R.nom + " — " + libelle, opts.calcul(s, R) +
+              (s.statut === "exclu" ? "\nRégime non applicable à cette opération : chiffres donnés pour comparaison." : ""));
           }
           tr.appendChild(td);
         });
@@ -724,22 +770,83 @@
         tr.appendChild(td);
         corpsCmp.appendChild(tr);
       };
+      // Détail de chaque montant, affiché dans la bulle au survol.
+      var fr = function (c) { return M.affiche(c) + " €"; };
+      var tx = tauxTexte(taux) + " / " + tauxTexte(10000 + taux);
+      var plusieurs = lots.length > 1;
+      var calc = {
+        collectee: function (s) {
+          if (s.cle === "exo") return "Vente exonérée : aucune TVA collectée.";
+          if (s.cle === "total") return lots.map(function (l) {
+            return (plusieurs ? l.nom + " : " : "") + "prix TTC " + fr(l.prix + l.charges) + " × " + tx + " = " + fr(l.tvaTotal);
+          }).join("\n") + (plusieurs ? "\nTotal = " + fr(s.collectee) : "");
+          var achat = "prix d'achat retenu " + fr(baseAchat) + (dmto || fraisSansTva ? " (acte " + fr(prixAchat) +
+            (dmto ? " + droits " + fr(dmto) : "") + (fraisSansTva ? " + frais sans TVA " + fr(fraisSansTva) : "") + ")" : "");
+          if (!plusieurs) return "Marge TTC = prix de vente " + fr(lots[0].prix + lots[0].charges) + " − " + achat + " = " + fr(lots[0].marge) +
+            "\nTVA = " + fr(Math.max(lots[0].marge, 0)) + " × " + tx + " = " + fr(lots[0].tvaMarge);
+          return "Marge lot par lot, " + achat + " réparti selon " + CLES[v.cle] + " :\n" + lots.map(function (l) {
+            return l.nom + " : (" + fr(l.prix + l.charges) + " − " + fr(l.achat) + ") × " + tx + " = " + fr(l.tvaMarge);
+          }).join("\n") + "\nTotal = " + fr(s.collectee);
+        },
+        deductible: function (s) {
+          var t = [];
+          if (honorairesHT) t.push("Honoraires " + fr(honorairesHT) + " × 20 % = " + fr(tvaHon));
+          if (travauxHT) t.push("Travaux " + fr(travauxHT) + " × " + pourcent(tauxTravaux) + " = " + fr(tvaTrav));
+          if (tvaAchat) t.push("TVA de l'acquisition = " + fr(tvaAchat));
+          return (t.length ? t.join("\n") + "\nTotal = " : "Aucune dépense grevée de TVA : ") + fr(s.deductible);
+        },
+        regul: function (s) {
+          return s.cle === "exo" ? "TVA déduite " + fr(s.deductible) + " × " + pourcent(pctRegul) + " = " + fr(s.regul) +
+            "\nLa vente exonérée ne permet pas de garder la TVA déduite sur les dépenses."
+            : "Vente taxée : la TVA déduite reste acquise, rien à reverser.";
+        },
+        nette: function (s) {
+          return "TVA collectée " + fr(s.collectee) + " − TVA déductible " + fr(s.deductible) + " + TVA reversée " + fr(s.regul) + " = " + fr(s.nette);
+        },
+        prix: function () {
+          return plusieurs ? lots.map(function (l) { return l.nom + " : " + fr(l.prix); }).join("\n") + "\nTotal = " + fr(prixTotal)
+            : "Prix de vente du lot « " + lots[0].nom + " » : " + fr(prixTotal);
+        },
+        charges: function () { return "Charges augmentatives du prix supportées par l'acquéreur : " + fr(charges); },
+        caHT: function (s) {
+          return "Prix " + fr(prixTotal) + (charges ? " + charges " + fr(charges) : "") + " − TVA collectée " + fr(s.collectee) + " = " + fr(s.caHT);
+        },
+        cout: function () {
+          var t = [["Prix de l'acte", prixAchat], ["Droits de mutation", dmto], ["Frais sans TVA", fraisSansTva], ["Honoraires HT", honorairesHT],
+                   ["Travaux HT", travauxHT], ["Autres charges HT", autresHT]].filter(function (x) { return x[1]; });
+          return t.map(function (x) { return x[0] + " : " + fr(x[1]); }).join("\n") + "\nTotal = " + fr(coutHT);
+        },
+        regulCharge: function (s) {
+          return s.cle === "exo" ? "TVA reversée " + fr(s.regul) + " : elle s'ajoute au coût de l'opération." : "Vente taxée : aucun reversement.";
+        },
+        resultat: function (s) {
+          return "Chiffre d'affaires HT " + fr(s.caHT) + " − coût de revient " + fr(coutHT) + " − TVA reversée " + fr(s.regul) + " = " + fr(s.resultat);
+        },
+        is: function (s) {
+          if (s.resultat <= 0) return "Résultat nul ou négatif : pas d'impôt.";
+          if (!v.isReduit) return fr(s.resultat) + " × 25 % = " + fr(s.is);
+          var tr = Math.min(s.resultat, 4250000);
+          return fr(tr) + " × 15 % = " + fr(Math.round(tr * 0.15)) +
+            (s.resultat > tr ? "\n" + fr(s.resultat - tr) + " × 25 % = " + fr(Math.round((s.resultat - tr) * 0.25)) + "\nTotal = " + fr(s.is) : "");
+        },
+        net: function (s) { return "Résultat " + fr(s.resultat) + " − impôt " + fr(s.is) + " = " + fr(s.net); }
+      };
       ligneCmp("Régime", "statut");
       titreCmp("10. TVA à verser au Trésor");
-      ligneCmp("TVA collectée sur la vente", "collectee", { op: "+", sous: "Exonération : aucune. Marge : marge TTC × " + tauxTexte(taux) + " / " + tauxTexte(10000 + taux) + ". Prix total : prix TTC × " + tauxTexte(taux) + " / " + tauxTexte(10000 + taux) });
-      ligneCmp("TVA déductible sur les dépenses", "deductible", { op: "−", sous: "Honoraires, travaux" + (tvaAchat ? ", acquisition" : "") + " : récupérée sur les déclarations" });
-      ligneCmp("TVA déduite à reverser", "regul", { op: "+", sous: "Vente exonérée seulement : la TVA déduite sur les dépenses est rendue" });
-      ligneCmp("TVA nette à verser", "nette", { op: "=", fort: true });
+      ligneCmp("TVA collectée sur la vente", "collectee", { op: "+", calcul: calc.collectee, sous: "Exonération : aucune. Marge : marge TTC × " + tauxTexte(taux) + " / " + tauxTexte(10000 + taux) + ". Prix total : prix TTC × " + tauxTexte(taux) + " / " + tauxTexte(10000 + taux) });
+      ligneCmp("TVA déductible sur les dépenses", "deductible", { op: "−", calcul: calc.deductible, sous: "Honoraires, travaux" + (tvaAchat ? ", acquisition" : "") + " : récupérée sur les déclarations" });
+      ligneCmp("TVA déduite à reverser", "regul", { op: "+", calcul: calc.regul, sous: "Vente exonérée seulement : la TVA déduite sur les dépenses est rendue" });
+      ligneCmp("TVA nette à verser", "nette", { op: "=", calcul: calc.nette, fort: true });
       titreCmp("20. Résultat de l'opération");
-      ligneCmp("Prix payé par l'acquéreur", function () { return prixTotal; }, { sous: "Identique dans les trois régimes" });
-      if (charges) ligneCmp("Charges augmentatives du prix", function () { return charges; }, { op: "+" });
-      ligneCmp("TVA collectée sur la vente", "collectee", { op: "−", sous: "Reversée au Trésor, elle n'appartient pas à la société" });
-      ligneCmp("Chiffre d'affaires HT", "caHT", { op: "=", fort: true });
-      ligneCmp("Coût de revient HT", function () { return coutHT; }, { op: "−", sous: "Achat, droits, frais, honoraires, travaux, autres charges" });
-      ligneCmp("TVA déduite à reverser", "regul", { op: "−", sous: "Devient une charge : elle n'est pas récupérée" });
-      ligneCmp("Résultat de l'opération", "resultat", { op: "=", fort: true });
-      ligneCmp("Impôt sur les sociétés", "is", { op: "−", sous: v.isReduit ? "15 % jusqu'à 42 500 €, 25 % au-delà" : "25 %" });
-      ligneCmp("Résultat net", "net", { op: "=", fort: true, debut: true });
+      ligneCmp("Prix payé par l'acquéreur", function () { return prixTotal; }, { calcul: calc.prix, sous: "Identique dans les trois régimes" });
+      if (charges) ligneCmp("Charges augmentatives du prix", function () { return charges; }, { op: "+", calcul: calc.charges });
+      ligneCmp("TVA collectée sur la vente", "collectee", { op: "−", calcul: calc.collectee, sous: "Reversée au Trésor, elle n'appartient pas à la société" });
+      ligneCmp("Chiffre d'affaires HT", "caHT", { op: "=", calcul: calc.caHT, fort: true });
+      ligneCmp("Coût de revient HT", function () { return coutHT; }, { op: "−", calcul: calc.cout, sous: "Achat, droits, frais, honoraires, travaux, autres charges" });
+      ligneCmp("TVA déduite à reverser", "regul", { op: "−", calcul: calc.regulCharge, sous: "Devient une charge : elle n'est pas récupérée" });
+      ligneCmp("Résultat de l'opération", "resultat", { op: "=", calcul: calc.resultat, fort: true });
+      ligneCmp("Impôt sur les sociétés", "is", { op: "−", calcul: calc.is, sous: v.isReduit ? "15 % jusqu'à 42 500 €, 25 % au-delà" : "25 %" });
+      ligneCmp("Résultat net", "net", { op: "=", calcul: calc.net, fort: true, debut: true });
 
       // Détail de la TVA sur marge par lot.
       lots.concat(lots.length > 1 ? [{ nom: "Total", prix: prixTotal + charges, achat: baseAchat, marge: margeTTC, tvaMarge: tvaMarge, total: true }] : []).forEach(function (l) {
@@ -809,6 +916,12 @@
         "Nous vous recommandons de nous consulter avant le démarrage des travaux, puis à chaque modification importante du projet.";
 
       // Écriture de vente, selon le régime retenu dans l'acte.
+      // Par défaut, le régime au meilleur résultat net de la comparaison (06), tant que
+      // l'utilisateur n'a pas choisi lui-même un régime pour l'écriture.
+      if (!regimeChoisi && meilleur && v.regimeEcriture !== meilleur) {
+        $("regimeEcriture").value = v.regimeEcriture = meilleur;
+        accordeRegime();
+      }
       var re = v.regimeEcriture;
       if (q[re] === "exclu") blocage = "Le régime choisi pour l'écriture n'est pas applicable à cette opération : choisissez " +
         ouverts.map(function (R) { return "« " + R.nom + " »"; }).join(" ou ") + ".";

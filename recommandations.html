@@ -325,6 +325,36 @@
   .reco-mini:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 3px; }
 
   /* ---------- Mail ---------- */
+  /* ---------- Sortie de la main : la carte se retourne (dos « Plein cadre », la tempête du site), puis s'évapore ---------- */
+  /* Copie posée sur la page (hors du zoom de #contenu) à la place de la carte qui part ; la vraie carte, elle, est déjà retirée. */
+  .reco-envol { position: fixed; z-index: 900; pointer-events: none; perspective: 700px; }
+  .reco-envol-tourne { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+  .reco-envol-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .reco-envol-face > .reco-mini { position: absolute; left: 0; top: 0; margin: 0; transform-origin: 0 0; translate: none; rotate: none; }
+  .reco-envol.retournee .reco-envol-recto { visibility: hidden; }
+  /* Dos : la tempête sur toute la carte, voile sombre sur les bords, filet intérieur, nom du site en pixels en bas. */
+  .reco-dos { --dos-encre: var(--on-blue); transform: rotateY(180deg); overflow: hidden; border-radius: .9em; color: var(--dos-encre);
+    background: url("images/fond-tempete.webp") 76% 62% / auto 150% no-repeat, var(--bleu-nuit);
+    box-shadow: 0 .5em 1.2em -.5em color-mix(in srgb, var(--bleu-nuit) 70%, transparent), 0 .12em 0 color-mix(in srgb, var(--bleu-nuit) 55%, transparent); }
+  /* Cabinet : la tempête jaune, et le crème du site posé sur cette image (même valeur que commun.css pour .tete-tempete). */
+  html.categorie-cabinet .reco-dos { --dos-encre: #F8F3E6; background-image: url("images/fond-tempete-cabinet.webp"); }
+  .reco-envol.retournee .reco-dos { transform: none; }
+  .reco-dos::before { content: ""; position: absolute; inset: 0; background:
+    radial-gradient(120% 90% at 60% 45%, transparent 45%, color-mix(in srgb, var(--bleu-nuit) 75%, transparent) 100%),
+    linear-gradient(to top, color-mix(in srgb, var(--bleu-nuit) 85%, transparent), transparent 38%); }
+  .reco-dos::after { content: ""; position: absolute; inset: .55em; border: 1px solid color-mix(in srgb, var(--dos-encre) 45%, transparent); border-radius: .5em; }
+  .reco-dos-pied { position: absolute; left: 0; right: 0; bottom: 1.15em; z-index: 1; display: grid; justify-items: center; gap: .45em; }
+  .reco-dos-pied svg { width: 62%; height: auto; }
+  .reco-dos-pied span { font-family: var(--mono); font-size: .55em; letter-spacing: .22em; text-transform: uppercase; opacity: .85; }
+  /* Reflet qui balaie le dos quand il apparaît */
+  .reco-dos-reflet { position: absolute; inset: 0; z-index: 2; opacity: 0; transform: translateX(-120%);
+    background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--on-blue-muted) 45%, transparent) 50%, transparent 65%); }
+  .reco-envol.retournee .reco-dos-reflet { animation: reco-dos-reflet .7s .05s ease-out both; }
+  @keyframes reco-dos-reflet { from { opacity: 1; transform: translateX(-120%); } to { opacity: 1; transform: translateX(120%); } }
+  /* Volutes de vapeur qui montent pendant l'évaporation */
+  .reco-volute { position: fixed; z-index: 899; pointer-events: none; border-radius: 50%; filter: blur(10px); opacity: 0;
+    background: radial-gradient(circle, color-mix(in srgb, var(--on-blue-muted) 55%, transparent), transparent 70%); }
+
   /* Client et rappel d'agenda */
   .reco-client { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; margin: 0 0 18px; }
   .reco-champ { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -1130,9 +1160,118 @@
     $("viderMain").disabled = !etat.main.length;
   }
 
+  // ---------- Sortie de la main : retournement, dos « Plein cadre », évaporation (brume) ----------
+  // envole(element) : une copie de la carte, posée à sa place sur la page, se soulève, se retourne (0,52 s),
+  // montre son dos (0,42 s) puis s'évapore (1,1 s). L'état est déjà à jour : la copie n'est qu'un effet.
+  var envols = 0, filtresEnvol = null;
+  function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function deroule(duree, pas) {
+    return new Promise(function (fin) {
+      var t0 = performance.now();
+      requestAnimationFrame(function image(t) {
+        var k = Math.min(1, Math.max(0, (t - t0) / duree));
+        pas(k);
+        if (k < 1) requestAnimationFrame(image); else fin();
+      });
+    });
+  }
+  function dosDeCarte() {
+    var d = el("div", "reco-envol-face reco-dos"), pied = el("div", "reco-dos-pied"), mot = document.querySelector(".logo svg.mot, .logo-barre svg");
+    if (mot) pied.appendChild(mot.cloneNode(true));
+    pied.appendChild(el("span", "", "Recommandations"));
+    d.appendChild(pied);
+    d.appendChild(el("span", "reco-dos-reflet"));
+    return d;
+  }
+  function filtreBrume(n) {
+    if (!filtresEnvol) {
+      var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      s.setAttribute("width", "0"); s.setAttribute("height", "0"); s.setAttribute("aria-hidden", "true");
+      s.style.position = "absolute";
+      filtresEnvol = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      s.appendChild(filtresEnvol);
+      document.body.appendChild(s);
+    }
+    var f = document.createElementNS("http://www.w3.org/2000/svg", "filter");
+    f.id = "reco-brume-" + n;
+    ["x", "y"].forEach(function (a) { f.setAttribute(a, "-50%"); });
+    ["width", "height"].forEach(function (a) { f.setAttribute(a, "200%"); });
+    f.setAttribute("color-interpolation-filters", "sRGB");
+    f.innerHTML = '<feTurbulence type="fractalNoise" baseFrequency="0.011 0.028" numOctaves="2" seed="' + n + '" result="bruit"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="bruit" scale="0" xChannelSelector="R" yChannelSelector="G" result="deplace"/>' +
+      '<feGaussianBlur in="deplace" stdDeviation="0"/>';
+    filtresEnvol.appendChild(f);
+    return f;
+  }
+  function brume(boite, tourne) {
+    var n = ++envols, f = filtreBrume(n), dep = f.querySelector("feDisplacementMap"), flou = f.querySelector("feGaussianBlur"), turb = f.querySelector("feTurbulence");
+    tourne.style.filter = "url(#" + f.id + ")";
+    var r = boite.getBoundingClientRect(), volutes = [];
+    for (var i = 0; i < 6; i++) {
+      var v = el("span", "reco-volute"), taille = r.width * (0.35 + Math.random() * 0.35);
+      v.style.width = v.style.height = taille + "px";
+      v.style.left = (r.left + Math.random() * r.width - taille / 2) + "px";
+      v.style.top = (r.top + r.height * (0.25 + Math.random() * 0.5) - taille / 2) + "px";
+      document.body.appendChild(v);
+      volutes.push({ el: v, dx: (Math.random() - 0.5) * 50, dy: -(50 + Math.random() * 80), retard: Math.random() * 0.25 });
+    }
+    return deroule(1100, function (k) {
+      var e = k * k;
+      dep.setAttribute("scale", (r.width * 0.75 * e).toFixed(1));
+      flou.setAttribute("stdDeviation", (r.width / 16 * e).toFixed(2));
+      turb.setAttribute("baseFrequency", (0.011 + 0.01 * k).toFixed(4) + " " + (0.028 - 0.012 * k).toFixed(4));
+      tourne.style.transform = "translateY(" + (-8 - r.height * 0.22 * e).toFixed(1) + "px) scale(" + (1.03 + 0.08 * k).toFixed(3) + ")";
+      tourne.style.opacity = String(Math.max(0, 1 - Math.pow(k, 1.4)));
+      volutes.forEach(function (v) {
+        var q = Math.max(0, (k - v.retard) / (1 - v.retard));
+        v.el.style.opacity = String(Math.sin(q * Math.PI) * 0.85);
+        v.el.style.transform = "translate(" + (v.dx * q).toFixed(1) + "px," + (v.dy * q).toFixed(1) + "px) scale(" + (0.6 + q * 0.9).toFixed(2) + ")";
+      });
+    }).then(function () { f.remove(); volutes.forEach(function (v) { v.el.remove(); }); });
+  }
+  function envole(source, retard) {
+    if (!source || !source.isConnected || reduit()) return;
+    var r = source.getBoundingClientRect(), l = source.offsetWidth, h = source.offsetHeight;
+    if (!r.width || !l || r.bottom < 0 || r.top > window.innerHeight) return;
+    var boite = el("div", "reco-envol"), tourne = el("div", "reco-envol-tourne"), recto = el("div", "reco-envol-face reco-envol-recto");
+    boite.style.left = r.left + "px"; boite.style.top = r.top + "px";
+    boite.style.width = r.width + "px"; boite.style.height = r.height + "px";
+    boite.style.fontSize = (r.width / 15) + "px";
+    var copie = source.cloneNode(true);
+    copie.removeAttribute("id"); copie.removeAttribute("style"); copie.removeAttribute("tabindex");
+    copie.classList.remove("reco-fantome", "tactile", "arrivee", "appui", "en-glisse");
+    copie.querySelectorAll(".reco-retirer").forEach(function (b) { b.remove(); });
+    copie.style.width = l + "px"; copie.style.height = h + "px";
+    copie.style.transform = "scale(" + (r.width / l) + ")";
+    recto.appendChild(copie);
+    tourne.appendChild(recto);
+    tourne.appendChild(dosDeCarte());
+    boite.appendChild(tourne);
+    document.body.appendChild(boite);
+    var fini = function () { boite.remove(); };
+    pause(retard || 0).then(function () {
+      return tourne.animate([
+        { transform: "translateY(0) rotateY(0deg) scale(1)" },
+        { transform: "translateY(-14px) rotateY(90deg) scale(1.06)", offset: .5 },
+        { transform: "translateY(-8px) rotateY(180deg) scale(1.03)" }
+      ], { duration: 520, easing: "cubic-bezier(.35,.6,.25,1)", fill: "forwards" }).finished;
+    }).then(function () {
+      // Dos visible : la copie est figée côté dos, sans 3D, pour que le filtre de brume s'applique proprement.
+      tourne.getAnimations().forEach(function (a) { a.cancel(); });
+      tourne.style.transform = "translateY(-8px) scale(1.03)";
+      boite.classList.add("retournee");
+      return pause(420);
+    }).then(function () { return brume(boite, tourne); }).then(fini, fini);
+  }
+  // Image du dos chargée d'avance, pour qu'elle soit là au premier retournement.
+  window.addEventListener("load", function () {
+    setTimeout(function () { new Image().src = document.documentElement.classList.contains("categorie-cabinet") ? "images/fond-tempete-cabinet.webp" : "images/fond-tempete.webp"; }, 1500);
+  });
+
   // Retrait (croix ou Suppr) : les suivantes glissent dans la place libérée, le focus passe à la voisine.
   function retireDeMain(cle) {
     var i = etat.main.indexOf(cle), titre = CARTES[cle].carte.titre, avant = photoMain(), dansMain = $("main").contains(document.activeElement);
+    envole($("main").querySelector('[data-cle="' + cle + '"]'));   // la carte se retourne et s'évapore
     etat.main.splice(i, 1);
     if (focusMain === cle) focusMain = etat.main[Math.min(i, etat.main.length - 1)] || null;
     maj();
@@ -1411,6 +1550,7 @@
     } else if (issue === "" && origine && origine.isConnected) {
       cible = origine.getBoundingClientRect(); fond = 0;
     }
+    if (!cible && issue === "retire") { envole(f); return fini(); }   // carte glissée hors de la main : retournement et brume
     if (!cible) {
       return f.animate([{ translate: ici, opacity: 1 }, { translate: x + "px " + (y + 24) + "px", scale: ".85", opacity: 0 }],
         { duration: MVT.survol, easing: MVT.entree, fill: "forwards" }).finished.then(fini, fini);
@@ -1506,7 +1646,12 @@
       function () { $("etat").textContent = "Copie impossible dans ce navigateur"; });
   });
 
-  $("viderMain").addEventListener("click", function () { etat.main = []; maj(); });
+  $("viderMain").addEventListener("click", function () {
+    // Toute la main se retourne, de droite à gauche, 90 ms d'écart, puis s'évapore.
+    Array.prototype.slice.call($("main").querySelectorAll(".reco-mini[data-cle]")).reverse()
+      .forEach(function (li, k) { envole(li, k * 90); });
+    etat.main = []; maj();
+  });
   var CHOIX_PAQUETS = [["tous", "Toutes"]].concat(PAQUETS.map(function (p) { return [p.cle, p.nom]; }));
 
   // ---------- Sauvegarde (« Mes dossiers ») ----------

@@ -125,17 +125,26 @@
           </div>
           <div id="blocTravaux">
             <p class="sous-titre">Les travaux ont-ils rendu l'immeuble neuf ?</p>
-            <p class="aide-bloc">Cochez chaque point constaté au vu des plans, devis et factures par corps d'état.</p>
+            <p class="aide-bloc">Cochez chaque point constaté au vu des plans, devis et factures par corps d'état. Les proportions s'apprécient sur l'immeuble entier, après travaux (BOI-TVA-IMM-10-10-10-20, § 130 à 250).</p>
+            <p class="sous-titre">Gros œuvre — un seul point suffit</p>
             <ul class="controles">
-              <li><input id="ctl1" type="checkbox"><label for="ctl1">Surélévation ou augmentation de la surface de plancher</label></li>
-              <li><input id="ctl2" type="checkbox"><label for="ctl2">Reconstruction des fondations</label></li>
-              <li><input id="ctl3" type="checkbox"><label for="ctl3">Reprise importante des éléments porteurs</label></li>
-              <li><input id="ctl4" type="checkbox"><label for="ctl4">Reprise importante des façades, hors simple ravalement</label></li>
-              <li><input id="ctl5" type="checkbox"><label for="ctl5">Remplacement significatif des éléments de second œuvre</label></li>
-              <li><input id="ctl6" type="checkbox"><label for="ctl6">Changement profond de consistance accompagné de travaux lourds</label></li>
+              <li><input id="go1" type="checkbox"><label for="go1">Surélévation de l'immeuble</label></li>
+              <li><input id="go2" type="checkbox"><label for="go2">Majorité des fondations rendue à l'état neuf</label></li>
+              <li><input id="go3" type="checkbox"><label for="go3">Majorité des éléments hors fondations qui déterminent la résistance et la rigidité de l'ouvrage (murs porteurs, planchers porteurs, poteaux, charpente)</label></li>
+              <li><input id="go4" type="checkbox"><label for="go4">Majorité de la consistance des façades, hors ravalement</label></li>
             </ul>
+            <p class="sous-titre">Second œuvre — les six éléments, chacun aux deux tiers au moins</p>
+            <ul class="controles">
+              <li><input id="so1" type="checkbox"><label for="so1">Planchers non porteurs, hors revêtements</label></li>
+              <li><input id="so2" type="checkbox"><label for="so2">Huisseries extérieures</label></li>
+              <li><input id="so3" type="checkbox"><label for="so3">Cloisons intérieures</label></li>
+              <li><input id="so4" type="checkbox"><label for="so4">Installations sanitaires et de plomberie</label></li>
+              <li><input id="so5" type="checkbox"><label for="so5">Installations électriques</label></li>
+              <li><input id="so6" type="checkbox"><label for="so6">Système de chauffage (en métropole)</label></li>
+            </ul>
+            <p class="message" id="grilleTravaux" role="status"></p>
             <div class="champ pleine">
-              <label for="redevenu">Conclusion de l'analyse des travaux</label>
+              <label for="redevenu">Conclusion retenue<span class="aide">Proposée par la grille, modifiable</span></label>
               <select id="redevenu" class="segments">
                 <option value="non" selected>Immeuble resté ancien</option>
                 <option value="analyse">Analyse en cours</option>
@@ -385,12 +394,28 @@
 (function () {
   "use strict";
   var M = window.MiniOutils, $ = M.$;
-  var LOTS = [1, 2, 3, 4, 5, 6], CONTROLES = [1, 2, 3, 4, 5, 6];
+  var LOTS = [1, 2, 3, 4, 5, 6], GROS_OEUVRE = [1, 2, 3, 4], SECOND_OEUVRE = [1, 2, 3, 4, 5, 6];
   var ids = ["dossier", "bien", "dateAchat", "dateVente", "nature", "neufAge", "vendeur", "deduction", "identique", "redevenu",
              "prixAchat", "tvaAchat", "dmtoMode", "dmto", "fraisSansTva", "honorairesHT", "travauxHT", "tauxTravaux",
              "autresHT", "pctRegul", "isReduit", "departement", "taux", "charges", "cle", "regimeEcriture", "cptTiers", "cptVente", "cptTva", "piece"];
   LOTS.forEach(function (i) { ids.push("lot" + i, "prix" + i, "qp" + i); });
-  CONTROLES.forEach(function (i) { ids.push("ctl" + i); });
+  GROS_OEUVRE.forEach(function (i) { ids.push("go" + i); });
+  SECOND_OEUVRE.forEach(function (i) { ids.push("so" + i); });
+  // Grille des travaux (CGI, art. 257, I-2-2° ; BOI-TVA-IMM-10-10-10-20, § 130 à 250) : l'immeuble
+  // est rendu neuf par une surélévation ou un seul critère de gros œuvre atteint, ou par les six
+  // éléments de second œuvre refaits chacun aux deux tiers au moins.
+  function grille() {
+    var go = GROS_OEUVRE.filter(function (i) { return $("go" + i).checked; }).length;
+    var so = SECOND_OEUVRE.filter(function (i) { return $("so" + i).checked; }).length;
+    return { go: go, so: so, neuf: go > 0 || so === SECOND_OEUVRE.length };
+  }
+  // Une case cochée ou décochée : la conclusion suit la grille (elle reste modifiable ensuite).
+  GROS_OEUVRE.map(function (i) { return "go" + i; }).concat(SECOND_OEUVRE.map(function (i) { return "so" + i; })).forEach(function (id) {
+    $(id).addEventListener("change", function () {
+      var cible = grille().neuf ? "oui" : "non";
+      if ($("redevenu").value !== cible) { $("redevenu").value = cible; $("redevenu").dispatchEvent(new Event("change")); }
+    });
+  });
   var note = "", message = "";
 
   // Droits de mutation à l'achat, en cent-millièmes de pour cent du prix (0,71498 % -> 71498),
@@ -491,8 +516,13 @@
       if (r.marge === "droit" || r.marge === "option") r.marge = "reserve";
       r.alertes.push("Bien acheté à un non-assujetti : pour la CJUE, la marge ne s'applique pas quand l'achat était hors champ de la TVA (CJUE, 30 septembre 2021, Icade Promotion, C-299/20). L'administration l'admet tant que le BOFiP n'est pas mis à jour (BOI-TVA-IMM-10-20-10, n° 30) : vérifiez la doctrine à la date de la vente.");
     }
-    if (immeuble && q.redevenu !== "oui" && q.coches) {
-      r.alertes.push(q.coches + " point" + (q.coches > 1 ? "s" : "") + " de contrôle des travaux coché" + (q.coches > 1 ? "s" : "") + " : l'immeuble risque d'être redevenu neuf, avec la TVA sur le prix total, des intérêts et des pénalités en cas d'erreur. Documentez la conclusion.");
+    if (immeuble && q.grille.neuf && q.redevenu !== "oui") {
+      r.alertes.push("La grille des travaux conclut à un immeuble redevenu neuf, mais la conclusion retenue est différente : en cas d'erreur, la TVA sur le prix total serait rappelée, avec intérêts et pénalités. Documentez l'écart.");
+    } else if (immeuble && !q.grille.neuf && q.redevenu === "oui") {
+      r.alertes.push("Conclusion « redevenu neuf » retenue alors qu'aucun critère de la grille n'est coché : vérifiez la grille des travaux.");
+    } else if (immeuble && !q.grille.neuf && q.grille.so >= 4 && q.redevenu !== "oui") {
+      r.alertes.push(q.grille.so + " éléments de second œuvre sur 6 refaits aux deux tiers : l'immeuble est proche du seuil. " +
+        (q.grille.so === 5 ? "Un élément de plus suffirait à le rendre neuf." : "Deux éléments de plus suffiraient à le rendre neuf."));
     }
     return r;
   }
@@ -538,10 +568,16 @@
     if (v.vendeur === "particulier" && $("deduction").checked) { $("deduction").checked = false; v.deduction = false; }
     $("deduction").disabled = v.vendeur === "particulier";
     $("ligneTvaAchat").hidden = !v.deduction;
-    var coches = CONTROLES.filter(function (i) { return v["ctl" + i]; }).length;
+    var g = grille();
+    var gt = $("grilleTravaux");
+    gt.className = "message " + (g.neuf ? "erreur" : "succes");
+    gt.innerHTML = M.icone(g.neuf ? "alerte" : "valide", 18);
+    gt.appendChild(document.createTextNode(g.neuf
+      ? "Grille : immeuble redevenu neuf (" + (g.go ? g.go + " critère" + (g.go > 1 ? "s" : "") + " de gros œuvre" : "six éléments de second œuvre") + ")."
+      : "Grille : immeuble resté ancien (gros œuvre 0 sur 4, second œuvre " + g.so + " sur 6)."));
 
     var q = qualifie({ nature: v.nature, neufAge: v.neufAge, vendeur: v.vendeur, deduction: v.deduction, identique: v.identique,
-                       redevenu: immeuble ? v.redevenu : "non", coches: immeuble ? coches : 0 });
+                       redevenu: immeuble ? v.redevenu : "non", grille: g });
     $("verdict").textContent = q.verdict;
     $("verdictDetail").textContent = q.detail;
     alertes = alertes.concat(q.alertes);
@@ -724,6 +760,8 @@
       note = (v.dossier ? v.dossier + ". " : "") + "Opération de marchand de biens" + (v.bien ? " : " + v.bien : "") +
         (dA ? ", acquis le " + M.dateFr(dA) : "") + (dV ? ", revente au " + M.dateFr(dV) : "") + ".\n" +
         "Qualification : " + q.verdict.replace(/\.$/, "") + ". " + q.detail + "\n" +
+        (immeuble ? "Grille des travaux (BOI-TVA-IMM-10-10-10-20) : gros œuvre " + g.go + " critère" + (g.go > 1 ? "s" : "") + " sur 4, second œuvre " + g.so + " élément" + (g.so > 1 ? "s" : "") + " sur 6 ; conclusion retenue : " +
+          { non: "immeuble resté ancien", analyse: "analyse en cours", oui: "immeuble redevenu neuf" }[v.redevenu] + ".\n" : "") +
         "Prix d'acquisition " + M.affiche(prixAchat) + " Euros, droits de mutation " + M.affiche(dmto) + " Euros (" + nomDmto + ")" +
         (fraisSansTva ? ", autres frais sans TVA " + M.affiche(fraisSansTva) + " Euros" : "") +
         ", honoraires " + M.affiche(honorairesHT) + " Euros HT, travaux " + M.affiche(travauxHT) + " Euros HT avec une TVA de " + M.affiche(tvaTrav) + " Euros" +

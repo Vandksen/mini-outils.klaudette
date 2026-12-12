@@ -1,7 +1,9 @@
-documentation/
 
 # Fichiers du Finder (macOS)
 .DS_Store
 
 # Documents protégés (guide fiscal BNC…) : jamais publiés, déposés dans le stockage privé Supabase
 prive/
+
+# Copie brute de l'aide ACD (doublon des articles en Markdown) : non publiée
+documentation/acdcompta/brut.json

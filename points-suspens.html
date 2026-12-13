@@ -89,9 +89,9 @@
     border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .ps-profil { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: var(--rayon-pilule); background: var(--chip);
     font: 600 11px/18px var(--mono); color: var(--muted); vertical-align: 1px; }
-  .ps-sous { list-style: none; margin: 2px 0 6px 38px; padding: 0; }
-  .ps-sous label { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; font-size: 13.5px; line-height: 1.45; cursor: pointer; }
-  .ps-sous input { flex: none; width: 16px; height: 16px; margin-top: 2px; accent-color: var(--blue); }
+  .ps-sous { list-style: none; margin: 0 0 4px 18px; padding: 0; }
+  .ps-intro-biblio { margin: 6px 0 2px; padding: 4px 10px; font: italic 14px/1.45 var(--sans); color: var(--muted); }
+  .ps-ligne-sous { min-height: 36px; padding: 6px 10px; font-size: 13.5px; }
   .ps-ajout-libre { margin: 2px 0 10px 10px; padding: 6px 8px; border: 0; background: none; font: 600 13px var(--sans); color: var(--blue-texte); cursor: pointer; }
   .ps-ajout-libre:hover { text-decoration: underline; }
   mark.ps-trouve { background: var(--voile-attention); color: inherit; border-radius: 2px; }
@@ -109,7 +109,7 @@
   .ps-doc h3 { margin: 18px 0 6px; font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--blue-texte); }
   .ps-doc ol { list-style: none; margin: 0; padding: 0; }
   /* Filet discret entre deux catégories : un bloc visuel par catégorie. */
-  .ps-doc ol + h3 { margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .ps-doc ol + h3, .ps-doc .ps-intro + h3 { margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--line); }
   .ps-item { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) 32px; gap: 4px; padding: 6px 0; border-radius: var(--rayon-s); }
   .ps-item.vient { animation: ps-eclaire 0.6s ease-out; }
   @keyframes ps-eclaire { from { background: var(--voile-bleu); } to { background: transparent; } }
@@ -531,47 +531,66 @@
       // Points du profil, plus ceux déjà cochés (marqués hors profil) ; filtrés par la recherche.
       var ids = ORDRE.filter(function (id) { var p = POINTS[id]; return p.cycle === c[0] && (dansProfil(p) || estCoche(id)) && (!mots.length || trouve(p, mots)); });
       if (!seul && !ids.length && !(mots.length === 0 && etat.libres.some(function (l) { return l.cycle === c[0]; }))) return;
-      total += ids.length;
-      var bloc = el("div", "ps-cycle"), coches = ids.filter(estCoche).length;
+      // Compteur : un point simple compte pour un ; une phrase d'introduction, pour ses éléments.
+      var unites = 0, coches = 0;
+      ids.forEach(function (id) {
+        var p = POINTS[id];
+        if (p.sous) { unites += p.sous.length; coches += p.sous.filter(function (x) { return etat.sous[x[0]]; }).length; }
+        else { unites++; if (estCoche(id)) coches++; }
+      });
+      total += unites;
+      var bloc = el("div", "ps-cycle");
       // Pas d'accordéon : chaque catégorie est toujours dépliée, sous son intitulé.
       // Catégorie choisie dans la rangée de filtres : les sous-points de chaque point sont aussi montrés.
       var titre = el("h3", "ps-cycle-titre");
       titre.appendChild(el("span", "", c[1]));
-      var nb = el("span", "ps-nb" + (coches ? " actif" : ""), coches + " / " + ids.length);
-      nb.setAttribute("aria-label", coches + " cochés sur " + ids.length);
+      var nb = el("span", "ps-nb" + (coches ? " actif" : ""), coches + " / " + unites);
+      nb.setAttribute("aria-label", coches + " cochés sur " + unites);
       titre.appendChild(nb);
       var liste = el("ul", "ps-points");
       liste.id = "cycle-" + c[0];
       liste.setAttribute("aria-label", c[1]);
       ids.forEach(function (id) {
-        var p = POINTS[id], li = el("li"), bouton = el("button", "ps-ligne");
-        bouton.type = "button";
-        bouton.dataset.id = id;
-        bouton.setAttribute("aria-pressed", String(estCoche(id)));
-        if (p.pourquoi) bouton.title = "Pourquoi : " + p.pourquoi;
-        var coche = el("span", "ps-coche");
-        var texte = el("span");
-        surligne(texte, remplit(p.texte).replace(/\[\[([^\]]+)\]\]/g, "[$1]"), mots);
-        if (p.profils) texte.appendChild(el("span", "ps-profil", p.profils.map(function (x) { return NOM_PROFIL[x]; }).join(", ")));
-        bouton.append(coche, texte);
-        bouton.addEventListener("click", function () { bascule(id); });
-        li.appendChild(bouton);
-        if (p.sous && (estCoche(id) || seul)) {
+        var p = POINTS[id], li = el("li");
+        // Ligne cochable (un point, ou un élément d'une phrase d'introduction).
+        var ligne = function (texte, coche, titre, clic, classe) {
+          var bouton = el("button", "ps-ligne" + (classe ? " " + classe : ""));
+          bouton.type = "button";
+          bouton.setAttribute("aria-pressed", String(coche));
+          if (titre) bouton.title = titre;
+          var t = el("span");
+          surligne(t, remplit(texte).replace(/\[\[([^\]]+)\]\]/g, "[$1]"), mots);
+          bouton.append(el("span", "ps-coche"), t);
+          bouton.addEventListener("click", clic);
+          return bouton;
+        };
+        var marque = function (conteneur) {
+          if (p.profils) conteneur.appendChild(el("span", "ps-profil", p.profils.map(function (x) { return NOM_PROFIL[x]; }).join(", ")));
+        };
+        if (p.sous) {
+          // Phrase d'introduction : un intitulé sans case ; on coche ses éléments, toujours visibles.
+          var intro = el("p", "ps-intro-biblio");
+          surligne(intro, remplit(p.texte), mots);
+          marque(intro);
+          intro.dataset.id = id;
+          if (p.pourquoi) intro.title = "Pourquoi : " + p.pourquoi;
+          li.appendChild(intro);
           var sous = el("ul", "ps-sous");
-          p.sous.forEach(function (s) {
-            var l2 = el("li"), lab = el("label"), cb = document.createElement("input");
-            cb.type = "checkbox"; cb.checked = !!etat.sous[s[0]];
-            cb.addEventListener("change", function () {
-              if (cb.checked) { etat.sous[s[0]] = true; if (!estCoche(id)) etat.coches.push(id); }   // cocher un sous-point coche son point
-              else delete etat.sous[s[0]];
-              maj({ vient: id });
-            });
-            var t = el("span"); surligne(t, remplit(s[1]).replace(/\[\[([^\]]+)\]\]/g, "[$1]"), mots);
-            lab.append(cb, t); l2.appendChild(lab); sous.appendChild(l2);
+          p.sous.forEach(function (sp) {
+            var l2 = el("li"), on = !!etat.sous[sp[0]];
+            var b2 = ligne(sp[1], on, p.pourquoi ? "Pourquoi : " + p.pourquoi : "", function () { cocheSous(id, sp[0]); }, "ps-ligne-sous");
+            b2.dataset.sous = sp[0];
+            l2.appendChild(b2); sous.appendChild(l2);
+            if (!premierTrouve && !on && (!mots.length || trouve({ texte: sp[1] }, mots))) premierTrouve = { parent: id, sous: sp[0] };
           });
           li.appendChild(sous);
+        } else {
+          var b1 = ligne(p.texte, estCoche(id), p.pourquoi ? "Pourquoi : " + p.pourquoi : "", function () { bascule(id); });
+          b1.dataset.id = id;
+          marque(b1.lastChild);
+          li.appendChild(b1);
+          if (!premierTrouve && !estCoche(id)) premierTrouve = { id: id };
         }
-        if (!premierTrouve && !estCoche(id)) premierTrouve = id;
         liste.appendChild(li);
       });
       if (!mots.length) {
@@ -743,6 +762,23 @@
       maj();
     }
   }
+  // Élément d'une phrase d'introduction : le cocher ajoute l'introduction à la liste ; décocher le
+  // dernier la retire (une introduction ne part jamais seule).
+  function cocheSous(parent, id) {
+    var p = POINTS[parent];
+    if (etat.sous[id]) {
+      memorise("Élément retiré.");
+      delete etat.sous[id];
+      if (!p.sous.some(function (x) { return etat.sous[x[0]]; })) etat.coches = etat.coches.filter(function (c) { return c !== parent; });
+      $("annonce").textContent = "Élément retiré. Ctrl+Z pour annuler.";
+      maj();
+    } else {
+      etat.sous[id] = true;
+      if (!estCoche(parent)) etat.coches.push(parent);
+      $("annonce").textContent = "Ajouté : " + remplit(p.sous.filter(function (x) { return x[0] === id; })[0][1]).replace(/\[\[|\]\]/g, "") + ".";
+      maj({ vient: parent });
+    }
+  }
   function ajouteLibre(cycle) {
     var l = { id: "libre-" + Date.now().toString(36), cycle: cycle, texte: "" };
     etat.libres.push(l);
@@ -854,11 +890,14 @@
       y = 58;
     };
     var place = function (h) { if (y + h > BAS) saut(); };
+    // Titre de bloc, précédé d'un filet gris clair, comme entre les catégories à l'écran.
     var section = function (texte) {
       place(90);
-      y += 22;
+      y += 14;
+      doc.trait(G, y, D, y, "trait", 0.6);
+      y += 20;
       doc.texte(G, y, texte.toUpperCase(), { taille: 8, gras: true, couleur: "bleu" });
-      y += 6; doc.trait(G, y, D, y, "bleu", 0.8); y += 4;
+      y += 2;
     };
     var hauteur = function (texte, max, taille) { return P.couper(texte, max, taille).length * taille * 1.45; };
 
@@ -1063,7 +1102,10 @@
   $("recherche").addEventListener("keydown", function (e) {
     if (e.key === "Enter") {
       e.preventDefault();
-      if (premierTrouve) { var id = premierTrouve; $("recherche").value = ""; majEffacer(); bascule(id); }
+      if (premierTrouve) {
+        var t = premierTrouve; $("recherche").value = ""; majEffacer();
+        if (t.sous) cocheSous(t.parent, t.sous); else bascule(t.id);
+      }
     } else if (e.key === "Escape" && $("recherche").value) { e.preventDefault(); $("recherche").value = ""; majEffacer(); dessineBiblio(); }
   });
   effacer.addEventListener("click", function () { $("recherche").value = ""; majEffacer(); dessineBiblio(); $("recherche").focus(); });
@@ -1140,6 +1182,8 @@
     ["sous", "blancs", "listes"].forEach(function (k) { if (e[k] && typeof e[k] === "object") Object.keys(e[k]).forEach(function (c) { n[k][c] = k === "sous" ? true : String(e[k][c]); }); });
     n.libres = (Array.isArray(e.libres) ? e.libres : []).filter(function (l) { return l && l.id && CYCLES.some(function (c) { return c[0] === l.cycle; }); })
       .map(function (l) { return { id: String(l.id), cycle: l.cycle, texte: String(l.texte || "") }; });
+    // Une phrase d'introduction sans élément coché (ancienne liste) n'est pas reprise.
+    n.coches = n.coches.filter(function (id) { var p = POINTS[id]; return !p.sous || p.sous.some(function (x) { return n.sous[x[0]]; }); });
     etat = n;
     presseTout(); majDelai(); maj();
   }

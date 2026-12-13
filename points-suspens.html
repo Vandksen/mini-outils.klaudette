@@ -511,7 +511,8 @@
   function lignesListe(id) { return String(etat.listes[id] || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean); }
 
   // ---------- Contenu de la liste ----------
-  function dansProfil(p) { return !p.profils || (etat.profil !== "generale" && p.profils.indexOf(etat.profil) !== -1); }
+  // « Toutes » : toute la bibliothèque, quel que soit le profil (chaque point garde son étiquette de profil).
+  function dansProfil(p) { return !p.profils || etat.profil === "toutes" || (etat.profil !== "generale" && p.profils.indexOf(etat.profil) !== -1); }
   function estCoche(id) { return etat.coches.indexOf(id) !== -1; }
   // Points de la liste, cycle par cycle, dans l'ordre de la bibliothèque, puis les points libres du cycle.
   function contenu() {

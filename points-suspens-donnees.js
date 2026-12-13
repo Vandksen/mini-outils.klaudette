@@ -21,7 +21,7 @@
                 cabinet. Sans « relu », la bulle porte la mention « à relire ». */
 window.POINTS_SUSPENS = {
   maj: "13/12/2026",
-  profils: [["generale", "Générale"], ["bic", "BIC"], ["bnc", "BNC"], ["sci", "SCI"]],
+  profils: [["generale", "Générale"], ["bic", "BIC"], ["bnc", "BNC"], ["sci", "SCI"], ["toutes", "Toutes"]],
   cycles: [
     ["tresorerie", "Trésorerie"],
     ["achats", "Achats & fournisseurs"],

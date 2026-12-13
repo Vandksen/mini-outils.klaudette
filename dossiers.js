@@ -236,6 +236,8 @@ window.MiniDossiers = (function () {
     r.classList.toggle("sans-fiche", !courante);
     r.textContent = courante ? "Dossier : " + titreFiche(courante) + " — enregistré le " + jourFr(courante.modifieLe) : "Dossier : aucun enregistrement ouvert";
   }
+  // Rouvre un enregistrement et le garde comme enregistrement ouvert (les « Enregistrer » suivants
+  // écrivent dedans). Sert aussi aux pages qui listent elles-mêmes leurs enregistrements.
   function ouvreFiche(f) {
     restaure(f);
     courante = f;
@@ -599,6 +601,6 @@ window.MiniDossiers = (function () {
 
   return { toutes: toutes, liste: liste, lit: lit, enregistre: enregistre, supprime: supprime, supprimeDossier: supprimeDossier, renommeDossier: renommeDossier,
            exporte: exporte, importe: importe, telecharge: telecharge, nomExport: nomExport, jourFr: jourFr, titreFiche: titreFiche,
-           releve: releve, restaure: restaure, fenetre: fenetre,
+           releve: releve, restaure: restaure, fenetre: fenetre, ouvreFiche: ouvreFiche,
            connecte: connecte, adresseConnexion: adresseConnexion, surCompte: surCompte, sauvegarder: sauvegarder, ouvrirDossier: ouvrirDossier, dossierOuvert: dossierOuvert, fermerDossier: fermerDossier, TRACE_ENREGISTRER: TRACE_ENREGISTRER, TRACE_OUVRIR: TRACE_OUVRIR };
 })();

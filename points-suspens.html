@@ -66,8 +66,13 @@
   #cadrePoints.grand-ecran .ps-doc { top: 0; max-height: calc(100vh / 0.855 - 150px); }
   #cadrePoints:fullscreen { background: var(--paper); }
   body.grand-ecran-ouvert { overflow: hidden; }
+  /* « Sauvegarder » dans le cadre 02 : en plein écran seulement (ailleurs, le menu des dossiers est en vue). */
+  #sauverListe { display: none; }
+  #cadrePoints.grand-ecran #sauverListe { display: inline-flex; }
   /* Les boutons s'étirent : chaque ligne remplit toute la largeur, sans vide à droite. */
   div.segments.ps-categories { flex-wrap: wrap; margin: 0 0 16px; }
+  div.segments.ps-etat { flex: none; }
+  div.segments.ps-etat button { flex: none; white-space: nowrap; padding: 4px 12px; }
   div.segments.ps-categories button { flex: 1 1 auto; white-space: nowrap; padding: 4px 12px; }
   .ps-grille { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: 24px; align-items: start; }
 
@@ -260,6 +265,8 @@
       <div class="barre">
         <p class="eyebrow">02 — Les points</p>
         <div class="actions">
+          <span class="etat" id="etatSauve" role="status"></span>
+          <button class="btn ghost" id="sauverListe" type="button" title="Sauvegarder dans Mes dossiers (Ctrl+S)">Sauvegarder</button>
           <button class="btn ghost" id="grandEcran" type="button" aria-pressed="false" title="Afficher le cadre en plein écran (Échap pour revenir)">Plein écran</button>
           <button class="btn ghost" id="viderListe" type="button">Vider la liste</button>
         </div>
@@ -269,6 +276,7 @@
           <input type="search" id="recherche" placeholder="Chercher un point : bail, emprunt, véhicule…  (touche /)" aria-label="Chercher un point" autocomplete="off" aria-describedby="aideRecherche">
           <button type="button" class="effacer-recherche" title="Annuler la recherche" aria-label="Annuler la recherche"></button>
         </div>
+        <div class="segments ps-etat" id="etatPoints" role="group" aria-label="Points affichés"></div>
         <span class="ps-compteur" id="compteur" role="status"></span>
         <span class="sr-only" id="aideRecherche">Entrée ajoute le premier point trouvé à la liste.</span>
       </div>
@@ -300,6 +308,7 @@
         <p class="eyebrow">04 — L'envoi</p>
         <div class="actions">
           <span class="etat" id="etat" role="status"></span>
+          <button class="btn ghost" id="word" type="button" title="Document Word à retoucher avant envoi">Word</button>
           <button class="btn" id="pdf" type="button">PDF de la liste</button>
         </div>
       </div>
@@ -338,6 +347,7 @@
 <script src="compte.js"></script>
 <script src="pdf.js"></script>
 <script src="lecteur.js"></script>
+<script src="docx.js"></script>
 <script src="points-suspens-donnees.js"></script>
 <script>
 (function () {
@@ -519,7 +529,15 @@
   function texteRecherche(p) { return simplifie(remplit(p.texte).replace(/\[\[|\]\]/g, "") + " " + (p.sous || []).map(function (s) { return s[1]; }).join(" ") + " " + (p.liste || "")); }
   function motsRecherche() { return simplifie($("recherche").value.trim()).split(/\s+/).filter(Boolean); }
   function trouve(p, mots) { var t = texteRecherche(p); return mots.every(function (m) { return t.indexOf(m) !== -1; }); }
-  var premierTrouve = null, filtreCycle = "tous";
+  var premierTrouve = null, filtreCycle = "tous", filtreEtat = "toutes";
+  // Filtre « Toutes / Non cochées / Cochées » : un point simple suit sa case ; une phrase
+  // d'introduction reste si l'un de ses éléments correspond (seuls ceux-là sont montrés).
+  function garde(p) {
+    if (filtreEtat === "toutes") return true;
+    var veut = filtreEtat === "cochees";
+    if (p.sous) return p.sous.some(function (x) { return !!etat.sous[x[0]] === veut; });
+    return estCoche(p.id) === veut;
+  }
 
   function dessineBiblio() {
     var b = $("biblio"), mots = motsRecherche(), total = 0;
@@ -529,8 +547,8 @@
     CYCLES.forEach(function (c) {
       if (seul && c[0] !== filtreCycle) return;
       // Points du profil, plus ceux déjà cochés (marqués hors profil) ; filtrés par la recherche.
-      var ids = ORDRE.filter(function (id) { var p = POINTS[id]; return p.cycle === c[0] && (dansProfil(p) || estCoche(id)) && (!mots.length || trouve(p, mots)); });
-      if (!seul && !ids.length && !(mots.length === 0 && etat.libres.some(function (l) { return l.cycle === c[0]; }))) return;
+      var ids = ORDRE.filter(function (id) { var p = POINTS[id]; return p.cycle === c[0] && (dansProfil(p) || estCoche(id)) && (!mots.length || trouve(p, mots)) && garde(p); });
+      if (!seul && !ids.length && (filtreEtat !== "toutes" || !(mots.length === 0 && etat.libres.some(function (l) { return l.cycle === c[0]; })))) return;
       // Compteur : un point simple compte pour un ; une phrase d'introduction, pour ses éléments.
       var unites = 0, coches = 0;
       ids.forEach(function (id) {
@@ -578,6 +596,7 @@
           var sous = el("ul", "ps-sous");
           p.sous.forEach(function (sp) {
             var l2 = el("li"), on = !!etat.sous[sp[0]];
+            if ((filtreEtat === "cochees" && !on) || (filtreEtat === "non" && on)) return;
             var b2 = ligne(sp[1], on, p.pourquoi ? "Pourquoi : " + p.pourquoi : "", function () { cocheSous(id, sp[0]); }, "ps-ligne-sous");
             b2.dataset.sous = sp[0];
             l2.appendChild(b2); sous.appendChild(l2);
@@ -602,7 +621,8 @@
       bloc.append(titre, liste);
       b.appendChild(bloc);
     });
-    if (seul && !total && !mots.length) b.insertBefore(el("p", "ps-aucun", "Pas encore de point de bibliothèque pour ce profil dans cette catégorie : ajoutez un point libre."), b.firstChild);
+    if (!total && filtreEtat !== "toutes" && !mots.length) b.insertBefore(el("p", "ps-aucun", filtreEtat === "cochees" ? "Aucun point coché pour l'instant." : "Tous les points sont cochés."), b.firstChild);
+    else if (seul && !total && !mots.length) b.insertBefore(el("p", "ps-aucun", "Pas encore de point de bibliothèque pour ce profil dans cette catégorie : ajoutez un point libre."), b.firstChild);
     if (!b.children.length) {
       var aucun = el("p", "ps-aucun", "Aucun point ne correspond à « " + $("recherche").value.trim() + " ».");
       b.appendChild(aucun);
@@ -860,6 +880,7 @@
     $("alerteBlancs").hidden = !vides.length || !n;
     $("texteBlancs").textContent = vides.length + (vides.length > 1 ? " blancs à remplir dans la liste." : " blanc à remplir dans la liste.");
     $("pdf").disabled = !n;
+    $("word").disabled = !n;
     $("resume").textContent = n ? n + (n > 1 ? " points" : " point") + (vides.length ? " · " + vides.length + (vides.length > 1 ? " blancs à remplir" : " blanc à remplir") : (n > 1 ? " · prêts à envoyer" : " · prêt à envoyer")) : "";
     $("resume").hidden = !n;
     majInfoDoc();
@@ -890,14 +911,11 @@
       y = 58;
     };
     var place = function (h) { if (y + h > BAS) saut(); };
-    // Titre de bloc, précédé d'un filet gris clair, comme entre les catégories à l'écran.
     var section = function (texte) {
       place(90);
-      y += 14;
-      doc.trait(G, y, D, y, "trait", 0.6);
-      y += 20;
+      y += 22;
       doc.texte(G, y, texte.toUpperCase(), { taille: 8, gras: true, couleur: "bleu" });
-      y += 2;
+      y += 6; doc.trait(G, y, D, y, "bleu", 0.8); y += 4;
     };
     var hauteur = function (texte, max, taille) { return P.couper(texte, max, taille).length * taille * 1.45; };
 
@@ -997,11 +1015,62 @@
     $("etat").textContent = "PDF téléchargé : " + nom;
     M.fete($("pdf"));
   }
+  // ---------- Word (.docx) : le même contenu que le PDF, à retoucher ----------
+  function word() {
+    if (!nbPoints()) return;
+    var d = window.MiniDocx.creer({ marges: 2 }), client = $("client").value.trim(), retour = lireJour("dateRetour"), v = variables();
+    var nomCabinet = $("cabinet").value.trim();
+    if (nomCabinet) d.mention(nomCabinet);
+    d.titre(titreListe());
+    d.infos([["Client", client || "—"], ["Clôture", v.cloture], ["Retour souhaité", retour ? jourFr(retour) : "—"]]
+      .concat($("collaborateur").value.trim() ? [["Collaborateur", $("collaborateur").value.trim()]] : []));
+    d.paragraphe(salutation());
+    d.paragraphe(introduction());
+    var num = 0;
+    contenu().forEach(function (c) {
+      d.section(c.nom);
+      c.items.forEach(function (it) {
+        num++;
+        if (it.libre) { d.point(num + ".", it.libre.texte.trim() || "……"); return; }
+        var p = it.point, sous = sousCoches(p);
+        if (sous.length === 1) d.point(num + ".", texteFinal(p.id, sansDeuxPoints(p.texte), "……") + " " + texteFinal(sous[0][0], sous[0][1], "……"));
+        else {
+          d.point(num + ".", texteFinal(p.id, p.texte, "……"));
+          sous.forEach(function (x) { d.puce(texteFinal(x[0], x[1], "……")); });
+        }
+        lignesListe(p.id).forEach(function (l) { d.puce(l); });
+      });
+    });
+    var jointes = annexes.filter(function (a) { return a.pages && a.pages.length; });
+    if (jointes.length) {
+      d.section("Annexes");
+      jointes.forEach(function (a, k) { d.paragraphe("Annexe " + (k + 1) + " — " + titreAnnexe(a) + " (" + a.pages.length + (a.pages.length > 1 ? " pages)" : " page)")); });
+    }
+    d.section("Pour finir");
+    if ($("texteFin").value.trim()) d.paragraphe($("texteFin").value.trim());
+    d.paragraphe("Merci d'annoter la présente liste et ses annexes et de nous les retourner systématiquement avec vos réponses" + (retour ? ", pour le " + jourFr(retour) : "") +
+      ". Les retours ne pourront pas être traités s'ils sont incomplets ou si cette liste et ses annexes ne sont pas jointes.");
+    if (contact()) d.paragraphe(contact());
+    d.paragraphe(politesse());
+    if ($("collaborateur").value.trim()) d.paragraphe($("collaborateur").value.trim(), { gras: true });
+    // Annexes : chaque page jointe sur sa propre page, sous son label.
+    jointes.forEach(function (a, k) {
+      a.pages.forEach(function (img, j) {
+        d.saut();
+        d.paragraphe("Annexe " + (k + 1) + " — " + titreAnnexe(a) + (a.pages.length > 1 ? " (page " + (j + 1) + " / " + a.pages.length + ")" : ""), { gras: true, couleur: "1136DB" });
+        d.image(img, 22.5);
+      });
+    });
+    var nom = P.nomFichier((client || "Client") + " Points en suspens " + v.exercice) + ".docx";
+    d.telecharger(nom, (client ? client + " — " : "") + titreListe());
+    $("etat").textContent = "Word téléchargé : " + nom;
+    M.fete($("word"));
+  }
   function confirmeEtExporte(action) {
     var vides = blancsVides().length;
     if (!vides) { action(); return; }
     M.confirmer(vides + (vides > 1 ? " blancs ne sont pas remplis" : " blanc n'est pas rempli"),
-      "Dans le PDF et dans le mail, un blanc vide est remplacé par « …… ». Exporter quand même ?",
+      "Dans le PDF, le Word et le mail, un blanc vide est remplacé par « …… ». Exporter quand même ?",
       "Exporter quand même", action);
   }
 
@@ -1077,6 +1146,7 @@
   });
   $("dateRetour").addEventListener("input", function (e) { if (e.isTrusted) delaiChoisi = null; });
   segments($("vues"), [["biblio", "Bibliothèque"], ["liste", "Liste"]], "biblio", vue);
+  segments($("etatPoints"), [["toutes", "Toutes"], ["non", "Non cochées"], ["cochees", "Cochées"]], "toutes", function (v) { filtreEtat = v; dessineBiblio(); });
   // Filtre par catégorie : « Toutes », ou une seule catégorie, entièrement dépliée.
   segments($("categories"), [["tous", "Toutes"]].concat(CYCLES), "tous", function (v) {
     filtreCycle = v;
@@ -1125,6 +1195,26 @@
   });
   $("allerBlanc").addEventListener("click", allerPremierBlanc);
 
+  // ---------- Sauvegarde (bouton du cadre 02 en plein écran, et Ctrl+S partout) ----------
+  function sauvegarde() {
+    var D = window.MiniDossiers;
+    if (!D) return;
+    var fait = D.sauvegarder();
+    if (fait === "connexion") {
+      $("etatSauve").textContent = "Connectez-vous pour sauvegarder dans Mes dossiers (menu en haut de page).";
+      $("etat").textContent = $("etatSauve").textContent;
+    }
+  }
+  $("sauverListe").addEventListener("click", sauvegarde);
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "s" || e.key === "S")) { e.preventDefault(); sauvegarde(); }
+  });
+  (function icone(essais) {   // icône « Enregistrer » de dossiers.js, chargé après la page
+    var D = window.MiniDossiers;
+    if (!D) { if (essais < 100) setTimeout(function () { icone(essais + 1); }, 100); return; }
+    if (D.TRACE_ENREGISTRER) $("sauverListe").insertAdjacentHTML("afterbegin", '<svg class="icone" width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="' + D.TRACE_ENREGISTRER + '"/></svg>');
+  })(0);
+
   // ---------- Plein écran du cadre 02 ----------
   function grandEcran(ouvrir) {
     var cadre = $("cadrePoints"), b = $("grandEcran");
@@ -1142,6 +1232,8 @@
   document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && $("cadrePoints").classList.contains("grand-ecran")) grandEcran(false); });
   $("pdf").innerHTML = M.icone("telecharger", 16) + "PDF de la liste";
   $("pdf").addEventListener("click", function () { if (!this.disabled) confirmeEtExporte(pdf); });
+  $("word").innerHTML = M.icone("telecharger", 16) + "Word";
+  $("word").addEventListener("click", function () { if (!this.disabled) confirmeEtExporte(word); });
 
   $("copier").innerHTML = M.icone("copier", 16) + "Copier le mail";
   $("copier").addEventListener("click", function () {
@@ -1203,6 +1295,7 @@
     if (e.detail.type === "enregistre") {
       var d = new Date();
       $("etat").textContent = "Sauvegardé à " + deux(d.getHours()) + ":" + deux(d.getMinutes()) + " — sauvegarde automatique toutes les 2 minutes";
+      $("etatSauve").textContent = "Sauvegardé à " + deux(d.getHours()) + ":" + deux(d.getMinutes());
     }
   });
   function proposeSauvegarde() {

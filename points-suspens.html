@@ -505,7 +505,7 @@
       return v || (vide === undefined ? "…" : vide);
     }).join("");
   }
-  // Un seul sous-point coché : il suit le point sur la même ligne (« Merci de me transmettre copie de… »).
+  // Un seul sous-point coché : il suit le point sur la même ligne (« Je vous remercie de me transmettre copie de… »).
   function sansDeuxPoints(texte) { return texte.replace(/\s*:\s*$/, ""); }
   function sousCoches(p) { return (p.sous || []).filter(function (s) { return etat.sous[s[0]]; }); }
   function lignesListe(id) { return String(etat.listes[id] || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean); }
@@ -1042,7 +1042,7 @@
 
     section("Pour finir");
     y += 8;
-    var fin = ["Merci d'annoter la présente liste et ses annexes et de nous les retourner systématiquement avec vos réponses" + (retour ? ", pour le " + jourFr(retour) : "") + ". Les retours ne pourront pas être traités s'ils sont incomplets ou si cette liste et ses annexes ne sont pas jointes."];
+    var fin = ["Je vous remercie d'annoter la présente liste et ses annexes et de nous les retourner systématiquement avec vos réponses" + (retour ? ", pour le " + jourFr(retour) : "") + ". Les retours ne pourront pas être traités s'ils sont incomplets ou si cette liste et ses annexes ne sont pas jointes."];
     if ($("texteFin").value.trim()) fin.unshift($("texteFin").value.trim());
     if (contact()) fin.push(contact());
     fin.push(politesse());
@@ -1107,7 +1107,7 @@
     }
     d.section("Pour finir");
     if ($("texteFin").value.trim()) d.paragraphe($("texteFin").value.trim());
-    d.paragraphe("Merci d'annoter la présente liste et ses annexes et de nous les retourner systématiquement avec vos réponses" + (retour ? ", pour le " + jourFr(retour) : "") +
+    d.paragraphe("Je vous remercie d'annoter la présente liste et ses annexes et de nous les retourner systématiquement avec vos réponses" + (retour ? ", pour le " + jourFr(retour) : "") +
       ". Les retours ne pourront pas être traités s'ils sont incomplets ou si cette liste et ses annexes ne sont pas jointes.");
     if (contact()) d.paragraphe(contact());
     d.paragraphe(politesse());

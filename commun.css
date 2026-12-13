@@ -447,8 +447,11 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 #installer:hover { background: var(--cream); color: var(--blue-texte); border-color: var(--cream); }
 #menu .pied .version { color: var(--on-blue); text-decoration: none; }
 #menu .pied .version:hover { text-decoration: underline; text-underline-offset: 3px; }
-/* Tout le contenu (hors menu) est affiché à 85,5 % de sa taille (90 %, puis 5 % de moins). */
-#contenu { min-width: 0; zoom: 0.855; }
+/* Taille du contenu (hors menu) : --zoom, 95 % sur ordinateur et 85,5 % sur téléphone (cibles et texte déjà
+   agrandis pour le doigt). Toute compensation du zoom (élément fixe, hauteur de fenêtre) divise par var(--zoom). */
+:root { --zoom: 0.855; }
+@media screen and (min-width: 821px) { :root { --zoom: 0.95; } }
+#contenu { min-width: 0; zoom: var(--zoom); }
 
 /* ---------- Page posée en calques sur le menu (ordinateur) ----------
    La page de droite est une feuille aux coins gauches arrondis, sur deux feuilles plus courtes, sur
@@ -496,12 +499,12 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
    bouton pour le remettre à gauche. Chaque liste s'ouvre dessous, par-dessus la page. La page garde
    ses feuilles, qui dépassent sous le bandeau ; le bleu la borde à gauche et à droite.
    --barre : ce que le bandeau et les feuilles prennent en haut ; --barre-page : la même hauteur pour
-   un élément fixe de #contenu, dont le zoom (85,5 %) est compensé. Les deux sont nuls sans bandeau. */
+   un élément fixe de #contenu, dont le zoom (--zoom) est compensé. Les deux sont nuls sans bandeau. */
 @media screen and (min-width: 821px) {
   body.menu-replie { --ligne: 48px; --barre: calc(var(--ligne) + var(--page)); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   body.menu-replie:has(> .consentement:not([hidden])) { grid-template-rows: auto auto 1fr; }
   body.menu-replie.avec-filtres { grid-template-columns: 300px minmax(0, 1fr); }
-  body.menu-replie #contenu { --barre-page: calc(var(--barre) / 0.855); }
+  body.menu-replie #contenu { --barre-page: calc(var(--barre) / var(--zoom)); }
   body.menu-replie .plein-ecran { --barre-page: 0px; }
   html:has(body.menu-replie) { scroll-padding-top: 58px; }   /* --barre : une ancre ne s'arrête pas sous le bandeau */
   body.menu-replie #menu {
@@ -571,7 +574,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
   body.menu-replie .pile-feuilles i:nth-child(1) { top: 0; left: calc(var(--jour) + 2 * var(--marche)); right: calc(var(--jour) + 2 * var(--marche)); }
   body.menu-replie .pile-feuilles i:nth-child(2) { top: var(--feuille); left: calc(var(--jour) + var(--marche)); right: calc(var(--jour) + var(--marche)); }
   body.menu-replie .bord-page { top: var(--page); left: var(--jour); right: var(--jour); }
-  body.menu-replie #contenu { margin: calc(var(--page) / 0.855) calc(var(--jour) / 0.855) 0; }
+  body.menu-replie #contenu { margin: calc(var(--page) / var(--zoom)) calc(var(--jour) / var(--zoom)) 0; }
   body.menu-replie.avec-filtres #contenu { margin-left: 0; }
   /* Second menu (plan de comptes) : il commence sous le bandeau et les feuilles. */
   body.menu-replie #filtres { top: calc(var(--bandeau, 0px) + var(--barre)); height: calc(100vh - var(--bandeau, 0px) - var(--barre)); margin: var(--page) 0 0 var(--jour); }
@@ -580,15 +583,15 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
    Même décor que sous le bandeau, mais porté par la barre du haut (.feuilles-barre, ajouté par commun.js) et
    non fixé à la fenêtre : au rebond du défilement, un élément fixe et la barre se décaleraient l'un de
    l'autre. Le bleu des côtés est le fond de la page, sans élément fixe non plus.
-   --ligne : hauteur de la barre à l'écran. La barre est dans #contenu, dont le zoom (85,5 %) est compensé ;
+   --ligne : hauteur de la barre à l'écran. La barre est dans #contenu, dont le zoom (--zoom) est compensé ;
    sa hauteur comprend les feuilles, seuls les coins arrondis de la page dépassent dessous. */
 @media screen and (max-width: 820px) {
   html, body { background: var(--blue); }
   body { --ligne: 58px; --page: 10px; --jour: 5px; --trait-feuille: #8A8FA3; }
-  #contenu { margin: 0 calc(var(--jour) / 0.855); background: var(--cream); box-shadow: 0 0 0 .5px var(--trait-feuille); }
-  #barre-mobile { height: calc((var(--ligne) + var(--page)) / 0.855); margin: 0 calc(var(--jour) / -0.855); }
+  #contenu { margin: 0 calc(var(--jour) / var(--zoom)); background: var(--cream); box-shadow: 0 0 0 .5px var(--trait-feuille); }
+  #barre-mobile { height: calc((var(--ligne) + var(--page)) / var(--zoom)); margin: 0 calc(var(--jour) / (-1 * var(--zoom))); }
   .feuilles-barre {
-    --feuille: calc(5px / 0.855); --jour: calc(5px / 0.855); --marche: calc(10px / 0.855); --coin: calc(5px / 0.855); --page: calc(10px / 0.855);
+    --feuille: calc(5px / var(--zoom)); --jour: calc(5px / var(--zoom)); --marche: calc(10px / var(--zoom)); --coin: calc(5px / var(--zoom)); --page: calc(10px / var(--zoom));
     position: absolute; left: 0; right: 0; bottom: calc(-1 * var(--coin)); height: calc(var(--page) + var(--coin)); overflow: hidden; pointer-events: none;
   }
   .pile-feuilles {
@@ -1118,8 +1121,8 @@ a.carte .num, a.carte .suite { display: none; }   /* numéro sans signification 
 /* Manifeste : en-tête illustré par la tempête, en parallaxe (script de manifeste.html). L'image
    dépasse du cadre en haut, de quoi descendre sans laisser de vide ; le voile bleu à gauche garde
    le texte lisible. Il remonte de la marge haute de « main » pour toucher le haut de la page. */
-/* Plein écran à l'ouverture : la hauteur de la fenêtre, corrigée du zoom de #contenu (85,5 %). */
-.tete-tempete { position: relative; overflow: hidden; margin: -56px 0 56px; min-height: 480px; height: calc((100vh - var(--barre, 0px)) / 0.855);
+/* Plein écran à l'ouverture : la hauteur de la fenêtre, corrigée du zoom de #contenu (--zoom). */
+.tete-tempete { position: relative; overflow: hidden; margin: -56px 0 56px; min-height: 480px; height: calc((100vh - var(--barre, 0px)) / var(--zoom));
                 display: flex; align-items: flex-end; background: #1136DB; color: var(--on-blue); }
 .tete-tempete-image { position: absolute; left: 0; right: 0; top: -40%; bottom: 0; will-change: transform;
                       background: #1136DB url("images/fond-tempete.webp") center 72% / cover no-repeat; }
@@ -1135,7 +1138,7 @@ a.carte .num, a.carte .suite { display: none; }   /* numéro sans signification 
 .suite-tempete svg { width: 18px; height: 18px; animation: suite-tempete 2.4s ease-in-out infinite; }
 @keyframes suite-tempete { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 @media (prefers-reduced-motion: reduce) { .suite-tempete svg { animation: none; } }
-@media (max-width: 820px) { .tete-tempete { height: calc(85svh / 0.855 - 87px); min-height: 420px; } }   /* sous la barre du haut, le titre reste visible */
+@media (max-width: 820px) { .tete-tempete { height: calc(85svh / var(--zoom) - 87px); min-height: 420px; } }   /* sous la barre du haut, le titre reste visible */
 .tete-tempete .eyebrow { color: var(--on-blue-muted); }
 .tete-tempete h1 { color: var(--on-blue); }
 .tete-tempete .lead { color: var(--on-blue); font-size: 20px; max-width: 620px; }
@@ -1315,7 +1318,7 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   body.menu-ouvert #menu { transform: none; box-shadow: 0 0 60px color-mix(in srgb, var(--bleu-nuit) 50%, transparent); }
   body.menu-ouvert #fond { display: block; position: fixed; z-index: 35; inset: 0; background: color-mix(in srgb, var(--ink) 35%, transparent); }
   #barre-mobile {
-    display: flex; align-items: center; gap: 12px; padding: 0 16px calc(var(--page, 0px) / 0.855);
+    display: flex; align-items: center; gap: 12px; padding: 0 16px calc(var(--page, 0px) / var(--zoom));
     position: sticky; top: 0; z-index: 24; background: var(--blue);
     color: var(--on-blue); font-weight: 500; letter-spacing: 0.06em;
   }
@@ -1341,7 +1344,7 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   #menu .effacer-recherche { height: 44px; }
   #recherche-menu::placeholder { font-size: 14px; }
   .champ input[type="text"], .champ input[type="number"], .champ input[type="date"], .champ select,
-  .saisie, .saisie-champ, #filtres input[type="search"], .menu-liste input, #recherche-accueil { font-size: calc(16px / 0.855); }
+  .saisie, .saisie-champ, #filtres input[type="search"], .menu-liste input, #recherche-accueil { font-size: calc(16px / var(--zoom)); }
   .entree { padding: 11px 12px; font-size: 16px; }
   /* Les catégories d'outils se déplient comme sur ordinateur ; les autres restent dépliées,
      leurs titres ne sont plus des boutons. */

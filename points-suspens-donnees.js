@@ -7,6 +7,7 @@
    Chaque point : { id, cycle, profils, texte, sous, liste, pourquoi }.
      id       : identifiant stable, gardé dans les dossiers enregistrés : ne jamais le réutiliser
                 pour un autre point (un point retiré garde son id hors de la liste).
+                Ids retirés : chg-pieces (13/12/2026, la demande de pièces passe par les autres points).
      cycle    : clé d'un cycle de « cycles ».
      profils  : profils où le point apparaît ; absent = tous (base commune).
      texte    : la phrase envoyée au client. Deux sortes de trous :
@@ -66,9 +67,6 @@ window.POINTS_SUSPENS = {
       pourquoi: "Une remise acquise sur les achats de l'exercice diminue les charges de l'exercice, même si l'avoir arrive après la clôture (avoir à recevoir)." },
 
     // ---------- Charges externes ----------
-    { id: "chg-pieces", cycle: "charges", texte: "Je vous remercie de me transmettre une copie des factures ou justificatifs suivants :", liste: "Pièces",
-      pourquoi: "Sans facture, la TVA ne peut pas être récupérée, et la charge reste à justifier en cas de contrôle.",
-      source: "CGI art. 271" },
     { id: "chg-copie", cycle: "charges", texte: "Je vous remercie de me transmettre une copie :",
       sous: [["chg-bail", "de votre bail pour le local situé [[Adresse]]"],
              ["chg-revalorisation", "du courrier de votre propriétaire qui fixe le nouveau montant de votre loyer (révision annuelle)"],

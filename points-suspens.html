@@ -51,7 +51,7 @@
 
   /* ---------- 02 — Les points : bibliothèque à gauche, liste à droite ---------- */
   /* Hauteur occupée en haut de l'écran : bandeau du menu et bandeau de consentement (zoom de #contenu compensé). */
-  #cadrePoints { --haut-page: calc(var(--barre-page, 0px) + var(--bandeau, 0px) / 0.855); }
+  #cadrePoints { --haut-page: calc(var(--barre-page, 0px) + var(--bandeau, 0px) / var(--zoom)); }
   .ps-barre-fixe { position: sticky; top: var(--haut-page); z-index: 6; margin: 0 -12px 12px; padding: 10px 12px 4px; background: var(--paper);
     border-bottom: 1px solid transparent; transition: border-color .15s; }
   .ps-barre-fixe.colle { border-bottom-color: var(--line); box-shadow: 0 8px 12px -10px color-mix(in srgb, var(--ink) 25%, transparent); }
@@ -114,7 +114,7 @@
 
   /* La liste, lue comme le document envoyé. Elle reste en vue au défilement. */
   .ps-doc { position: sticky; top: calc(var(--haut-page, 0px) + var(--haut-barre, 0px) + 12px);
-    max-height: calc(100vh / 0.855 - var(--haut-page, 0px) - var(--haut-barre, 0px) - 28px); overflow: auto; overscroll-behavior: contain;
+    max-height: calc(100vh / var(--zoom) - var(--haut-page, 0px) - var(--haut-barre, 0px) - 28px); overflow: auto; overscroll-behavior: contain;
     padding: 22px 24px; border: 1px solid var(--line); border-radius: var(--rayon-l); background: var(--surface-elevee);
     font: 14px/1.55 var(--sans); color: var(--ink); }
   .ps-doc-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
@@ -386,7 +386,7 @@
   //   listes : id -> lignes ; libres : [{ id, cycle, texte }].
   var etat;
   function etatVide() {
-    return { profil: "generale", contexte: "bilan", contexteChoisi: false, civilite: "les-deux", envoi: "mail", coches: [], sous: {}, blancs: {}, listes: {}, libres: [], ouverts: {} };
+    return { profil: "toutes", contexte: "bilan", contexteChoisi: false, civilite: "les-deux", envoi: "mail", coches: [], sous: {}, blancs: {}, listes: {}, libres: [], ouverts: {} };
   }
   etat = etatVide();
 
@@ -1344,7 +1344,7 @@
   function poseEtat(e) {
     e = e || {};
     var n = etatVide();
-    n.profil = valide(PROFILS, e.profil, "generale");
+    n.profil = valide(PROFILS, e.profil, "toutes");
     n.contexte = valide(CONTEXTES, e.contexte, "bilan");
     n.contexteChoisi = e.contexteChoisi === undefined ? !!e.contexte : !!e.contexteChoisi;   // ancienne liste : contexte gardé
     n.civilite = valide(CIVILITES, e.civilite, "les-deux");

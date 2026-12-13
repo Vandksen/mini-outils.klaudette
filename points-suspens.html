@@ -708,7 +708,7 @@
   }
   // Tenue : la liste est datée du jour ; bilan : de la clôture.
   // Consigne commune à tous les points : remplace les « si rien, répondez rien » point par point.
-  var CONSIGNE = "Pour chaque point, une photo ou un PDF suffit. Si un point ne vous concerne pas, répondez simplement « non concerné ».";
+  var CONSIGNE = "Pour chaque point, une photo ou un PDF suffit. Si un point ne vous concerne pas, répondez simplement «\u00a0non concerné\u00a0».";
   function dateListe() { return etat.contexte === "tenue" ? jourFr(new Date()) : variables().cloture; }
   function titreListe() { return "Points en suspens au " + dateListe(); }
   function dessineDoc(vient) {
@@ -1126,6 +1126,206 @@
     $("etat").textContent = "Word téléchargé : " + nom;
     M.fete($("word"));
   }
+  // ---------- Export en mode cabinet : charte ARIANE EXPERTS 2026 (courrier, sans pied de page) ----------
+  // Compte connecté de catégorie « cabinet » (html.categorie-cabinet, commun.js) : le PDF et le Word
+  // prennent la charte du cabinet (logo, date et référence, bandeau client, filets orange, texte
+  // noir justifié, points numérotés), au lieu de la mise en page Mini-outils.
+  function enCabinet() { return document.documentElement.classList.contains("categorie-cabinet"); }
+  var logoJpeg = null;
+  // Le logo du menu (svg.logo-cabinet), aux couleurs de la charte, rendu en JPEG sur fond blanc.
+  function logoCabinet() {
+    if (logoJpeg) return Promise.resolve(logoJpeg);
+    var svg = document.querySelector("svg.logo-cabinet:not(.court)");
+    if (!svg) return Promise.resolve(null);
+    var source = svg.outerHTML.replace(/class="texte"/g, 'fill="#404040"').replace(/class="accent"/g, 'fill="#FE9900"')
+      .replace(/class="logo-cabinet"/, 'width="1696" height="400"');
+    return new Promise(function (ok) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement("canvas"); c.width = 1696; c.height = 400;
+        var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        logoJpeg = { largeur: c.width, hauteur: c.height, jpeg: c.toDataURL("image/jpeg", 0.92).split(",")[1] };
+        ok(logoJpeg);
+      };
+      img.onerror = function () { ok(null); };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(source);
+    });
+  }
+  function sousTitreCabinet() { return etat.contexte === "tenue" ? "Tenue au " + dateListe() : "Bilan au " + variables().cloture; }
+  function refCabinet() { return ($("client").value.trim() || "").toUpperCase(); }
+  function finCabinet(retour) {
+    var fin = [];
+    if ($("texteFin").value.trim()) fin.push($("texteFin").value.trim());
+    fin.push("Je vous remercie d'annoter la présente liste et ses annexes et de nous les retourner systématiquement avec vos réponses" + (retour ? ", pour le " + jourFr(retour) : "") +
+      ". Les retours ne pourront pas être traités s'ils sont incomplets ou si cette liste et ses annexes ne sont pas jointes.");
+    if (contact()) fin.push(contact());
+    fin.push(politesse());
+    return fin;
+  }
+  function pdfCabinet(logo) {
+    if (!nbEnvoi()) return;
+    var doc = P.creer(), G = 56, D = doc.largeur - 56, W = D - G, BAS = 790, y;
+    var client = $("client").value.trim(), retour = lireJour("dateRetour"), v = variables(), collab = $("collaborateur").value.trim();
+    var ajuste = function (t, max, taille, gras) { t = String(t); while (t.length > 1 && P.largeur(t, taille, gras) > max) t = t.slice(0, -2) + "…"; return t; };
+    var just = { taille: 10, couleur: "noir", justifie: true };
+    var hauteur = function (texte, max, taille) { return P.couper(texte, max, taille).length * taille * 1.45; };
+    var tetePage = function () {
+      if (logo) doc.image(G, 26, 90, 90 * logo.hauteur / logo.largeur, logo);
+      doc.texte(D, 38, ajuste((client ? client + " — " : "") + "Points en suspens", W - 110, 8), { taille: 8, couleur: "grisCharte", align: "droite" });
+    };
+    var saut = function () { doc.nouvellePage(); tetePage(); y = 76; };
+    var place = function (h) { if (y + h > BAS) saut(); };
+    var section = function (texte) {
+      place(80);
+      y += 16;
+      doc.texte(G, y, texte.toUpperCase(), { taille: 8.5, gras: true, couleur: "noir" });
+      y += 6;
+      doc.trait(G, y, D, y, "orange", 0.8);
+      y += 4;
+    };
+
+    // Première page : logo, lieu et date, référence ; titre ; bandeau client.
+    if (logo) doc.image(G, 34, 150, 150 * logo.hauteur / logo.largeur, logo);
+    var date = jourFr(new Date()), lw = P.largeur(date, 10, true);
+    doc.texte(D - lw, 52, date, { taille: 10, gras: true, couleur: "noir" });
+    doc.texte(D - lw, 52, "Strasbourg, le ", { taille: 10, couleur: "noir", align: "droite" });
+    var ref = refCabinet();
+    if (ref) {
+      ref = ajuste(ref, 170, 10);
+      var rw = P.largeur(ref, 10), uw = P.largeur("_", 10, true);
+      doc.texte(D - rw, 66, ref, { taille: 10, couleur: "noir" });
+      doc.texte(D - rw - P.largeur("/", 10), 66, "/", { taille: 10, couleur: "noir" });
+      doc.texte(D - rw - P.largeur("/", 10) - uw, 66, "_", { taille: 10, gras: true, couleur: "orange" });
+      doc.texte(D - rw - P.largeur("/", 10) - uw, 66, "Réf", { taille: 10, couleur: "noir", align: "droite" });
+    }
+    doc.texte(G, 122, "Points en suspens", { taille: 16, gras: true, couleur: "noir" });
+    doc.texte(G, 140, sousTitreCabinet(), { taille: 10, couleur: "grisCharte" });
+    var infos = [["Client", client || "—", true], ["Collaborateur", collab || "—", false], ["Retour souhaité", retour ? jourFr(retour) : "—", true]];
+    doc.trait(G, 156, D, 156, "noir", 0.6);
+    infos.forEach(function (c, k) {
+      var x = G + k * W / 3;
+      doc.texte(x, 170, c[0].toUpperCase(), { taille: 7, couleur: "grisCharte" });
+      doc.texte(x, 184, ajuste(c[1], W / 3 - 10, 10, c[2]), { taille: 10, gras: c[2], couleur: "noir" });
+    });
+    doc.trait(G, 194, D, 194, "noir", 0.6);
+    y = 218;
+    y = doc.paragraphe(G, y, W, salutation(), just) + 4;
+    y = doc.paragraphe(G, y, W, CONSIGNE, just) + 4;
+    y = doc.paragraphe(G, y, W, introEnvoi(), just) - 4;
+
+    var num = 0, X = G + 20, LT = W - 20;
+    envoi().forEach(function (c) {
+      section(c.nom);
+      c.items.forEach(function (it) {
+        num++;
+        var texte, puces = [];
+        if (it.libre) texte = (it.libre.texte.trim() || "…") + renvoi(it);
+        else {
+          var p = it.point, sous = sousDe(it);
+          if (sous.length === 1) texte = texteFinal(p.id, sansDeuxPoints(p.texte), "……") + " " + texteFinal(sous[0][0], sous[0][1], "……") + renvoi(it);
+          else {
+            texte = texteFinal(p.id, p.texte, "……") + renvoi(it);
+            sous.forEach(function (x) { puces.push(texteFinal(x[0], x[1], "……")); });
+          }
+          puces = puces.concat(lignesListe(p.id));
+        }
+        var h = hauteur(texte, LT, 10) + puces.reduce(function (t, x) { return t + hauteur(x, LT - 12, 10); }, 0) + 16;
+        place(Math.min(h, BAS - 80));
+        y += 12;
+        doc.texte(G, y, num + ".", { taille: 10, gras: true, couleur: "noir" });
+        y = doc.paragraphe(X, y, LT, texte, just) - 4;
+        puces.forEach(function (x) {
+          place(16);
+          y += 4;
+          doc.texte(X + 2, y + 9, "–", { taille: 10, couleur: "noir" });
+          y = doc.paragraphe(X + 12, y + 9, LT - 12, x, just) - 6;
+        });
+        y += 2;
+      });
+    });
+
+    var jointes = annexes.filter(function (a) { return a.pages && a.pages.length; });
+    if (jointes.length) {
+      section("Annexes");
+      jointes.forEach(function (a, k) {
+        place(18); y += 15;
+        doc.texte(G, y, "Annexe " + (k + 1), { taille: 10, gras: true, couleur: "noir" });
+        doc.texte(G + 62, y, ajuste(titreAnnexe(a) + " (" + a.pages.length + (a.pages.length > 1 ? " pages)" : " page)"), W - 62, 10), { taille: 10, couleur: "noir" });
+      });
+    }
+    y += 14;
+    finCabinet(retour).forEach(function (t) { place(hauteur(t, W, 10) + 8); y = doc.paragraphe(G, y + 8, W, t, just) - 2; });
+    if (collab) { place(30); y = doc.paragraphe(G, y + 18, W, collab, { taille: 10, gras: true, couleur: "noir" }); }
+
+    jointes.forEach(function (a, k) {
+      a.pages.forEach(function (img, j) {
+        doc.nouvellePage(); tetePage();
+        doc.texte(G, 70, ajuste("Annexe " + (k + 1) + " — " + titreAnnexe(a) + (a.pages.length > 1 ? " (page " + (j + 1) + " / " + a.pages.length + ")" : ""), W, 10, true), { taille: 10, gras: true, couleur: "noir" });
+        var haut = 82, hMax = BAS + 20 - haut, l = W, h = l * img.hauteur / img.largeur;
+        if (h > hMax) { h = hMax; l = h * img.largeur / img.hauteur; }
+        doc.image(G + (W - l) / 2, haut, l, h, img);
+      });
+    });
+
+    // Pagination des pages suivantes, en orange clair (la première page n'en porte pas).
+    var n = doc.nbPages();
+    for (var i = 1; i < n; i++) { doc.allerPage(i); doc.texte(D, 50, (i + 1) + "/" + n, { taille: 8, couleur: "orangeClair", align: "droite" }); }
+    var nom = P.nomFichier((client || "Client") + " Points en suspens " + v.exercice) + ".pdf";
+    doc.telecharger(nom);
+    $("etat").textContent = "PDF téléchargé : " + nom;
+    M.fete($("pdf"));
+  }
+  function wordCabinet(logo) {
+    if (!nbEnvoi()) return;
+    var d = window.MiniDocx.creer({ marges: 2, charte: { accent: "F39910", encre: "000000", gris: "6B6C6E", numero: "000000", section: "000000", justifie: true } });
+    var client = $("client").value.trim(), retour = lireJour("dateRetour"), v = variables(), collab = $("collaborateur").value.trim();
+    if (logo) d.image(logo, 2, { largeurCm: 5.3, gauche: true, apres: 120 });
+    d.morceaux([["Strasbourg, le "], [jourFr(new Date()), { gras: true }]], { align: "droite", apres: 0 });
+    if (refCabinet()) d.morceaux([["Réf"], ["_", { gras: true, couleur: "F39910" }], ["/" + refCabinet()]], { align: "droite", apres: 360 });
+    d.titre("Points en suspens", { taille: 16, apres: 40 });
+    d.paragraphe(sousTitreCabinet(), { couleur: "6B6C6E", align: "gauche" });
+    d.bandeau([["Client", client || "—"], ["Collaborateur", collab || "—"], ["Retour souhaité", retour ? jourFr(retour) : "—"]]);
+    d.paragraphe(salutation());
+    d.paragraphe(CONSIGNE);
+    d.paragraphe(introEnvoi());
+    var num = 0;
+    envoi().forEach(function (c) {
+      d.section(c.nom);
+      c.items.forEach(function (it) {
+        num++;
+        if (it.libre) { d.point(num + ".", (it.libre.texte.trim() || "……") + renvoi(it)); return; }
+        var p = it.point, sous = sousDe(it);
+        if (sous.length === 1) d.point(num + ".", texteFinal(p.id, sansDeuxPoints(p.texte), "……") + " " + texteFinal(sous[0][0], sous[0][1], "……") + renvoi(it));
+        else {
+          d.point(num + ".", texteFinal(p.id, p.texte, "……") + renvoi(it));
+          sous.forEach(function (x) { d.puce(texteFinal(x[0], x[1], "……")); });
+        }
+        lignesListe(p.id).forEach(function (l) { d.puce(l); });
+      });
+    });
+    var jointes = annexes.filter(function (a) { return a.pages && a.pages.length; });
+    if (jointes.length) {
+      d.section("Annexes");
+      jointes.forEach(function (a, k) { d.paragraphe("Annexe " + (k + 1) + " — " + titreAnnexe(a) + " (" + a.pages.length + (a.pages.length > 1 ? " pages)" : " page)")); });
+    }
+    d.paragraphe("", { apres: 0 });
+    finCabinet(retour).forEach(function (t) { d.paragraphe(t); });
+    if (collab) { d.paragraphe("", { apres: 0 }); d.paragraphe(collab, { gras: true }); }
+    jointes.forEach(function (a, k) {
+      a.pages.forEach(function (img, j) {
+        d.saut();
+        d.paragraphe("Annexe " + (k + 1) + " — " + titreAnnexe(a) + (a.pages.length > 1 ? " (page " + (j + 1) + " / " + a.pages.length + ")" : ""), { gras: true });
+        d.image(img, 22.5);
+      });
+    });
+    var nom = P.nomFichier((client || "Client") + " Points en suspens " + v.exercice) + ".docx";
+    d.telecharger(nom);
+    $("etat").textContent = "Word téléchargé : " + nom;
+    M.fete($("word"));
+  }
+  // Export PDF ou Word : charte du cabinet en mode cabinet, mise en page Mini-outils sinon.
+  function exportePdf() { if (enCabinet()) logoCabinet().then(pdfCabinet); else pdf(); }
+  function exporteWord() { if (enCabinet()) logoCabinet().then(wordCabinet); else word(); }
   function confirmeEtExporte(action) {
     var vides = blancsVides().length;
     if (!vides) { action(); return; }
@@ -1309,9 +1509,9 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("cadrePoints").classList.contains("grand-ecran") && !document.querySelector("dialog[open]")) grandEcran(false); });
   document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && $("cadrePoints").classList.contains("grand-ecran")) grandEcran(false); });
   $("pdf").innerHTML = M.icone("telecharger", 16) + "PDF de la liste";
-  $("pdf").addEventListener("click", function () { if (!this.disabled) confirmeEtExporte(pdf); });
+  $("pdf").addEventListener("click", function () { if (!this.disabled) confirmeEtExporte(exportePdf); });
   $("word").innerHTML = M.icone("telecharger", 16) + "Word";
-  $("word").addEventListener("click", function () { if (!this.disabled) confirmeEtExporte(word); });
+  $("word").addEventListener("click", function () { if (!this.disabled) confirmeEtExporte(exporteWord); });
 
   $("copier").innerHTML = M.icone("copier", 16) + "Copier le mail";
   $("copier").addEventListener("click", function () {

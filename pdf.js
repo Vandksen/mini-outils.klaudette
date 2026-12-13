@@ -23,7 +23,10 @@
     bleu: [0.067, 0.212, 0.859], encre: [0.106, 0.141, 0.314], gris: [0.337, 0.365, 0.471],
     trait: [0.82, 0.80, 0.74], fond: [0.957, 0.937, 0.890], blanc: [1, 1, 1],
     ombre: [0.490, 0.576, 0.941], rouge: [0.773, 0.118, 0.141], cadre: [0.45, 0.48, 0.58],
-    vert: [0.118, 0.420, 0.227], vertFond: [0.918, 0.965, 0.925], rougeFond: [0.984, 0.898, 0.890]
+    vert: [0.118, 0.420, 0.227], vertFond: [0.918, 0.965, 0.925], rougeFond: [0.984, 0.898, 0.890],
+    // Charte ARIANE EXPERTS 2026 (export en mode cabinet) : noir du corps, orange des filets,
+    // orange clair de la pagination, gris des mentions.
+    noir: [0, 0, 0], orange: [0.953, 0.6, 0.063], orangeClair: [0.969, 0.706, 0.275], grisCharte: [0.42, 0.424, 0.431]
   };
   var SITE = "https://mini-outils.fr/";
 
@@ -168,23 +171,34 @@
         return doc;
       },
       nbPages: function () { return pages.length; },
-      // options : taille (10), gras, couleur (nom dans COULEURS), align ("droite" : x est le bord droit).
+      // options : taille (10), gras, couleur (nom dans COULEURS), align ("droite" : x est le bord droit),
+      // espaceMots (points ajoutés à chaque espace, pour justifier ; remis à zéro après la ligne).
       texte: function (x, y, texte, o) {
         o = o || {};
         texte = String(texte);
         var taille = o.taille || 10;
         if (o.align === "droite") x -= largeur(texte, taille, o.gras);
         contenu.push("BT /" + (o.gras ? "F2" : "F1") + " " + nombre(taille) + " Tf " + couleur(o.couleur) + " rg " +
-                     nombre(x) + " " + nombre(HAUTEUR - y) + " Td " + chaine(texte, o.gras) + " Tj ET");
+                     (o.espaceMots ? nombre(o.espaceMots) + " Tw " : "") +
+                     nombre(x) + " " + nombre(HAUTEUR - y) + " Td " + chaine(texte, o.gras) + " Tj" + (o.espaceMots ? " 0 Tw" : "") + " ET");
         return doc;
       },
       // Texte coupé à la largeur donnée. Renvoie la position verticale de la ligne suivante.
+      // o.justifie : chaque ligne, sauf la dernière de son paragraphe, va jusqu'au bord droit.
       paragraphe: function (x, y, max, texte, o) {
         o = o || {};
         var taille = o.taille || 10, pas = o.interligne || taille * 1.45;
-        couper(texte, max, taille, o.gras).forEach(function (ligne) {
-          doc.texte(x, y, ligne, o);
-          y += pas;
+        (o.justifie ? String(texte).split("\n") : [texte]).forEach(function (bloc) {
+          var lignes = couper(bloc, max, taille, o.gras);
+          lignes.forEach(function (ligne, k) {
+            var oo = o, n = (ligne.match(/ /g) || []).length;
+            if (o.justifie && n && k < lignes.length - 1) {
+              oo = {}; for (var c in o) oo[c] = o[c];
+              oo.espaceMots = (max - largeur(ligne, taille, o.gras)) / n;
+            }
+            doc.texte(x, y, ligne, oo);
+            y += pas;
+          });
         });
         return y;
       },

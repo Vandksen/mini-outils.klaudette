@@ -73,14 +73,19 @@
     return String(texte).split("\n").map(function (l, k) { return (k ? "<w:r>" + p + "<w:br/></w:r>" : "") + '<w:r>' + p + '<w:t xml:space="preserve">' + x(l) + "</w:t></w:r>"; }).join("");
   }
 
+  // options.charte : couleurs et mise en forme d'une charte de cabinet, par exemple celle d'ARIANE
+  // EXPERTS { accent: "F39910", encre: "000000", gris: "6B6C6E", numero: "000000", section: "000000",
+  // justifie: true } : accent = filets, section = titres de partie, numero = numéros des points.
   function creer(options) {
     options = options || {};
+    var c = options.charte || {}, ACCENT = c.accent || BLEU, ENC = c.encre || ENCRE, GR = c.gris || GRIS,
+        NUM = c.numero || BLEU, SEC = c.section || BLEU, JC = c.justifie ? '<w:jc w:val="both"/>' : "";
     var corps = [], images = [], marge = Math.round((options.marges || 2) * 567);   // cm -> vingtièmes de point
     var largeurUtile = 11906 - 2 * marge;   // A4 : 11 906 vingtièmes de point de large
     var para = function (contenu, pPr) { corps.push("<w:p>" + (pPr ? "<w:pPr>" + pPr + "</w:pPr>" : "") + contenu + "</w:p>"); };
     var espace = function (avant, apres) { return '<w:spacing w:before="' + (avant || 0) + '" w:after="' + (apres || 0) + '"/>'; };
     var d = {
-      titre: function (texte) { para(run(texte, { gras: true, taille: 20, couleur: ENCRE }), '<w:pStyle w:val="Title"/>' + espace(0, 160)); return d; },
+      titre: function (texte, o) { o = o || {}; para(run(texte, { gras: true, taille: o.taille || 20, couleur: ENC }), '<w:pStyle w:val="Title"/>' + espace(0, o.apres === undefined ? 160 : o.apres)); return d; },
       // Mention discrète en haut (nom du cabinet, nom de l'outil).
       mention: function (texte) { para(run(texte, { gras: true, taille: 9, couleur: BLEU }), espace(0, 120)); return d; },
       // Couples libellé / valeur sur une ligne : [["Client", "MIRABELLE"], …].
@@ -88,29 +93,49 @@
         para(couples.map(function (c, k) { return (k ? run("     ") : "") + run(c[0].toUpperCase() + "  ", { taille: 7.5, gras: true, couleur: GRIS }) + run(c[1], { gras: true, taille: 10 }); }).join(""), espace(0, 200));
         return d;
       },
-      paragraphe: function (texte, o) { para(run(texte, o), espace(0, 120)); return d; },
+      // o.align : "droite", "centre" ou "justifie" (justifié par défaut avec une charte).
+      paragraphe: function (texte, o) { d.morceaux([[texte, o]], o); return d; },
+      // Paragraphe fait de morceaux de mises en forme différentes : [["Strasbourg, le "], ["13/12/2026", { gras: true }]].
+      morceaux: function (liste, o) {
+        o = o || {};
+        var jc = { droite: '<w:jc w:val="right"/>', centre: '<w:jc w:val="center"/>', justifie: '<w:jc w:val="both"/>' }[o.align] || JC;
+        para(liste.map(function (m) { return run(m[0], m[1]); }).join(""), jc + espace(0, o.apres === undefined ? 120 : o.apres));
+        return d;
+      },
+      // Bandeau de couples libellé / valeur côte à côte, entre deux filets : libellés en petites
+      // capitales grises, valeurs dessous.
+      bandeau: function (couples) {
+        var pas = Math.floor(largeurUtile / couples.length), tabs = couples.slice(1).map(function (x, k) { return '<w:tab w:val="left" w:pos="' + pas * (k + 1) + '"/>'; }).join("");
+        var ligne = function (i, o) { return couples.map(function (cpl, k) { return (k ? "<w:r><w:tab/></w:r>" : "") + run(cpl[i], o); }).join(""); };
+        var filet = '<w:pBdr><w:top w:val="single" w:sz="6" w:space="4" w:color="' + ENC + '"/><w:bottom w:val="single" w:sz="6" w:space="4" w:color="' + ENC + '"/></w:pBdr>';
+        para(ligne(0, { taille: 7, couleur: GR, majuscules: true }) + '<w:r><w:br/></w:r>' + ligne(1, { gras: true }),
+             '<w:tabs>' + tabs + '</w:tabs>' + filet + espace(120, 240));
+        return d;
+      },
       // Titre de partie, en capitales bleues, souligné d'un trait bleu.
       section: function (texte) {
-        para(run(texte, { gras: true, taille: 8.5, couleur: BLEU, majuscules: true }),
-             '<w:pStyle w:val="Heading2"/><w:keepNext/>' + espace(280, 100) + '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="' + BLEU + '"/></w:pBdr>');
+        para(run(texte, { gras: true, taille: 8.5, couleur: SEC, majuscules: true }),
+             '<w:pStyle w:val="Heading2"/><w:keepNext/>' + espace(280, 100) + '<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="2" w:color="' + ACCENT + '"/></w:pBdr>');
         return d;
       },
       // Point numéroté (numéro écrit en texte : il ne se décale pas quand on retouche le document).
       point: function (numero, texte) {
-        para(run(numero, { gras: true, couleur: BLEU }) + "<w:r><w:tab/></w:r>" + run(texte),
-             '<w:tabs><w:tab w:val="left" w:pos="425"/></w:tabs><w:ind w:left="425" w:hanging="425"/>' + espace(120, 40));
+        para(run(numero, { gras: true, couleur: NUM }) + "<w:r><w:tab/></w:r>" + run(texte),
+             '<w:tabs><w:tab w:val="left" w:pos="425"/></w:tabs><w:ind w:left="425" w:hanging="425"/>' + JC + espace(120, 40));
         return d;
       },
       puce: function (texte) {
-        para(run("–", { couleur: GRIS }) + "<w:r><w:tab/></w:r>" + run(texte),
-             '<w:tabs><w:tab w:val="left" w:pos="709"/></w:tabs><w:ind w:left="709" w:hanging="284"/>' + espace(0, 30));
+        para(run("–", { couleur: GR }) + "<w:r><w:tab/></w:r>" + run(texte),
+             '<w:tabs><w:tab w:val="left" w:pos="709"/></w:tabs><w:ind w:left="709" w:hanging="284"/>' + JC + espace(0, 30));
         return d;
       },
       saut: function () { para('<w:r><w:br w:type="page"/></w:r>'); return d; },
       // Image JPEG { largeur, hauteur (pixels), jpeg (base64) }, à la largeur utile au plus, et à
-      // la hauteur donnée (en cm) au plus.
-      image: function (img, hauteurMaxCm) {
-        var n = images.length + 1, emuLargeur = largeurUtile * 635, emuHauteur = Math.round(emuLargeur * img.hauteur / img.largeur);
+      // la hauteur donnée (en cm) au plus. o : largeurCm (largeur imposée), gauche (sans cadre,
+      // alignée à gauche : un logo), apres (espace après, en vingtièmes de point).
+      image: function (img, hauteurMaxCm, o) {
+        o = o || {};
+        var n = images.length + 1, emuLargeur = o.largeurCm ? Math.round(o.largeurCm * 360000) : largeurUtile * 635, emuHauteur = Math.round(emuLargeur * img.hauteur / img.largeur);
         var max = Math.round((hauteurMaxCm || 23) * 360000);
         if (emuHauteur > max) { emuLargeur = Math.round(emuLargeur * max / emuHauteur); emuHauteur = max; }
         images.push(img);
@@ -120,8 +145,8 @@
              '<pic:nvPicPr><pic:cNvPr id="' + n + '" name="image' + n + '.jpeg"/><pic:cNvPicPr/></pic:nvPicPr>' +
              '<pic:blipFill><a:blip r:embed="rIdImage' + n + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
              '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + emuLargeur + '" cy="' + emuHauteur + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>' +
-             '<a:ln w="6350"><a:solidFill><a:srgbClr val="' + TRAIT + '"/></a:solidFill></a:ln></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>',
-             '<w:jc w:val="center"/>');
+             (o.gauche ? "" : '<a:ln w="6350"><a:solidFill><a:srgbClr val="' + TRAIT + '"/></a:solidFill></a:ln>') + '</pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>',
+             (o.gauche ? '<w:jc w:val="left"/>' + espace(0, o.apres || 0) : '<w:jc w:val="center"/>'));
         return d;
       },
       octets: function (piedTexte) {
@@ -132,7 +157,7 @@
           '<w:sectPr>' + pied + '<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="' + marge + '" w:right="' + marge + '" w:bottom="' + marge + '" w:left="' + marge +
           '" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
         var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
-          '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/><w:sz w:val="20"/><w:color w:val="' + ENCRE + '"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault>' +
+          '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial" w:eastAsia="Arial"/><w:sz w:val="20"/><w:color w:val="' + ENC + '"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault>' +
           '<w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>' +
           '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>' +
           '<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:qFormat/></w:style>' +

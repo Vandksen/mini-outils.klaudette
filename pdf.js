@@ -26,7 +26,8 @@
     vert: [0.118, 0.420, 0.227], vertFond: [0.918, 0.965, 0.925], rougeFond: [0.984, 0.898, 0.890],
     // Charte ARIANE EXPERTS 2026 (export en mode cabinet) : noir du corps, orange des filets,
     // orange clair de la pagination, gris des mentions.
-    noir: [0, 0, 0], orange: [0.953, 0.6, 0.063], orangeClair: [0.969, 0.706, 0.275], grisCharte: [0.42, 0.424, 0.431]
+    noir: [0, 0, 0], orange: [0.953, 0.6, 0.063], orangeClair: [0.969, 0.706, 0.275], grisCharte: [0.42, 0.424, 0.431],
+    fondCharte: [0.953, 0.953, 0.953], traitCharte: [0.82, 0.82, 0.82]
   };
   var SITE = "https://mini-outils.fr/";
 
@@ -111,7 +112,12 @@
   }
 
   function nombre(n) { return String(Math.round(n * 100) / 100); }
+  // Mode cabinet (html.categorie-cabinet) : les couleurs du site sont remplacées par celles de la
+  // charte ARIANE EXPERTS 2026 (noir, gris, filets orange), pour tous les justificatifs.
+  var CHARTE = { bleu: "noir", encre: "noir", gris: "grisCharte", ombre: "grisCharte", fond: "fondCharte", cadre: "grisCharte", trait: "traitCharte" };
+  var paletteCabinet = false;
   function couleur(c) {
+    if (paletteCabinet && CHARTE[c || "encre"]) c = CHARTE[c || "encre"];
     var v = COULEURS[c] || COULEURS.encre;
     return nombre(v[0]) + " " + nombre(v[1]) + " " + nombre(v[2]);
   }
@@ -139,6 +145,8 @@
   }
 
   function creer() {
+    // Mode cabinet : tout le document prend les couleurs de la charte (voir CHARTE).
+    paletteCabinet = cabinet();
     // Une liste d'instructions par page ; les dessins vont toujours sur la dernière page.
     // Les zones cliquables de chaque page vont dans « liens », en parallèle de « pages ».
     // Les images posées sont gardées dans « images », dans l'ordre de pose.
@@ -389,7 +397,55 @@
   // En-tête et pied communs à tous les justificatifs, y compris ceux qu'une page dessine
   // elle-même avec creer() : bande bleue, icône « M » cliquable vers le site en haut à gauche,
   // mention à droite ; filet, date et heure de production en bas à gauche.
+  // ---------- Mode cabinet : modèle ARIANE EXPERTS (comme l'export de Points en suspens) ----------
+  // Première page : logo, « Strasbourg, le » et la date en gras, « Réf_/ » et le nom du champ
+  // « Dossier » de l'outil, titre 16 pt noir ; pages suivantes : petit logo et numéro n/N en
+  // orange clair ; pied : une ligne grise, date d'établissement et « Calcul à contrôler ».
+  function cabinet() { return document.documentElement.classList.contains("categorie-cabinet"); }
+  // Le logo du menu (svg.logo-cabinet), rendu en JPEG sur fond blanc. Préparé dès que la page
+  // passe en mode cabinet : la mise en page d'un justificatif ne peut pas attendre.
+  var logoJpeg = null;
+  function prepareLogo() {
+    if (logoJpeg) return Promise.resolve(logoJpeg);
+    var svg = document.querySelector("svg.logo-cabinet:not(.court)");
+    if (!svg) return Promise.resolve(null);
+    var source = svg.outerHTML.replace(/class="texte"/g, 'fill="#404040"').replace(/class="accent"/g, 'fill="#FE9900"')
+      .replace(/class="logo-cabinet"/, 'width="1696" height="400"');
+    return new Promise(function (ok) {
+      var img = new Image();
+      img.onload = function () {
+        var c = document.createElement("canvas"); c.width = 1696; c.height = 400;
+        var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        logoJpeg = { largeur: c.width, hauteur: c.height, jpeg: c.toDataURL("image/jpeg", 0.92).split(",")[1] };
+        ok(logoJpeg);
+      };
+      img.onerror = function () { ok(null); };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(source);
+    });
+  }
+  function refDossier() { var c = document.getElementById("dossier"); return c && c.value ? c.value.trim().toUpperCase() : ""; }
+  function enteteCabinet(doc, mention, titre) {
+    var G = 48, D = LARGEUR - 48, deux = function (n) { return (n < 10 ? "0" : "") + n; }, j = new Date();
+    if (logoJpeg) doc.image(G, 34, 150, 150 * logoJpeg.hauteur / logoJpeg.largeur, logoJpeg);
+    var date = deux(j.getDate()) + "/" + deux(j.getMonth() + 1) + "/" + j.getFullYear(), lw = largeur(date, 10, true);
+    doc.texte(D - lw, 52, date, { taille: 10, gras: true, couleur: "noir" });
+    doc.texte(D - lw, 52, "Strasbourg, le ", { taille: 10, couleur: "noir", align: "droite" });
+    var ref = refDossier();
+    if (ref) {
+      var rw = largeur(ref, 10), sw = largeur("/", 10), uw = largeur("_", 10, true);
+      doc.texte(D - rw, 66, ref, { taille: 10, couleur: "noir" });
+      doc.texte(D - rw - sw, 66, "/", { taille: 10, couleur: "noir" });
+      doc.texte(D - rw - sw - uw, 66, "_", { taille: 10, gras: true, couleur: "orange" });
+      doc.texte(D - rw - sw - uw, 66, "Réf", { taille: 10, couleur: "noir", align: "droite" });
+    }
+    if (titre) doc.texte(G, 112, titre, { taille: 16, gras: true, couleur: "noir" });
+    doc.texte(G, 128, mention, { taille: 10, couleur: "grisCharte" });
+    doc.debutCorps = 132;
+    return doc;
+  }
   function entete(doc, mention, titre) {
+    if (cabinet()) return enteteCabinet(doc, mention, titre);
+    doc.debutCorps = 86;
     var G = 48, D = LARGEUR - 48;
     doc.rectangle(0, 0, LARGEUR, 5, "bleu");
     doc.iconeM(G - 2, 26, 22).lien(G - 2, 26, 22, 22, SITE);
@@ -397,7 +453,20 @@
     if (titre) doc.texte(G, 78, titre, { taille: 22, gras: true });
     return doc;
   }
+  function numeroteCabinet(doc) {
+    var n = doc.nbPages();
+    if (n < 2 || doc.numerote) return;
+    doc.numerote = true;
+    for (var i = 0; i < n; i++) { doc.allerPage(i); doc.texte(LARGEUR - 48, i ? 50 : 812, (i + 1) + "/" + n, { taille: 8, couleur: "orangeClair", align: "droite" }); }
+    doc.allerPage(n - 1);
+  }
   function pied(doc, jour, droite) {
+    if (cabinet()) {
+      var deux = function (n) { return (n < 10 ? "0" : "") + n; };
+      doc.texte(48, 812, "Document établi le " + deux(jour.getDate()) + "/" + deux(jour.getMonth() + 1) + "/" + jour.getFullYear() +
+                " à " + deux(jour.getHours()) + "h" + deux(jour.getMinutes()) + " — " + String(droite || "Calcul à contrôler").replace(/^Page \d+ — /, ""), { taille: 7, couleur: "grisCharte" });
+      return doc;
+    }
     var G = 48, D = LARGEUR - 48, deux = function (n) { return (n < 10 ? "0" : "") + n; };
     doc.trait(G, 792, D, 792);
     // Date et heure du poste, au moment où le justificatif est produit.
@@ -425,6 +494,7 @@
     var jour = new Date();
     // En haut à gauche, l'icône « M » du site, qui ouvre sa page d'accueil.
     entete(doc, "Justificatif de calcul", titre);
+    y = doc.debutCorps;
 
     // Pied de la page en cours ; le numéro n'est écrit que pour un document de plusieurs pages.
     var piedPage = function (numero) {
@@ -433,10 +503,16 @@
     var saut = function () {
       piedPage(true);
       doc.nouvellePage();
-      doc.rectangle(0, 0, LARGEUR, 5, "bleu");
-      doc.iconeM(G - 2, 22, 16).lien(G - 2, 22, 16, 16, SITE);
-      doc.texte(D, 36, titre + " (suite)", { taille: 8, couleur: "gris", align: "droite" });
-      y = 48;
+      if (cabinet()) {
+        if (logoJpeg) doc.image(G, 26, 90, 90 * logoJpeg.hauteur / logoJpeg.largeur, logoJpeg);
+        doc.texte(D, 38, titre + " (suite)", { taille: 8, couleur: "grisCharte", align: "droite" });
+        y = 66;
+      } else {
+        doc.rectangle(0, 0, LARGEUR, 5, "bleu");
+        doc.iconeM(G - 2, 22, 16).lien(G - 2, 22, 16, 16, SITE);
+        doc.texte(D, 36, titre + " (suite)", { taille: 8, couleur: "gris", align: "droite" });
+        y = 48;
+      }
     };
     // Passe à la page suivante si la hauteur demandée ne tient plus sur celle-ci.
     var place = function (hauteur) { if (y + hauteur > BAS) saut(); };
@@ -455,7 +531,7 @@
         y += 30;
         doc.texte(G, y, texte.toUpperCase(), { taille: 8, gras: true, couleur: "bleu" });
         y += 7;
-        doc.trait(G, y, D, y, "bleu", 0.8);
+        doc.trait(G, y, D, y, cabinet() ? "orange" : "bleu", 0.8);
         y += 6;
         return f;
       },
@@ -521,7 +597,8 @@
       // pour tenir entre l'en-tête de suite et le pied de page, avec son titre en haut.
       annexe: function (titreAnnexe, img) {
         saut();
-        doc.texte(G + 24, 36, "Annexe — " + titreAnnexe, { taille: 8, gras: true, couleur: "bleu" });
+        if (cabinet()) { doc.texte(G, 62, ajuste("Annexe — " + titreAnnexe, D - G, 8, true), { taille: 8, gras: true, couleur: "noir" }); y = 74; }
+        else doc.texte(G + 24, 36, "Annexe — " + titreAnnexe, { taille: 8, gras: true, couleur: "bleu" });
         var hMax = BAS - y, l = D - G, h = l * img.hauteur / img.largeur;
         if (h > hMax) { h = hMax; l = h * img.largeur / img.hauteur; }
         var x = G + (D - G - l) / 2;
@@ -536,6 +613,7 @@
         if (fini) return doc;
         fini = true;
         piedPage(doc.nbPages() > 1);
+        if (cabinet()) numeroteCabinet(doc);
         return doc;
       },
       octets: function () { return f.fin().octets(); },
@@ -544,5 +622,9 @@
     return f;
   }
 
-  window.MiniPdf = { creer: creer, fiche: fiche, nomFichier: nomFichier, entete: entete, pied: pied, couper: couper, largeur: largeur };
+  if (cabinet()) prepareLogo();
+  new MutationObserver(function () { if (cabinet()) prepareLogo(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+  window.MiniPdf = { prepareLogo: prepareLogo, logoCabinet: function () { return logoJpeg; }, numeroteCabinet: numeroteCabinet, creer: creer, fiche: fiche, nomFichier: nomFichier, entete: entete, pied: pied, couper: couper, largeur: largeur };
 })();

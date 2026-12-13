@@ -1131,26 +1131,8 @@
   // prennent la charte du cabinet (logo, date et référence, bandeau client, filets orange, texte
   // noir justifié, points numérotés), au lieu de la mise en page Mini-outils.
   function enCabinet() { return document.documentElement.classList.contains("categorie-cabinet"); }
-  var logoJpeg = null;
-  // Le logo du menu (svg.logo-cabinet), aux couleurs de la charte, rendu en JPEG sur fond blanc.
-  function logoCabinet() {
-    if (logoJpeg) return Promise.resolve(logoJpeg);
-    var svg = document.querySelector("svg.logo-cabinet:not(.court)");
-    if (!svg) return Promise.resolve(null);
-    var source = svg.outerHTML.replace(/class="texte"/g, 'fill="#404040"').replace(/class="accent"/g, 'fill="#FE9900"')
-      .replace(/class="logo-cabinet"/, 'width="1696" height="400"');
-    return new Promise(function (ok) {
-      var img = new Image();
-      img.onload = function () {
-        var c = document.createElement("canvas"); c.width = 1696; c.height = 400;
-        var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
-        logoJpeg = { largeur: c.width, hauteur: c.height, jpeg: c.toDataURL("image/jpeg", 0.92).split(",")[1] };
-        ok(logoJpeg);
-      };
-      img.onerror = function () { ok(null); };
-      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(source);
-    });
-  }
+  // Le logo du cabinet, préparé par pdf.js (partagé avec tous les justificatifs).
+  function logoCabinet() { return P.prepareLogo(); }
   function sousTitreCabinet() { return etat.contexte === "tenue" ? "Tenue au " + dateListe() : "Bilan au " + variables().cloture; }
   function refCabinet() { return ($("client").value.trim() || "").toUpperCase(); }
   function finCabinet(retour) {

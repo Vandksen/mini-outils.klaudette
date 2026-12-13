@@ -282,7 +282,7 @@
       y += 30;
       doc.texte(G, y, texte.toUpperCase(), { taille: 8, gras: true, couleur: "bleu" });
       y += 7;
-      doc.trait(G, y, D, y, "bleu", 0.8);
+      doc.trait(G, y, D, y, document.documentElement.classList.contains("categorie-cabinet") ? "orange" : "bleu", 0.8);
       y += 6;
     };
     var ligne = function (nom, valeur, o) {
@@ -294,7 +294,7 @@
 
     // En-tête commun des justificatifs (pdf.js) : icône « M » cliquable vers le site.
     window.MiniPdf.entete(doc, "Justificatif de calcul", "Indemnités kilométriques " + d.annee);
-    y = 86;
+    y = doc.debutCorps || 86;
 
     titre("Identification");
     if (d.dossier) ligne("Dossier", d.dossier);

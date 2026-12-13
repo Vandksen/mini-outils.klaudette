@@ -1629,8 +1629,16 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
 
     // Marque blanche : ni logo ni lien Mini-outils ; le nom du cabinet, s'il est saisi, en tête.
     var blanche = $("marqueBlanche").checked, nomCabinet = $("cabinet").value.trim();
+    // Mode cabinet (modèle ARIANE EXPERTS, voir pdf.js), sauf en marque blanche.
+    var cabinet = document.documentElement.classList.contains("categorie-cabinet"), logo = P.logoCabinet();
     var saut = function () {
       doc.nouvellePage();
+      if (cabinet && !blanche) {
+        if (logo) doc.image(G, 26, 90, 90 * logo.hauteur / logo.largeur, logo);
+        doc.texte(D, 38, ajuste(titre + (client ? " — " + client : "") + " (suite)", W - 110, 8), { taille: 8, couleur: "gris", align: "droite" });
+        y = 66;
+        return;
+      }
       doc.rectangle(0, 0, doc.largeur, 5, "bleu");
       if (!blanche) doc.iconeM(G - 2, 22, 16).lien(G - 2, 22, 16, 16, "https://mini-outils.fr/");
       else if (nomCabinet) doc.texte(G, 36, ajuste(nomCabinet, W / 2 - 10, 8, true), { taille: 8, gras: true, couleur: "bleu" });
@@ -1643,7 +1651,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       y += 22;
       doc.texte(G, y, texte.toUpperCase(), { taille: 8, gras: true, couleur: "bleu" });
       y += 6;
-      doc.trait(G, y, D, y, "bleu", 0.8);
+      doc.trait(G, y, D, y, cabinet ? "orange" : "bleu", 0.8);
       y += 4;
     };
     var cases = function (x, yy, prefixe, libelles) {
@@ -1662,7 +1670,7 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
       doc.texte(D, 44, "Revue des tiers", { taille: 8, couleur: "gris", align: "droite" });
       doc.texte(G, 78, titre, { taille: 22, gras: true });
     }
-    y = 102;
+    y = doc.debutCorps && !blanche ? doc.debutCorps + 16 : 102;
     var infos = [["Client", client || "—"], ["Type de revue", clients ? "Clients" : "Fournisseurs"],
                  ["Cabinet", $("cabinet").value.trim() || "—"], ["Date d'analyse", dateA],
                  ["Collaborateur", $("collaborateur").value.trim() || "—"], ["Date d'édition", M.dateFr({ a: jour.getFullYear(), m: jour.getMonth() + 1, j: jour.getDate() })]];

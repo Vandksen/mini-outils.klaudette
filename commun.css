@@ -97,11 +97,11 @@ html.categorie-cabinet {
   --logo-texte: #FFFFFF;
   --logo-accent: #F3971A;
 }
-html.categorie-cabinet :is(.final, .tete-tempete, .encart) { --on-blue: #F8F3E6; --on-blue-muted: #F2E2B8; --bleu-nuit: #2B1F00; }
-/* Pour le cabinet, la tempête est passée en camaïeu jaune (images/fond-tempete-cabinet.webp), avec un voile brun à gauche. */
+html.categorie-cabinet :is(.final, .tete-tempete, .encart) { --on-blue: #F8F3E6; --on-blue-muted: #E4E2DC; --bleu-nuit: #161718; }
+/* Pour le cabinet, la tempête est passée en camaïeu gris (images/fond-tempete-cabinet.webp), avec un voile anthracite à gauche. */
 html.categorie-cabinet .final:not(.final-sans-image), html.categorie-cabinet .tete-tempete-image, html.categorie-cabinet .encart {
-  background-image: url("images/fond-tempete-cabinet.webp"); background-color: #3A2A00; }
-html.categorie-cabinet .tete-tempete { background-color: #3A2A00; }
+  background-image: url("images/fond-tempete-cabinet.webp"); background-color: #2A2B2C; }
+html.categorie-cabinet .tete-tempete { background-color: #2A2B2C; }
 html.categorie-cabinet .final .btn:not(.ghost), html.categorie-cabinet .final .btn.ghost:hover:not(:disabled) { color: var(--blue-texte); }
 /* Mode sombre (classe posée par avant.js et commun.js, d'après le choix « Clair · Sombre · Auto » du menu).
    Seules les teintes changent : fonds en bleu nuit, texte crème, accents éclaircis pour rester lisibles.

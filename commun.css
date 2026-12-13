@@ -83,25 +83,25 @@
   /* Échelle des tailles de texte, sans demi-pixel : 11, 12, 13, 14, 15, 16, 18, 20, 24 ; graisses 400, 500 et 700. */
 }
 /* Compte connecté dont le domaine est rangé « cabinet » dans l'administration (classe posée par commun.js) :
-   la dominante bleue devient orange #F90 pour les fonds ; le texte en couleur passe en orange foncé #9E5500,
-   et le texte posé sur l'orange passe en noir.
+   la dominante bleue devient l'anthracite #3D3E40 (gris du logo ARIANE EXPERTS, assombri) pour les fonds, avec le texte
+   crème dessus (9,7:1) ; le texte en couleur passe en orange foncé #965000, et l'orange du logo #F3971A sert d'accent.
    Les externes, les domaines sans catégorie et les visiteurs non connectés gardent le bleu d'origine. */
 html.categorie-cabinet {
-  --blue: #FF9900;
+  --blue: #3D3E40;
   --blue-texte: #965000;      /* orange foncé pour le texte : 5,3 sur le crème, 4,9 sur les fonds gris (chip) */
-  --on-blue: #141414;
-  --on-blue-muted: #4A3510;
-  --bleu-nuit: #5A3300;
+  --on-blue: #F8F3E6;
+  --on-blue-muted: #D8D6D0;
+  --bleu-nuit: #1E1F20;
+  --voile-bleu: color-mix(in srgb, #F3971A 10%, transparent);   /* fond mis en avant : voile orange plutôt que gris */
+  /* Logo ARIANE EXPERTS du menu : lettres en blanc, « a » et soulignés dans l'orange du cabinet (4,7:1 sur l'anthracite). */
+  --logo-texte: #FFFFFF;
+  --logo-accent: #F3971A;
 }
-/* Sur l'image de la tempête (accueil, manifeste, encart du menu), le fond reste sombre : le texte y garde
-   le crème d'origine et le voile son bleu nuit ; les boutons crème y prennent l'orange foncé. */
 html.categorie-cabinet :is(.final, .tete-tempete, .encart) { --on-blue: #F8F3E6; --on-blue-muted: #F2E2B8; --bleu-nuit: #2B1F00; }
 /* Pour le cabinet, la tempête est passée en camaïeu jaune (images/fond-tempete-cabinet.webp), avec un voile brun à gauche. */
 html.categorie-cabinet .final:not(.final-sans-image), html.categorie-cabinet .tete-tempete-image, html.categorie-cabinet .encart {
   background-image: url("images/fond-tempete-cabinet.webp"); background-color: #3A2A00; }
 html.categorie-cabinet .tete-tempete { background-color: #3A2A00; }
-/* Menu : les entrées, écrites en crème translucide sur le bleu, passent en noir sur l'orange. */
-html.categorie-cabinet .entree { color: color-mix(in srgb, #141414 88%, transparent); }
 html.categorie-cabinet .final .btn:not(.ghost), html.categorie-cabinet .final .btn.ghost:hover:not(:disabled) { color: var(--blue-texte); }
 /* Mode sombre (classe posée par avant.js et commun.js, d'après le choix « Clair · Sombre · Auto » du menu).
    Seules les teintes changent : fonds en bleu nuit, texte crème, accents éclaircis pour rester lisibles.
@@ -1551,9 +1551,6 @@ tr.piste-detail td { padding-top: 0 !important; padding-bottom: 12px !important;
 /* Ligne de total d'un tableau : bleu gras, trait au-dessus. */
 tbody tr.total td, tfoot tr.total td { font-weight: 700; color: var(--blue-texte); border-top: 1px solid var(--line); }
 
-/* Accessibilité (1.96) : état choisi visible en mode cabinet, où le fond orange contraste trop peu. */
-html.categorie-cabinet :is(div.segments button, .filtres-outils button)[aria-pressed="true"],
-html.categorie-cabinet .cal .cal-jour.choisi { box-shadow: inset 0 0 0 2px var(--blue-texte); font-weight: 700; }
 /* Cibles tactiles : 52 px écrits = 44 px affichés une fois le contenu réduit (zoom .855). */
 @media (max-width: 820px) {
   .info { padding: 18px; margin: -18px -18px -18px -12px; }
@@ -1608,3 +1605,16 @@ dialog.raccourcis kbd { display: inline-block; min-width: 24px; padding: 2px 7px
 #menu .choix-apparence button svg { display: block; }
 #menu .choix-apparence .mot-auto { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .04em; line-height: 1; }
 #menu .choix-apparence button:focus-visible { outline: 2px solid var(--on-blue); outline-offset: 1px; }
+
+/* Mode cabinet : le logo ARIANE EXPERTS (commun.js, LOGO_CABINET) remplace MINI-OUTILS dans le menu, le bandeau et la
+   barre du téléphone. Version complète dans le menu ; version courte, sans la ligne « EXPERTISE COMPTABLE… », ailleurs. */
+svg.logo-cabinet { display: none; }
+svg.logo-cabinet .texte { fill: var(--logo-texte); }
+svg.logo-cabinet .accent { fill: var(--logo-accent); }
+html.categorie-cabinet body :is(.logo, .logo-barre) svg.mot { display: none; }
+html.categorie-cabinet body .logo svg.logo-cabinet:not(.court) { display: block; width: 200px; height: auto; }
+html.categorie-cabinet body .logo-barre svg.logo-cabinet.court { display: block; width: auto; height: 22px; }
+@media (min-width: 821px) {
+  html.categorie-cabinet body.menu-replie .logo svg.logo-cabinet:not(.court) { display: none; }
+  html.categorie-cabinet body.menu-replie .logo svg.logo-cabinet.court { display: block; width: auto; height: 18px; }
+}

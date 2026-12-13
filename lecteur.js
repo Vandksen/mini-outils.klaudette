@@ -405,6 +405,37 @@ window.MiniLecteur = (function () {
     return createImageBitmap(fichier, { imageOrientation: "from-image" }).then(function (img) { return enJpeg(img, img.width, img.height); });
   }
 
-  return { lireDocument: lireDocument, apercu: apercu, PAGES_MAX: PAGES_MAX, PAGES_OCR_MAX: PAGES_OCR_MAX, dates: dates, premiereDate: premiereDate, simple: simple, iso: iso, jour: jour, extrait: extrait,
+  // Toutes les pages d'un PDF (jusqu'à « max »), ou l'image elle-même, en JPEG de largeur
+  // « largeurMax » au plus : pour joindre un document en annexe d'un PDF produit par le site
+  // (MiniPdf, doc.image). Rend { pages: [img…], total } ; total : pages du fichier.
+  function pages(fichier, largeurMax, max) {
+    largeurMax = largeurMax || 1400; max = max || 40;
+    if (!(/pdf$/i.test(fichier.type) || /\.pdf$/i.test(fichier.name))) {
+      return apercu(fichier, largeurMax).then(function (img) { return { pages: [img], total: 1 }; });
+    }
+    return Promise.all([chargePdf(), fichier.arrayBuffer()]).then(function (r) {
+      return r[0].getDocument({ data: new Uint8Array(r[1]), isEvalSupported: false, disableFontFace: false, useSystemFonts: true }).promise;
+    }).then(function (pdf) {
+      var sortie = [], n = Math.min(pdf.numPages, max);
+      var suite = function (i) {
+        if (i > n) return { pages: sortie, total: pdf.numPages };
+        return pdf.getPage(i).then(function (pg) {
+          var base = pg.getViewport({ scale: 1 }), vue = pg.getViewport({ scale: Math.min(largeurMax / base.width, 2.5) });
+          var toile = document.createElement("canvas");
+          toile.width = Math.ceil(vue.width); toile.height = Math.ceil(vue.height);
+          var ctx = toile.getContext("2d");
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, toile.width, toile.height);
+          return pg.render({ canvasContext: ctx, viewport: vue }).promise.then(function () {
+            sortie.push({ largeur: toile.width, hauteur: toile.height, jpeg: toile.toDataURL("image/jpeg", 0.82).split(",")[1] });
+            toile.width = toile.height = 0;   // libère la mémoire de la toile
+            return suite(i + 1);
+          });
+        });
+      };
+      return suite(1);
+    });
+  }
+
+  return { lireDocument: lireDocument, apercu: apercu, pages: pages, PAGES_MAX: PAGES_MAX, PAGES_OCR_MAX: PAGES_OCR_MAX, dates: dates, premiereDate: premiereDate, simple: simple, iso: iso, jour: jour, extrait: extrait,
            carteGrise: carteGrise };
 })();

@@ -60,17 +60,20 @@
   #contenu .pastille-exemple, #contenu .premiers-pas, #vider { display: none; }
   .ps-compteur { font-family: var(--mono); font-size: 12px; color: var(--muted); }
   div.segments.ps-vues { display: none; }
+  /* Plein écran du cadre 02 : plein écran du navigateur quand il est permis, sinon le cadre couvre la fenêtre. */
+  #cadrePoints.grand-ecran { position: fixed; inset: 0; z-index: 300; margin: 0 !important; border-radius: 0; overflow: auto;
+    padding: 24px clamp(20px, 4vw, 56px); background: var(--paper); }
+  #cadrePoints.grand-ecran .ps-doc { top: 0; max-height: calc(100vh / 0.855 - 150px); }
+  #cadrePoints:fullscreen { background: var(--paper); }
+  body.grand-ecran-ouvert { overflow: hidden; }
+  /* Les boutons s'étirent : chaque ligne remplit toute la largeur, sans vide à droite. */
   div.segments.ps-categories { flex-wrap: wrap; margin: 0 0 16px; }
-  div.segments.ps-categories button { flex: none; white-space: nowrap; padding: 4px 12px; }
+  div.segments.ps-categories button { flex: 1 1 auto; white-space: nowrap; padding: 4px 12px; }
   .ps-grille { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: 24px; align-items: start; }
 
   .ps-cycle { border-bottom: 1px solid var(--line); }
   .ps-cycle:last-child { border-bottom: 0; }
-  .ps-cycle-titre { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 4px; border: 0; background: none;
-    font: 600 15px/1.3 var(--sans); color: var(--ink); text-align: left; cursor: pointer; }
-  .ps-cycle-titre:hover { color: var(--blue-texte); }
-  .ps-cycle-titre svg { flex: none; transition: transform 0.18s; transform: rotate(-90deg); }
-  .ps-cycle-titre[aria-expanded="true"] svg { transform: none; }
+  .ps-cycle-titre { display: flex; align-items: center; gap: 10px; margin: 0; padding: 14px 4px 6px; font: 600 15px/1.3 var(--sans); color: var(--ink); }
   .ps-cycle-titre .ps-nb { margin-left: auto; font: 12px var(--mono); color: var(--muted); }
   .ps-cycle-titre .ps-nb.actif { color: var(--blue-texte); font-weight: 700; }
   .ps-points { list-style: none; margin: 0 0 8px; padding: 0; }
@@ -105,6 +108,8 @@
   .ps-doc-tete span.attention { color: var(--attention-texte); font-weight: 700; }
   .ps-doc h3 { margin: 18px 0 6px; font: 700 12px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--blue-texte); }
   .ps-doc ol { list-style: none; margin: 0; padding: 0; }
+  /* Filet discret entre deux catégories : un bloc visuel par catégorie. */
+  .ps-doc ol + h3 { margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--line); }
   .ps-item { position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr) 32px; gap: 4px; padding: 6px 0; border-radius: var(--rayon-s); }
   .ps-item.vient { animation: ps-eclaire 0.6s ease-out; }
   @keyframes ps-eclaire { from { background: var(--voile-bleu); } to { background: transparent; } }
@@ -132,7 +137,7 @@
   .ps-annule button { border: 0; background: none; color: inherit; font: 700 14px var(--sans); text-decoration: underline; cursor: pointer; padding: 6px; }
   .ps-annule[hidden] { display: none; }
 
-  /* ---------- 03 — L'envoi ---------- */
+  /* ---------- 04 — L'envoi (03 : les annexes, plus haut) ---------- */
   #contenu .ps-resume { margin: 0 0 12px; font: 600 15px/1.4 var(--sans); color: var(--ink); }
   .ps-alerte { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 14px; border-radius: var(--rayon-m);
     background: var(--voile-attention); color: var(--attention-texte); font-size: 14px; font-weight: 600; }
@@ -147,7 +152,7 @@
   .ps-aide-envoi { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 
   /* Annexes : PDF ou images collés, glissés ou choisis, ajoutés à la fin du PDF. */
-  .ps-annexes { margin-top: 18px; padding: 14px 16px; border: 1.5px dashed var(--trait-champ); border-radius: var(--rayon-l); background: var(--paper); }
+  .ps-annexes { margin-top: 4px; padding: 14px 16px; border: 1.5px dashed var(--trait-champ); border-radius: var(--rayon-l); background: var(--paper); }
   .ps-annexes.survol { border-color: var(--blue-texte); background: var(--voile-bleu); }
   .ps-annexes:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
   .ps-annexes-tete { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
@@ -167,6 +172,10 @@
 
   @media (max-width: 820px) {
     div.segments.ps-vues { display: flex; margin-bottom: 12px; }
+    /* Téléphone : les catégories sur une ligne qui défile, au lieu de cinq lignes de boutons. */
+    div.segments.ps-categories { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    div.segments.ps-categories::-webkit-scrollbar { display: none; }
+    div.segments.ps-categories button { flex: none; }
     div.segments.ps-vues button { flex: 1 1 0; }
     .ps-grille { grid-template-columns: minmax(0, 1fr); }
     .ps-grille[data-vue="biblio"] .ps-doc { display: none; }
@@ -175,7 +184,6 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .ps-item.vient { animation: none; background: var(--voile-bleu); }
-    .ps-cycle-titre svg { transition: none; }
   }
 </style>
 </head>
@@ -252,6 +260,7 @@
       <div class="barre">
         <p class="eyebrow">02 — Les points</p>
         <div class="actions">
+          <button class="btn ghost" id="grandEcran" type="button" aria-pressed="false" title="Afficher le cadre en plein écran (Échap pour revenir)">Plein écran</button>
           <button class="btn ghost" id="viderListe" type="button">Vider la liste</button>
         </div>
       </div>
@@ -270,11 +279,25 @@
         <div class="ps-doc" id="doc" aria-label="La liste, telle qu'elle sera envoyée"></div>
       </div>
       <p class="sr-only" id="annonce" aria-live="polite"></p>
+      <!-- Dans le cadre, pour rester visible en plein écran. -->
+      <div class="ps-annule" id="annule" role="status" hidden><span id="texteAnnule"></span><button type="button" id="boutonAnnule">Annuler</button></div>
+    </section>
+
+    <section class="panel" id="cadreAnnexes" style="margin-top: 32px;" aria-labelledby="titreAnnexes">
+      <p class="eyebrow" id="titreAnnexes">03 — Les annexes du PDF</p>
+      <div class="ps-annexes" id="zoneAnnexes" tabindex="0">
+        <div class="ps-annexes-tete">
+          <p>Collez ici (Ctrl+V), glissez ou choisissez des PDF ou des images : ils sont ajoutés à la fin du PDF de la liste, chacun avec son label « Annexe 1 », « Annexe 2 »…</p>
+          <button class="btn ghost btn-icone" id="choisirAnnexes" type="button">Ajouter des annexes</button>
+          <input type="file" id="fichiersAnnexes" accept=".pdf,application/pdf,image/*" multiple hidden>
+        </div>
+        <ol id="listeAnnexes"></ol>
+      </div>
     </section>
 
     <section class="panel" id="cadreEnvoi" style="margin-top: 32px;">
       <div class="barre">
-        <p class="eyebrow">03 — L'envoi</p>
+        <p class="eyebrow">04 — L'envoi</p>
         <div class="actions">
           <span class="etat" id="etat" role="status"></span>
           <button class="btn" id="pdf" type="button">PDF de la liste</button>
@@ -297,21 +320,11 @@
         <button class="btn" id="copier" type="button">Copier le mail</button>
         <button class="btn ghost btn-icone" id="rappel" type="button" disabled>Rappel agenda (.ics)</button>
       </div>
-      <div class="ps-annexes" id="zoneAnnexes" tabindex="0" role="region" aria-labelledby="titreAnnexes">
-        <div class="ps-annexes-tete">
-          <strong id="titreAnnexes">Annexes du PDF</strong>
-          <p>Collez ici (Ctrl+V), glissez ou choisissez des PDF ou des images : ils sont ajoutés à la fin du PDF de la liste, chacun avec son label « Annexe 1 », « Annexe 2 »…</p>
-          <button class="btn ghost btn-icone" id="choisirAnnexes" type="button">Ajouter des annexes</button>
-          <input type="file" id="fichiersAnnexes" accept=".pdf,application/pdf,image/*" multiple hidden>
-        </div>
-        <ol id="listeAnnexes"></ol>
-      </div>
       <p class="ps-aide-envoi" id="aideEnvoi">PDF de la liste : le document tel qu'il s'affiche en 02, à joindre au mail ; le client y répond en l'annotant.</p>
     </section>
   </div>
 </main>
 
-<div class="ps-annule" id="annule" role="status" hidden><span id="texteAnnule"></span><button type="button" id="boutonAnnule">Annuler</button></div>
 
 <footer class="site-footer">
   <div class="conteneur">
@@ -336,7 +349,7 @@
   var NOM_PROFIL = {}; PROFILS.forEach(function (p) { NOM_PROFIL[p[0]] = p[1]; });
   var CONTEXTES = [["bilan", "Bilan"], ["tenue", "Tenue"]];
   var CIVILITES = [["madame", "Madame"], ["monsieur", "Monsieur"], ["maitre", "Maître"], ["docteur", "Docteur"], ["les-deux", "Madame, Monsieur"]];
-  var ENVOIS = [["joint", "En pièce jointe"], ["mail", "Dans le mail"]];
+  var ENVOIS = [["mail", "Dans le mail"], ["joint", "En pièce jointe"]];
   var DELAIS = [["8", "8 j"], ["15", "15 j"], ["30", "1 mois"]];
   var reduit = function () { return matchMedia("(prefers-reduced-motion: reduce)").matches; };
 
@@ -345,7 +358,7 @@
   //   listes : id -> lignes ; libres : [{ id, cycle, texte }].
   var etat;
   function etatVide() {
-    return { profil: "generale", contexte: "bilan", civilite: "les-deux", envoi: "joint", coches: [], sous: {}, blancs: {}, listes: {}, libres: [], ouverts: {} };
+    return { profil: "generale", contexte: "bilan", civilite: "les-deux", envoi: "mail", coches: [], sous: {}, blancs: {}, listes: {}, libres: [], ouverts: {} };
   }
   etat = etatVide();
 
@@ -489,7 +502,6 @@
   }
 
   // ---------- Bibliothèque ----------
-  var ICONE_CARET = M.icone("caret", 14);
   function surligne(conteneur, texte, mots) {
     if (!mots.length) { conteneur.textContent = texte; return; }
     var s = simplifie(texte), plages = [];
@@ -521,28 +533,16 @@
       if (!seul && !ids.length && !(mots.length === 0 && etat.libres.some(function (l) { return l.cycle === c[0]; }))) return;
       total += ids.length;
       var bloc = el("div", "ps-cycle"), coches = ids.filter(estCoche).length;
-      // Ouvert : pendant une recherche, au choix du collaborateur, sinon s'il a des points cochés ;
-      // la première catégorie affichée est dépliée d'office.
-      // Catégorie choisie dans la rangée de filtres : entièrement dépliée, sous-points compris.
-      var ouvert = seul || mots.length > 0 || etat.ouverts[c[0]] === true || (etat.ouverts[c[0]] === undefined && (coches > 0 || !b.children.length));
-      var titre = el("button", "ps-cycle-titre");
-      titre.type = "button";
-      titre.setAttribute("aria-expanded", String(ouvert));
-      titre.innerHTML = ICONE_CARET;
+      // Pas d'accordéon : chaque catégorie est toujours dépliée, sous son intitulé.
+      // Catégorie choisie dans la rangée de filtres : les sous-points de chaque point sont aussi montrés.
+      var titre = el("h3", "ps-cycle-titre");
       titre.appendChild(el("span", "", c[1]));
       var nb = el("span", "ps-nb" + (coches ? " actif" : ""), coches + " / " + ids.length);
       nb.setAttribute("aria-label", coches + " cochés sur " + ids.length);
       titre.appendChild(nb);
       var liste = el("ul", "ps-points");
       liste.id = "cycle-" + c[0];
-      liste.hidden = !ouvert;
-      titre.setAttribute("aria-controls", liste.id);
-      titre.addEventListener("click", function () {
-        var o = titre.getAttribute("aria-expanded") !== "true";
-        etat.ouverts[c[0]] = o;
-        titre.setAttribute("aria-expanded", String(o));
-        liste.hidden = !o;
-      });
+      liste.setAttribute("aria-label", c[1]);
       ids.forEach(function (id) {
         var p = POINTS[id], li = el("li"), bouton = el("button", "ps-ligne");
         bouton.type = "button";
@@ -1041,7 +1041,11 @@
   // Filtre par catégorie : « Toutes », ou une seule catégorie, entièrement dépliée.
   segments($("categories"), [["tous", "Toutes"]].concat(CYCLES), "tous", function (v) {
     filtreCycle = v;
-    if (matchMedia("(max-width: 820px)").matches) vue("biblio");
+    if (matchMedia("(max-width: 820px)").matches) {
+      vue("biblio");
+      var choisi = $("categories").querySelector('[aria-pressed="true"]');
+      if (choisi) choisi.scrollIntoView({ inline: "nearest", block: "nearest", behavior: reduit() ? "auto" : "smooth" });
+    }
     dessineBiblio();
   });
 
@@ -1078,6 +1082,22 @@
     });
   });
   $("allerBlanc").addEventListener("click", allerPremierBlanc);
+
+  // ---------- Plein écran du cadre 02 ----------
+  function grandEcran(ouvrir) {
+    var cadre = $("cadrePoints"), b = $("grandEcran");
+    cadre.classList.toggle("grand-ecran", ouvrir);
+    document.body.classList.toggle("grand-ecran-ouvert", ouvrir);
+    b.innerHTML = M.icone(ouvrir ? "quitterPleinEcran" : "pleinEcran", 16);
+    b.appendChild(document.createTextNode(ouvrir ? "Quitter le plein écran" : "Plein écran"));
+    b.setAttribute("aria-pressed", ouvrir ? "true" : "false");
+    if (ouvrir && cadre.requestFullscreen && !document.fullscreenElement) cadre.requestFullscreen().catch(function () {});
+    if (!ouvrir && document.fullscreenElement) document.exitFullscreen().catch(function () {});
+  }
+  grandEcran(false);
+  $("grandEcran").addEventListener("click", function () { grandEcran(!$("cadrePoints").classList.contains("grand-ecran")); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && $("cadrePoints").classList.contains("grand-ecran") && !document.querySelector("dialog[open]")) grandEcran(false); });
+  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && $("cadrePoints").classList.contains("grand-ecran")) grandEcran(false); });
   $("pdf").innerHTML = M.icone("telecharger", 16) + "PDF de la liste";
   $("pdf").addEventListener("click", function () { if (!this.disabled) confirmeEtExporte(pdf); });
 
@@ -1115,7 +1135,7 @@
     n.profil = valide(PROFILS, e.profil, "generale");
     n.contexte = valide(CONTEXTES, e.contexte, "bilan");
     n.civilite = valide(CIVILITES, e.civilite, "les-deux");
-    n.envoi = valide(ENVOIS, e.envoi, "joint");
+    n.envoi = valide(ENVOIS, e.envoi, "mail");
     n.coches = (Array.isArray(e.coches) ? e.coches : []).filter(function (id, k, t) { return POINTS[id] && t.indexOf(id) === k; });
     ["sous", "blancs", "listes"].forEach(function (k) { if (e[k] && typeof e[k] === "object") Object.keys(e[k]).forEach(function (c) { n[k][c] = k === "sous" ? true : String(e[k][c]); }); });
     n.libres = (Array.isArray(e.libres) ? e.libres : []).filter(function (l) { return l && l.id && CYCLES.some(function (c) { return c[0] === l.cycle; }); })

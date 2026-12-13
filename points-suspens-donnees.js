@@ -50,9 +50,9 @@ window.POINTS_SUSPENS = {
     { id: "tre-caisses", cycle: "tresorerie", texte: "Je vous remercie de m'indiquer ce que contenait votre caisse le {cloture} au soir : espèces (fond de caisse compris), chèques pas encore déposés à la banque, tickets restaurant et chèques vacances pas encore remis au remboursement (nombre et montant). Une photo de votre feuille de comptage signée convient",
       pourquoi: "La caisse ne se rapproche d'aucun relevé : seul votre comptage justifie son solde." },
     { id: "tre-plateformes", cycle: "tresorerie", profils: ["bic"], texte: "Je vous remercie de me transmettre les relevés de {periode} (encaissements, commissions et solde au {cloture}) :",
-      sous: [["tre-plat-carte", "de votre terminal de paiement par carte ou de votre solution de paiement en ligne (SumUp, Stripe, PayPal…)"],
-             ["tre-plat-ventes", "des plateformes de vente, de livraison ou de réservation que vous utilisez (place de marché ; pour un restaurant, Uber Eats ou TheFork par exemple)"],
-             ["tre-plat-titres", "des organismes qui vous remboursent les titres-restaurant et les chèques vacances (Edenred, Pluxee, Swile, Up, ANCV…)"]],
+      sous: [["tre-plat-carte", "de votre terminal de paiement par carte ou de votre solution de paiement en ligne (par exemple SumUp, Zettle, Stripe, PayPal, ou le terminal de votre banque)"],
+             ["tre-plat-ventes", "des plateformes de vente, de livraison ou de réservation que vous utilisez (par exemple Amazon, Etsy ou Vinted Pro pour la vente ; Uber Eats ou Deliveroo pour la livraison ; TheFork ou Booking.com pour la réservation)"],
+             ["tre-plat-titres", "des organismes qui vous remboursent les titres-restaurant et les chèques vacances (par exemple Edenred pour Ticket Restaurant, Pluxee, anciennement Sodexo, Swile, Up Déjeuner, et l'ANCV pour les chèques vacances)"]],
       pourquoi: "Ces intermédiaires encaissent pour vous et retiennent une commission : leurs relevés justifient le chiffre d'affaires brut, la commission (une charge) et l'argent qu'ils détiennent encore à la clôture." },
 
     // ---------- Achats & fournisseurs ----------
@@ -201,8 +201,8 @@ window.POINTS_SUSPENS = {
       pourquoi: "L'affectation du résultat de l'an dernier, votée en assemblée, doit être reprise dans les comptes." },
     { id: "cap-sci-cessions", cycle: "capitaux", profils: ["sci"], texte: "Je vous remercie de me transmettre les actes de cession de parts sociales signés {pendant}",
       pourquoi: "La répartition du résultat entre associés dépend des parts détenues à la clôture et des options prises lors de la cession." },
-    { id: "cap-litiges", cycle: "capitaux", profils: ["bic", "sci"], texte: "Je vous remercie de m'indiquer les litiges en cours au {cloture} (avec un salarié, un client, un fournisseur ou l'administration) et la somme en jeu",
-      pourquoi: "Un litige qui entraînera probablement une sortie d'argent dont le montant peut être estimé doit être provisionné à la clôture.",
+    { id: "cap-litiges", cycle: "capitaux", texte: "Je vous remercie de m'indiquer les litiges en cours au {cloture} (avec un salarié, un client, un fournisseur ou l'administration) et la somme en jeu",
+      pourquoi: "Un litige qui entraînera probablement une sortie d'argent dont le montant peut être estimé doit être provisionné à la clôture. En BNC (recettes et dépenses), pas de provision : le litige est suivi pour l'exercice où il sera réglé.",
       source: "PCG art. 322-1" },
     { id: "cap-garanties", cycle: "capitaux", profils: ["bic", "sci"], texte: "Je vous remercie de m'indiquer les garanties données ou reçues au {cloture} (caution pour un prêt, nantissement du fonds de commerce, hypothèque…)",
       pourquoi: "Ces engagements ne figurent pas au bilan : ils se mentionnent dans l'annexe des comptes, quand elle est établie." },
@@ -218,8 +218,8 @@ window.POINTS_SUSPENS = {
       pourquoi: "La quote-part de résultat de chaque associé ne se déclare pas de la même façon selon sa nature." },
     { id: "ann-sci-interets", cycle: "annexes", profils: ["sci"], texte: "Je vous remercie de m'indiquer, pour chaque associé, les intérêts payés {pendant} sur les emprunts personnels contractés pour acheter ses parts (attestation ou tableau de remboursement de la banque)",
       pourquoi: "Pour une SCI à l'impôt sur le revenu, ces intérêts viennent en déduction de la quote-part de chaque associé." },
-    { id: "ann-evenements", cycle: "annexes", profils: ["bic", "sci"], texte: "Je vous remercie de m'indiquer les événements importants survenus depuis le {cloture} (perte d'un client important, sinistre, litige, vente d'un bien, nouvel emprunt)",
-      pourquoi: "Un événement postérieur à la clôture peut changer une estimation (créance, litige) ou devoir être signalé dans l'annexe." },
+    { id: "ann-evenements", cycle: "annexes", texte: "Je vous remercie de m'indiquer les événements importants survenus depuis le {cloture} (perte d'un client important, sinistre, litige, vente d'un bien, nouvel emprunt)",
+      pourquoi: "Un événement postérieur à la clôture peut changer une estimation (créance, litige) ou devoir être signalé dans l'annexe ; en BNC, il prépare l'exercice suivant." },
     { id: "ann-decisions", cycle: "annexes", profils: ["bic", "sci"], texte: "Je vous remercie de m'indiquer les décisions prises {pendant} sur le capital ou les statuts (augmentation ou réduction de capital, transfert du siège, changement de dirigeant), avec le procès-verbal",
       pourquoi: "Elles modifient les capitaux propres ou les mentions des déclarations annuelles." }
   ]

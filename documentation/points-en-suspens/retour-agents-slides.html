@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Retour des relecteurs</title>
+<style>
+  :root { --blue:#1136DB; --ink:#1B2450; --muted:#565D78; --paper:#FCF9F1; --cream:#F4EFE3; --line:#E0DACA; --voile:#EEF0FB; --vert:#1E6B3A; --rouge:#C62828; --amb:#7A4300; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #d9d4c7; font: 15px/1.45 "Inter Tight", system-ui, sans-serif; color: var(--ink); }
+  .slide { width: 1280px; height: 720px; margin: 0 auto 24px; background: var(--cream); padding: 42px 56px; position: relative; overflow: hidden; }
+  .kicker { font: 600 12px/1 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+  h1 { font: italic 46px/1.1 Georgia, serif; color: var(--blue); margin: 12px 0 8px; }
+  h2 { font: 700 25px/1.25 system-ui, sans-serif; margin: 10px 0 6px; }
+  .sous { color: var(--muted); font-size: 16px; margin: 0 0 18px; max-width: 1100px; }
+  .num { position: absolute; top: 38px; right: 56px; font: 700 40px/1 ui-monospace, monospace; color: var(--blue); }
+  .cartes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .carte { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; font-size: 14px; }
+  .carte b { display: block; font: 600 11px ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .carte.reco { background: var(--voile); border-color: #B9C3F3; }
+  .carte.reco b { color: var(--blue); }
+  .choix { position: absolute; left: 56px; right: 56px; bottom: 34px; display: flex; gap: 12px; align-items: center; font-size: 14px; color: var(--muted); }
+  .choix span.btn { border: 1.5px solid var(--line); background: var(--paper); border-radius: 8px; padding: 8px 16px; color: var(--ink); font-weight: 600; }
+  .choix span.btn.def { border-color: var(--blue); color: var(--blue); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--paper); }
+  th, td { text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 600 11px ui-monospace, monospace; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .ok { color: var(--vert); font-weight: 700; } .non { color: var(--rouge); font-weight: 700; } .plus { color: var(--amb); font-weight: 700; }
+  ul.l { margin: 6px 0 0; padding-left: 18px; } ul.l li { margin: 3px 0; }
+  .ag { display: inline-block; font: 600 11px ui-monospace, monospace; padding: 2px 8px; border-radius: 999px; background: #E6E1D3; color: var(--muted); margin-right: 6px; }
+  .avant { background:#F6E9E6; border-color:#E8C9C2; } .apres { background:#E7F1EA; border-color:#BFD9C7; }
+  .gros { font: 700 44px/1 ui-monospace, monospace; color: var(--blue); }
+  .q { font-size:15px; margin:10px 0; padding:12px 16px; background:var(--paper); border:1px solid var(--line); border-radius:10px; }
+</style></head><body>
+
+<section class="slide">
+  <p class="kicker">Points en suspens — relecture de la bibliothèque</p>
+  <h1>Retour des agents.</h1>
+  <p class="sous">Trois relecteurs ont lu chaque question comme le ferait leur personnage : un <b>expert-comptable</b>, une <b>cliente libérale</b> (médecin, BNC) et un <b>restaurateur</b> (SARL, BIC). <b>simon</b> a arbitré leurs remarques, vérifié le droit dans les sources et rédigé la bibliothèque finale. Elle est appliquée en local, non publiée.</p>
+  <div class="cartes">
+    <div class="carte"><b>Points</b><span class="gros">52 → 66</span><br>13 points et 6 éléments nouveaux ; 1 retiré (carte grise en double).</div>
+    <div class="carte"><b>Lignes par profil</b>Générale 31 · BNC 42 · SCI 55 · BIC 63.<br>Un médecin ne voit plus les points de société.</div>
+    <div class="carte reco"><b>Nouvelle consigne en tête</b>« Pour chaque point, une photo ou un PDF suffit. Si un point ne vous concerne pas, répondez simplement « non concerné ». »</div>
+  </div>
+</section>
+
+<section class="slide"><span class="num">10</span>
+  <p class="kicker">Signal fort</p>
+  <h2>Ce que les trois relecteurs disent ensemble</h2>
+  <p class="sous">Quand trois lecteurs très différents butent sur la même chose, simon l'a retenu sans discussion.</p>
+  <div class="cartes">
+    <div class="carte"><b>11 — Les bons profils</b>Compte courant d'associé, approbation des comptes, acomptes d'IS, adresses des associés : rien à faire chez un BNC en entreprise individuelle. <b style="display:inline;text-transform:none;letter-spacing:0;font:inherit;color:var(--vert)">14 points</b> reclassés.</div>
+    <div class="carte"><b>12 — Le jargon de cabinet</b>« édition », « retraitements », « sis », « k Euros », « relevé SNIR » sans explication. Remplacés par des mots du client : « situé », « révision annuelle », « décompte annuel des charges ».</div>
+    <div class="carte"><b>13 — Dire où trouver la pièce</b>« à demander à votre banque », « à télécharger sur Ameli Pro », « depuis votre logiciel de caisse », « sur impots.gouv.fr ». Le client sait quoi faire sans appeler.</div>
+  </div>
+  <div class="cartes" style="margin-top:16px">
+    <div class="carte avant"><b>Avant</b>Merci de me transmettre le contrat ET l'échéancier de votre emprunt de [[Montant en k€]] k Euros</div>
+    <div class="carte apres"><b>Après</b>Merci de me transmettre le tableau de remboursement de votre prêt de …… € (la liste des échéances, à demander à votre banque), et le contrat de prêt s'il a été signé en 2026</div>
+    <div class="carte"><b>Règle gardée</b>Chaque phrase commence par « Merci de ». Un élément seul se lit sur la même ligne que son introduction.</div>
+  </div>
+</section>
+
+<section class="slide"><span class="num">20</span>
+  <p class="kicker">Relecteur 1</p>
+  <h2>L'expert-comptable : le fond et les oublis</h2>
+  <p class="sous">Le plus long retour : profils, « pourquoi » faux, 16 oublis. simon a aussi corrigé trois erreurs du relecteur lui-même.</p>
+  <div class="cartes">
+    <div class="carte"><b>21 — Oublis retenus</b><ul class="l"><li>Dépenses payées avec les moyens personnels</li><li>Bureau à domicile, part pro du véhicule, SCM</li><li>Rétrocessions d'honoraires</li><li>Rémunération du gérant et avantages en nature</li><li>Garanties données, décisions sur le capital</li><li>Événements après la clôture</li><li>Capital restant dû des prêts</li></ul></div>
+    <div class="carte"><b>22 — « Pourquoi » corrigés</b><ul class="l"><li>Pièces : la TVA, pas « la déductibilité »</li><li>Loyers impayés de SCI : IS ≠ IR</li><li>SNIR, en-cours, congés payés (loi du 22/04/2024)</li><li>Travaux de SCI à l'IR : règle de l'art. 31 remise à l'endroit</li></ul></div>
+    <div class="carte reco"><b>23 — Erreurs du relecteur corrigées par simon</b><ul class="l"><li>DAS2 : seuil de <b style="display:inline;font:inherit;color:inherit;text-transform:none;letter-spacing:0">2 400 €</b> depuis 2024, pas 1 200 €</li><li>Art. 31 : son explication était inversée</li><li>SA : l'interdiction du compte débiteur vise les dirigeants, pas tous les associés</li></ul></div>
+  </div>
+</section>
+
+<section class="slide"><span class="num">30</span>
+  <p class="kicker">Relecteur 2</p>
+  <h2>La cliente libérale : « est-ce que ça me concerne ? »</h2>
+  <p class="sous">Médecin en BNC. Elle recevait des questions de société et ne comprenait pas certains mots.</p>
+  <div class="cartes">
+    <div class="carte"><b>31 — Retenu</b><ul class="l"><li>Masquer en BNC les points de société</li><li>« CFE (la taxe annuelle des entreprises) »</li><li>« crédit-bail (location avec option d'achat) »</li><li>« relevé SNIR, à télécharger sur Ameli Pro »</li><li>Demi-journée = un demi-jour</li></ul></div>
+    <div class="carte"><b>32 — Adapté</b>« Vous trouverez ci-joint la liste… » devient « Merci de vérifier / de répondre sur la liste ci-jointe… ». La règle « Merci de » est gardée.<br><br>« Si aucun, répondez aucun » à chaque point : remplacé par la consigne unique en tête.</div>
+    <div class="carte"><b>33 — Écarté</b><ul class="l"><li>TVA masquée en BNC : non, avocats et consultants en déposent</li><li>Seuil de 500 € HT sur les factures d'investissement : le cabinet trie lui-même</li><li>Nouvelle introduction de « copie » : elle casserait l'affichage d'un élément seul</li></ul></div>
+  </div>
+</section>
+
+<section class="slide"><span class="num">40</span>
+  <p class="kicker">Relecteur 3</p>
+  <h2>Le restaurateur : le concret du commerce</h2>
+  <p class="sous">simon n'a gardé que ce qui vaut pour tout commerce, avec un exemple de restaurant entre parenthèses.</p>
+  <div class="cartes">
+    <div class="carte"><b>41 — Retenu</b><ul class="l"><li>Caisse : comptage du soir, fond de caisse, tickets restaurant pas encore remis</li><li>Stock : quoi compter, prix d'achat HT, date, signature</li><li>« 0 € s'ils sont à jeter »</li><li>Tickets Z : photo ou export</li><li>Contrats courts et extras</li></ul></div>
+    <div class="carte reco"><b>42 — Nouveau point BIC</b>Relevés des intermédiaires de paiement, en 3 éléments :<ul class="l"><li>terminal de carte, paiement en ligne</li><li>plateformes de vente ou de livraison</li><li>titres-restaurant et chèques vacances</li></ul>Plus : acomptes et bons cadeaux, consignes dans le stock.</div>
+    <div class="carte"><b>43 — Écarté</b><ul class="l"><li>Pourboires, contrat brasseur : trop propres au restaurant</li><li>Certificat du logiciel de caisse : conformité, pas bilan</li><li>Tickets d'achats en espèces : déjà couverts</li><li>Repas du gérant : repris dans les avantages en nature</li></ul></div>
+  </div>
+</section>
+
+<section class="slide"><span class="num">50</span>
+  <p class="kicker">Dans l'outil</p>
+  <h2>Ce qui change à l'écran, dans le mail, le PDF et le Word</h2>
+  <p class="sous">Appliqué en local et testé : aucune erreur, PDF et Word produits, reprise d'une ancienne liste intacte.</p>
+  <table>
+    <tr><th>N°</th><th>Changement</th><th>Effet</th></tr>
+    <tr><td>51</td><td>Bibliothèque remplacée (66 points)</td><td>Mêmes identifiants : les dossiers enregistrés se rouvrent sans perte, blancs compris.</td></tr>
+    <tr><td>52</td><td>Consigne en tête de liste</td><td>Avant l'introduction dans la liste, le PDF et le Word ; après elle dans le mail.</td></tr>
+    <tr><td>53</td><td>« Pourquoi » toujours marqués « à relire »</td><td>Aucun point n'est déclaré relu : c'est à vous de les valider.</td></tr>
+    <tr><td>54</td><td>Point retiré : carte grise en double</td><td>Son identifiant n'est jamais réutilisé ; une ancienne liste l'ignore sans erreur.</td></tr>
+    <tr><td>55</td><td>Sources ajoutées dans les bulles</td><td>CGI 31, 38-3, 39-4, 154 bis, 240, 271 ; C. com. L223-21… ; C. trav. L3141-5 ; PCG 322-1.</td></tr>
+  </table>
+</section>
+
+<section class="slide"><span class="num">60</span>
+  <p class="kicker">À vous</p>
+  <h2>Trois décisions et quatre vérifications</h2>
+  <p class="sous">simon a laissé ces points au vrai Simon. Répondez par numéro.</p>
+  <div class="q"><b>61 — DAS2 en SCI ?</b> Aujourd'hui BNC et BIC. Une SCI à l'IR qui paie un architecte ou un avocat doit-elle aussi avoir la question ?</div>
+  <div class="q"><b>62 — Litiges et événements après clôture hors BNC ?</b> Réservés à BIC et SCI (pas de provision ni d'annexe en 2035). Les garder hors BNC ?</div>
+  <div class="q"><b>63 — Noms de marques dans les phrases ?</b> SumUp, Stripe, Uber Eats, TheFork, Edenred, Swile… Plus clair pour le client, mais à tenir à jour.</div>
+  <div class="q"><b>64 — À vérifier</b> (cités de mémoire par simon) : CGI art. 38-3, 39-4, 154 bis et 271 ; texte exact de L227-12 ; PCG 322-1.</div>
+  <div class="choix">Rien n'est publié. Après vos réponses : « oui, publie ».</div>
+</section>
+</body></html>

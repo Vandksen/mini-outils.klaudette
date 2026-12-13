@@ -706,6 +706,8 @@
                                      : "Je vous prie de trouver ci-dessous les points en suspens pour la préparation de votre bilan :";
   }
   // Tenue : la liste est datée du jour ; bilan : de la clôture.
+  // Consigne commune à tous les points : remplace les « si rien, répondez rien » point par point.
+  var CONSIGNE = "Pour chaque point, une photo ou un PDF suffit. Si un point ne vous concerne pas, répondez simplement « non concerné ».";
   function dateListe() { return etat.contexte === "tenue" ? jourFr(new Date()) : variables().cloture; }
   function titreListe() { return "Points en suspens au " + dateListe(); }
   function dessineDoc(vient) {
@@ -725,6 +727,7 @@
     }
     if ($("client").value.trim()) d.appendChild(el("p", "ps-intro ps-client", $("client").value.trim()));
     d.appendChild(el("p", "ps-intro ps-appel", salutation()));
+    d.appendChild(el("p", "ps-intro ps-consigne", CONSIGNE));
     d.appendChild(el("p", "ps-intro", introduction()));
     var num = 0;
     cycles.forEach(function (c) {
@@ -913,6 +916,7 @@
     var l = [salutation(), ""];
     var sujet = etat.contexte === "tenue" ? "à la suite de la tenue de votre comptabilité" : "pour la préparation du bilan " + v.exercice;
     l.push("Je vous prie de trouver " + (dansMail ? "ci-dessous" : "ci-joint") + " la liste des points en suspens " + sujet + ".");
+    l.push(CONSIGNE);
     if (dansMail && nbEnvoi()) l = l.concat(listeTexte(), [""]);
     else l.push("");
     l.push("Je me tiens à votre entière disposition pour échanger sur ces demandes.", "");
@@ -990,6 +994,7 @@
     });
     y += 40;
     y = doc.paragraphe(G, y, W, salutation(), { taille: 10, couleur: "encre" }) + 2;
+    y = doc.paragraphe(G, y, W, CONSIGNE, { taille: 10, couleur: "encre" }) + 2;
     y = doc.paragraphe(G, y, W, introEnvoi(), { taille: 10, couleur: "encre" }) - 8;
 
     var num = 0, X = G + 20, LT = W - 20;
@@ -1078,6 +1083,7 @@
     d.infos([["Client", client || "—"], ["Clôture", v.cloture], ["Retour souhaité", retour ? jourFr(retour) : "—"]]
       .concat($("collaborateur").value.trim() ? [["Collaborateur", $("collaborateur").value.trim()]] : []));
     d.paragraphe(salutation());
+    d.paragraphe(CONSIGNE);
     d.paragraphe(introEnvoi());
     var num = 0;
     envoi().forEach(function (c) {

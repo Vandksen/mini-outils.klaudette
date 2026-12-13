@@ -105,7 +105,8 @@
     font: 600 11px/18px var(--mono); color: var(--muted); vertical-align: 1px; }
   .ps-sous { list-style: none; margin: 0 0 4px 18px; padding: 0; }
   .ps-intro-biblio { margin: 6px 0 2px; padding: 4px 10px; font: italic 14px/1.45 var(--sans); color: var(--muted); }
-  .ps-ligne-sous { min-height: 36px; padding: 6px 10px; font-size: 13.5px; }
+  .ps-ligne-sous { min-height: 38px; padding: 6px 10px; font-size: 13.5px; }
+  @media (max-width: 820px) { .ps-ligne { min-height: 52px; } .ps-ligne-sous { min-height: 46px; } }
   .ps-ajout-libre { margin: 2px 0 10px 10px; padding: 6px 8px; border: 0; background: none; font: 600 13px var(--sans); color: var(--blue-texte); cursor: pointer; }
   .ps-ajout-libre:hover { text-decoration: underline; }
   mark.ps-trouve { background: var(--voile-attention); color: inherit; border-radius: 2px; }
@@ -142,6 +143,10 @@
     background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: 6px; resize: vertical; }
   .ps-liste-libre.vide-a-remplir, .ps-texte-libre.vide-a-remplir { border-style: dashed; border-color: var(--attention); background: var(--voile-attention); }
   .ps-intro { margin: 0 0 4px; }
+  .ps-ancienne-ligne { display: flex; align-items: stretch; border-top: 1px solid var(--line); }
+  .ps-ancienne-ligne .ps-ancienne { border-top: 0; }
+  .ps-ancienne-reprise { flex: none; border: 0; background: none; padding: 0 12px; font: 600 13px var(--sans); color: var(--blue-texte); cursor: pointer; border-radius: var(--rayon-s); }
+  .ps-ancienne-reprise:hover, .ps-ancienne-reprise:focus-visible { background: var(--voile-bleu); }
   .ps-client { font-weight: 600; margin-bottom: 10px; }
   .ps-appel { margin-bottom: 8px; }
   .ps-politesse { margin: 20px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -381,7 +386,7 @@
   //   listes : id -> lignes ; libres : [{ id, cycle, texte }].
   var etat;
   function etatVide() {
-    return { profil: "generale", contexte: "bilan", civilite: "les-deux", envoi: "mail", coches: [], sous: {}, blancs: {}, listes: {}, libres: [], ouverts: {} };
+    return { profil: "generale", contexte: "bilan", contexteChoisi: false, civilite: "les-deux", envoi: "mail", coches: [], sous: {}, blancs: {}, listes: {}, libres: [], ouverts: {} };
   }
   etat = etatVide();
 
@@ -451,6 +456,17 @@
     poseJour("cloture", clotureParDefaut());
     delaiChoisi = etat.contexte === "tenue" ? "8" : "15";
     suitDelai();
+  }
+  // Contexte proposé d'après la clôture : à venir, « Tenue » ; passée ou du jour, « Bilan ».
+  // Un choix fait à la main n'est plus changé.
+  function contexteAuto() {
+    if (etat.contexteChoisi) return;
+    var c = lireJour("cloture"), a = new Date(), auj = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+    var v = c && c > auj ? "tenue" : "bilan";
+    if (v === etat.contexte) return;
+    etat.contexte = v;
+    presse($("contexte"), v);
+    if (delaiChoisi) { delaiChoisi = v === "tenue" ? "8" : "15"; suitDelai(); }
   }
 
   // ---------- Textes ----------
@@ -524,6 +540,14 @@
     return r;
   }
 
+  // ---------- Contenu envoyé ----------
+  function envoi() { return contenu(); }
+  function sousDe(it) { return it.point ? sousCoches(it.point) : []; }
+  function renvoi() { return ""; }
+  function nbEnvoi() { return nbPoints(); }
+  function titreEnvoi() { return titreListe(); }
+  function introEnvoi() { return introduction(); }
+
   // ---------- Bibliothèque ----------
   function surligne(conteneur, texte, mots) {
     if (!mots.length) { conteneur.textContent = texte; return; }
@@ -542,6 +566,10 @@
   function texteRecherche(p) { return simplifie(remplit(p.texte).replace(/\[\[|\]\]/g, "") + " " + (p.sous || []).map(function (s) { return s[1]; }).join(" ") + " " + (p.liste || "")); }
   function motsRecherche() { return simplifie($("recherche").value.trim()).split(/\s+/).filter(Boolean); }
   function trouve(p, mots) { var t = texteRecherche(p); return mots.every(function (m) { return t.indexOf(m) !== -1; }); }
+  // Bulle « pourquoi » (aide du collaborateur, jamais envoyée au client) : source et relecture.
+  function bullePourquoi(p) {
+    return (p.relu ? "Pourquoi" : "Pourquoi (à relire)") + " : " + p.pourquoi + (p.source ? "\nSource : " + p.source : "") + (p.relu ? "\nRelu le " + p.relu : "");
+  }
   var premierTrouve = null, filtreCycle = "tous", filtreEtat = "toutes";
   // Filtre « Toutes / Non cochées / Cochées » : un point simple suit sa case ; une phrase
   // d'introduction reste si l'un de ses éléments correspond (seuls ceux-là sont montrés).
@@ -554,6 +582,9 @@
 
   function dessineBiblio() {
     var b = $("biblio"), mots = motsRecherche(), total = 0;
+    // Le point qui avait le focus (clavier) le retrouve après le nouveau dessin.
+    var actif = document.activeElement && b.contains(document.activeElement) && document.activeElement.dataset ? document.activeElement.dataset : null;
+    var focusSel = actif ? (actif.sous ? '[data-sous="' + actif.sous + '"]' : actif.id ? '.ps-ligne[data-id="' + actif.id + '"]' : null) : null;
     b.textContent = "";
     premierTrouve = null;
     var seul = filtreCycle !== "tous";
@@ -604,20 +635,20 @@
           surligne(intro, remplit(p.texte), mots);
           marque(intro);
           intro.dataset.id = id;
-          if (p.pourquoi) intro.title = "Pourquoi : " + p.pourquoi;
+          if (p.pourquoi) intro.title = bullePourquoi(p);
           li.appendChild(intro);
           var sous = el("ul", "ps-sous");
           p.sous.forEach(function (sp) {
             var l2 = el("li"), on = !!etat.sous[sp[0]];
             if ((filtreEtat === "cochees" && !on) || (filtreEtat === "non" && on)) return;
-            var b2 = ligne(sp[1], on, p.pourquoi ? "Pourquoi : " + p.pourquoi : "", function () { cocheSous(id, sp[0]); }, "ps-ligne-sous");
+            var b2 = ligne(sp[1], on, p.pourquoi ? bullePourquoi(p) : "", function () { cocheSous(id, sp[0]); }, "ps-ligne-sous");
             b2.dataset.sous = sp[0];
             l2.appendChild(b2); sous.appendChild(l2);
             if (!premierTrouve && !on && (!mots.length || trouve({ texte: sp[1] }, mots))) premierTrouve = { parent: id, sous: sp[0] };
           });
           li.appendChild(sous);
         } else {
-          var b1 = ligne(p.texte, estCoche(id), p.pourquoi ? "Pourquoi : " + p.pourquoi : "", function () { bascule(id); });
+          var b1 = ligne(p.texte, estCoche(id), p.pourquoi ? bullePourquoi(p) : "", function () { bascule(id); });
           b1.dataset.id = id;
           marque(b1.lastChild);
           li.appendChild(b1);
@@ -641,6 +672,11 @@
       b.appendChild(aucun);
     }
     $("compteur").textContent = mots.length ? total + (total > 1 ? " points trouvés" : " point trouvé") : "";
+    // Clavier : un seul arrêt de tabulation par catégorie ; flèches haut et bas d'une ligne à l'autre.
+    Array.prototype.forEach.call(b.querySelectorAll(".ps-cycle"), function (cy) {
+      Array.prototype.forEach.call(cy.querySelectorAll(".ps-ligne"), function (x, k) { x.tabIndex = k ? -1 : 0; });
+    });
+    if (focusSel) { var g = b.querySelector(focusSel); if (g) { var cy = g.closest(".ps-cycle"); if (cy) Array.prototype.forEach.call(cy.querySelectorAll(".ps-ligne"), function (x) { x.tabIndex = x === g ? 0 : -1; }); g.focus({ preventScroll: true }); } }
   }
 
   // ---------- La liste (aperçu du document) ----------
@@ -849,16 +885,16 @@
   }
   function listeTexte() {
     var l = [], num = 0;
-    contenu().forEach(function (c) {
+    envoi().forEach(function (c) {
       l.push("", c.nom.toUpperCase());
       c.items.forEach(function (it) {
         num++;
-        if (it.libre) { l.push(num + ". " + (it.libre.texte.trim() || "…")); return; }
+        if (it.libre) { l.push(num + ". " + (it.libre.texte.trim() || "…") + renvoi(it)); return; }
         var p = it.point;
-        var sous = sousCoches(p);
-        if (sous.length === 1) l.push(num + ". " + texteFinal(p.id, sansDeuxPoints(p.texte)) + " " + texteFinal(sous[0][0], sous[0][1]));
+        var sous = sousDe(it);
+        if (sous.length === 1) l.push(num + ". " + texteFinal(p.id, sansDeuxPoints(p.texte)) + " " + texteFinal(sous[0][0], sous[0][1]) + renvoi(it));
         else {
-          l.push(num + ". " + texteFinal(p.id, p.texte));
+          l.push(num + ". " + texteFinal(p.id, p.texte) + renvoi(it));
           sous.forEach(function (s) { l.push("   - " + texteFinal(s[0], s[1])); });
         }
         lignesListe(p.id).forEach(function (x) { l.push("   - " + x); });
@@ -877,7 +913,7 @@
     var l = [salutation(), ""];
     var sujet = etat.contexte === "tenue" ? "à la suite de la tenue de votre comptabilité" : "pour la préparation du bilan " + v.exercice;
     l.push("Je vous prie de trouver " + (dansMail ? "ci-dessous" : "ci-joint") + " la liste des points en suspens " + sujet + ".");
-    if (dansMail && nbPoints()) l = l.concat(listeTexte(), [""]);
+    if (dansMail && nbEnvoi()) l = l.concat(listeTexte(), [""]);
     else l.push("");
     l.push("Je me tiens à votre entière disposition pour échanger sur ces demandes.", "");
     l.push("Je vous remercie par avance de votre retour complet" + (retour ? " pour le " + jourFr(retour) : "") + " et vous souhaite une bonne journée.");
@@ -892,8 +928,9 @@
     var vides = blancsVides(), n = nbPoints();
     $("alerteBlancs").hidden = !vides.length || !n;
     $("texteBlancs").textContent = vides.length + (vides.length > 1 ? " blancs à remplir dans la liste." : " blanc à remplir dans la liste.");
-    $("pdf").disabled = !n;
-    $("word").disabled = !n;
+    var ne = n ? nbEnvoi() : 0;
+    $("pdf").disabled = !ne;
+    $("word").disabled = !ne;
     $("resume").textContent = n ? n + (n > 1 ? " points" : " point") + (vides.length ? " · " + vides.length + (vides.length > 1 ? " blancs à remplir" : " blanc à remplir") : (n > 1 ? " · prêts à envoyer" : " · prêt à envoyer")) : "";
     $("resume").hidden = !n;
     majInfoDoc();
@@ -910,10 +947,10 @@
 
   // ---------- PDF de la liste (non modifiable : ni champ ni case) ----------
   function pdf() {
-    if (!nbPoints()) return;
+    if (!nbEnvoi()) return;
     var doc = P.creer(), G = 48, D = doc.largeur - 48, W = D - G, BAS = 770, y, jour = new Date();
     var client = $("client").value.trim(), retour = lireJour("dateRetour"), v = variables();
-    var blanche = $("marqueBlanche").checked, nomCabinet = $("cabinet").value.trim(), titre = titreListe();
+    var blanche = $("marqueBlanche").checked, nomCabinet = $("cabinet").value.trim(), titre = titreEnvoi();
     var ajuste = function (t, max, taille, gras) { t = String(t); while (t.length > 1 && P.largeur(t, taille, gras) > max) t = t.slice(0, -2) + "…"; return t; };
     var saut = function () {
       doc.nouvellePage();
@@ -953,21 +990,21 @@
     });
     y += 40;
     y = doc.paragraphe(G, y, W, salutation(), { taille: 10, couleur: "encre" }) + 2;
-    y = doc.paragraphe(G, y, W, introduction(), { taille: 10, couleur: "encre" }) - 8;
+    y = doc.paragraphe(G, y, W, introEnvoi(), { taille: 10, couleur: "encre" }) - 8;
 
     var num = 0, X = G + 20, LT = W - 20;
-    contenu().forEach(function (c) {
+    envoi().forEach(function (c) {
       section(c.nom);
       c.items.forEach(function (it) {
         num++;
         var texte, puces = [];
-        if (it.libre) texte = it.libre.texte.trim() || "…";
+        if (it.libre) texte = (it.libre.texte.trim() || "…") + renvoi(it);
         else {
           var p = it.point;
-          var sous = sousCoches(p);
-          if (sous.length === 1) texte = texteFinal(p.id, sansDeuxPoints(p.texte), "……") + " " + texteFinal(sous[0][0], sous[0][1], "……");
+          var sous = sousDe(it);
+          if (sous.length === 1) texte = texteFinal(p.id, sansDeuxPoints(p.texte), "……") + " " + texteFinal(sous[0][0], sous[0][1], "……") + renvoi(it);
           else {
-            texte = texteFinal(p.id, p.texte, "……");
+            texte = texteFinal(p.id, p.texte, "……") + renvoi(it);
             sous.forEach(function (s) { puces.push(texteFinal(s[0], s[1], "……")); });
           }
           puces = puces.concat(lignesListe(p.id));
@@ -1033,25 +1070,25 @@
   }
   // ---------- Word (.docx) : le même contenu que le PDF, à retoucher ----------
   function word() {
-    if (!nbPoints()) return;
+    if (!nbEnvoi()) return;
     var d = window.MiniDocx.creer({ marges: 2 }), client = $("client").value.trim(), retour = lireJour("dateRetour"), v = variables();
     var nomCabinet = $("cabinet").value.trim();
     if (nomCabinet) d.mention(nomCabinet);
-    d.titre(titreListe());
+    d.titre(titreEnvoi());
     d.infos([["Client", client || "—"], ["Clôture", v.cloture], ["Retour souhaité", retour ? jourFr(retour) : "—"]]
       .concat($("collaborateur").value.trim() ? [["Collaborateur", $("collaborateur").value.trim()]] : []));
     d.paragraphe(salutation());
-    d.paragraphe(introduction());
+    d.paragraphe(introEnvoi());
     var num = 0;
-    contenu().forEach(function (c) {
+    envoi().forEach(function (c) {
       d.section(c.nom);
       c.items.forEach(function (it) {
         num++;
-        if (it.libre) { d.point(num + ".", it.libre.texte.trim() || "……"); return; }
-        var p = it.point, sous = sousCoches(p);
-        if (sous.length === 1) d.point(num + ".", texteFinal(p.id, sansDeuxPoints(p.texte), "……") + " " + texteFinal(sous[0][0], sous[0][1], "……"));
+        if (it.libre) { d.point(num + ".", (it.libre.texte.trim() || "……") + renvoi(it)); return; }
+        var p = it.point, sous = sousDe(it);
+        if (sous.length === 1) d.point(num + ".", texteFinal(p.id, sansDeuxPoints(p.texte), "……") + " " + texteFinal(sous[0][0], sous[0][1], "……") + renvoi(it));
         else {
-          d.point(num + ".", texteFinal(p.id, p.texte, "……"));
+          d.point(num + ".", texteFinal(p.id, p.texte, "……") + renvoi(it));
           sous.forEach(function (x) { d.puce(texteFinal(x[0], x[1], "……")); });
         }
         lignesListe(p.id).forEach(function (l) { d.puce(l); });
@@ -1078,7 +1115,7 @@
       });
     });
     var nom = P.nomFichier((client || "Client") + " Points en suspens " + v.exercice) + ".docx";
-    d.telecharger(nom, (client ? client + " — " : "") + titreListe());
+    d.telecharger(nom, (client ? client + " — " : "") + titreEnvoi());
     $("etat").textContent = "Word téléchargé : " + nom;
     M.fete($("word"));
   }
@@ -1108,7 +1145,7 @@
     var debut = new Date(j.getFullYear(), j.getMonth(), j.getDate(), 10, 0), fin = new Date(debut.getTime() + 30 * 60000);
     var local = function (d) { return d.getFullYear() + deux(d.getMonth() + 1) + deux(d.getDate()) + "T" + deux(d.getHours()) + deux(d.getMinutes()) + "00"; };
     var t = new Date(), stamp = t.getUTCFullYear() + deux(t.getUTCMonth() + 1) + deux(t.getUTCDate()) + "T" + deux(t.getUTCHours()) + deux(t.getUTCMinutes()) + deux(t.getUTCSeconds()) + "Z";
-    var description = "Retour attendu des points en suspens de " + client + " (" + nbPoints() + " points)." + "\n" + listeTexte().join("\n");
+    var description = "Retour attendu des points en suspens de " + client + " (" + nbEnvoi() + " points)." + "\n" + listeTexte().join("\n");
     var l = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mini-outils//Points en suspens//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
              "BEGIN:VEVENT", "UID:" + stamp + "-" + Math.random().toString(36).slice(2, 10) + "@mini-outils.fr", "DTSTAMP:" + stamp,
              "DTSTART:" + local(debut), "DTEND:" + local(fin), "SUMMARY:" + echappeIcs(titre), "DESCRIPTION:" + echappeIcs(description),
@@ -1147,6 +1184,7 @@
 
   segments($("contexte"), CONTEXTES, etat.contexte, function (v) {
     etat.contexte = v;
+    etat.contexteChoisi = true;
     // La date de retour suit le contexte tant qu'elle est celle d'un bouton.
     if (delaiChoisi) { delaiChoisi = v === "tenue" ? "8" : "15"; suitDelai(); }
     maj();
@@ -1175,7 +1213,7 @@
   });
 
   ["dateRetour"].forEach(function (id) { $(id).addEventListener("input", majDelai); $(id).addEventListener("change", majDelai); });
-  ["cloture"].forEach(function (id) { ["input", "change"].forEach(function (t) { $(id).addEventListener(t, function () { if (lireJour("cloture")) suitDelai(); dessineBiblio(); dessineDoc(); majEnvoi(); }); }); });
+  ["cloture"].forEach(function (id) { ["input", "change"].forEach(function (t) { $(id).addEventListener(t, function () { if (lireJour("cloture")) { contexteAuto(); suitDelai(); } dessineBiblio(); dessineDoc(); majEnvoi(); }); }); });
   ["client", "dirigeant", "collaborateur", "mailCollaborateur", "telephone", "dateRetour", "texteFin"].forEach(function (id) {
     $(id).addEventListener("input", function () { if (id === "client" || id === "dirigeant" || id === "collaborateur") dessineDoc(); majEnvoi(); });
   });
@@ -1301,6 +1339,7 @@
     var n = etatVide();
     n.profil = valide(PROFILS, e.profil, "generale");
     n.contexte = valide(CONTEXTES, e.contexte, "bilan");
+    n.contexteChoisi = e.contexteChoisi === undefined ? !!e.contexte : !!e.contexteChoisi;   // ancienne liste : contexte gardé
     n.civilite = valide(CIVILITES, e.civilite, "les-deux");
     n.envoi = valide(ENVOIS, e.envoi, "mail");
     n.coches = (Array.isArray(e.coches) ? e.coches : []).filter(function (id, k, t) { return POINTS[id] && t.indexOf(id) === k; });
@@ -1316,7 +1355,7 @@
     lit: function () { var c = JSON.parse(JSON.stringify(etat)); delete c.ouverts; return c; },
     ecrit: poseEtat
   });
-  document.addEventListener("mini-outils-reinitialise", function () { poseEtat(null); datesParDefaut(); maj(); });
+  document.addEventListener("mini-outils-reinitialise", function () { poseEtat(null); datesParDefaut(); contexteAuto(); maj(); });
 
   var DEUX_MINUTES = 2 * 60 * 1000, derniere = null, proposee = false;
   function releve() { var D = window.MiniDossiers; return D && D.releve ? JSON.stringify(D.releve()) : ""; }
@@ -1442,6 +1481,30 @@
   // « Nouvelle liste » repart aussi sans annexe.
   document.addEventListener("mini-outils-reinitialise", function () { annexes = []; dessineAnnexes(); });
 
+  // Reprise N-1 : la liste enregistrée est rechargée puis détachée de son enregistrement ; la clôture
+  // avance d'un an.
+  function repartDe(f) {
+    var D = window.MiniDossiers;
+    D.restaure(f);
+    D.fermerDossier();
+    var c = lireJour("cloture");
+    if (c) {
+      var n = new Date(c.getFullYear() + 1, c.getMonth(), 1);
+      n.setDate(Math.min(c.getDate(), new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate()));
+      poseJour("cloture", n);
+    }
+    etat.contexteChoisi = false;
+    delaiChoisi = etat.contexte === "tenue" ? "8" : "15";
+    contexteAuto();
+    suitDelai();
+    maj();
+    derniere = null;
+    $("etat").textContent = "";
+    window.scrollTo({ top: 0, behavior: reduit() ? "auto" : "smooth" });
+    $("annonce").textContent = "Liste reprise pour l'exercice suivant : " + nbPoints() + " points. Enregistrez-la comme nouveau dossier.";
+    $("infoAnciennes").textContent = "Liste reprise pour l'exercice suivant (" + nbPoints() + " points) : vérifiez-la, puis enregistrez-la avec « Enregistrer sous ».";
+  }
+
   // ---------- Listes précédentes : les 5 dernières, recherche, ouverture d'un clic ----------
   var rechAnc = document.querySelector("[data-anciennes]"), effAnc = $("anciennes").querySelector(".effacer-recherche");
   effAnc.innerHTML = M.icone("fermer", 18);
@@ -1477,7 +1540,17 @@
           if (nbPoints() && releve() !== derniere) M.confirmer("Ouvrir cette liste ?", "La liste en cours n'est pas enregistrée : elle sera remplacée.", "Ouvrir", ouvre);
           else ouvre();
         });
-        li.appendChild(b); ul.appendChild(li);
+        // Repartir de cette liste pour l'exercice suivant (reprise N-1).
+        var annee = /(\d{4})$/.exec(c.cloture || ""), r = el("button", "ps-ancienne-reprise", "Repartir pour " + (annee ? +annee[1] + 1 : "l'exercice suivant"));
+        r.type = "button";
+        r.title = "Nouvelle liste pour l'exercice suivant, à partir de celle-ci : mêmes points, clôture avancée d'un an.";
+        r.addEventListener("click", function () {
+          var faire = function () { repartDe(f); };
+          if (nbPoints() && releve() !== derniere) M.confirmer("Repartir de cette liste ?", "La liste en cours n'est pas enregistrée : elle sera remplacée.", "Repartir", faire);
+          else faire();
+        });
+        li.className = "ps-ancienne-ligne";
+        li.append(b, r); ul.appendChild(li);
       });
       if (!fiches.length) info.textContent = "Aucune liste enregistrée pour l'instant. Une fois enregistrées, les 5 dernières s'affichent ici.";
       else if (!trouvees.length) info.textContent = "Aucune liste ne correspond à « " + rechAnc.value.trim() + " ».";
@@ -1495,9 +1568,29 @@
     D.surCompte(dessineAnciennes);
   })(0);
 
+  // Flèches haut et bas dans la bibliothèque (le focus suit, la case reste à cocher avec Entrée ou Espace).
+  $("biblio").addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    var lignes = Array.prototype.slice.call($("biblio").querySelectorAll(".ps-ligne")), i = lignes.indexOf(document.activeElement);
+    if (i === -1) return;
+    e.preventDefault();
+    var cible = lignes[Math.max(0, Math.min(lignes.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)))];
+    var cy = cible.closest(".ps-cycle");
+    if (cy) Array.prototype.forEach.call(cy.querySelectorAll(".ps-ligne"), function (x) { x.tabIndex = x === cible ? 0 : -1; });
+    cible.focus();
+  });
+
+  // Avertissement avant de quitter ou de recharger la page si la liste n'est pas enregistrée.
+  window.addEventListener("beforeunload", function (e) {
+    if (!nbPoints() || releve() === derniere) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
+
   // ---------- Démarrage ----------
   $("majBiblio").textContent = B.maj;
   datesParDefaut();
+  contexteAuto();
   majEffacer();
   maj();
   if ($("reinit")) {

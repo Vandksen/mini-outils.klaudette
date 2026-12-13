@@ -16,7 +16,9 @@
                   [[Nom]] : un blanc que le collaborateur remplit dans la liste (montant, adresse…).
      sous     : sous-points facultatifs [[id, texte]] ; le point parent se termine alors par « : ».
      liste    : nom d'une liste libre, une ligne par élément (fournisseurs, pièces…).
-     pourquoi : en une phrase, pourquoi on le demande (bulle d'aide dans la bibliothèque). */
+     pourquoi : en une phrase, pourquoi on le demande (bulle d'aide dans la bibliothèque, jamais envoyée
+                au client) ; source : référence (article, BOFiP, PCG) ; relu : date de relecture par le
+                cabinet. Sans « relu », la bulle porte la mention « à relire ». */
 window.POINTS_SUSPENS = {
   maj: "13/12/2026",
   profils: [["generale", "Générale"], ["bic", "BIC"], ["bnc", "BNC"], ["sci", "SCI"]],
@@ -53,6 +55,9 @@ window.POINTS_SUSPENS = {
       pourquoi: "Le relevé du fournisseur permet de retrouver les factures qui ne nous sont pas parvenues." },
     { id: "ach-apres-cloture", cycle: "achats", profils: ["bic"], texte: "Merci de me transmettre les factures reçues après le {cloture} qui concernent des achats ou des prestations de {periode}",
       pourquoi: "Une charge de l'exercice facturée après la clôture doit être rattachée à l'exercice (facture non parvenue)." },
+
+    { id: "ach-remises", cycle: "achats", profils: ["bic"], texte: "Merci de m'indiquer les remises de fin d'année et les avoirs à recevoir de vos fournisseurs au titre de {periode}",
+      pourquoi: "Une remise acquise sur les achats de l'exercice diminue les charges de l'exercice, même si l'avoir arrive après la clôture." },
 
     // ---------- Charges externes ----------
     { id: "chg-pieces", cycle: "charges", texte: "Merci de me transmettre copie des pièces suivantes :", liste: "Pièces",
@@ -91,6 +96,10 @@ window.POINTS_SUSPENS = {
       pourquoi: "Le relevé SNIR de l'Assurance maladie recoupe vos recettes de l'année." },
     { id: "ven-tickets-z", cycle: "ventes", profils: ["bic"], texte: "Merci de me transmettre les tickets Z (ou le journal de caisse) du mois de [[Mois]]",
       pourquoi: "Le ticket Z est la pièce de recette d'un commerce : il justifie les ventes du jour." },
+    { id: "ven-clients-difficulte", cycle: "ventes", profils: ["bic"], texte: "Merci de m'indiquer les clients en difficulté ou en litige au {cloture} (retards importants, procédure collective, contestation)",
+      pourquoi: "Une créance dont le paiement est incertain peut justifier une dépréciation à la clôture." },
+    { id: "ven-sci-gerance", cycle: "ventes", profils: ["sci"], texte: "Merci de me transmettre les comptes rendus de gérance de l'agence pour {periode}",
+      pourquoi: "Ils détaillent les loyers encaissés, les charges réglées et les honoraires prélevés par l'agence." },
     { id: "ven-sci-etat-locatif", cycle: "ventes", profils: ["sci"], texte: "Merci de me transmettre l'état locatif au {cloture} : locataires, loyers annuels et charges refacturées",
       pourquoi: "Il permet de contrôler que tous les loyers de l'exercice ont été comptabilisés." },
     { id: "ven-sci-baux", cycle: "ventes", profils: ["sci"], texte: "Merci de me transmettre copie des baux signés ou renouvelés {pendant}",
@@ -104,6 +113,11 @@ window.POINTS_SUSPENS = {
     { id: "sto-methode", cycle: "stocks", profils: ["bic"], texte: "Merci de m'indiquer les articles abîmés, périmés ou difficiles à vendre au {cloture}, avec leur valeur de vente estimée",
       pourquoi: "Un article qui ne se vendra pas à son prix d'achat doit être déprécié." },
 
+    { id: "sto-en-cours", cycle: "stocks", profils: ["bic"], texte: "Merci de me transmettre l'état des commandes et chantiers en cours au {cloture}, avec leur avancement et le montant déjà facturé",
+      pourquoi: "Un travail commencé et non terminé à la clôture entre dans les en-cours ; un montant facturé d'avance se rattache à l'exercice suivant." },
+    { id: "sto-tiers", cycle: "stocks", profils: ["bic"], texte: "Merci de m'indiquer si des marchandises vous appartenant sont détenues par des tiers au {cloture} (dépôt, consignation, entrepôt)",
+      pourquoi: "Un stock détenu ailleurs reste à vous : il doit figurer dans l'inventaire." },
+
     // ---------- Immobilisations ----------
     { id: "imm-inventaire", cycle: "immobilisations", texte: "Merci d'imprimer l'inventaire des immobilisations ci-joint et d'indiquer si certaines immobilisations ont été mises au rebut ou vendues afin de pouvoir effectuer les retraitements nécessaires à l'actif de votre bilan (merci d'apposer votre signature sur le document)",
       pourquoi: "Un bien vendu ou jeté doit sortir de l'actif ; sinon il continue d'être amorti à tort." },
@@ -111,6 +125,9 @@ window.POINTS_SUSPENS = {
       pourquoi: "Il permet de vérifier que la valeur des titres détenus n'a pas baissé." },
     { id: "imm-factures", cycle: "immobilisations", texte: "Merci de me transmettre les factures des investissements réalisés {pendant} (matériel, travaux, véhicules, logiciels)",
       pourquoi: "Chaque investissement s'amortit sur sa durée d'utilisation, à partir de sa date de mise en service." },
+
+    { id: "imm-sci-acquisition", cycle: "immobilisations", profils: ["sci"], texte: "Merci de me transmettre l'acte d'acquisition et le décompte du notaire de tout bien acheté {pendant}",
+      pourquoi: "Le décompte sépare le prix, les frais d'acquisition et les sommes réparties entre l'acheteur et le vendeur (taxe foncière, charges)." },
 
     // ---------- Personnel ----------
     { id: "per-journal", cycle: "personnel", texte: "Merci de me transmettre le journal de paie de {periode} (si la paie n'est pas établie par le cabinet)",
@@ -124,8 +141,13 @@ window.POINTS_SUSPENS = {
     { id: "per-aides", cycle: "personnel", texte: "Merci de me transmettre les notifications d'aides perçues {pendant} (apprentissage, embauche)",
       pourquoi: "Une aide se comptabilise sur l'exercice auquel elle se rapporte." },
 
+    { id: "per-arrets", cycle: "personnel", texte: "Merci de m'indiquer les arrêts maladie de vos salariés {pendant}, avec leurs dates",
+      pourquoi: "Ils jouent sur les congés payés acquis et sur les indemnités journalières à rapprocher des salaires." },
+    { id: "per-effectif", cycle: "personnel", texte: "Merci de m'indiquer l'effectif de vos salariés au {cloture}",
+      pourquoi: "L'effectif figure dans l'annexe et conditionne plusieurs obligations et taux de cotisation." },
+
     // ---------- Direction ----------
-    { id: "dir-copie", cycle: "direction", texte: "Merci de me transmettre copie :",
+    { id: "dir-copie", cycle: "direction", profils: ["bnc", "bic"], texte: "Merci de me transmettre copie :",
       sous: [["dir-retraite", "de vos appels de cotisations sociales personnelles {exercice} (SSI ou caisse de retraite : CARCDSF, CARPIMKO, CAVAMAC, CIPAV, CNBF, CARMF…)"],
              ["dir-madelin", "de vos attestations de cotisations facultatives {exercice} (Madelin, PER individuel, prévoyance) dès réception"]],
       pourquoi: "Les cotisations obligatoires et facultatives ne se déduisent pas dans les mêmes limites : l'attestation fait le partage." },
@@ -137,6 +159,11 @@ window.POINTS_SUSPENS = {
       pourquoi: "Un contrôle ou une relance en cours peut appeler une provision ou une mention dans les comptes." },
     { id: "eta-credits", cycle: "etat", texte: "Merci de me transmettre les attestations de crédits d'impôt et de subventions obtenus {pendant}",
       pourquoi: "Un crédit d'impôt ou une subvention se comptabilise selon l'exercice qu'il concerne." },
+
+    { id: "eta-tva", cycle: "etat", texte: "Merci de me transmettre les déclarations de TVA que vous avez déposées vous-même {pendant}",
+      pourquoi: "Elles permettent de rapprocher la TVA déclarée de la TVA comptabilisée." },
+    { id: "eta-acomptes-is", cycle: "etat", texte: "Merci de m'indiquer les acomptes d'impôt sur les sociétés que vous avez payés directement {pendant}",
+      pourquoi: "Les acomptes payés s'imputent sur l'impôt de l'exercice : ils doivent tous être comptabilisés." },
 
     // ---------- Capitaux & provisions ----------
     { id: "cap-approbation", cycle: "capitaux", texte: "Merci de me transmettre les documents juridiques annuels d'approbation des comptes {exercice_precedent} signés",
@@ -154,6 +181,8 @@ window.POINTS_SUSPENS = {
     { id: "ann-adresses", cycle: "annexes", texte: "Merci de m'indiquer les dernières adresses postales en date des associés",
       pourquoi: "Elles figurent sur les déclarations annuelles de la société." },
     { id: "ann-sci-associes", cycle: "annexes", profils: ["sci"], texte: "Merci de m'indiquer, pour chaque associé, s'il est une personne physique ou une société soumise à l'impôt sur les sociétés",
-      pourquoi: "La quote-part de résultat de chaque associé ne se déclare pas de la même façon selon sa nature." }
+      pourquoi: "La quote-part de résultat de chaque associé ne se déclare pas de la même façon selon sa nature." },
+    { id: "ann-sci-interets", cycle: "annexes", profils: ["sci"], texte: "Merci de m'indiquer, pour chaque associé, les intérêts des emprunts personnels contractés pour acquérir ses parts",
+      pourquoi: "Pour une SCI à l'impôt sur le revenu, ces intérêts viennent en déduction de la quote-part de chaque associé." }
   ]
 };

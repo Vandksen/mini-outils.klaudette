@@ -547,12 +547,14 @@ window.MiniDossiers = (function () {
   // Tant que le bandeau attend une réponse, la saisie gardée n'est pas remplacée.
   function reprise(outil) {
     var CLE = "mini-outils-reprise-" + outil.fichier;
-    var depart = JSON.stringify(releve().champs), attente = false, minuteur = 0;
+    // Point de départ : les champs et l'état de la page (cases cochées…) ; une page dont seul l'état a
+    // changé est aussi gardée, puis proposée à la reprise.
+    var r0 = releve(), depart = JSON.stringify(r0.champs), departEtat = JSON.stringify(r0.etat), attente = false, minuteur = 0;
     var garde = function () {
       if (attente || enRestauration) return;
       var r = releve();
       try {
-        if (JSON.stringify(r.champs) === depart && !r.etat) localStorage.removeItem(CLE);
+        if (JSON.stringify(r.champs) === depart && (!r.etat || JSON.stringify(r.etat) === departEtat)) localStorage.removeItem(CLE);
         else localStorage.setItem(CLE, JSON.stringify({ quand: new Date().toISOString(), champs: r.champs, etat: r.etat }));
       } catch (e) { /* stockage plein ou indisponible : pas de reprise */ }
     };
@@ -564,7 +566,7 @@ window.MiniDossiers = (function () {
 
     var f = null;
     try { f = JSON.parse(localStorage.getItem(CLE) || "null"); } catch (e) {}
-    if (!f || !f.champs || JSON.stringify(f.champs) === depart) return;
+    if (!f || !f.champs || (JSON.stringify(f.champs) === depart && (!f.etat || JSON.stringify(f.etat) === departEtat))) return;
     attente = true;
     var bandeau = document.createElement("div");
     bandeau.className = "reprise-saisie";

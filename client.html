@@ -33,6 +33,12 @@ header.portail { background: var(--carte); border-bottom: 1px solid var(--filet)
 .logo-client { height: 22px; width: auto; padding-left: 12px; border-left: 1px solid var(--filet); box-sizing: content-box; }
 header.co-marque .marque span { display: none; }
 h2 .logo-section { display: block; height: 26px; width: auto; }
+/* Compte Tarifold connecté : couleurs du logo (vert #009837), comme l'outil Relevé du factor (depuis 1.124.1). */
+body.marque-tarifold { --fond: #F2F7F3; --filet: #D5E6D9; --accent: #009837; --accent-clair: #E3F0E6; }
+body.marque-tarifold a:not(.marque):not(.outil), body.marque-tarifold .lien { color: #007A2C; }
+body.marque-tarifold header.portail { border-bottom: 3px solid #009837; }
+body.marque-tarifold .badge, body.marque-tarifold .apercu { color: #007A2C; }
+body.marque-tarifold .bouton:hover { background: #007A2C; }
 .compte { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--discret); }
 .compte[hidden] { display: none; }
 main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1040px; margin: 0 auto; padding: 48px 28px 64px; }
@@ -117,6 +123,7 @@ body.mode-connexion main { max-width: none; padding: 0; }
     </div>
     <div class="compte" id="compte" hidden>
       <span id="email"></span>
+      <a href="client-admin.html" id="lienAdmin" hidden>Administration</a>
       <button type="button" class="lien" id="deconnexion">Se déconnecter</button>
     </div>
   </div>
@@ -194,6 +201,7 @@ body.mode-connexion main { max-width: none; padding: 0; }
 </footer>
 
 <script src="compte.js"></script>
+<script src="outils-client.js"></script>
 <script>
 (function () {
   "use strict";
@@ -201,13 +209,8 @@ body.mode-connexion main { max-width: none; padding: 0; }
   function $(id) { return document.getElementById(id); }
 
   // ---------- Outils du portail ----------
-  // Chaque outil précise les types d'accès qui le voient (« client », « tarifold »…, ou « tous »
-  // pour tout compte connecté). Le type d'accès se règle par domaine d'adresse mail dans
-  // l'administration. Liste vide tant que les outils du portail ne sont pas créés.
-  // Exemple : { fichier: "mon-outil.html", nom: "Mon outil", description: "…", acces: ["client", "tarifold"] }
-  var OUTILS = [
-    { fichier: "releve-factor.html", nom: "Relevé du factor", description: "Lit le relevé du compte courant du factor, le contrôle et prépare l'écriture d'OD.", acces: ["tarifold"] }
-  ];
+  // Liste dans outils-client.js, partagée avec l'administration du portail (client-admin.html).
+  var OUTILS = window.MiniPortail.OUTILS;
 
   // Espaces affichés, dans l'ordre : l'espace commun, puis l'espace propre au type d'accès.
   var ESPACES = [
@@ -219,6 +222,7 @@ body.mode-connexion main { max-width: none; padding: 0; }
   function vue(nom) {
     ["chargement", "connexion", "espace", "bloque"].forEach(function (id) { $(id).hidden = id !== nom; });
     document.body.classList.toggle("mode-connexion", nom === "connexion");
+    if (nom !== "espace") document.body.classList.remove("marque-tarifold");
   }
   function etat(texte, genre) {
     var p = $("etatConnexion");
@@ -232,10 +236,12 @@ body.mode-connexion main { max-width: none; padding: 0; }
     if (s.bloque) { vue("bloque"); return; }
     var cat = s.categorie || "", admin = !!s.admin;
     $("apercu").hidden = !admin;
+    $("lienAdmin").hidden = !admin;
     $("titreEspace").textContent = cat === "tarifold" ? "Espace Tarifold" : "Votre espace";
     // Co-marquage : un compte Tarifold voit le logo Tarifold dans l'en-tête.
     $("logoClient").hidden = cat !== "tarifold";
     $("entete").classList.toggle("co-marque", cat === "tarifold");
+    document.body.classList.toggle("marque-tarifold", cat === "tarifold");
     $("sousTitre").innerHTML = "";
     $("sousTitre").appendChild(document.createTextNode("Connecté avec " + s.email + " "));
     if (LIBELLES[cat]) {

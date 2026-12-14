@@ -297,7 +297,8 @@
   function cle(d) { return d.a * 10000 + d.m * 100 + d.j; }
   function euros(c) {
     var s = c < 0 ? "-" : "", a = Math.abs(c), e = Math.floor(a / 100), ct = a % 100;
-    return s + String(e).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "," + deux(ct);
+    // Espace insécable : un montant ne se coupe pas en fin de ligne.
+    return s + String(e).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + "," + deux(ct);
   }
 
   var api = { COMPTES: COMPTES, lire: lire, compteDe: compteDe, reconnait: reconnait, montants: montants, mouvements: mouvements,

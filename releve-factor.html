@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1f3a5f">
+<meta name="theme-color" content="#009837">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Espace client Tarifold : lit le relevé du compte courant du factor et prépare l'écriture d'OD, avec les contrôles du relevé.">
 <link rel="apple-touch-icon" href="icones/icone-m-180.png">
@@ -14,19 +14,33 @@
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* Outil de l'espace client : pas de menu du site, un en-tête sobre qui ramène à l'espace,
-     et les couleurs du portail (bleu nuit, gris, blanc) à la place de celles du site. */
-  body.espace-client { display: block; --blue: #1f3a5f; --blue-texte: #1f3a5f; --ink: #1b2430; --muted: #6b7480; --cream: #f6f7f9; --paper: #ffffff;
-    --chip: #eef1f4; --line: #dfe3e8; --trait-champ: #c9cfd6; --on-blue: #ffffff; background: #f6f7f9; }
+     et les couleurs de Tarifold (vert du logo #009837, depuis 1.124.1) à la place de celles du site. */
+  body.espace-client { display: block; --blue: #009837; --blue-texte: #007A2C; --ink: #1b2430; --muted: #6b7480; --cream: #F2F7F3; --paper: #ffffff;
+    --chip: #E3F0E6; --line: #D5E6D9; --trait-champ: #B9D3BF; --on-blue: #ffffff; background: #F2F7F3;
+    --voile-bleu: rgba(0, 152, 55, .08); --trait-bleu: rgba(0, 152, 55, .45);
+    /* Toujours clair, comme le portail, même quand l'appareil est en mode sombre. */
+    color-scheme: light; color: var(--ink); --fond-champ: #ffffff; --surface-elevee: #ffffff; --rouge: #C62828;
+    --succes: #2f6b3a; --succes-fonce: #24552d; --attention: #b26a00; --attention-texte: #8a5200;
+    --ombre-cadre: 0 30px 60px -30px rgba(27, 36, 48, .25), 0 2px 6px rgba(27, 36, 48, .08); --ombre-bulle: 0 10px 28px rgba(27, 36, 48, .18); }
   body.espace-client::before { display: none; }
   body.espace-client h1 em { font-family: inherit; font-style: normal; }
   #contenu { margin: 0 !important; }
-  .entete-client { background: #fff; border-bottom: 1px solid var(--line, #dfe3e8); }
+  body.espace-client .pastille-exemple { background: #fdf3e1; color: #8a5200; border-color: #f0d29a; }
+  .entete-client .marques strong, .entete-client a.retour { white-space: nowrap; }
+  .entete-client .retour-court { display: none; }
+  @media (max-width: 600px) {
+    .entete-client .barre-client { padding: 0 16px; }
+    .entete-client .retour-long { display: none; }
+    .entete-client .retour-court { display: inline; }
+  }
+
+  .entete-client { background: #fff; border-bottom: 3px solid #009837; }
   .entete-client .barre-client { padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .entete-client .marques { display: flex; align-items: center; gap: 12px; }
   .entete-client .marques strong { font-size: 16px; font-weight: 700; color: #1b2430; letter-spacing: -.01em; }
-  .entete-client .marques img { height: 22px; width: auto; padding-left: 12px; border-left: 1px solid #dfe3e8; }
-  .entete-client a.retour { font-size: 14px; color: #1f3a5f; }
-  .reserve { max-width: 560px; margin: 96px auto; padding: 32px; background: #fff; border: 1px solid #dfe3e8; border-radius: 10px; }
+  .entete-client .marques img { height: 22px; width: auto; padding-left: 12px; border-left: 1px solid #D5E6D9; }
+  .entete-client a.retour { font-size: 14px; color: #007A2C; }
+  .reserve { max-width: 560px; margin: 96px auto; padding: 32px; background: #fff; border: 1px solid #D5E6D9; border-radius: 10px; }
   /* Lignes du relevé, modifiables. */
   .table-saisie input[type="text"], .table-saisie select { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--line, #d8dbe6); border-radius: 4px; background: transparent; color: inherit; }
   .table-saisie input.montant { min-width: 96px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -42,7 +56,7 @@
   .controles li .pastille { width: 18px; height: 18px; border-radius: 50%; margin-top: 2px; }
   .controles li.ctl-ok .pastille { background: #2f6b3a; }
   .controles li.ctl-ko .pastille { background: #a3261b; }
-  .controles li.ctl-info .pastille { background: #1f3a5f; }
+  .controles li.ctl-info .pastille { background: #007A2C; }
   .controles strong { display: block; }
   #mouvements tfoot td { font-weight: 600; }
 </style>
@@ -52,7 +66,7 @@
 <header class="entete-client">
   <div class="barre-client">
     <div class="marques"><strong>Mini-outils</strong><img src="images/tarifold-logo.png" alt="Tarifold" width="88" height="22"></div>
-    <a class="retour" href="client.html">Retour à l'espace client</a>
+    <a class="retour" href="client.html"><span class="retour-long">Retour à l'espace client</span><span class="retour-court">Espace client</span></a>
   </div>
 </header>
 

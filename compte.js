@@ -247,9 +247,11 @@ window.MiniCompte = (function () {
   // lien magique que sur connexion.html, valable une heure). Passé ce délai, la personne demande
   // elle-même un nouveau lien : son compte et ses accès l'attendent. L'appel part sans le jeton de
   // l'administrateur et ne touche pas à la page de retour de ce poste.
-  function invite(email) {
+  // arrivee : page qui reçoit le lien (client.html pour une invitation au portail, qui reçoit alors son mail sobre).
+  function invite(email, arrivee) {
     if (!configure()) return Promise.reject(new Error("Les comptes ne sont pas encore ouverts."));
-    return appel("POST", "/auth/v1/otp?redirect_to=" + encodeURIComponent(adresseConnexion()), { email: email, create_user: true });
+    var cible = arrivee ? location.origin + location.pathname.replace(/[^\/]*$/, "") + arrivee : adresseConnexion();
+    return appel("POST", "/auth/v1/otp?redirect_to=" + encodeURIComponent(cible), { email: email, create_user: true });
   }
   // Bloque ou débloque un compte : bloqué, il peut se connecter mais n'ouvre plus aucun outil PRO.
   function bloqueCompte(compte, bloquer) {

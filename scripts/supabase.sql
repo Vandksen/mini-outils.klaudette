@@ -480,15 +480,19 @@ grant execute on function public.depose_rapport_routine(text, text, text, text) 
 
 -- ---------------------------------------------------------------------------------------------
 -- Catégorie des domaines (1.83.0) : un administrateur range chaque domaine d'adresse mail
--- (ariane-experts.com…) en « cabinet » ou « externe ». Un compte connecté lit seulement la
+-- (ariane-experts.com…) en « cabinet », « externe », « client » ou « tarifold ». Un compte connecté lit seulement la
 -- catégorie de son propre domaine : le site l'affiche alors aux couleurs de sa catégorie
 -- (orange pour le cabinet ; bleu d'origine pour les externes et les domaines sans catégorie).
 -- ---------------------------------------------------------------------------------------------
 create table if not exists public.domaines (
   domaine text primary key check (domaine = lower(domaine) and domaine <> ''),
-  categorie text not null check (categorie in ('cabinet', 'externe')),
+  categorie text not null check (categorie in ('cabinet', 'externe', 'client', 'tarifold')),
   modifie_le timestamptz not null default now()
 );
+-- Types d'accès « client » et « tarifold » (1.120.0) : espace dans le portail client (client.html).
+-- La table existait déjà : on remplace sa contrainte.
+alter table public.domaines drop constraint if exists domaines_categorie_check;
+alter table public.domaines add constraint domaines_categorie_check check (categorie in ('cabinet', 'externe', 'client', 'tarifold'));
 alter table public.domaines enable row level security;
 
 drop policy if exists "domaines : lire le sien, ou tous pour un admin" on public.domaines;

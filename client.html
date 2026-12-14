@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace client — Mini-outils</title>
+<meta name="description" content="Espace client de Mini-outils : connexion sécurisée par code à usage unique et accès aux outils ouverts pour votre entreprise.">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icones/icone-m-180.png">
+<link rel="icon" href="icones/icone-m-192.png">
+<link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: 'Inter Tight'; font-weight: 400; font-display: swap; src: url(polices/inter-tight-latin.woff2) format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-weight: 500; font-display: swap; src: url(polices/inter-tight-latin.woff2) format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-weight: 700; font-display: swap; src: url(polices/inter-tight-latin.woff2) format('woff2'); }
+/* Espace client : sobre et neutre. Une seule couleur d'accent, un gris de texte, des filets fins. */
+:root {
+  --fond: #f6f7f9; --carte: #ffffff; --encre: #1b2430; --texte: #3d4754; --discret: #6b7480; --filet: #dfe3e8;
+  --accent: #1f3a5f; --accent-clair: #e8eef5; --erreur: #a3261b; --ok: #2f6b3a;
+  --sans: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; display: flex; flex-direction: column; background: var(--fond); color: var(--texte); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+header.portail { background: var(--carte); border-bottom: 1px solid var(--filet); }
+.barre { max-width: 1040px; margin: 0 auto; padding: 0 28px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.marque { display: flex; align-items: baseline; gap: 12px; color: var(--encre); text-decoration: none; }
+.marque strong { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+.marque span { font-size: 13px; color: var(--discret); padding-left: 12px; border-left: 1px solid var(--filet); }
+.compte { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--discret); }
+.compte[hidden] { display: none; }
+main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 48px 28px 64px; }
+h1 { margin: 0 0 6px; color: var(--encre); font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+h2 { margin: 0 0 16px; color: var(--encre); font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.sous-titre { margin: 0 0 40px; color: var(--discret); }
+.carte { background: var(--carte); border: 1px solid var(--filet); border-radius: 10px; padding: 32px; }
+.connexion { max-width: 440px; margin: 24px auto 0; }
+.connexion h1 { font-size: 22px; }
+.connexion p.aide { margin: 0 0 24px; color: var(--discret); font-size: 14px; }
+label { display: block; margin: 0 0 6px; color: var(--encre); font-size: 13px; font-weight: 500; }
+input[type="email"], input[type="text"] { width: 100%; height: 44px; padding: 0 14px; border: 1px solid #c9cfd6; border-radius: 8px; background: #fff; color: var(--encre); font: inherit; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input.code { letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.bouton { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 500; cursor: pointer; }
+.bouton:hover { background: #172d4a; }
+.bouton:disabled { opacity: .6; cursor: default; }
+.bouton.plein { width: 100%; margin-top: 16px; }
+.lien { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.etat { min-height: 22px; margin: 14px 0 0; font-size: 14px; }
+.etat.erreur { color: var(--erreur); }
+.etat.ok { color: var(--ok); }
+.etape[hidden], [hidden] { display: none !important; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--accent-clair); color: var(--accent); font-size: 12px; font-weight: 500; }
+section.espace { margin-top: 40px; }
+section.espace + section.espace { margin-top: 48px; }
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+a.outil { display: block; padding: 22px 24px; background: var(--carte); border: 1px solid var(--filet); border-radius: 10px; color: inherit; text-decoration: none; transition: border-color .15s; }
+a.outil:hover { border-color: var(--accent); }
+a.outil strong { display: block; margin-bottom: 4px; color: var(--encre); font-size: 16px; font-weight: 500; }
+a.outil span { color: var(--discret); font-size: 14px; }
+.vide { padding: 28px 32px; background: var(--carte); border: 1px dashed #c9cfd6; border-radius: 10px; color: var(--discret); }
+.vide strong { display: block; margin-bottom: 4px; color: var(--encre); font-weight: 500; }
+.apercu { margin: 0 0 24px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--accent-clair); color: var(--accent); font-size: 13px; }
+footer.portail { border-top: 1px solid var(--filet); background: var(--carte); }
+footer .barre { height: auto; padding-top: 18px; padding-bottom: 18px; font-size: 12px; color: var(--discret); flex-wrap: wrap; }
+footer a { color: var(--discret); }
+@media (max-width: 600px) {
+  .barre, main { padding-left: 18px; padding-right: 18px; }
+  .marque span { display: none; }
+  .compte #email { display: none; }
+  main { padding-top: 32px; }
+  .carte { padding: 24px 20px; }
+}
+</style>
+</head>
+<body>
+<header class="portail">
+  <div class="barre">
+    <a class="marque" href="client.html"><strong>Mini-outils</strong><span>Espace client</span></a>
+    <div class="compte" id="compte" hidden>
+      <span id="email"></span>
+      <button type="button" class="lien" id="deconnexion">Se déconnecter</button>
+    </div>
+  </div>
+</header>
+
+<main id="contenu">
+  <p class="etat" id="chargement" role="status">Chargement de votre espace…</p>
+
+  <!-- Connexion : adresse mail, puis code à usage unique reçu par mail -->
+  <div class="carte connexion" id="connexion" hidden>
+    <form class="etape" id="etapeEmail" novalidate>
+      <h1>Connexion à votre espace</h1>
+      <p class="aide">Saisissez l'adresse mail communiquée au cabinet. Vous recevrez un code à usage unique : aucun mot de passe n'est nécessaire.</p>
+      <label for="adresse">Adresse mail</label>
+      <input type="email" id="adresse" autocomplete="email" required>
+      <button type="submit" class="bouton plein" id="envoyer">Recevoir un code</button>
+    </form>
+    <form class="etape" id="etapeCode" hidden novalidate>
+      <h1>Saisissez votre code</h1>
+      <p class="aide">Un code vient d'être envoyé à <strong id="adresseEnvoi"></strong>. Il est valable une heure. Vous pouvez aussi cliquer sur le lien du message.</p>
+      <label for="code">Code reçu par mail</label>
+      <input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>
+      <button type="submit" class="bouton plein" id="valider">Se connecter</button>
+      <p style="margin:16px 0 0"><button type="button" class="lien" id="autreAdresse">Utiliser une autre adresse</button></p>
+    </form>
+    <p class="etat" id="etatConnexion" role="status" aria-live="polite"></p>
+  </div>
+
+  <!-- Espace du compte connecté -->
+  <div id="espace" hidden>
+    <p class="apercu" id="apercu" hidden>Aperçu administrateur : vous voyez tous les espaces du portail.</p>
+    <h1 id="titreEspace">Votre espace</h1>
+    <p class="sous-titre" id="sousTitre"></p>
+    <div id="sections"></div>
+  </div>
+
+  <div class="carte" id="bloque" hidden>
+    <h1>Accès suspendu</h1>
+    <p>L'accès de ce compte est suspendu. Contactez le cabinet pour le rétablir.</p>
+  </div>
+</main>
+
+<footer class="portail">
+  <div class="barre">
+    <span>Mini-outils — Espace client. Les calculs se font dans votre navigateur.</span>
+    <span><a href="mentions-legales.html">Mentions légales</a> · <a href="securite.html">Sécurité</a></span>
+  </div>
+</footer>
+
+<script src="compte.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = window.MiniCompte;
+  function $(id) { return document.getElementById(id); }
+
+  // ---------- Outils du portail ----------
+  // Chaque outil précise les types d'accès qui le voient (« client », « tarifold »…, ou « tous »
+  // pour tout compte connecté). Le type d'accès se règle par domaine d'adresse mail dans
+  // l'administration. Liste vide tant que les outils du portail ne sont pas créés.
+  // Exemple : { fichier: "mon-outil.html", nom: "Mon outil", description: "…", acces: ["client", "tarifold"] }
+  var OUTILS = [];
+
+  // Espaces affichés, dans l'ordre : l'espace commun, puis l'espace propre au type d'accès.
+  var ESPACES = [
+    { cle: "client", titre: "Vos outils", pour: ["client", "tarifold", "externe", "cabinet", ""] },
+    { cle: "tarifold", titre: "Espace Tarifold", pour: ["tarifold"] }
+  ];
+  var LIBELLES = { cabinet: "Cabinet", externe: "Externe", client: "Client", tarifold: "Tarifold" };
+
+  function vue(nom) {
+    ["chargement", "connexion", "espace", "bloque"].forEach(function (id) { $(id).hidden = id !== nom; });
+  }
+  function etat(texte, genre) {
+    var p = $("etatConnexion");
+    p.textContent = texte || "";
+    p.className = "etat" + (genre ? " " + genre : "");
+  }
+
+  function afficheEspace(s) {
+    $("compte").hidden = false;
+    $("email").textContent = s.email;
+    if (s.bloque) { vue("bloque"); return; }
+    var cat = s.categorie || "", admin = !!s.admin;
+    $("apercu").hidden = !admin;
+    $("titreEspace").textContent = cat === "tarifold" ? "Espace Tarifold" : "Votre espace";
+    $("sousTitre").innerHTML = "";
+    $("sousTitre").appendChild(document.createTextNode("Connecté avec " + s.email + " "));
+    if (LIBELLES[cat]) {
+      var b = document.createElement("span");
+      b.className = "badge"; b.textContent = "Accès " + LIBELLES[cat];
+      $("sousTitre").appendChild(b);
+    }
+    var zone = $("sections");
+    zone.textContent = "";
+    ESPACES.forEach(function (esp) {
+      if (!admin && esp.pour.indexOf(cat) === -1) return;
+      // Pas de double titre : pour un compte Tarifold, l'espace commun s'appelle « Outils communs ».
+      var titre = esp.cle === "client" && (cat === "tarifold" || admin) ? "Outils communs" : esp.titre;
+      var outils = OUTILS.filter(function (o) {
+        return esp.cle === "client" ? o.acces.indexOf("tous") !== -1 || o.acces.indexOf("client") !== -1 : o.acces.indexOf(esp.cle) !== -1;
+      });
+      var sec = document.createElement("section"), h = document.createElement("h2");
+      sec.className = "espace";
+      h.textContent = titre;
+      sec.appendChild(h);
+      if (outils.length) {
+        var g = document.createElement("div");
+        g.className = "grille";
+        outils.forEach(function (o) {
+          var a = document.createElement("a"), n = document.createElement("strong"), d = document.createElement("span");
+          a.className = "outil"; a.href = o.fichier;
+          n.textContent = o.nom; d.textContent = o.description || "";
+          a.appendChild(n); a.appendChild(d);
+          g.appendChild(a);
+        });
+        sec.appendChild(g);
+      } else {
+        var v = document.createElement("div"), t = document.createElement("strong");
+        v.className = "vide";
+        t.textContent = "Aucun outil pour le moment";
+        v.appendChild(t);
+        v.appendChild(document.createTextNode("Les outils mis à votre disposition par le cabinet apparaîtront ici. Vous serez prévenu dès leur ouverture."));
+        sec.appendChild(v);
+      }
+      zone.appendChild(sec);
+    });
+    vue("espace");
+  }
+
+  function demarre() {
+    if (!C.session()) { $("compte").hidden = true; vue("connexion"); $("adresse").focus(); return; }
+    // Relit le compte (type d'accès, blocage) auprès du serveur à chaque ouverture.
+    C.profil().then(afficheEspace, function () {
+      $("compte").hidden = true;
+      vue("connexion");
+      etat("Votre session a expiré. Connectez-vous de nouveau.", "erreur");
+    });
+  }
+
+  var adresseSaisie = "";
+  $("etapeEmail").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var a = $("adresse").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a)) { etat("Saisissez une adresse mail valide.", "erreur"); return; }
+    $("envoyer").disabled = true;
+    etat("Envoi du code…");
+    C.demandeLien(a, "client.html").then(function () {
+      adresseSaisie = a;
+      $("adresseEnvoi").textContent = a;
+      $("etapeEmail").hidden = true; $("etapeCode").hidden = false;
+      etat("");
+      $("code").focus();
+    }, function (err) {
+      etat("Le code n'a pas pu être envoyé (" + err.message + "). Réessayez dans un instant.", "erreur");
+    }).then(function () { $("envoyer").disabled = false; });
+  });
+  $("etapeCode").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var code = $("code").value.replace(/\s+/g, "");
+    if (!/^\d{6,10}$/.test(code)) { etat("Saisissez le code à chiffres reçu par mail.", "erreur"); return; }
+    $("valider").disabled = true;
+    etat("Vérification…");
+    C.verifieCode(adresseSaisie, code).then(function (s) { etat(""); afficheEspace(s); }, function (err) {
+      etat(err.message, "erreur");
+    }).then(function () { $("valider").disabled = false; });
+  });
+  $("autreAdresse").addEventListener("click", function () {
+    $("etapeCode").hidden = true; $("etapeEmail").hidden = false; $("code").value = "";
+    etat(""); $("adresse").focus();
+  });
+  $("deconnexion").addEventListener("click", function () {
+    C.deconnecte().then(function () {
+      $("compte").hidden = true; $("etapeCode").hidden = true; $("etapeEmail").hidden = false;
+      vue("connexion"); etat("Vous êtes déconnecté.", "ok");
+    });
+  });
+
+  demarre();
+})();
+</script>
+</body>
+</html>

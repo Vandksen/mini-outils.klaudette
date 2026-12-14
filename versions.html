@@ -49,6 +49,13 @@
 
     <h2 class="mois-versions">Décembre 2026</h2>
     <section class="version-bloc">
+      <h2><span class="numero">1.120</span> 14 décembre 2026</h2>
+      <ul>
+        <li>1.120.0 : nouveau <a href="client.html">portail client</a>, sobre, réservé aux comptes connectés : connexion par code à usage unique, puis l'espace du compte selon son type d'accès (outils communs, espace Tarifold). Il sera accessible à l'adresse client.mini-outils.fr.</li>
+        <li>1.120.0 : Administration : le type d'accès de chaque domaine se choisit dans une liste déroulante (Aucun accès, Cabinet, Externe, Client, Tarifold). Les types Client et Tarifold demandent de relancer scripts/supabase.sql.</li>
+      </ul>
+    </section>
+    <section class="version-bloc">
       <h2><span class="numero">1.119</span> 14 décembre 2026</h2>
       <ul>
         <li>1.119.0 : nouvel outil <a href="cotisations-urssaf.html">Cotisations Urssaf</a>. Il lit le courrier des cotisations définitives et provisionnelles (artistes-auteurs), calcule la régularisation de l'année précédente, sépare la CSG déductible de la CSG-CRDS non déductible et prépare l'écriture : charges par nature au débit, compte Urssaf crédité échéance par échéance. Chaque montant de la ventilation a sa piste de calcul.</li>

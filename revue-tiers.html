@@ -1605,6 +1605,9 @@ details.ecartees code { font-family: var(--mono); font-size: 12px; color: var(--
   function documentPdf(mode) {
     var supervisionPdf = mode === "supervision";
     var doc = P.creer(), y, clients = $("sens").value === "clients", jour = new Date();
+    // PDF de supervision (interne) : le contenu de l'outil y est joint, relu par « Importer ».
+    // Jamais dans le PDF client : il contient les notes de supervision.
+    doc.joindre = supervisionPdf;
     var dateA = M.dateFr(reglages.dateAnalyse), client = $("client").value.trim();
     var titre = (supervisionPdf ? "Supervision de la revue " : "Revue des comptes ") + (clients ? "clients" : "fournisseurs");
     var retour = R.lireDate($("dateRetour").value);

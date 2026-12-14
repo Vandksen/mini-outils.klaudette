@@ -85,6 +85,25 @@ window.MiniDossiers = (function () {
   }
 
   // ---------- Export et import ----------
+  // Texte d'un fichier à importer : un « .mo » tel quel ; un PDF exporté par Mini-outils, sa pièce
+  // jointe « mini-outils.mo » (voir pdf.js), compressée ou non si un autre logiciel l'a réenregistré.
+  function estPdf(fichier) { return /\.pdf$/i.test(fichier.name || "") || fichier.type === "application/pdf"; }
+  function lisFichier(fichier) {
+    if (!estPdf(fichier)) return fichier.text();
+    return fichier.arrayBuffer().then(function (tampon) {
+      var octets = new Uint8Array(tampon), texte = "";
+      for (var i = 0; i < octets.length; i += 32768) texte += String.fromCharCode.apply(null, octets.subarray(i, i + 32768));
+      var m = /\/Subtype\s*\/application#2Fx-mini-outils([^]*?)stream\r?\n/.exec(texte);
+      if (!m) throw new Error("ce PDF ne contient pas le contenu d'un outil (PDF exporté avant la version 1.116, envoyé au client, ou réenregistré par un autre logiciel)");
+      // Fin du flux : sa longueur (/Length), sinon « endstream » sans le saut de ligne qui le précède.
+      var debut = m.index + m[0].length, longueur = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(m[1]), fin = texte.indexOf("endstream", debut);
+      if (longueur) fin = debut + Number(longueur[1]);
+      else while (fin > debut && (texte[fin - 1] === "\n" || texte[fin - 1] === "\r")) fin--;
+      var brut = octets.subarray(debut, fin).slice();
+      if (!/FlateDecode/.test(m[1])) return new TextDecoder().decode(brut).trim();
+      return new Response(new Blob([brut]).stream().pipeThrough(new DecompressionStream("deflate"))).text();
+    });
+  }
   // Fichier « .mo » (comme Mini-Outils) : du JSON, sous une extension propre au site. Les exports
   // d'avant, en « .json », ont le même contenu et s'importent toujours.
   function exporte(dossier) {
@@ -399,13 +418,20 @@ window.MiniDossiers = (function () {
   // Exporte le contenu affiché par l'outil dans un fichier « .mo », sans rien enregistrer sur le
   // poste. Si une fiche est ouverte, le fichier garde son identité (dossier, libellé) : importé,
   // il la met à jour au lieu d'en créer une autre.
-  function exporteOutil() {
+  // Contenu du fichier « .mo » de l'outil affiché ; null hors d'un outil. Sert aussi aux PDF,
+  // qui le portent en pièce jointe (pdf.js).
+  function contenuOutil() {
+    if (!outil) return null;
     var r = releve(), maintenant = new Date().toISOString(), champ = $("dossier");
     var f = { id: courante ? courante.id : identifiant(), dossier: courante ? courante.dossier : (champ && champ.value.trim()) || "",
               outil: outil.fichier, nomOutil: outil.nom, libelle: courante ? (courante.libelle || "") : "",
               champs: r.champs, etat: r.etat, creeLe: courante ? courante.creeLe : maintenant, modifieLe: maintenant };
+    return { format: FORMAT, version: 1, exporteLe: maintenant, fiches: [f] };
+  }
+  function exporteOutil() {
+    var contenu = contenuOutil(), f = contenu.fiches[0];
     var nom = nomExport(f.dossier, "mini-outils-" + outil.fichier.replace(/\.html$/, ""));
-    telecharge({ format: FORMAT, version: 1, exporteLe: maintenant, fiches: [f] }, nom);
+    telecharge(contenu, nom);
     messageOutil("Contenu exporté dans « " + nom + " ».");
     signale("exporte");
   }
@@ -413,7 +439,7 @@ window.MiniDossiers = (function () {
   // du poste, et celui de cet outil est ouvert. S'il y en a plusieurs, la fenêtre « Ouvrir » les propose.
   function importeOutil(fichier) {
     messageOutil("");
-    fichier.text().then(function (t) {
+    lisFichier(fichier).then(function (t) {
       var contenu;
       try { contenu = JSON.parse(t); } catch (e) { throw new Error("fichier illisible"); }
       // Sans compte : l'outil est rempli avec l'enregistrement le plus récent du fichier, rien
@@ -500,13 +526,13 @@ window.MiniDossiers = (function () {
     bouton("enregistrer-sous-dossier", ICONE_ENREGISTRER_SOUS, "Enregistrer sous", "Enregistrer le contenu de l'outil dans un nouveau dossier", enregistrerSous);
     // Import et export d'un fichier « .mo », sans passer par la page Mes dossiers.
     var choix = document.createElement("input");
-    choix.type = "file"; choix.accept = ".mo,.json,application/json"; choix.hidden = true;
+    choix.type = "file"; choix.accept = ".mo,.json,.pdf,application/json,application/pdf"; choix.hidden = true;
     choix.addEventListener("change", function () {
       var f = choix.files && choix.files[0];
       choix.value = "";
       if (f) importeOutil(f);
     });
-    bouton("importer-dossier", ICONE_IMPORTER, "Importer", "Ouvrir un fichier « .mo » exporté depuis Mini-outils", function () { choix.click(); });
+    bouton("importer-dossier", ICONE_IMPORTER, "Importer", "Ouvrir un fichier « .mo » ou un PDF exporté depuis Mini-outils", function () { choix.click(); });
     bouton("exporter-dossier", ICONE_EXPORTER, "Exporter", "Exporter le contenu de l'outil dans un fichier « .mo »", exporteOutil);
     actions.appendChild(reinit);
     if ($("vider")) actions.appendChild($("vider"));
@@ -602,7 +628,7 @@ window.MiniDossiers = (function () {
   }
 
   return { toutes: toutes, liste: liste, lit: lit, enregistre: enregistre, supprime: supprime, supprimeDossier: supprimeDossier, renommeDossier: renommeDossier,
-           exporte: exporte, importe: importe, telecharge: telecharge, nomExport: nomExport, jourFr: jourFr, titreFiche: titreFiche,
+           exporte: exporte, importe: importe, lisFichier: lisFichier, contenuOutil: contenuOutil, telecharge: telecharge, nomExport: nomExport, jourFr: jourFr, titreFiche: titreFiche,
            releve: releve, restaure: restaure, fenetre: fenetre, ouvreFiche: ouvreFiche,
            connecte: connecte, adresseConnexion: adresseConnexion, surCompte: surCompte, sauvegarder: sauvegarder, ouvrirDossier: ouvrirDossier, dossierOuvert: dossierOuvert, fermerDossier: fermerDossier, TRACE_ENREGISTRER: TRACE_ENREGISTRER, TRACE_OUVRIR: TRACE_OUVRIR };
 })();

@@ -45,7 +45,7 @@
       <span class="compteur" id="compteur" role="status"></span>
       <button class="btn ghost" id="exporter" type="button">Tout exporter</button>
       <button class="btn ghost" id="importer" type="button">Importer un fichier</button>
-      <input id="fichier" type="file" accept=".mo,.json,application/json" hidden>
+      <input id="fichier" type="file" accept=".mo,.json,.pdf,application/json,application/pdf" hidden>
     </div>
     <p class="message-dossier" id="message" role="status"></p>
     <div id="liste"></div>
@@ -206,7 +206,7 @@
   $("importer").insertAdjacentHTML("afterbegin", M.icone("importer", 16));
   $("importer").addEventListener("click", function () { $("fichier").click(); });
   function importeFichier(f) {
-    return f.text().then(function (t) {
+    return D.lisFichier(f).then(function (t) {
       var contenu;
       try { contenu = JSON.parse(t); } catch (e) { throw new Error("fichier illisible"); }
       return D.importe(contenu);

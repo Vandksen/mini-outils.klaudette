@@ -366,6 +366,18 @@
           objets.push("<< /Type /XObject /Subtype /Form /BBox [0 0 " + nombre(c.l) + " " + nombre(c.h) + "] /Resources << /Font << /Helv " + f1 +
                       " 0 R >> >> /Length " + flux.length + " >>\nstream\n" + flux + "\nendstream");
         });
+        // Contenu de l'outil joint au PDF (doc.joindre), pour le réimporter avec « Importer » :
+        // fichier « mini-outils.mo » (même contenu qu'un export .mo), en pièce jointe du PDF.
+        var donnees = doc.joindre && window.MiniDossiers && window.MiniDossiers.contenuOutil ? window.MiniDossiers.contenuOutil() : null;
+        if (donnees) {
+          // JSON en ASCII : chaque caractère accentué est écrit \uXXXX, un caractère par octet.
+          var json = JSON.stringify(donnees).replace(/[\u007f-\uffff]/g, function (c) { return "\\u" + ("000" + c.charCodeAt(0).toString(16)).slice(-4); });
+          objets.push("<< /Type /EmbeddedFile /Subtype /application#2Fx-mini-outils /Length " + json.length + " >>\nstream\n" + json + "\nendstream");
+          var fichierJoint = objets.length;
+          objets.push("<< /Type /Filespec /F (mini-outils.mo) /UF (mini-outils.mo) /Desc (Contenu de l'outil Mini-outils, a reimporter avec Importer)" +
+                      " /AFRelationship /Data /EF << /F " + fichierJoint + " 0 R >> >>");
+          objets[0] = objets[0].replace(/ >>$/, " /Names << /EmbeddedFiles << /Names [(mini-outils.mo) " + objets.length + " 0 R] >> >> >>");
+        }
         // Chaque caractère de « pdf » vaut un octet : les textes sont déjà en WinAnsi.
         var pdf = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n", positions = [];
         objets.forEach(function (o, i) {
@@ -495,6 +507,8 @@
     // En haut à gauche, l'icône « M » du site, qui ouvre sa page d'accueil.
     entete(doc, "Justificatif de calcul", titre);
     y = doc.debutCorps;
+    // Le contenu de l'outil est joint au justificatif : « Importer » le relit.
+    doc.joindre = true;
 
     // Pied de la page en cours ; le numéro n'est écrit que pour un document de plusieurs pages.
     var piedPage = function (numero) {

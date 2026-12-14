@@ -278,6 +278,7 @@
   // Justificatif PDF d'une page : identification, calcul, barème appliqué, écriture.
   function justificatif(d) {
     var doc = window.MiniPdf.creer(), G = 48, D = doc.largeur - 48, y;
+    doc.joindre = true;   // contenu de l'outil joint au PDF, relu par « Importer » (pdf.js)
     var titre = function (texte) {
       y += 30;
       doc.texte(G, y, texte.toUpperCase(), { taille: 8, gras: true, couleur: "bleu" });

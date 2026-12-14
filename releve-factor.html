@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Espace client Tarifold : lit le relevé du compte courant du factor et prépare l'écriture d'OD, avec les contrôles du relevé.">
+<link rel="apple-touch-icon" href="icones/icone-m-180.png">
+<link rel="icon" href="icones/icone-m-192.png">
+<title>Relevé du factor — Espace client</title>
+<link rel="stylesheet" href="commun.css">
+<link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  /* Outil de l'espace client : pas de menu du site, un en-tête sobre qui ramène à l'espace,
+     et les couleurs du portail (bleu nuit, gris, blanc) à la place de celles du site. */
+  body.espace-client { display: block; --blue: #1f3a5f; --blue-texte: #1f3a5f; --ink: #1b2430; --muted: #6b7480; --cream: #f6f7f9; --paper: #ffffff;
+    --chip: #eef1f4; --line: #dfe3e8; --trait-champ: #c9cfd6; --on-blue: #ffffff; background: #f6f7f9; }
+  body.espace-client::before { display: none; }
+  body.espace-client h1 em { font-family: inherit; font-style: normal; }
+  #contenu { margin: 0 !important; }
+  .entete-client { background: #fff; border-bottom: 1px solid var(--line, #dfe3e8); }
+  .entete-client .barre-client { padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .entete-client .marques { display: flex; align-items: center; gap: 12px; }
+  .entete-client .marques strong { font-size: 16px; font-weight: 700; color: #1b2430; letter-spacing: -.01em; }
+  .entete-client .marques img { height: 22px; width: auto; padding-left: 12px; border-left: 1px solid #dfe3e8; }
+  .entete-client a.retour { font-size: 14px; color: #1f3a5f; }
+  .reserve { max-width: 560px; margin: 96px auto; padding: 32px; background: #fff; border: 1px solid #dfe3e8; border-radius: 10px; }
+  /* Lignes du relevé, modifiables. */
+  .table-saisie input[type="text"], .table-saisie select { width: 100%; font: inherit; padding: 4px 6px; border: 1px solid var(--line, #d8dbe6); border-radius: 4px; background: transparent; color: inherit; }
+  .table-saisie input.montant { min-width: 96px; text-align: right; font-variant-numeric: tabular-nums; }
+  .table-saisie input.libelle { min-width: 240px; }
+  .table-saisie select { min-width: 112px; }
+  .table-saisie td { vertical-align: middle; }
+  .table-saisie tr.attente td { background: rgba(200, 60, 40, .06); }
+  .table-saisie .lu { display: block; font-size: 11px; color: var(--muted, #6b7480); white-space: nowrap; }
+  .table-saisie .lu.avertir { color: #a3261b; }
+  .table-saisie button.supprimer { border: 0; background: none; color: var(--muted, #6b7480); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 6px; }
+  .controles { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .controles li { color: var(--ink); display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 12px 14px; border: 1px solid var(--line, #dfe3e8); border-radius: 8px; background: #fff; }
+  .controles li .pastille { width: 18px; height: 18px; border-radius: 50%; margin-top: 2px; }
+  .controles li.ctl-ok .pastille { background: #2f6b3a; }
+  .controles li.ctl-ko .pastille { background: #a3261b; }
+  .controles li.ctl-info .pastille { background: #1f3a5f; }
+  .controles strong { display: block; }
+  #mouvements tfoot td { font-weight: 600; }
+</style>
+</head>
+<body class="espace-client">
+
+<header class="entete-client">
+  <div class="barre-client">
+    <div class="marques"><strong>Mini-outils</strong><img src="images/tarifold-logo.png" alt="Tarifold" width="88" height="22"></div>
+    <a class="retour" href="client.html">Retour à l'espace client</a>
+  </div>
+</header>
+
+<div class="reserve" id="reserve" hidden>
+  <h1 style="font-size:22px;margin:0 0 8px">Outil réservé</h1>
+  <p id="texteReserve">Cet outil fait partie de l'espace client Tarifold. Connectez-vous à l'espace client pour l'ouvrir.</p>
+  <p><a class="btn" href="client.html">Aller à l'espace client</a></p>
+</div>
+
+<div id="contenu" hidden>
+<main>
+  <div class="conteneur">
+    <p class="eyebrow">Affacturage CIC Factoring Solutions — compte courant vendeur (CCV)</p>
+    <h1>Relevé du <em>factor.</em></h1>
+    <p class="lead">Déposez le relevé mensuel du factor. L'outil lit le relevé du compte courant (CCV), passe chaque ligne au compte qui la reflète, contrôle le relevé, puis prépare l'écriture d'OD.</p>
+    <p class="lead">Chaque ligne au crédit du relevé est créditée à son compte. Chaque ligne au débit est débitée. Le compte courant du factor (467062) reçoit le solde de chaque remise. Les virements du compte dédié et l'arrivée du financement en banque restent au journal de banque.</p>
+
+    <div class="grille">
+
+      <div class="colonne">
+        <section class="panel">
+          <p class="eyebrow">01 — Relevé</p>
+          <label class="lecteur-depot" id="depot">
+            <input id="fichier" class="lecteur-fichier" type="file" accept="application/pdf,.pdf,image/*">
+            <span class="lecteur-titre">Glisser le relevé du factor ici</span>
+            <span class="lecteur-sous">ou cliquer pour choisir (PDF ou scan)</span>
+          </label>
+          <div class="lecteur-suivi">
+            <p class="lecteur-etat" id="etatLecture" role="status"></p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">02 — Paramètres</p>
+          <div class="champ">
+            <label for="regroupement">Écriture</label>
+            <select id="regroupement">
+              <option value="remise">Une écriture par remise</option>
+              <option value="mois">Une écriture pour le mois</option>
+            </select>
+          </div>
+          <div class="champ">
+            <label for="piece">Pièce (écriture du mois)</label>
+            <input id="piece" type="text" placeholder="Référence de la remise principale">
+          </div>
+          <div id="comptes"></div>
+          <ul class="alertes" id="alertes"></ul>
+        </section>
+      </div>
+
+      <div class="colonne">
+        <section class="panel">
+          <p class="eyebrow">03 — Lignes du relevé</p>
+          <p class="aide-table" style="margin:0 0 12px;color:var(--muted,#6b7480);font-size:14px">Montants déduits des soldes successifs du relevé. Sous un montant, « lu » indique un montant lu différent, corrigé par les soldes. Vous pouvez corriger un libellé, un compte ou un montant.</p>
+          <div class="cadre-table">
+            <table class="table-saisie" id="tableLignes">
+              <thead><tr><th>Date</th><th>Pièce</th><th>Libellé</th><th>Compte</th><th class="droite">Débit relevé</th><th class="droite">Crédit relevé</th><th></th></tr></thead>
+              <tbody id="corpsLignes"></tbody>
+              <tfoot><tr><td colspan="4">Total</td><td class="droite" id="totDebitReleve"></td><td class="droite" id="totCreditReleve"></td><td></td></tr></tfoot>
+            </table>
+          </div>
+          <p><button class="btn ghost" id="ajoutLigne" type="button">Ajouter une ligne</button></p>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">04 — Contrôles et mouvements par compte</p>
+          <ul class="controles" id="controles"></ul>
+          <div class="cadre-table" style="margin-top:20px">
+            <table id="mouvements">
+              <thead><tr><th>Compte</th><th>Intitulé</th><th class="droite">Débit</th><th class="droite">Crédit</th><th class="droite">Solde du mois</th></tr></thead>
+              <tbody id="corpsMouvements"></tbody>
+              <tfoot><tr><td colspan="2">Total</td><td class="droite" id="mvtDebit"></td><td class="droite" id="mvtCredit"></td><td></td></tr></tfoot>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="barre">
+            <p class="eyebrow">05 — Écriture</p>
+            <div class="actions">
+              <span class="etat" id="etat" role="status"></span>
+              <button class="btn" id="copier" type="button">Copier pour ACDCompta</button>
+            </div>
+          </div>
+          <div class="cadre-table">
+            <table>
+              <thead>
+                <tr><th>N°</th><th>Date</th><th>Pièce</th><th>Compte</th><th>Libellé</th><th class="droite">Débit</th><th class="droite">Crédit</th></tr>
+              </thead>
+              <tbody id="lignes"></tbody>
+            </table>
+          </div>
+          <div class="vide" id="vide" hidden></div>
+        </section>
+      </div>
+
+    </div>
+  </div>
+  <!-- Lignes du relevé et soldes, recopiés à chaque calcul (enregistrement dans les dossiers). -->
+  <input type="hidden" id="donneesReleve">
+</main>
+
+<footer class="site-footer">
+  <div class="conteneur">
+    <span>Espace client Tarifold — relevé du compte courant du factor</span>
+    <span>Lecture et calcul dans votre navigateur : le relevé n'est jamais envoyé.</span>
+  </div>
+</footer>
+</div>
+
+<script src="compte.js"></script>
+<script>
+// Accès : comptes Tarifold et administrateurs. La page reste masquée tant que le compte n'est pas vérifié.
+(function () {
+  var C = window.MiniCompte;
+  function refuse(texte) { if (texte) document.getElementById("texteReserve").textContent = texte; document.getElementById("reserve").hidden = false; }
+  if (!C || !C.session()) { refuse(); return; }
+  C.profil().then(function (p) {
+    if (p && !p.bloque && (p.categorie === "tarifold" || p.admin)) document.getElementById("contenu").hidden = false;
+    else refuse("Cet outil est réservé à l'espace client Tarifold. Votre compte n'y a pas accès.");
+  }, function () { refuse("Vérification du compte impossible. Réessayez depuis l'espace client."); });
+})();
+</script>
+<script src="commun.js"></script>
+<script src="lecteur.js"></script>
+<script src="affacturage-moteur.js"></script>
+<script>
+(function () {
+  "use strict";
+  var M = window.MiniOutils, $ = M.$, A = window.MoteurAffacturage, L = window.MiniLecteur;
+
+  // Exemple de départ, fictif : une remise d'achat de factures, ses retenues, ses frais et son
+  // financement, puis les frais de fin de mois. Montants en centimes.
+  function l(j, piece, libelle, d, c) { return { date: { a: 2026, m: 9, j: j }, piece: piece, libelle: libelle, code: A.compteDe(libelle), debit: d * 100, credit: c * 100 }; }
+  var EXEMPLE = { precedent: -4800, final: -12000, lignes: [
+    l(2, "260902000101", "Accès Internet transactionnel", 40, 0),
+    l(2, "260902000101", "TVA sur Comm. Prestation de Service", 8, 0),
+    l(9, "260909000200", "Achat factures", 0, 100000),
+    l(9, "260909000200", "Avoirs", 200, 0),
+    l(9, "260909000200", "Virement Fonds De Garantie S/Achat", 9980, 0),
+    l(9, "260909000200", "Virement Réserve URSSAF sur Achat", 7984, 0),
+    l(9, "260909000200", "Commission d'affacturage", 185, 0),
+    l(9, "260909000200", "TVA sur Achat", 37, 0),
+    l(9, "260909000200", "Virement en votre faveur", 80000, 0),
+    l(9, "260909000200", "Ajustement Positif de Balance", 0, 40000),
+    l(9, "260909000200", "Ajustement Positif de Lettrage", 0, 60000),
+    l(9, "260909000200", "Ajustement Négatif de Dilution", 500, 0),
+    l(9, "260909000200", "Regularisation de Balance", 40000, 0),
+    l(9, "260909000200", "Regularisation de Lettrage", 59500, 0),
+    l(30, "260930000300", "Forfait comptes acheteurs", 15, 0),
+    l(30, "260930000300", "TVA sur Comm. Prestation de Service", 3, 0),
+    l(30, "261001000301", "C.D.F. Débitrice France HT", 70, 0),
+    l(30, "261001000301", "TVA sur C.D.F. Débitrice", 14, 0)
+  ] };
+  // Solde final de l'exemple : le précédent plus les lignes.
+  EXEMPLE.final = EXEMPLE.lignes.reduce(function (s, x) { return s + x.credit - x.debit; }, EXEMPLE.precedent);
+  function copie(o) { return JSON.parse(JSON.stringify(o)); }
+  var d = copie(EXEMPLE);
+
+  function ecritEtat() { $("donneesReleve").value = JSON.stringify(d); }
+  function chargeEtat() {
+    var x;
+    try { x = JSON.parse($("donneesReleve").value); } catch (err) { return; }
+    if (!x || !x.lignes) return;
+    d = x; dessineLignes(); calcule();
+  }
+  document.addEventListener("mini-outils-reinitialise", chargeEtat);
+  $("donneesReleve").addEventListener("input", chargeEtat);
+  document.addEventListener("click", function (ev) {
+    if (!ev.target.closest || !ev.target.closest("#vider")) return;
+    d = { precedent: null, final: null, lignes: [] }; dessineLignes(); calcule();
+  });
+
+  function deux(n) { return (n < 10 ? "0" : "") + n; }
+  function jjmm(x) { return deux(x.j) + "/" + deux(x.m) + "/" + x.a; }
+  function lu(txt) { if (!String(txt).trim()) return 0; var c = M.centimes(txt); return isNaN(c) ? null : c; }
+
+  // ---------- Comptes ----------
+  A.COMPTES.forEach(function (c) {
+    var div = document.createElement("div");
+    div.className = "champ";
+    div.innerHTML = '<label for="compte-' + c.code + '"></label><input type="text" id="compte-' + c.code + '">';
+    div.querySelector("label").textContent = c.nom;
+    div.querySelector("input").value = c.compte;
+    div.querySelector("input").addEventListener("input", function () { dessineLignes(); calcule(); });
+    $("comptes").appendChild(div);
+  });
+  function comptes() { var r = {}; A.COMPTES.forEach(function (c) { r[c.code] = $("compte-" + c.code).value.trim() || c.compte; }); return r; }
+
+  // ---------- Tableau 03 ----------
+  function cellule(tr, contenu, classe) {
+    var td = document.createElement("td");
+    if (classe) td.className = classe;
+    if (contenu && contenu.nodeType) td.appendChild(contenu); else if (contenu != null) td.textContent = contenu;
+    tr.appendChild(td);
+    return td;
+  }
+  function champMontant(ligne, cle, nom) {
+    var i = document.createElement("input");
+    i.type = "text"; i.inputMode = "decimal"; i.className = "montant"; i.setAttribute("aria-label", nom);
+    i.value = ligne[cle] ? M.affiche(ligne[cle]) : "";
+    i.addEventListener("input", function () { var c = lu(i.value); i.classList.toggle("erreur", c === null); if (c !== null) { ligne[cle] = c; calcule(); } });
+    return i;
+  }
+  function dessineLignes() {
+    var corps = $("corpsLignes"), cpt = comptes();
+    corps.textContent = "";
+    d.lignes.forEach(function (x, i) {
+      var tr = document.createElement("tr");
+      if (x.code === "attente") tr.className = "attente";
+      cellule(tr, deux(x.date.j) + "/" + deux(x.date.m));
+      cellule(tr, x.piece, "compte");
+      var lib = document.createElement("input");
+      lib.type = "text"; lib.className = "libelle"; lib.value = x.libelle + (x["export"] && !/Export/.test(x.libelle) ? " (export)" : ""); lib.setAttribute("aria-label", "Libellé de la ligne " + (i + 1));
+      lib.addEventListener("change", function () { x.libelle = lib.value.replace(/\s*\(export\)$/i, ""); calcule(); });
+      cellule(tr, lib);
+      var sel = document.createElement("select");
+      sel.setAttribute("aria-label", "Compte de la ligne " + (i + 1));
+      A.COMPTES.forEach(function (c) { if (c.code === "ccv") return; var o = document.createElement("option"); o.value = c.code; o.textContent = cpt[c.code]; o.title = c.nom; sel.appendChild(o); });
+      sel.value = x.code;
+      sel.addEventListener("change", function () { x.code = sel.value; tr.classList.toggle("attente", x.code === "attente"); calcule(); });
+      cellule(tr, sel);
+      var tdD = cellule(tr, champMontant(x, "debit", "Débit de la ligne " + (i + 1)), "droite");
+      var tdC = cellule(tr, champMontant(x, "credit", "Crédit de la ligne " + (i + 1)), "droite");
+      if (x.corrige || x.aVerifier) {
+        var s = document.createElement("span");
+        s.className = "lu" + (x.aVerifier ? " avertir" : "");
+        s.textContent = x.aVerifier ? "À vérifier : " + x.aVerifier : "lu " + M.affiche(x.corrige);
+        (x.debit ? tdD : tdC).appendChild(s);
+      }
+      var sup = document.createElement("button");
+      sup.type = "button"; sup.className = "supprimer"; sup.textContent = "×"; sup.title = "Supprimer la ligne"; sup.setAttribute("aria-label", "Supprimer la ligne " + (i + 1));
+      sup.addEventListener("click", function () { d.lignes.splice(i, 1); dessineLignes(); calcule(); });
+      cellule(tr, sup);
+      corps.appendChild(tr);
+    });
+  }
+  $("ajoutLigne").addEventListener("click", function () {
+    var der = d.lignes[d.lignes.length - 1];
+    d.lignes.push({ date: der ? copie(der.date) : { a: new Date().getFullYear(), m: new Date().getMonth() + 1, j: 1 }, piece: der ? der.piece : "", libelle: "", code: "attente", debit: 0, credit: 0 });
+    dessineLignes(); calcule();
+  });
+
+  // ---------- Calcul ----------
+  function calcule() {
+    ecritEtat();
+    var cpt = comptes(), td = 0, tc = 0, alertes = (d.alertesLecture || []).slice();
+    d.lignes.forEach(function (x) { td += x.debit || 0; tc += x.credit || 0; });
+    $("totDebitReleve").textContent = M.affiche(td);
+    $("totCreditReleve").textContent = M.affiche(tc);
+
+    // Contrôles.
+    var ctl = A.controles(d, d.lignes), ul = $("controles");
+    ul.textContent = "";
+    ctl.forEach(function (c) {
+      var li = document.createElement("li");
+      li.className = c.ok === true ? "ctl-ok" : c.ok === false ? "ctl-ko" : "ctl-info";
+      li.innerHTML = '<span class="pastille" aria-hidden="true"></span><div><strong></strong><span class="texte"></span></div>';
+      li.querySelector("strong").textContent = c.titre + (c.ok === true ? " : conforme" : c.ok === false ? " : écart" : "");
+      li.querySelector(".texte").textContent = c.texte;
+      if (c.piste) M.pisteCalcul(li.querySelector("strong"), { contexte: "Contrôles du relevé", titre: c.titre, lignes: c.piste.map(function (p) { return p[2] === null ? [p[0], p[1], 0, p[3]] : p; }), cle: "ctl." + c.cle });
+      ul.appendChild(li);
+    });
+    var attente = d.lignes.filter(function (x) { return x.code === "attente"; }).length;
+    if (attente) alertes.push(attente + " ligne" + (attente > 1 ? "s" : "") + " au compte d'attente : choisissez leur compte dans le tableau 03.");
+
+    // Mouvements par compte, chacun avec sa piste de calcul.
+    var corps = $("corpsMouvements"), mD = 0, mC = 0;
+    corps.textContent = "";
+    A.mouvements(d.lignes, cpt).forEach(function (m) {
+      var tr = document.createElement("tr");
+      cellule(tr, m.compte, "compte");
+      cellule(tr, m.nom);
+      var tdD = cellule(tr, m.debit ? M.affiche(m.debit) : "", "droite"), tdC = cellule(tr, m.credit ? M.affiche(m.credit) : "", "droite");
+      var solde = m.debit - m.credit;
+      cellule(tr, (solde ? M.affiche(Math.abs(solde)) + (solde > 0 ? " D" : " C") : "0"), "droite");
+      mD += m.debit; mC += m.credit;
+      [["debit", tdD], ["credit", tdC]].forEach(function (s) {
+        if (!m[s[0]]) return;
+        // Piste : les lignes du relevé qui composent le montant (pour le 467062, les lignes de sens inverse).
+        var autre = s[0] === "debit" ? "credit" : "debit", src = d.lignes.filter(function (x) { return m.code === "ccv" ? x[autre] : x.code === m.code && x[s[0]]; });
+        var piste = src.map(function (x, k) { return [k ? "+" : "", x.libelle + " du " + deux(x.date.j) + "/" + deux(x.date.m), m.code === "ccv" ? x[autre] : x[s[0]]]; });
+        piste.push(["=", (s[0] === "debit" ? "Débit " : "Crédit ") + m.compte, m[s[0]]]);
+        if (piste.length > 2 || m.code === "ccv") M.pisteCalcul(s[1], { contexte: "Mouvements par compte", titre: m.compte + " " + m.nom, lignes: piste, cle: m.code + "." + s[0] });
+      });
+      corps.appendChild(tr);
+    });
+    $("mvtDebit").textContent = M.affiche(mD);
+    $("mvtCredit").textContent = M.affiche(mC);
+    if (corps.children.length) M.navigationFleches(corps, ".a-piste");
+
+    var ecr = A.ecritures(d.lignes, { comptes: cpt, regroupement: $("regroupement").value, piece: $("piece").value.trim() });
+    var blocage = d.lignes.length ? "" : "Déposez le relevé du factor, ou ajoutez ses lignes dans le tableau 03.";
+    if (blocage) ecr = [];
+    M.rendre(ecr, blocage, alertes);
+  }
+
+  // ---------- Lecture du relevé ----------
+  function lisFichier(f) {
+    if (!f) return;
+    $("depot").classList.add("occupe");
+    L.lireDocument(f, { pagesMax: 30, pagesOcrMax: 12, etat: function (t) { $("etatLecture").textContent = t; },
+                        // Le relevé du compte courant suffit : la lecture s'arrête à son solde final.
+                        assez: function (doc) { return /compte\s*courant[\s\S]*solde\s*du\s*relev/i.test(doc.texte); } }).then(function (doc) {
+      var r = A.lire(doc.lignes);
+      if (!r.reconnu) {
+        $("etatLecture").textContent = "Relevé non reconnu : aucun « Relevé compte courant » lu. Saisissez les lignes dans le tableau 03.";
+        return;
+      }
+      d = { precedent: r.precedent, final: r.final, lignes: r.lignes, alertesLecture: r.alertes.slice() };
+      if (doc.ocr) d.alertesLecture.unshift("Relevé scanné, lu par reconnaissance de caractères : les montants sont déduits des soldes du relevé ; vérifiez le contrôle du solde (tableau 04).");
+      var corriges = r.lignes.filter(function (x) { return x.corrige; }).length;
+      if (corriges) d.alertesLecture.push(corriges + " montant" + (corriges > 1 ? "s" : "") + " lu" + (corriges > 1 ? "s" : "") + " différemment de l'écart des soldes : le montant retenu est celui des soldes (« lu » sous le montant, tableau 03).");
+      dessineLignes();
+      $("etatLecture").textContent = "Relevé " + (r.numero ? "n° " + r.numero + " " : "") + (r.dateReleve ? "du " + jjmm(r.dateReleve) + " " : "") + "lu : " + r.lignes.length + " lignes du compte courant.";
+      $("regroupement").dispatchEvent(new Event("input", { bubbles: true }));
+    }, function (e) {
+      $("etatLecture").textContent = "Lecture impossible : " + (e && e.message || "erreur") + ".";
+    }).then(function () { $("depot").classList.remove("occupe"); });
+  }
+  $("fichier").addEventListener("change", function () { lisFichier(this.files[0]); this.value = ""; });
+  ["dragenter", "dragover"].forEach(function (t) { $("depot").addEventListener(t, function (e) { e.preventDefault(); $("depot").classList.add("survol"); }); });
+  ["dragleave", "drop"].forEach(function (t) { $("depot").addEventListener(t, function () { $("depot").classList.remove("survol"); }); });
+  $("depot").addEventListener("drop", function (e) { e.preventDefault(); lisFichier(e.dataTransfer.files[0]); });
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("drop", function (e) { if (!$("depot").contains(e.target)) e.preventDefault(); });
+
+  dessineLignes();
+  M.brancher(["regroupement", "piece"], calcule);
+})();
+</script>
+</body>
+</html>

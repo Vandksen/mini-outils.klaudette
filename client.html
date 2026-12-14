@@ -205,7 +205,9 @@ body.mode-connexion main { max-width: none; padding: 0; }
   // pour tout compte connecté). Le type d'accès se règle par domaine d'adresse mail dans
   // l'administration. Liste vide tant que les outils du portail ne sont pas créés.
   // Exemple : { fichier: "mon-outil.html", nom: "Mon outil", description: "…", acces: ["client", "tarifold"] }
-  var OUTILS = [];
+  var OUTILS = [
+    { fichier: "releve-factor.html", nom: "Relevé du factor", description: "Lit le relevé du compte courant du factor, le contrôle et prépare l'écriture d'OD.", acces: ["tarifold"] }
+  ];
 
   // Espaces affichés, dans l'ordre : l'espace commun, puis l'espace propre au type d'accès.
   var ESPACES = [

@@ -16,6 +16,8 @@
 <style>
 .champ .valeur.fichier, .lecteur-etat { overflow-wrap: anywhere; }
 .exemple { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+/* Revue en pleine largeur sous la grille : même écart que entre les panneaux (32 px). */
+#panneauRevue { margin-top: 32px; }
 .legende { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
 .reserve { text-align: center; padding: 40px 24px; }
 .reserve p { max-width: 520px; margin: 10px auto 0; color: var(--muted); }
@@ -154,7 +156,7 @@ details.lignes td.droite, details.lignes th.droite { text-align: right; font-fam
       </div>
     </div>
 
-    <section class="panel">
+    <section class="panel" id="panneauRevue">
       <div class="barre">
         <p class="eyebrow">03 — Revue de la tenue</p>
         <div class="actions">

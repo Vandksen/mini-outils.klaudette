@@ -593,6 +593,15 @@
         });
         return f;
       },
+      // Garde ensemble un bloc de la hauteur donnée (en points) : page suivante s'il ne tient plus.
+      garde: function (hauteur) { place(hauteur); return f; },
+      // Filet fin sur toute la largeur, pour séparer deux sujets (avant : espace au-dessus, 10).
+      filet: function (avant) {
+        place(30);
+        y += avant == null ? 10 : avant;
+        doc.trait(G, y, D, y, cabinet() ? "traitCharte" : "trait", 0.5);
+        return f;
+      },
       // Paragraphe sur toute la largeur, coupé en lignes : o = { taille (9), gras, couleur (encre),
       // retrait (points), avant (espace au-dessus, 14) }. Il ne se coupe pas d'une page à l'autre.
       paragraphe: function (texte, o) {

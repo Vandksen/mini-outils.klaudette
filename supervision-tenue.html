@@ -265,15 +265,21 @@ details.lignes td.droite, details.lignes th.droite { text-align: right; font-fam
     $("etatLecture").textContent = lecture ? (estExemple ? "Exemple chargé." : "Fichier lu : " + nom + ".") : "";
     analyse();
   }
-  $("fichier").addEventListener("change", function () {
-    var f = this.files && this.files[0];
+  function lisFichier(f) {
     if (!f) return;
     $("depot").classList.add("occupe");
     $("etatLecture").textContent = "Lecture en cours…";
     f.arrayBuffer().then(function (t) { charge(f.name, decode(t), false); }, function () {
       $("etatLecture").textContent = "Lecture impossible : le fichier n'a pas pu être ouvert.";
     }).then(function () { $("depot").classList.remove("occupe"); });
-  });
+  }
+  $("fichier").addEventListener("change", function () { lisFichier(this.files && this.files[0]); });
+  // Glisser-déposer : sans ces écouteurs, le navigateur ouvre le fichier au lieu de le lire.
+  ["dragenter", "dragover"].forEach(function (t) { $("depot").addEventListener(t, function (e) { e.preventDefault(); $("depot").classList.add("survol"); }); });
+  ["dragleave", "drop"].forEach(function (t) { $("depot").addEventListener(t, function () { $("depot").classList.remove("survol"); }); });
+  $("depot").addEventListener("drop", function (e) { e.preventDefault(); lisFichier(e.dataTransfer.files && e.dataTransfer.files[0]); });
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("drop", function (e) { e.preventDefault(); });
 
   // ---------- Analyse ----------
   function nombre(id, defaut) {

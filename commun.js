@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.117.2";
+  var VERSION = "1.117.3";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -950,6 +950,10 @@ window.MiniOutils = (function () {
       '><span class="num">' + ICONE_COMPTE + '</span><span class="lib"></span></a>' +
       '<a class="entree" href="dossiers.html"' + (page === "dossiers.html" ? ' aria-current="page"' : '') +
       ' title="Mes dossiers : enregistrements gardés sur ce poste"><span class="num">' + ICONE_DOSSIERS + '</span><span class="lib">Mes dossiers</span></a>' +
+      // Installer l'application : même fonctionnement que le bouton du pied du menu (voir installation).
+      '<button type="button" class="entree" id="entree-installer" title="Installer Mini-outils comme une application sur ce poste"><span class="num">' + icone("installer", 14) +
+      '</span><span class="lib">Installer l’application</span></button>' +
+      '<span class="entree-info" id="entree-installer-info" role="status" hidden></span>' +
       '<div class="choix-apparence" role="group" aria-label="Apparence"><span>Apparence</span><span class="apparence-boutons">' +
       '<button type="button" data-apparence="clair" aria-label="Clair" title="Clair">' + icone("soleil", 16) + '</button>' +
       '<button type="button" data-apparence="sombre" aria-label="Sombre" title="Sombre">' + icone("lune", 16) + '</button>' +
@@ -2652,9 +2656,10 @@ window.MiniOutils = (function () {
     var masque = estInstallee();
     var boutons = Array.prototype.slice.call(document.querySelectorAll("[data-installer]"));
     if ($("installer")) boutons.push($("installer"));
+    if ($("entree-installer")) boutons.push($("entree-installer"));
     boutons.forEach(function (b) {
       b.hidden = masque;
-      var info = $(b.id === "installer" ? "installer-info" : b.getAttribute("data-installer"));
+      var info = $(b.id === "installer" ? "installer-info" : (b.id === "entree-installer" ? "entree-installer-info" : b.getAttribute("data-installer")));
       if (info && masque) info.hidden = true;
     });
   }
@@ -2686,6 +2691,7 @@ window.MiniOutils = (function () {
   function installation() {
     brancheInstaller($("installer"), $("installer-info"));
     if ($("installer")) $("installer").insertAdjacentHTML("afterbegin", ICONE_INSTALLER);
+    brancheInstaller($("entree-installer"), $("entree-installer-info"));
     Array.prototype.forEach.call(document.querySelectorAll("[data-installer]"), function (b) {
       b.insertAdjacentHTML("afterbegin", ICONE_INSTALLER);
       brancheInstaller(b, $(b.getAttribute("data-installer")));

@@ -437,6 +437,10 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 /* Même réglage pour tout bouton qui porte une icône devant son libellé (Ouvrir, Enregistrer, Réinitialiser). */
 .bouton-empiler svg, .btn-icone svg { vertical-align: -3px; margin-right: 7px; }
 #installer[hidden], [data-installer][hidden] { display: none; }
+/* Entrée « Installer l'application » du menu Accueil : un bouton au dessin des liens du menu. */
+button.entree { border: 0; background: none; font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+#entree-installer[hidden], .entree-info[hidden] { display: none; }
+.entree-info { display: block; padding: 2px 12px 8px 38px; font-size: 12px; line-height: 1.5; white-space: normal; color: inherit; opacity: .8; }
 #installer {
   display: block; width: 100%; height: 36px; margin: 0 0 12px; padding: 0 14px; cursor: pointer;
   border-radius: var(--rayon-bouton); border: 1px solid color-mix(in srgb, var(--on-blue) 60%, transparent); background: transparent; color: var(--on-blue);
@@ -1361,7 +1365,7 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   main > .conteneur > .eyebrow:first-child > * { margin-left: 0; }
 
   /* Téléphone : l'installation de l'application se fait depuis un ordinateur. */
-  #installer, #installer-info, [data-installer], .info-installer { display: none !important; }
+  #installer, #installer-info, [data-installer], .info-installer, #entree-installer, #entree-installer-info { display: none !important; }
   .mobile-seul { display: block; }
   .panel { padding: 20px 18px; }
   /* Téléphone : le second menu est un volet, comme le menu principal ; le bouton

@@ -35,13 +35,12 @@ h1 { margin: 0 0 6px; color: var(--encre); font-size: 26px; font-weight: 700; le
 h2 { margin: 0 0 16px; color: var(--encre); font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
 .sous-titre { margin: 0 0 40px; color: var(--discret); }
 .carte { background: var(--carte); border: 1px solid var(--filet); border-radius: 10px; padding: 32px; }
-.connexion { width: 100%; max-width: 440px; margin: auto; }   /* centrée dans la hauteur de la page */
 /* Code à six chiffres : une case par chiffre */
 .cases { display: flex; gap: 8px; justify-content: space-between; }
 .cases input { width: 100%; max-width: 54px; height: 56px; padding: 0; border: 1px solid #c9cfd6; border-radius: 8px; background: #fff; color: var(--encre);
   font: 500 22px/1 var(--sans); text-align: center; font-variant-numeric: tabular-nums; caret-color: var(--accent); }
 .cases input:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 0; }
-.connexion h1 { font-size: 22px; }
+
 .connexion p.aide { margin: 0 0 24px; color: var(--discret); font-size: 14px; }
 label { display: block; margin: 0 0 6px; color: var(--encre); font-size: 13px; font-weight: 500; }
 input[type="email"], input[type="text"] { width: 100%; height: 44px; padding: 0 14px; border: 1px solid #c9cfd6; border-radius: 8px; background: #fff; color: var(--encre); font: inherit; }
@@ -70,6 +69,31 @@ a.outil span { color: var(--discret); font-size: 14px; }
 footer.portail { border-top: 1px solid var(--filet); background: var(--carte); }
 footer .barre { height: auto; padding-top: 18px; padding-bottom: 18px; font-size: 12px; color: var(--discret); flex-wrap: wrap; }
 footer a { color: var(--discret); }
+/* Connexion en deux volets : formulaire à gauche, tempête à droite (depuis 1.122.0).
+   La page entière sert à la connexion : en-tête et pied de page du portail sont masqués. */
+body.mode-connexion header.portail, body.mode-connexion footer.portail { display: none; }
+body.mode-connexion { background: var(--carte); }
+body.mode-connexion main { max-width: none; padding: 0; }
+.connexion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 100vh; width: 100%; }
+.volet-form { display: flex; flex-direction: column; padding: 32px 48px; }
+.volet-form .marque { align-self: flex-start; }
+.formulaire { width: 100%; max-width: 400px; margin: auto; padding: 40px 0; }
+.formulaire h1 { font-size: 28px; margin-bottom: 8px; }
+.pied-connexion { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--discret); }
+.pied-connexion a { color: var(--discret); }
+.volet-image { position: relative; margin: 16px; border-radius: 18px; overflow: hidden; display: flex; align-items: flex-end;
+  background: #1b2a3f url("images/fond-tempete-cabinet.webp") 70% center / cover no-repeat; }
+.volet-image::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(31,58,95,.35) 0%, rgba(20,36,60,.55) 55%, rgba(15,27,45,.88) 100%); mix-blend-mode: multiply; }
+.volet-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(15,27,45,.55) 100%); }
+.legende { position: relative; z-index: 1; padding: 40px 44px; color: #fff; max-width: 520px; }
+.legende strong { display: block; font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; margin-bottom: 10px; }
+.legende span { display: block; font-size: 14px; color: rgba(255,255,255,.78); }
+@media (max-width: 900px) {
+  .connexion { grid-template-columns: 1fr; }
+  .volet-image { display: none; }
+  .volet-form { padding: 24px 22px; }
+  body .volet-form .marque span { display: inline; }
+}
 @media (max-width: 600px) {
   .barre, main { padding-left: 18px; padding-right: 18px; }
   .marque span { display: none; }
@@ -94,7 +118,10 @@ footer a { color: var(--discret); }
   <p class="etat" id="chargement" role="status">Chargement de votre espace…</p>
 
   <!-- Connexion : adresse mail, puis code à usage unique reçu par mail -->
-  <div class="carte connexion" id="connexion" hidden>
+  <div class="connexion" id="connexion" hidden>
+   <div class="volet-form">
+    <a class="marque" href="client.html"><strong>Mini-outils</strong><span>Espace client</span></a>
+    <div class="formulaire">
     <form class="etape" id="etapeEmail" novalidate>
       <h1>Connexion à votre espace</h1>
       <p class="aide">Saisissez l'adresse mail communiquée au cabinet. Vous recevrez un code à usage unique : aucun mot de passe n'est nécessaire.</p>
@@ -123,6 +150,18 @@ footer a { color: var(--discret); }
       <button type="button" class="bouton plein" id="terminer">Terminer la connexion</button>
     </div>
     <p class="etat" id="etatConnexion" role="status" aria-live="polite"></p>
+    </div>
+    <div class="pied-connexion">
+      <span>Les calculs se font dans votre navigateur.</span>
+      <span><a href="mentions-legales.html">Mentions légales</a> · <a href="securite.html">Sécurité</a></span>
+    </div>
+   </div>
+   <aside class="volet-image" aria-hidden="true">
+     <div class="legende">
+       <strong>Vos outils, accessibles en toute sécurité.</strong>
+       <span>Connexion par code à usage unique, sans mot de passe. Un espace ouvert par le cabinet pour votre entreprise.</span>
+     </div>
+   </aside>
   </div>
 
   <!-- Espace du compte connecté -->
@@ -169,6 +208,7 @@ footer a { color: var(--discret); }
 
   function vue(nom) {
     ["chargement", "connexion", "espace", "bloque"].forEach(function (id) { $(id).hidden = id !== nom; });
+    document.body.classList.toggle("mode-connexion", nom === "connexion");
   }
   function etat(texte, genre) {
     var p = $("etatConnexion");

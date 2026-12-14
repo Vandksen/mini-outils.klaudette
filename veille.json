@@ -1,6 +1,41 @@
 {
-  "maj": "2026-12-13T06:46:58+01:00",
+  "maj": "2026-12-14T06:47:14+01:00",
   "jours": [
+    {
+      "date": "2026-12-14",
+      "fiches": [
+        {
+          "id": "2026-12-14-plafonnement-cet-2025",
+          "theme": "Fiscalité",
+          "etiquette": "Impôts locaux",
+          "impact": "fort",
+          "titre": "Plafonnement de la CET 2025 selon la valeur ajoutée : demande de dégrèvement au plus tard le 31 décembre 2026",
+          "lignes": [
+            "Ce qui change : rien sur le fond ; la CFE et la CVAE 2025 dépassant le plafond calculé sur la valeur ajoutée ouvrent droit à un dégrèvement, imputé uniquement sur la CFE.",
+            "Qui est concerné : les entreprises redevables de la CFE, avec ou sans CVAE, dont la contribution 2025 pèse lourd par rapport à leur valeur ajoutée ; la cotisation minimum de CFE n'est pas plafonnable.",
+            "À partir de quand : demande au plus tard le 31 décembre 2026 pour la CET 2025, par le formulaire 1327-CET-SD (1327-S-CET-SD pour les micro-entreprises) adressé au SIE.",
+            "À faire au cabinet : calculer le plafond pour les clients à faible valeur ajoutée et envoyer les demandes par la messagerie sécurisée de l'espace professionnel avant la fin du mois."
+          ],
+          "source": { "nom": "Légifiscal", "url": "https://www.legifiscal.fr/actualites-fiscales/4778-plafonnement-cfe-cvae-2025-date-limite-31-decembre-2026.html" },
+          "officiel": null
+        },
+        {
+          "id": "2026-12-14-caa-nantes-sci-reserve-jouissance",
+          "theme": "Fiscalité",
+          "etiquette": "Jurisprudence",
+          "impact": "info",
+          "titre": "SCI à l'IR : un associé logé sans loyer réellement payé, c'est une réserve de jouissance et des charges non déductibles",
+          "lignes": [
+            "Ce qui change : une convention d'occupation non exécutée, sans loyers payés ni comptabilisés, ne suffit pas ; la SCI est réputée se réserver la jouissance du logement.",
+            "Qui est concerné : les SCI familiales à l'IR qui logent un associé, et leurs associés, qui perdent la déduction des charges du bien.",
+            "À partir de quand : arrêt de la cour administrative d'appel de Nantes du 24 novembre 2026, n° 26NT00429.",
+            "À faire au cabinet : vérifier que les loyers sont versés à leur échéance et identifiés en comptabilité, distincts des apports en compte courant d'associé."
+          ],
+          "source": { "nom": "Légifiscal", "url": "https://www.legifiscal.fr/jurisprudences-fiscales/1129-logement-sci-occupe-associe-paiement-effectif-loyer.html" },
+          "officiel": null
+        }
+      ]
+    },
     {
       "date": "2026-12-13",
       "fiches": []

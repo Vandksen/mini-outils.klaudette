@@ -28,6 +28,11 @@ header.portail { background: var(--carte); border-bottom: 1px solid var(--filet)
 .marque { display: flex; align-items: baseline; gap: 12px; color: var(--encre); text-decoration: none; }
 .marque strong { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
 .marque span { font-size: 13px; color: var(--discret); padding-left: 12px; border-left: 1px solid var(--filet); }
+/* Compte Tarifold : le logo du client remplace « Espace client » à côté de Mini-outils (depuis 1.123.0). */
+.marques { display: flex; align-items: center; gap: 12px; }
+.logo-client { height: 22px; width: auto; padding-left: 12px; border-left: 1px solid var(--filet); box-sizing: content-box; }
+header.co-marque .marque span { display: none; }
+h2 .logo-section { display: block; height: 26px; width: auto; }
 .compte { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--discret); }
 .compte[hidden] { display: none; }
 main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1040px; margin: 0 auto; padding: 48px 28px 64px; }
@@ -104,9 +109,12 @@ body.mode-connexion main { max-width: none; padding: 0; }
 </style>
 </head>
 <body>
-<header class="portail">
+<header class="portail" id="entete">
   <div class="barre">
-    <a class="marque" href="client.html"><strong>Mini-outils</strong><span>Espace client</span></a>
+    <div class="marques">
+      <a class="marque" href="client.html"><strong>Mini-outils</strong><span>Espace client</span></a>
+      <img class="logo-client" id="logoClient" src="images/tarifold-logo.png" alt="Tarifold" width="88" height="22" hidden>
+    </div>
     <div class="compte" id="compte" hidden>
       <span id="email"></span>
       <button type="button" class="lien" id="deconnexion">Se déconnecter</button>
@@ -223,6 +231,9 @@ body.mode-connexion main { max-width: none; padding: 0; }
     var cat = s.categorie || "", admin = !!s.admin;
     $("apercu").hidden = !admin;
     $("titreEspace").textContent = cat === "tarifold" ? "Espace Tarifold" : "Votre espace";
+    // Co-marquage : un compte Tarifold voit le logo Tarifold dans l'en-tête.
+    $("logoClient").hidden = cat !== "tarifold";
+    $("entete").classList.toggle("co-marque", cat === "tarifold");
     $("sousTitre").innerHTML = "";
     $("sousTitre").appendChild(document.createTextNode("Connecté avec " + s.email + " "));
     if (LIBELLES[cat]) {
@@ -241,7 +252,12 @@ body.mode-connexion main { max-width: none; padding: 0; }
       });
       var sec = document.createElement("section"), h = document.createElement("h2");
       sec.className = "espace";
-      h.textContent = titre;
+      if (esp.cle === "tarifold") {
+        // Section Tarifold : le logo du client sert de titre.
+        var img = document.createElement("img");
+        img.className = "logo-section"; img.src = "images/tarifold-logo.png"; img.alt = titre;
+        h.appendChild(img);
+      } else h.textContent = titre;
       sec.appendChild(h);
       if (outils.length) {
         var g = document.createElement("div");

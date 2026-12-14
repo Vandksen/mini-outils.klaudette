@@ -113,10 +113,14 @@ window.MiniCompte = (function () {
   function adresseConnexion() { return location.origin + location.pathname.replace(/[^\/]*$/, "") + "connexion.html"; }
 
   // Envoie le lien magique. retour : page à rouvrir une fois connecté (facultatif).
-  function demandeLien(email, retour) {
+  // arrivee : page qui reçoit le lien du mail (facultatif, connexion.html par défaut). Le modèle de
+  // mail de Supabase la lit ({{ .RedirectTo }}) : le portail client (client.html) reçoit ainsi son
+  // propre mail, sobre. Elle doit figurer dans les « Redirect URLs » de Supabase.
+  function demandeLien(email, retour, arrivee) {
     if (!configure()) return Promise.reject(new Error("Les comptes ne sont pas encore ouverts."));
     try { if (retour) localStorage.setItem(CLE_RETOUR, retour); else localStorage.removeItem(CLE_RETOUR); } catch (e) {}
-    return appel("POST", "/auth/v1/otp?redirect_to=" + encodeURIComponent(adresseConnexion()), { email: email, create_user: true });
+    var cible = arrivee ? location.origin + location.pathname.replace(/[^\/]*$/, "") + arrivee : adresseConnexion();
+    return appel("POST", "/auth/v1/otp?redirect_to=" + encodeURIComponent(cible), { email: email, create_user: true });
   }
 
   // À l'ouverture de connexion.html : si l'adresse porte les jetons du lien magique

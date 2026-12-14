@@ -30,12 +30,17 @@ header.portail { background: var(--carte); border-bottom: 1px solid var(--filet)
 .marque span { font-size: 13px; color: var(--discret); padding-left: 12px; border-left: 1px solid var(--filet); }
 .compte { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--discret); }
 .compte[hidden] { display: none; }
-main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 48px 28px 64px; }
+main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1040px; margin: 0 auto; padding: 48px 28px 64px; }
 h1 { margin: 0 0 6px; color: var(--encre); font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
 h2 { margin: 0 0 16px; color: var(--encre); font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
 .sous-titre { margin: 0 0 40px; color: var(--discret); }
 .carte { background: var(--carte); border: 1px solid var(--filet); border-radius: 10px; padding: 32px; }
-.connexion { max-width: 440px; margin: 24px auto 0; }
+.connexion { width: 100%; max-width: 440px; margin: auto; }   /* centrée dans la hauteur de la page */
+/* Code à six chiffres : une case par chiffre */
+.cases { display: flex; gap: 8px; justify-content: space-between; }
+.cases input { width: 100%; max-width: 54px; height: 56px; padding: 0; border: 1px solid #c9cfd6; border-radius: 8px; background: #fff; color: var(--encre);
+  font: 500 22px/1 var(--sans); text-align: center; font-variant-numeric: tabular-nums; caret-color: var(--accent); }
+.cases input:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 0; }
 .connexion h1 { font-size: 22px; }
 .connexion p.aide { margin: 0 0 24px; color: var(--discret); font-size: 14px; }
 label { display: block; margin: 0 0 6px; color: var(--encre); font-size: 13px; font-weight: 500; }
@@ -100,11 +105,23 @@ footer a { color: var(--discret); }
     <form class="etape" id="etapeCode" hidden novalidate>
       <h1>Saisissez votre code</h1>
       <p class="aide">Un code vient d'être envoyé à <strong id="adresseEnvoi"></strong>. Il est valable une heure. Vous pouvez aussi cliquer sur le lien du message.</p>
-      <label for="code">Code reçu par mail</label>
-      <input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>
+      <label for="code1" id="libelleCode">Code reçu par mail</label>
+      <div class="cases" id="cases" role="group" aria-labelledby="libelleCode">
+        <input id="code1" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Chiffre 1">
+        <input inputmode="numeric" maxlength="1" aria-label="Chiffre 2">
+        <input inputmode="numeric" maxlength="1" aria-label="Chiffre 3">
+        <input inputmode="numeric" maxlength="1" aria-label="Chiffre 4">
+        <input inputmode="numeric" maxlength="1" aria-label="Chiffre 5">
+        <input inputmode="numeric" maxlength="1" aria-label="Chiffre 6">
+      </div>
       <button type="submit" class="bouton plein" id="valider">Se connecter</button>
       <p style="margin:16px 0 0"><button type="button" class="lien" id="autreAdresse">Utiliser une autre adresse</button></p>
     </form>
+    <div class="etape" id="etapeLien" hidden>
+      <h1>Terminer la connexion</h1>
+      <p class="aide">Vous avez ouvert le lien reçu par mail. Confirmez pour vous connecter sur ce poste.</p>
+      <button type="button" class="bouton plein" id="terminer">Terminer la connexion</button>
+    </div>
     <p class="etat" id="etatConnexion" role="status" aria-live="polite"></p>
   </div>
 
@@ -211,6 +228,22 @@ footer a { color: var(--discret); }
   }
 
   function demarre() {
+    // Lien du mail (client.html?token_hash=…) : la connexion se termine au clic, pour qu'un antivirus
+    // de messagerie qui ouvre le lien avant l'utilisateur ne le consomme pas.
+    var lien = C.jetonDuLien();
+    if (lien) {
+      $("compte").hidden = true; vue("connexion");
+      $("etapeEmail").hidden = true; $("etapeLien").hidden = false;
+      $("terminer").addEventListener("click", function () {
+        $("terminer").disabled = true; etat("Connexion…");
+        C.valideLien(lien).then(function (s) { etat(""); $("etapeLien").hidden = true; $("etapeEmail").hidden = false; afficheEspace(s); }, function (err) {
+          $("terminer").disabled = false;
+          $("etapeLien").hidden = true; $("etapeEmail").hidden = false;
+          etat(err.message, "erreur");
+        });
+      });
+      return;
+    }
     if (!C.session()) { $("compte").hidden = true; vue("connexion"); $("adresse").focus(); return; }
     // Relit le compte (type d'accès, blocage) auprès du serveur à chaque ouverture.
     C.profil().then(afficheEspace, function () {
@@ -220,6 +253,35 @@ footer a { color: var(--discret); }
     });
   }
 
+  // ---------- Code en six cases ----------
+  var cases = Array.prototype.slice.call(document.querySelectorAll("#cases input"));
+  function codeSaisi() { return cases.map(function (c) { return c.value; }).join(""); }
+  function videCases() { cases.forEach(function (c) { c.value = ""; }); }
+  function remplit(depuis, chiffres) {
+    chiffres = chiffres.replace(/\D/g, "");
+    for (var i = depuis; i < cases.length && chiffres; i++) { cases[i].value = chiffres[0]; chiffres = chiffres.slice(1); }
+    var suivante = cases.filter(function (c) { return !c.value; })[0];
+    (suivante || cases[cases.length - 1]).focus();
+    if (codeSaisi().length === cases.length) $("etapeCode").requestSubmit();
+  }
+  cases.forEach(function (c, i) {
+    c.addEventListener("input", function () {
+      var v = c.value.replace(/\D/g, "");
+      c.value = "";
+      if (v) remplit(i, v);          // saisie, collage ou remplissage automatique du code
+    });
+    c.addEventListener("keydown", function (e) {
+      if (e.key === "Backspace" && !c.value && i > 0) { cases[i - 1].value = ""; cases[i - 1].focus(); e.preventDefault(); }
+      else if (e.key === "ArrowLeft" && i > 0) { cases[i - 1].focus(); e.preventDefault(); }
+      else if (e.key === "ArrowRight" && i < cases.length - 1) { cases[i + 1].focus(); e.preventDefault(); }
+    });
+    c.addEventListener("paste", function (e) {
+      var t = (e.clipboardData || window.clipboardData).getData("text");
+      e.preventDefault(); remplit(i, t);
+    });
+    c.addEventListener("focus", function () { c.select(); });
+  });
+
   var adresseSaisie = "";
   $("etapeEmail").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -227,20 +289,20 @@ footer a { color: var(--discret); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a)) { etat("Saisissez une adresse mail valide.", "erreur"); return; }
     $("envoyer").disabled = true;
     etat("Envoi du code…");
-    C.demandeLien(a, "client.html").then(function () {
+    C.demandeLien(a, "client.html", "client.html").then(function () {
       adresseSaisie = a;
       $("adresseEnvoi").textContent = a;
       $("etapeEmail").hidden = true; $("etapeCode").hidden = false;
       etat("");
-      $("code").focus();
+      videCases(); cases[0].focus();
     }, function (err) {
       etat("Le code n'a pas pu être envoyé (" + err.message + "). Réessayez dans un instant.", "erreur");
     }).then(function () { $("envoyer").disabled = false; });
   });
   $("etapeCode").addEventListener("submit", function (e) {
     e.preventDefault();
-    var code = $("code").value.replace(/\s+/g, "");
-    if (!/^\d{6,10}$/.test(code)) { etat("Saisissez le code à chiffres reçu par mail.", "erreur"); return; }
+    var code = codeSaisi();
+    if (!/^\d{6}$/.test(code)) { etat("Saisissez les six chiffres du code reçu par mail.", "erreur"); return; }
     $("valider").disabled = true;
     etat("Vérification…");
     C.verifieCode(adresseSaisie, code).then(function (s) { etat(""); afficheEspace(s); }, function (err) {
@@ -248,7 +310,7 @@ footer a { color: var(--discret); }
     }).then(function () { $("valider").disabled = false; });
   });
   $("autreAdresse").addEventListener("click", function () {
-    $("etapeCode").hidden = true; $("etapeEmail").hidden = false; $("code").value = "";
+    $("etapeCode").hidden = true; $("etapeEmail").hidden = false; videCases();
     etat(""); $("adresse").focus();
   });
   $("deconnexion").addEventListener("click", function () {

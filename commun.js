@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.118.0";
+  var VERSION = "1.119.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -36,7 +36,8 @@ window.MiniOutils = (function () {
     { fichier: "loyer-bureau.html", nom: "Loyer du bureau à domicile", type: "calcul", mots: "domicile loyer quote-part bureau" },
     { fichier: "rem-gerance.html", nom: "Rémunération gérance", type: "calcul", mots: "gerant remuneration 644 108 compte courant 455" },
     { fichier: "indemnites-km.html", nom: "Indemnités kilométriques", type: "calcul", mots: "ik kilometres kilometriques bareme frais vehicule deplacement 6251" },
-    { fichier: "import-banque.html", nom: "Import banque", type: "detail", mots: "releve banque 512 csv import rapprochement bancaire" }
+    { fichier: "import-banque.html", nom: "Import banque", type: "detail", mots: "releve banque 512 csv import rapprochement bancaire" },
+    { fichier: "cotisations-urssaf.html", nom: "Cotisations Urssaf", type: "document", nouveau: "2026-12-14", mots: "urssaf cotisations sociales regularisation provisionnelles definitives artiste auteur tns csg crds cfp 431 646 6378" }
   ];
   // Catégorie « Clôture » du menu : calculs et écritures d'inventaire, révision des comptes.
   var CLOTURE = [
@@ -1569,7 +1570,8 @@ window.MiniOutils = (function () {
   // Le choix est gardé sur le poste (localStorage) et vaut pour tous les outils et pour la pile.
   var LOGICIELS = {
     acd: { nom: "ACDCompta", court: "ACDCompta" },
-    sage: { nom: "Sage Génération Experts", court: "Sage GE" }
+    sage: { nom: "Sage Génération Experts", court: "Sage GE" },
+    cador: { nom: "CADOR", court: "CADOR" }
   };
   var CLE_LOGICIEL = "mini-outils-logiciel", CLE_JOURNAL = "mini-outils-journaux";
   function logiciel() {
@@ -1655,11 +1657,16 @@ window.MiniOutils = (function () {
 
   function texteACopier() { return texteLignes(ecritures); }
   function texteLignes(liste) {
-    var sage = logiciel() === "sage", j = journal();
+    var l = logiciel(), sage = l === "sage", j = journal();
+    // CADOR : 8 colonnes (date, pièce, compte, libellé, vide, FAUX, débit, crédit), montants
+    // sans zéro inutile (« 15,2 ») et 0 plutôt qu'une case vide.
+    var cador = function (c) { return c ? brut(c).replace(/,?0+$/, "") : "0"; };
     return liste.map(function (e) {
       var debit = e.debit === null ? "" : brut(e.debit), credit = e.credit === null ? "" : brut(e.credit);
       var cols = sage
         ? [e.date, e.journal || j, e.compte, String(e.piece || "").replace(/[^0-9A-Za-z]/g, ""), e.libelle, debit, credit, "E"]
+        : l === "cador"
+        ? [e.date, e.piece, e.compte, e.libelle, "", "FAUX", cador(e.debit), cador(e.credit)]
         : [e.date, e.piece, e.compte, e.libelle, debit, credit];
       return cols.map(function (c) { return String(c).replace(/[\t\r\n]+/g, " "); }).join("\t");
     }).join("\r\n");

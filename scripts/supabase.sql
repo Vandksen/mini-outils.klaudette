@@ -519,6 +519,46 @@ revoke all on public.domaines from anon, authenticated;
 grant select, insert, update, delete on public.domaines to authenticated;
 
 -- ---------------------------------------------------------------------------------------------
+-- Outils du portail client (1.126.0) : pour chaque outil (clé « releve-factor »…), le client qui le
+-- voit (« tous », « client » ou « tarifold ») et le fournisseur qui le signe (« ariane » ou
+-- « structurre »). Sans ligne, l'outil garde les valeurs par défaut de outils-client.js.
+-- Un compte lit les lignes de son client (ou « tous ») ; un administrateur lit et change tout.
+-- ---------------------------------------------------------------------------------------------
+create table if not exists public.outils_portail (
+  outil text primary key check (outil <> ''),
+  client text not null check (client in ('tous', 'client', 'tarifold')),
+  fournisseur text not null check (fournisseur in ('ariane', 'structurre')),
+  modifie_le timestamptz not null default now()
+);
+alter table public.outils_portail enable row level security;
+
+drop policy if exists "outils_portail : lire les siens, ou tous pour un admin" on public.outils_portail;
+create policy "outils_portail : lire les siens, ou tous pour un admin" on public.outils_portail
+  for select to authenticated
+  using (client = 'tous'
+         or exists (select 1 from public.domaines d
+                    where d.domaine = split_part(lower((select auth.jwt()) ->> 'email'), '@', 2) and d.categorie = outils_portail.client)
+         or (select public.est_admin()));
+
+drop policy if exists "outils_portail : ranger, admin seulement" on public.outils_portail;
+create policy "outils_portail : ranger, admin seulement" on public.outils_portail
+  for insert to authenticated
+  with check ((select public.est_admin()));
+
+drop policy if exists "outils_portail : changer, admin seulement" on public.outils_portail;
+create policy "outils_portail : changer, admin seulement" on public.outils_portail
+  for update to authenticated
+  using ((select public.est_admin())) with check ((select public.est_admin()));
+
+drop policy if exists "outils_portail : retirer, admin seulement" on public.outils_portail;
+create policy "outils_portail : retirer, admin seulement" on public.outils_portail
+  for delete to authenticated
+  using ((select public.est_admin()));
+
+revoke all on public.outils_portail from anon, authenticated;
+grant select, insert, update, delete on public.outils_portail to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
 -- Documents protégés des outils PRO (1.105.0) : seau privé « guides » du stockage Supabase.
 -- Chaque document est rangé dans un dossier au nom de l'outil (« guide-bnc/guide-bnc-2026.pdf ») ;
 -- seuls les comptes qui ont l'accès à cet outil (table « acces »), et les administrateurs, peuvent

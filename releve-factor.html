@@ -25,6 +25,8 @@
   body.espace-client::before { display: none; }
   body.espace-client h1 em { font-family: inherit; font-style: normal; }
   #contenu { margin: 0 !important; }
+  #signatureOutil .signature { display: inline-flex; align-items: center; gap: 8px; }
+  #signatureOutil .signature img { width: auto; display: block; }
   body.espace-client .pastille-exemple { background: #fdf3e1; color: #8a5200; border-color: #f0d29a; }
   .entete-client .marques strong, .entete-client a.retour { white-space: nowrap; }
   .entete-client .retour-court { display: none; }
@@ -171,22 +173,28 @@
 
 <footer class="site-footer">
   <div class="conteneur">
-    <span>Espace client Tarifold — relevé du compte courant du factor</span>
+    <span id="signatureOutil"></span>
     <span>Lecture et calcul dans votre navigateur : le relevé n'est jamais envoyé.</span>
   </div>
 </footer>
 </div>
 
 <script src="compte.js"></script>
+<script src="outils-client.js"></script>
 <script>
-// Accès : comptes Tarifold et administrateurs. La page reste masquée tant que le compte n'est pas vérifié.
+// Accès : comptes du client choisi pour l'outil dans l'administration du portail (Tarifold par défaut)
+// et administrateurs. La page reste masquée tant que le compte n'est pas vérifié.
+// Le pied de page porte la signature du fournisseur de l'outil.
 (function () {
-  var C = window.MiniCompte;
+  var C = window.MiniCompte, P = window.MiniPortail;
   function refuse(texte) { if (texte) document.getElementById("texteReserve").textContent = texte; document.getElementById("reserve").hidden = false; }
   if (!C || !C.session()) { refuse(); return; }
-  C.profil().then(function (p) {
-    if (p && !p.bloque && (p.categorie === "tarifold" || p.admin)) document.getElementById("contenu").hidden = false;
-    else refuse("Cet outil est réservé à l'espace client Tarifold. Votre compte n'y a pas accès.");
+  Promise.all([C.profil(), P.charge(C)]).then(function (r) {
+    var p = r[0], o = P.outil("releve-factor");
+    var pied = document.getElementById("signatureOutil");
+    pied.textContent = ""; pied.appendChild(P.signature(o.fournisseur));
+    if (p && !p.bloque && P.outilsDe(p.categorie, p.admin).indexOf(o) !== -1) document.getElementById("contenu").hidden = false;
+    else refuse("Cet outil est réservé à un espace client. Votre compte n'y a pas accès.");
   }, function () { refuse("Vérification du compte impossible. Réessayez depuis l'espace client."); });
 })();
 </script>

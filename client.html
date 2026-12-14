@@ -33,6 +33,10 @@ header.portail { background: var(--carte); border-bottom: 1px solid var(--filet)
 .logo-client { height: 22px; width: auto; padding-left: 12px; border-left: 1px solid var(--filet); box-sizing: content-box; }
 header.co-marque .marque span { display: none; }
 h2 .logo-section { display: block; height: 26px; width: auto; }
+/* Signature du cabinet en pied de page (depuis 1.126.0) : logo officiel, ni recoloré ni déformé. */
+.signature { display: inline-flex; align-items: center; gap: 8px; color: var(--discret); font-size: 12px; }
+.signature img { width: auto; display: block; }
+#signaturePied { display: inline-flex; gap: 24px; align-items: center; }
 /* Compte Tarifold connecté : couleurs du logo (vert #009837), comme l'outil Relevé du factor (depuis 1.124.1). */
 body.marque-tarifold { --fond: #F2F7F3; --filet: #D5E6D9; --accent: #009837; --accent-clair: #E3F0E6; }
 body.marque-tarifold a:not(.marque):not(.outil), body.marque-tarifold .lien { color: #007A2C; }
@@ -74,6 +78,8 @@ a.outil { display: block; padding: 22px 24px; background: var(--carte); border: 
 a.outil:hover { border-color: var(--accent); }
 a.outil strong { display: block; margin-bottom: 4px; color: var(--encre); font-size: 16px; font-weight: 500; }
 a.outil span { color: var(--discret); font-size: 14px; }
+a.outil .carte-signature { display: flex; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--filet); font-size: 12px; }
+a.outil .carte-signature img { max-height: 28px; }
 .vide { padding: 28px 32px; background: var(--carte); border: 1px dashed #c9cfd6; border-radius: 10px; color: var(--discret); }
 .vide strong { display: block; margin-bottom: 4px; color: var(--encre); font-weight: 500; }
 .apercu { margin: 0 0 24px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--accent-clair); color: var(--accent); font-size: 13px; }
@@ -167,7 +173,7 @@ body.mode-connexion main { max-width: none; padding: 0; }
     <p class="etat" id="etatConnexion" role="status" aria-live="polite"></p>
     </div>
     <div class="pied-connexion">
-      <span>Les calculs se font dans votre navigateur.</span>
+      <span class="signature">Un service <img src="images/ariane-experts-logo.svg" alt="ARIANE EXPERTS" width="93" height="22"></span>
       <span><a href="mentions-legales.html">Mentions légales</a> · <a href="securite.html">Sécurité</a></span>
     </div>
    </div>
@@ -195,7 +201,7 @@ body.mode-connexion main { max-width: none; padding: 0; }
 
 <footer class="portail">
   <div class="barre">
-    <span>Mini-outils — Espace client. Les calculs se font dans votre navigateur.</span>
+    <span id="signaturePied"><span class="signature">Un service <img src="images/ariane-experts-logo.svg" alt="ARIANE EXPERTS" width="93" height="22"></span></span>
     <span><a href="mentions-legales.html">Mentions légales</a> · <a href="securite.html">Sécurité</a></span>
   </div>
 </footer>
@@ -230,7 +236,13 @@ body.mode-connexion main { max-width: none; padding: 0; }
     p.className = "etat" + (genre ? " " + genre : "");
   }
 
+  // Réglages des outils (client et fournisseur), relus une fois depuis l'administration du portail.
+  var reglages = null;
   function afficheEspace(s) {
+    if (!reglages) { reglages = window.MiniPortail.charge(C); }
+    reglages.then(function () { rendEspace(s); });
+  }
+  function rendEspace(s) {
     $("compte").hidden = false;
     $("email").textContent = s.email;
     if (s.bloque) { vue("bloque"); return; }
@@ -249,7 +261,7 @@ body.mode-connexion main { max-width: none; padding: 0; }
       b.className = "badge"; b.textContent = "Accès " + LIBELLES[cat];
       $("sousTitre").appendChild(b);
     }
-    var zone = $("sections");
+    var zone = $("sections"), vus = {};
     zone.textContent = "";
     ESPACES.forEach(function (esp) {
       if (!admin && esp.pour.indexOf(cat) === -1) return;
@@ -275,6 +287,11 @@ body.mode-connexion main { max-width: none; padding: 0; }
           a.className = "outil"; a.href = o.fichier;
           n.textContent = o.nom; d.textContent = o.description || "";
           a.appendChild(n); a.appendChild(d);
+          // Fournisseur de l'outil, en petit sous la description.
+          var sig = window.MiniPortail.signature(o.fournisseur);
+          sig.classList.add("carte-signature");
+          a.appendChild(sig);
+          vus[o.fournisseur] = true;
           g.appendChild(a);
         });
         sec.appendChild(g);
@@ -288,6 +305,11 @@ body.mode-connexion main { max-width: none; padding: 0; }
       }
       zone.appendChild(sec);
     });
+    // Pied de page : le fournisseur des outils du compte, ou les fournisseurs s'il y en a plusieurs ;
+    // ARIANE EXPERTS tant qu'aucun outil n'est ouvert.
+    var pied = $("signaturePied"), noms = Object.keys(vus);
+    pied.textContent = "";
+    (noms.length ? noms : ["ariane"]).forEach(function (f) { pied.appendChild(window.MiniPortail.signature(f)); });
     vue("espace");
   }
 

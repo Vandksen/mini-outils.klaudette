@@ -76,6 +76,10 @@ tr.nouveau td { background: #eef6ee; }
 .oui { color: var(--ok); font-weight: 600; }
 .non { color: #b6bcc4; }
 .outils-type { color: var(--discret); font-size: 13px; }
+.signature { display: inline-flex; align-items: center; gap: 8px; color: var(--discret); font-size: 12px; }
+.signature img { display: block; width: auto; }
+td .outil-nom { color: var(--encre); font-weight: 500; }
+td .outil-fichier { display: block; color: var(--discret); font-size: 12px; }
 td.action.alerte { color: var(--erreur); }
 .vide { padding: 18px 20px; border: 1px dashed #c9cfd6; border-radius: 8px; color: var(--discret); font-size: 14px; }
 .reserve { max-width: 560px; margin: 48px auto; }
@@ -123,6 +127,17 @@ footer a { color: var(--discret); }
         <button class="bouton" id="inviter" type="submit">Envoyer l'invitation</button>
       </form>
       <p class="aide">La personne reçoit le mail de connexion du portail (code à usage unique, valable une heure) et son compte apparaît aussitôt dans la liste. Si son domaine n'a pas encore de type d'accès, réglez-le ci-dessous : sans lui, la personne n'ouvre aucun outil.</p>
+    </section>
+
+    <section class="carte" aria-labelledby="titreOutils">
+      <div class="tete"><h2 id="titreOutils">Outils clients</h2><span class="compteur" id="compteurOutils" role="status"></span></div>
+      <div class="cadre-table">
+        <table>
+          <thead><tr><th>Outil</th><th>Client</th><th>Fournisseur</th><th>Signature affichée</th></tr></thead>
+          <tbody id="outils"></tbody>
+        </table>
+      </div>
+      <p class="aide">Client : les comptes qui voient l'outil dans le portail (selon le type d'accès de leur domaine). Fournisseur : la société qui signe l'outil (« Un service … ») sur sa carte, sur sa page et en pied de page de l'espace du client. Le choix est enregistré aussitôt.</p>
     </section>
 
     <section class="carte" aria-labelledby="titreDomaines">
@@ -270,6 +285,45 @@ footer a { color: var(--discret); }
     $("compteurDomaines").textContent = noms.length + (noms.length > 1 ? " domaines" : " domaine");
   }
 
+  // ---------- Outils clients ----------
+  var tableOutils = false;
+  function choix(options, valeur, libelle, change) {
+    var sel = el("select");
+    sel.setAttribute("aria-label", libelle);
+    options.forEach(function (t) { var o = el("option", "", t[1]); o.value = t[0]; sel.appendChild(o); });
+    sel.value = valeur;
+    sel.disabled = !tableOutils;
+    if (!tableOutils) sel.title = "Relancez scripts/supabase.sql pour enregistrer ce réglage";
+    sel.addEventListener("change", function () { change(sel); });
+    return sel;
+  }
+  function afficheOutils() {
+    var corps = $("outils"), fournisseurs = Object.keys(P.FOURNISSEURS).map(function (k) { return [k, P.FOURNISSEURS[k].nom]; });
+    corps.textContent = "";
+    P.OUTILS.forEach(function (o) {
+      var tr = el("tr"), td = el("td");
+      td.appendChild(el("span", "outil-nom", o.nom)); td.appendChild(el("span", "outil-fichier", o.fichier));
+      tr.appendChild(td);
+      var enregistre = function (sel, client, fournisseur, ancien) {
+        sel.disabled = true;
+        C.definitOutilPortail(o.cle, client, fournisseur).then(function () {
+          o.acces = [client]; o.fournisseur = fournisseur;
+          afficheOutils(); afficheTout();
+          message(o.nom + " : " + P.CLIENTS.filter(function (c) { return c[0] === client; })[0][1].toLowerCase() + ", fourni par " + P.FOURNISSEURS[fournisseur].nom + ".");
+        }, function (err) {
+          sel.value = ancien; sel.disabled = false;
+          message("Le réglage n'a pas été enregistré (" + err.message + ").", true);
+        });
+      };
+      var client = o.acces[0] || "tous";
+      td = el("td"); td.appendChild(choix(P.CLIENTS, client, "Client de l'outil " + o.nom, function (sel) { enregistre(sel, sel.value, o.fournisseur, client); })); tr.appendChild(td);
+      td = el("td"); td.appendChild(choix(fournisseurs, o.fournisseur, "Fournisseur de l'outil " + o.nom, function (sel) { enregistre(sel, client, sel.value, o.fournisseur); })); tr.appendChild(td);
+      td = el("td"); td.appendChild(P.signature(o.fournisseur)); tr.appendChild(td);
+      corps.appendChild(tr);
+    });
+    $("compteurOutils").textContent = P.OUTILS.length + (P.OUTILS.length > 1 ? " outils" : " outil");
+  }
+
   // ---------- Comptes ----------
   function entetes() {
     var tr = $("entetes");
@@ -393,11 +447,13 @@ footer a { color: var(--discret); }
     C.profil().then(function (p) {
       if (!p.admin) { message("Cette page est réservée aux administrateurs."); $("zoneAdmin").hidden = true; return; }
       $("compte").hidden = false; $("email").textContent = p.email;
-      return Promise.all([C.comptes(), C.categoriesDomaines().catch(function () { return null; })]).then(function (r) {
-        liste = r[0]; categories = r[1] || {}; tableCategories = !!r[1];
-        entetes(); afficheTout();
+      return Promise.all([C.comptes(), C.categoriesDomaines().catch(function () { return null; }), P.charge(C)]).then(function (r) {
+        liste = r[0]; categories = r[1] || {}; tableCategories = !!r[1]; tableOutils = r[2];
+        entetes(); afficheOutils(); afficheTout();
         $("zoneAdmin").hidden = false;
-        message(tableCategories ? "" : "La table des domaines n'est pas installée : relancez scripts/supabase.sql dans l'éditeur SQL de Supabase.", !tableCategories);
+        message(!tableCategories ? "La table des domaines n'est pas installée : relancez scripts/supabase.sql dans l'éditeur SQL de Supabase."
+              : !tableOutils ? "Les réglages des outils clients ne sont pas encore installés : relancez scripts/supabase.sql dans l'éditeur SQL de Supabase. En attendant, les valeurs par défaut s'appliquent." : "",
+                !tableCategories || !tableOutils);
         chargeJournal();
       });
     }).catch(function (err) { message("Les comptes n'ont pas pu être lus (" + err.message + ").", true); });

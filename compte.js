@@ -293,6 +293,17 @@ window.MiniCompte = (function () {
   function supprimeRapportRoutine(id) {
     return jeton().then(function (j) { return appel("DELETE", "/rest/v1/rapports_routine?id=eq." + Number(id), null, j); });
   }
+  // Réglages des outils du portail (table « outils_portail », 1.126.0) : client qui voit l'outil et
+  // fournisseur qui le signe. Chaque compte lit les lignes qui le concernent ; un administrateur les change.
+  function outilsPortail() {
+    return jeton().then(function (j) { return appel("GET", "/rest/v1/outils_portail?select=outil,client,fournisseur", null, j); });
+  }
+  function definitOutilPortail(outil, client, fournisseur) {
+    return jeton().then(function (j) {
+      return appel("POST", "/rest/v1/outils_portail?on_conflict=outil", { outil: outil, client: client, fournisseur: fournisseur, modifie_le: new Date().toISOString() }, j,
+                   { Prefer: "return=minimal,resolution=merge-duplicates" });
+    });
+  }
   // Inscrit au journal une invitation qui vient de partir (le mail ne passe pas par la base).
   function noteInvitation(email) {
     return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/note_invitation", { adresse: email }, j); });
@@ -387,5 +398,6 @@ window.MiniCompte = (function () {
            verifieCode: verifieCode, jetonDuLien: jetonDuLien, valideLien: valideLien,
            profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces,
            invite: invite, bloqueCompte: bloqueCompte, definitAdmin: definitAdmin, supprimeCompte: supprimeCompte, journal: journal, rapportsRoutine: rapportsRoutine, rapportRoutine: rapportRoutine, supprimeRapportRoutine: supprimeRapportRoutine, noteInvitation: noteInvitation, noteAnnonce: noteAnnonce, annonces: annonces, noteActivite: noteActivite,
-           fichierPrive: fichierPrive, verrouPro: verrouPro, domaineDe: domaineDe, categoriesDomaines: categoriesDomaines, definitCategorie: definitCategorie };
+           fichierPrive: fichierPrive, verrouPro: verrouPro, domaineDe: domaineDe, categoriesDomaines: categoriesDomaines, definitCategorie: definitCategorie,
+           outilsPortail: outilsPortail, definitOutilPortail: definitOutilPortail };
 })();

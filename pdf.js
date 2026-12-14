@@ -74,7 +74,9 @@
   var SPECIAUX = {
     "€": [128, 556, 556], "’": [146, 222, 278], "‘": [145, 222, 278], "“": [147, 333, 500], "”": [148, 333, 500],
     "–": [150, 556, 556], "—": [151, 1000, 1000], "…": [133, 1000, 1000], "œ": [156, 944, 944], "Œ": [140, 1000, 1000],
-    "«": [171, 556, 556], "»": [187, 556, 556], "°": [176, 400, 400], "×": [215, 584, 584], "·": [183, 278, 278]
+    "«": [171, 556, 556], "»": [187, 556, 556], "°": [176, 400, 400], "×": [215, 584, 584], "·": [183, 278, 278],
+    // Signe moins (U+2212) des montants : écrit comme le trait d'union, absent du jeu WinAnsi.
+    "−": [45, 333, 333]
   };
 
   // Un caractère -> [code WinAnsi, largeur]. Les espaces insécables deviennent des espaces ;
@@ -589,6 +591,16 @@
           if (y + 15 > BAS) { saut(); entete(); }
           ecrit(l, { taille: 9, gras: !!l.gras });
         });
+        return f;
+      },
+      // Paragraphe sur toute la largeur, coupé en lignes : o = { taille (9), gras, couleur (encre),
+      // retrait (points), avant (espace au-dessus, 14) }. Il ne se coupe pas d'une page à l'autre.
+      paragraphe: function (texte, o) {
+        o = o || {};
+        var t = o.taille || 9, x = G + (o.retrait || 0), avant = o.avant == null ? 14 : o.avant;
+        place(avant + couper(texte, D - x, t, o.gras).length * t * 1.45);
+        y += avant;
+        y = doc.paragraphe(x, y, D - x, texte, { taille: t, gras: o.gras, couleur: o.couleur }) - t * 1.45;
         return f;
       },
       texte: function (texte) {

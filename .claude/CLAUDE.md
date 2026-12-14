@@ -18,3 +18,9 @@ Le dépôt est publié tel quel sur mini-outils.fr à chaque push sur `main`.
 25. Tableaux : appeler `M.navigationFleches(corps, ".a-piste")` après chaque rendu (un seul arrêt de tabulation, puis flèches d'un montant à l'autre). Pour la revue d'un dossier : `M.detailPistes(table, true)` déplie toutes les pistes (« Afficher tous les calculs ») ; pour l'impression : `M.annexePistes(table, cadre, titre)` produit l'annexe numérotée, et la note de calcul renvoie aux numéros.
 26. Outils équipés : Marchand de biens (tableau 06) et Rémunération du dirigeant (tableau 05), tous deux avec pistes numérotées, sources éclairées, « Afficher tous les calculs » et annexe imprimée. `M.bulleSur` est l'ancien nom, gardé le temps de la migration : tout nouvel usage passe par `M.pisteCalcul`.
 27. Documentation pour les utilisateurs : rubrique « Piste de calcul » de la page Aide (aide.html). La tenir à jour quand un outil est équipé ou que le geste change.
+
+## 30. PDF : contenu de l'outil en pièce jointe (depuis 1.116.0)
+
+31. Principe : un justificatif PDF porte en pièce jointe le contenu de l'outil (« mini-outils.mo », même contenu qu'un export .mo), pour être réimporté avec « Importer ».
+32. Code : `doc.joindre = true` sur le document (pdf.js) ; `MiniPdf.fiche()` le pose déjà. Le contenu vient de `MiniDossiers.contenuOutil()`, la lecture de `MiniDossiers.lisFichier()`.
+33. Règle : jamais de pièce jointe dans un document destiné au client (PDF client de la Revue des tiers, Points en suspens, tout courrier ou liste à envoyer). Seuls les justificatifs et documents internes (supervision) en portent.

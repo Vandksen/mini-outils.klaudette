@@ -97,6 +97,8 @@ html.categorie-cabinet {
   --logo-texte: #FFFFFF;
   --logo-accent: #F3971A;
 }
+/* Outils masqués en mode cabinet (horsCabinet dans commun.js) : menu, cartes de l'accueil, raccourcis, Étape suivante. */
+html.categorie-cabinet .hors-cabinet { display: none !important; }
 html.categorie-cabinet :is(.final, .tete-tempete, .encart) { --on-blue: #F8F3E6; --on-blue-muted: #E4E2DC; --bleu-nuit: #161718; }
 /* Pour le cabinet, la tempête est passée en camaïeu gris (images/fond-tempete-cabinet.webp), avec un voile anthracite à gauche. */
 html.categorie-cabinet .final:not(.final-sans-image), html.categorie-cabinet .tete-tempete-image, html.categorie-cabinet .encart {

@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.117.3";
+  var VERSION = "1.117.4";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -41,7 +41,7 @@ window.MiniOutils = (function () {
   // Catégorie « Clôture » du menu : calculs et écritures d'inventaire, révision des comptes.
   var CLOTURE = [
     { fichier: "fnp.html", nom: "Calcul de FNP", type: "calcul", mots: "factures non parvenues 408 4081 charges a payer provision prorata" },
-    { fichier: "interets-courus.html", nom: "Intérêts courus", type: "detail", mots: "icne emprunt 1688 interets courus 66116 echeancier" },
+    { fichier: "interets-courus.html", horsCabinet: true, nom: "Intérêts courus", type: "detail", mots: "icne emprunt 1688 interets courus 66116 echeancier" },
     { fichier: "decomposition-immeuble.html", nom: "Décomposition immeuble", type: "calcul", mots: "composants terrain amortissement batiment immeuble 2131 2135" },
     { fichier: "subventions.html", nom: "Reprise des subventions", type: "calcul", mots: "subvention investissement 131 139 777 reprise" },
     { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail", mots: "irl ilc ilat indice loyer bail" },
@@ -54,10 +54,10 @@ window.MiniOutils = (function () {
     { fichier: "avantage-nature.html", nom: "Avantage en nature", type: "calcul", mots: "aen voiture vehicule logement" },
     { fichier: "tva-avantages-nature.html", nom: "TVA avantages en nature", type: "calcul", mots: "aen tva collectee vehicule" },
     { fichier: "tva-annee.html", nom: "TVA de l'année", type: "detail", mots: "tva 4457 4456 44571 44566 ca3 rapprochement controle" },
-    { fichier: "plafond-vehicule.html", nom: "Plafond véhicule", type: "calcul", mots: "tvs amortissement non deductible vehicule voiture" },
+    { fichier: "plafond-vehicule.html", horsCabinet: true, nom: "Plafond véhicule", type: "calcul", mots: "tvs amortissement non deductible vehicule voiture" },
     { fichier: "medecins-secteur1.html", nom: "Médecins secteur 1", type: "calcul", mots: "medecin 2035 bnc csg" },
     { fichier: "tvs.html", nom: "Taxes véhicules (ex-TVS)", type: "document", mots: "tvs taxe vehicules societes co2" },
-    { fichier: "cfe-plafonnement.html", nom: "Plafonnement de la CFE", type: "document", mots: "cfe 1327 valeur ajoutee 63511 cotisation fonciere" },
+    { fichier: "cfe-plafonnement.html", horsCabinet: true, nom: "Plafonnement de la CFE", type: "document", mots: "cfe 1327 valeur ajoutee 63511 cotisation fonciere" },
     { fichier: "marchand-de-biens.html", nom: "Marchand de biens", type: "calcul", pro: true, nouveau: "2026-12-12", mots: "mdb tva sur marge immobilier achat revente 268 1115 droits mutation lots immeuble neuf" },
     { fichier: "recap-ca3.html", nom: "Récapitulatif des CA3", type: "document", mots: "ca3 tva declarations" },
     { fichier: "taxes-marque.html", nom: "Taxes de dépôt de marque", type: "calcul", pro: true, mots: "inpi marque depot" }
@@ -74,6 +74,18 @@ window.MiniOutils = (function () {
   // ils gardent l'encadré « Menu » des dossiers (outilPage).
   // Pour en retirer un : sa ligne de OUTILS vient ici. Vide pour l'instant.
   var HORS_MENU = [];
+  // horsCabinet: true : outil masqué en mode cabinet (html.categorie-cabinet, comptes du domaine
+  // du cabinet) : absent du menu, de l'accueil, des recherches et des « Étape suivante ».
+  // Le masquage passe par la classe « hors-cabinet » (commun.css), posée par marqueHorsCabinet sur
+  // chaque lien vers ces outils : il suit la connexion et la déconnexion sans recharger la page.
+  // La page de l'outil reste ouverte à qui en a l'adresse.
+  function estCabinet() { return document.documentElement.classList.contains("categorie-cabinet"); }
+  function marqueHorsCabinet(racine) {
+    PRODUCTION.concat(CLOTURE, FISCALITE, CONSEIL).forEach(function (o) {
+      if (!o.horsCabinet) return;
+      Array.prototype.forEach.call((racine || document).querySelectorAll('a[href="' + o.fichier + '"]'), function (a) { a.classList.add("hors-cabinet"); });
+    });
+  }
   // Catégorie « Analyse » du menu : contrôles et revues à partir de données collées.
   // Pour y ajouter une page : une ligne ici, de la même forme que dans OUTILS.
   var ANALYSE = [
@@ -722,7 +734,8 @@ window.MiniOutils = (function () {
     document.body.insertBefore(a, document.body.firstChild);
   }
   function rechercheAccueil() {
-    var nombre = OUTILS.length + ANALYSE.length + DASHBOARD.length;
+    var nombre = OUTILS.concat(ANALYSE, DASHBOARD).filter(function (o) { return !(o.horsCabinet && estCabinet()); }).length;
+    if ($("outils")) marqueHorsCabinet($("outils"));
     Array.prototype.forEach.call(document.querySelectorAll("[data-nombre-outils]"), function (n) { n.textContent = nombre; });
     var champ = $("recherche-accueil"), liste = $("resultats-accueil");
     if (!champ || !liste) return;
@@ -758,6 +771,7 @@ window.MiniOutils = (function () {
     var cherche = function () {
       var mots = simple(champ.value).split(/\s+/).filter(Boolean);
       trouves = !mots.length ? [] : tous.filter(function (o) {
+        if (o.horsCabinet && estCabinet()) return false;
         var t = simple(o.nom + " " + (o.mots || ""));
         return mots.every(function (m) { return t.indexOf(m) !== -1; });
       }).slice(0, 8);
@@ -867,9 +881,9 @@ window.MiniOutils = (function () {
     var main = document.querySelector("main > .conteneur");
     if (!suite || !main) return;
     var cible = OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).filter(function (o) { return o.fichier === suite[0]; })[0];
-    if (!cible) return;
+    if (!cible || (cible.horsCabinet && estCabinet())) return;
     var a = document.createElement("a");
-    a.className = "etape-suivante";
+    a.className = "etape-suivante" + (cible.horsCabinet ? " hors-cabinet" : "");
     a.href = cible.fichier;
     a.innerHTML = '<span class="eyebrow">Étape suivante</span><strong></strong><span class="raison"></span><span class="fleche" aria-hidden="true">→</span>';
     a.querySelector("strong").textContent = cible.nom;
@@ -1031,6 +1045,7 @@ window.MiniOutils = (function () {
       var n = estNouveau(o) && nav.querySelector('a.entree[href="' + o.fichier + '"]');
       if (n) n.insertAdjacentHTML("beforeend", PASTILLE_NOUVEAU);
     });
+    marqueHorsCabinet(nav);
     var majCompte = function () {
       var c = compteConnecte(), a = $("entree-compte");
       a.querySelector(".lib").textContent = c ? "Mon compte" : "Connexion";
@@ -1205,6 +1220,8 @@ window.MiniOutils = (function () {
     var champ = $("recherche-menu"), avant = null;
     var simple = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); };
     var correspond = function (mots, texte) { return mots.every(function (m) { return texte.indexOf(m) !== -1; }); };
+    // Outil masqué en mode cabinet : jamais dans les résultats.
+    var cachee = function (a) { return estCabinet() && a.classList.contains("hors-cabinet"); };
     // Bandeau : les catégories ne bougent pas, les entrées trouvées sont recopiées sous le champ.
     // Annonce discrète pour les lecteurs d'écran (nombre de résultats).
     var zoneAnnonce = document.createElement("span");
@@ -1220,7 +1237,7 @@ window.MiniOutils = (function () {
       rubriques().forEach(function (b) {
         var titre = simple(b.textContent);
         Array.prototype.forEach.call($("rubrique-" + b.getAttribute("data-cle")).querySelectorAll(".entree"), function (a) {
-          if (!correspond(mots, titre + " " + simple(a.querySelector(".lib").textContent + " " + (a.getAttribute("data-mots") || "")))) return;
+          if (cachee(a) || !correspond(mots, titre + " " + simple(a.querySelector(".lib").textContent + " " + (a.getAttribute("data-mots") || "")))) return;
           var copie = a.cloneNode(true);
           copie.removeAttribute("id");
           zone.appendChild(copie);
@@ -1266,7 +1283,7 @@ window.MiniOutils = (function () {
       Array.prototype.forEach.call(titres, function (b) {
         var groupe = $("rubrique-" + b.getAttribute("data-cle")), titre = simple(b.textContent), nombre = 0;
         Array.prototype.forEach.call(groupe.querySelectorAll(".entree"), function (a) {
-          a.hidden = !correspond(mots, titre + " " + simple(a.querySelector(".lib").textContent + " " + (a.getAttribute("data-mots") || "")));
+          a.hidden = cachee(a) || !correspond(mots, titre + " " + simple(a.querySelector(".lib").textContent + " " + (a.getAttribute("data-mots") || "")));
           if (!a.hidden) nombre++;
         });
         b.parentNode.hidden = !nombre;
@@ -2784,6 +2801,7 @@ window.MiniOutils = (function () {
       var a = document.createElement("a");
       a.href = o.fichier;
       a.textContent = o.nom;
+      if (o.horsCabinet) a.className = "hors-cabinet";
       raccourcis.appendChild(a);
     });
     var groupes = Array.prototype.map.call(titres, function (h) {
@@ -2809,7 +2827,7 @@ window.MiniOutils = (function () {
     };
     // « Tous » sans nombre : le titre annonce les outils, Référentiel compris ici, les deux différeraient.
     bouton("Tous", null, null);
-    groupes.forEach(function (g) { bouton(g.nom, g.cartes.querySelectorAll("a.carte").length, g); });
+    groupes.forEach(function (g) { bouton(g.nom, g.cartes.querySelectorAll(estCabinet() ? "a.carte:not(.hors-cabinet)" : "a.carte").length, g); });
     premier.parentNode.insertBefore(raccourcis, premier);
     premier.parentNode.insertBefore(filtre, premier);
   }

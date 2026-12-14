@@ -66,11 +66,16 @@
     // Achats récurrents, réglés et lettrés
     for (m = 1; m <= 9; m++) {
       [["F001", "60610000", 20000, 5], ["F002", "61320000", 150000, 1]].forEach(function (a) {
-        var l = code(), t = Math.round(a[2] * 0.2), p = a[0] + "-" + d2(m);
+        // Le loyer garde chaque mois la même référence générique « Bail » : ce n'est pas un doublon (31).
+        var l = code(), t = Math.round(a[2] * 0.2), p = a[0] === "F002" ? "Bail" : a[0] + "-" + d2(m);
         ecr("AC", dt(m, a[3]), p, "Facture " + FOURN[a[0]], [[a[1], "", a[2], 0], ["44566000", "", t, 0], ["40100000", a[0], 0, a[2] + t, null, l, dt(m, a[3] + 5)]]);
         ecr("BQ", dt(m, a[3] + 5), "PRLV" + p, "Prélèvement " + FOURN[a[0]], [["40100000", a[0], a[2] + t, 0, null, l, dt(m, a[3] + 5)], ["51200000", "", 0, a[2] + t]]);
       });
     }
+    // 71 : achat à taux mêlés (5,5 % et 20 % sur une seule ligne de charge) : pas d'alerte ;
+    // achat dont la TVA dépasse 20 % de la charge : alerte
+    ecr("AC", dt(5, 6), "EP-4410", "Fournitures épicerie", [["60610000", "", 20000, 0], ["44566000", "", 1500, 0], ["40100000", "F001", 0, 21500]]);
+    ecr("AC", dt(8, 22), "EP-5120", "Petit matériel", [["60610000", "", 1000, 0], ["44566000", "", 900, 0], ["40100000", "F001", 0, 1900]]);
     // 31 : facture d'achat saisie deux fois à deux jours d'intervalle
     ecr("AC", dt(3, 10), "BP-778", "Fournitures bureau", [["60640000", "", 15000, 0], ["44566000", "", 3000, 0], ["40100000", "F003", 0, 18000]]);
     ecr("AC", dt(3, 12), "BP778", "Fournitures bureau", [["60640000", "", 15000, 0], ["44566000", "", 3000, 0], ["40100000", "F003", 0, 18000]]);

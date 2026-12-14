@@ -233,8 +233,18 @@
       void ref;
     });
   }
+  // Vente à un seul taux (une ligne de HT, une ligne de TVA) : la TVA doit tomber sur l'un des taux.
+  // Achat, ou vente à plusieurs lignes (taux mêlés, frais non soumis) : seule une TVA supérieure à 20 % des
+  // montants HT au débit est signalée, car elle ne peut s'expliquer par aucun mélange de taux.
   function controleTaux(e, ht, tva, sens, rv, R) {
-    var bon = TAUX.some(function (t) { return Math.abs(Math.round(ht * t / 10000) - tva) <= R.toleranceTva; });
+    var racinesHt = sens === "achat" ? ["6", "2"] : ["70"], racinesTva = sens === "achat" ? ["4456"] : ["4457"];
+    var lignesHt = e.lignes.filter(function (l) { return commence(l.compte, racinesHt); });
+    var lignesTva = e.lignes.filter(function (l) { return commence(l.compte, racinesTva); });
+    // En achat, une seule ligne de charge regroupe souvent plusieurs taux (épicerie, fournitures) : pas de contrôle strict.
+    var simple = sens !== "achat" && lignesHt.length === 1 && lignesTva.length === 1;
+    var bon = simple
+      ? TAUX.some(function (t) { return Math.abs(Math.round(ht * t / 10000) - tva) <= R.toleranceTva; })
+      : tva <= Math.round(lignesHt.reduce(function (s, l) { return s + (sens === "achat" ? l.debit : l.credit); }, 0) * 0.2) + R.toleranceTva;
     if (bon) return;
     var taux = ht ? Math.round(tva * 10000 / ht) / 100 : 0;
     var proche = TAUX.reduce(function (m, t) { return Math.abs(Math.round(ht * t / 10000) - tva) < Math.abs(Math.round(ht * m / 10000) - tva) ? t : m; });
@@ -271,8 +281,11 @@
     for (var i = 0; i < achats.length; i++) for (var j = i + 1; j < achats.length; j++) {
       var a = achats[i], b = achats[j];
       if (a.tiers !== b.tiers || a.ttc !== b.ttc || !a.ttc) continue;
-      var memePiece = a.e.piece && a.e.piece === b.e.piece;
-      var proche = Math.abs(jour(a.e.date) - jour(b.e.date)) <= R.ecartDoublon;
+      // Même référence : seulement une référence de facture (avec un chiffre) et à moins de 25 jours,
+      // pour ne pas prendre pour des doublons les factures récurrentes (loyer « Bail » chaque mois).
+      var ecartJ = Math.abs(jour(a.e.date) - jour(b.e.date));
+      var memePiece = a.e.piece && a.e.piece === b.e.piece && /\d/.test(a.e.piece) && ecartJ < 25;
+      var proche = ecartJ <= R.ecartDoublon;
       if (!memePiece && !proche) continue;
       rv.ajoute({ controle: "31", categorie: CATEGORIES.doublons, importance: "rouge", cle: [a.e.cle, b.e.cle].sort().join("+"),
         compte: a.nom,

@@ -70,11 +70,11 @@
           <p class="eyebrow">02 — Écriture</p>
           <div class="champ">
             <label for="date">Date de l'écriture<span class="aide">Date du courrier, lue</span></label>
-            <input id="date" type="date">
+            <input id="date" type="date" value="2026-09-15">
           </div>
           <div class="champ">
             <label for="piece">Pièce<span class="aide">Facultatif</span></label>
-            <input id="piece" type="text" placeholder="URSSAF2026">
+            <input id="piece" type="text" placeholder="URSSAF2026" value="URSSAF2026">
           </div>
           <div class="champ">
             <label for="prefixe">Début du libellé</label>
@@ -160,6 +160,10 @@
 
     </div>
   </div>
+  <!-- Montants du courrier, échéances et cases cochées, recopiés à chaque calcul : le menu des
+       dossiers les enregistre et les rouvre comme un champ, et l'étiquette « Exemple » les compare
+       à l'exemple de départ. -->
+  <input type="hidden" id="donneesCourrier">
 </main>
 
 <footer class="site-footer">
@@ -183,8 +187,50 @@
 
   // Données de travail : celles du courrier lu, corrigées à la main. Au départ, les natures d'un
   // courrier TNS, vides.
-  var d = { anneeDef: new Date().getFullYear() - 1, anneeProv: new Date().getFullYear(), def: {}, appele: {}, prov: {}, tauxCsg: {}, csgDeductible: {}, echeances: [] };
-  var exclues = [], natures = NATURES_TNS.slice();
+  // Exemple de départ : courrier TNS fictif (septembre 2026), en centimes. Régularisation 2025 de
+  // 1 340 € sur trois échéances, provisionnel 2026 de 18 310 € dont 4 500 € déjà appelés.
+  function e(n) { return n * 100; }
+  function dt(j, m) { return { a: 2026, m: m, j: j }; }
+  var EXEMPLE = {
+    modele: "tns", anneeDef: 2025, anneeProv: 2026, tauxCsg: { def: 9.7, prov: 9.7 }, csgDeductible: { prov: e(2804) },
+    def: { vieillesse: e(6100), complementaire: e(2900), invalidite: e(410), maladie: e(2900), ij: e(160), famille: e(1240), csg: e(3880), cfp: e(118) },
+    appele: { vieillesse: e(5800), complementaire: e(2700), invalidite: e(400), maladie: e(2600), ij: e(150), famille: e(1100), csg: e(3500), cfp: e(118) },
+    prov: { vieillesse: e(6300), complementaire: e(3000), invalidite: e(420), maladie: e(3000), ij: e(170), famille: e(1300), csg: e(4000), cfp: e(120) },
+    echeances: [
+      { date: dt(5, 2), montant: e(1500), global: true }, { date: dt(5, 5), montant: e(1500), global: true }, { date: dt(5, 8), montant: e(1500), global: true },
+      { date: dt(5, 10), prov: e(4600), regul: e(447) }, { date: dt(5, 11), prov: e(4600), regul: e(447) }, { date: dt(5, 12), prov: e(4610), regul: e(446) }
+    ]
+  };
+  function copie(o) { return JSON.parse(JSON.stringify(o)); }
+  function vide() { return { modele: "tns", anneeDef: null, anneeProv: null, def: {}, appele: {}, prov: {}, tauxCsg: {}, csgDeductible: {}, echeances: [] }; }
+  function naturesDe(x) {
+    var base = x.modele === "artistes" ? NATURES_AA : NATURES_TNS;
+    var lues = Object.keys(x.def || {}).concat(Object.keys(x.prov || {}));
+    var r = U.NATURES.map(function (n) { return n.code; }).filter(function (c) { return lues.indexOf(c) >= 0 || (x.modele !== "tns" && base.indexOf(c) >= 0); });
+    return r.length ? r : base.slice();
+  }
+  var d = copie(EXEMPLE), exclues = [], natures = naturesDe(d);
+
+  // État complet de l'outil dans le champ caché : écrit à chaque calcul, relu quand le menu des
+  // dossiers rouvre un enregistrement ou quand « Remettre l'exemple » remet la valeur de départ.
+  function ecritEtat() { $("donneesCourrier").value = JSON.stringify({ d: d, exclues: exclues }); }
+  // Relu à l'évènement « mini-outils-reinitialise » : les champs viennent de reprendre leurs
+  // valeurs, et le calcul relancé ensuite par les autres champs réécrirait l'ancien état.
+  function chargeEtat() {
+    var x;
+    try { x = JSON.parse($("donneesCourrier").value); } catch (err) { return; }
+    if (!x || !x.d) return;
+    d = x.d; exclues = x.exclues || []; natures = naturesDe(d);
+    dessineNatures(); dessineEcheances(); calcule();
+  }
+  document.addEventListener("mini-outils-reinitialise", chargeEtat);
+  $("donneesCourrier").addEventListener("input", chargeEtat);
+  // « Vider » (bouton commun) efface les champs saisis ; les tableaux du courrier repartent à blanc.
+  document.addEventListener("click", function (ev) {
+    if (!ev.target.closest || !ev.target.closest("#vider")) return;
+    d = vide(); exclues = []; natures = naturesDe(d);
+    dessineNatures(); dessineEcheances(); calcule();
+  });
 
   function montant(c) { return c ? M.affiche(c).replace(/,00$/, "") : ""; }
   function lu(txt) { var c = M.centimes(txt); return isNaN(c) ? null : c; }
@@ -280,6 +326,7 @@
 
   // ---------- Calcul ----------
   function calcule() {
+    ecritEtat();
     var alertes = (d.alertesLecture || []).slice();
     var totDef = somme(d.def), totApp = somme(d.appele), totProv = somme(d.prov);
     $("totDef").textContent = M.affiche(totDef);
@@ -377,14 +424,10 @@
         $("etatLecture").textContent = "Courrier non reconnu : aucun tableau « Montant détaillé de vos cotisations » trouvé. Saisissez les montants dans le tableau 03.";
         return;
       }
-      d = { anneeDef: r.anneeDef, anneeProv: r.anneeProv, def: r.def, appele: r.appele, prov: r.prov, tauxCsg: r.tauxCsg, csgDeductible: r.csgDeductible, echeances: r.echeances, alertesLecture: r.alertes.slice() };
+      d = { modele: r.modele, anneeDef: r.anneeDef, anneeProv: r.anneeProv, def: r.def, appele: r.appele, prov: r.prov, tauxCsg: r.tauxCsg, csgDeductible: r.csgDeductible, echeances: r.echeances, alertesLecture: r.alertes.slice() };
       if (doc.ocr) d.alertesLecture.unshift("Courrier scanné, lu par reconnaissance de caractères : vérifiez chaque montant.");
       if (r.appeleReparti) d.alertesLecture.push("Le courrier ne donne que le total des provisionnels " + r.anneeDef + " déjà appelés (" + M.affiche(r.appeleTotal) + " €) : il est réparti entre les natures au prorata des cotisations définitives.");
-      // Natures affichées : celles du modèle de courrier, plus celles lues.
-      var base = r.modele === "artistes" ? NATURES_AA : NATURES_TNS;
-      natures = U.NATURES.map(function (n) { return n.code; }).filter(function (c) {
-        return (base.indexOf(c) >= 0 && r.modele !== "tns") || c in r.def || c in r.prov;
-      });
+      natures = naturesDe(d);
       exclues = [];
       if (r.dateCourrier) $("date").value = iso(r.dateCourrier);
       if (!$("piece").value && r.anneeProv) $("piece").value = "URSSAF" + r.anneeProv;
@@ -393,7 +436,8 @@
       $("etatLecture").textContent = "Courrier " + (r.modele === "tns" ? "travailleur indépendant" : r.modele === "artistes" ? "artiste-auteur" : "") + " lu" +
         (r.dateCourrier ? " (" + r.dateCourrier.j + " " + MOIS[r.dateCourrier.m - 1] + " " + r.dateCourrier.a + ")" : "") +
         " : définitif " + (r.anneeDef || "?") + " et provisionnel " + (r.anneeProv || "?") + ", " + r.echeances.length + " échéance" + (r.echeances.length > 1 ? "s" : "") + ".";
-      calcule();
+      // Comme une saisie : le calcul repart et l'étiquette « Exemple » disparaît.
+      $("date").dispatchEvent(new Event("input", { bubbles: true }));
     }, function (e) {
       $("etatLecture").textContent = "Lecture impossible : " + (e && e.message || "erreur") + ".";
     }).then(function () { $("depot").classList.remove("occupe"); });

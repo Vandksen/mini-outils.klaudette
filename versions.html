@@ -49,6 +49,14 @@
 
     <h2 class="mois-versions">Décembre 2026</h2>
     <section class="version-bloc">
+      <h2><span class="numero">1.118</span> 14 décembre 2026</h2>
+      <ul>
+        <li>1.118.0 : <a href="supervision-tenue.html">Supervision de la tenue</a> traite les deux méthodes de comptabilité. Un bouton « Comptabilité » (Détectée, Engagement, Trésorerie) choisit la méthode ; par défaut, elle est déduite des comptes de tiers. En trésorerie, les recettes et les dépenses sont reconstituées à partir des écritures de banque, et la TVA est jugée sur la journée entière.</li>
+        <li>1.118.0 : nouveaux contrôles : mois sans TVA collectée (trésorerie), extournes d'ouverture manquantes, petit matériel de plus de 500 € HT passé en charges. Les tickets Z (ventes en caisse) sont contrôlés ; une caisse centralisée en fin de mois n'est contrôlée qu'en fin de mois ; doublons d'achat jugés sur la référence et la ventilation ; seuils de 50 € sur le lettrage et de 73 € TTC sur les cadeaux.</li>
+        <li>1.118.0 : nouvelle page <a href="supervision-tenue-aide.html">Fonctionnement de l'outil</a> : les deux méthodes, chaque contrôle avec sa règle et son seuil, les réglages et les limites.</li>
+      </ul>
+    </section>
+    <section class="version-bloc">
       <h2><span class="numero">1.117</span> 14 décembre 2026</h2>
       <ul>
         <li>1.117.0 : nouvel outil <a href="supervision-tenue.html">Supervision de la tenue</a>, réservé au cabinet. Sur un FEC provisoire, il contrôle la saisie des ventes (numérotation, TVA, dates), les doublons, le lettrage des tiers, la caisse au jour le jour, les comptes d'attente, la TVA et les OD de paie et de TVA. Chaque point se lit en deux colonnes, « compte : correction » puis la justification, avec une case « traité » et une note gardées dans le dossier, un export Excel et un PDF de supervision.</li>

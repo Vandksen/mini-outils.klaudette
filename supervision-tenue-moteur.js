@@ -12,7 +12,8 @@
     ecartDoublon: 3,         // jours : écart de dates entre deux factures d'achat jugées en double
     ecartPiece: 30,          // jours : écart admis entre date de pièce et date d'écriture
     regimeTva: "auto",       // auto | mensuel | trimestriel | ca12 | aucun
-    salaries: "auto"         // auto | oui | non
+    salaries: "auto",        // auto | oui | non
+    methode: "auto"          // auto | engagement | tresorerie
   };
   var TAUX = [2000, 1000, 550, 210]; // taux de TVA en centièmes de pour cent (20 %, 10 %, 5,5 %, 2,1 %)
   var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
@@ -61,7 +62,9 @@
       var a = function (r) { return e.lignes.some(function (l) { return commence(l.compte, r); }); };
       e.an = e.lignes.every(estAN);
       e.tresorerie = a(["5"]);
-      e.vente = !e.an && !e.tresorerie && a(["41"]) && a(["70"]);
+      // Vente : facture client (41) ou vente au comptant soldée en caisse ou en valeurs à encaisser
+      // (ticket Z : 53, 511), jamais une recette passée directement en banque (512).
+      e.vente = !e.an && a(["70"]) && !a(["512"]) && (a(["41"]) || a(["53", "511"]));
       e.achat = !e.an && !e.tresorerie && a(["40"]) && a(["6", "2"]);
       e.odTva = !e.an && !e.tresorerie && (a(["44551", "44567"]) || (a(["4457"]) && a(["4456"]) && !e.vente && !e.achat));
       e.paie = !e.an && a(["641", "644"]) && a(["421", "425", "431"]);
@@ -154,12 +157,13 @@
 
   var CATEGORIES = {
     ventes: "Saisie des ventes", doublons: "Doublons", lettrage: "Comptes de tiers",
-    caisse: "Caisse", attente: "Comptes d'attente", tva: "TVA", od: "OD périodiques"
+    caisse: "Caisse", attente: "Comptes d'attente", tva: "TVA", od: "OD périodiques", charges: "Charges"
   };
 
   // 21 à 24 : saisie des ventes
-  function controlesVentes(ecr, ex, rv, R) {
-    var ventes = ecr.filter(function (e) { return e.vente; });
+  function controlesVentes(ecr, ex, rv, R, tresorerie) {
+    // En trésorerie, les ventes en caisse sont contrôlées par opération (controlesTresorerie).
+    var ventes = ecr.filter(function (e) { return e.vente && (!tresorerie || !e.tresorerie); });
     // 21 : numérotation des factures, par journal et par préfixe
     var groupes = {};
     ventes.forEach(function (e) {
@@ -205,8 +209,8 @@
     });
 
     ventes.forEach(function (e) {
-      var ttc = somme(e, ["41"], "debit"), ht = somme(e, ["70"], "credit"), tva = somme(e, ["4457"], "credit");
-      var autres = e.lignes.filter(function (l) { return !commence(l.compte, ["41", "70", "4457"]); });
+      var ttc = somme(e, ["41", "53", "511"], "debit"), ht = somme(e, ["70"], "credit"), tva = somme(e, ["4457"], "credit");
+      var autres = e.lignes.filter(function (l) { return !commence(l.compte, ["41", "70", "4457", "53", "511"]); });
       var ref = refLigne(e.lignes[0]);
       // 22 : structure de la facture
       if (Math.abs(ttc - ht - tva) > 1 && !autres.length) {
@@ -215,7 +219,7 @@
           correction: "Le TTC du client ne correspond pas au HT plus la TVA. Reprendre la facture et corriger le montant erroné.",
           justification: "Une facture se décompose toujours en HT, TVA et TTC, et le TTC porté au client doit égaler la somme des deux autres. Un écart signale une faute de frappe ou une ligne oubliée : le client, le chiffre d'affaires ou la TVA est faux.",
           montant: ttc - ht - tva,
-          piste: { titre: "Écart de la facture " + (e.piece || e.num), lignes: [["", "TTC au client", ttc], ["−", "HT (comptes 70)", ht], ["−", "TVA collectée (4457)", tva], ["=", "Écart", ttc - ht - tva]] },
+          piste: { titre: "Écart de la facture " + (e.piece || e.num), lignes: [["", "TTC au client (41, 53, 511)", ttc], ["−", "HT (comptes 70)", ht], ["−", "TVA collectée (4457)", tva], ["=", "Écart", ttc - ht - tva]] },
           details: e.lignes.map(refLigne) });
       }
       // 23 : vente sans TVA
@@ -236,25 +240,52 @@
   // Vente à un seul taux (une ligne de HT, une ligne de TVA) : la TVA doit tomber sur l'un des taux.
   // Achat, ou vente à plusieurs lignes (taux mêlés, frais non soumis) : seule une TVA supérieure à 20 % des
   // montants HT au débit est signalée, car elle ne peut s'expliquer par aucun mélange de taux.
+  // Vente à plusieurs taux : renvoie la première ligne de TVA qui ne répond à aucune ligne de HT
+  // libre à un taux légal (à la tolérance près), ou null si toutes s'apparient.
+  function tvaOrpheline(lignesHt, lignesTva, R) {
+    var libres = lignesHt.map(function (l) { return l.credit - l.debit; });
+    var orpheline = null;
+    lignesTva.forEach(function (lt) {
+      if (orpheline) return;
+      var v = lt.credit - lt.debit;
+      var k = libres.findIndex(function (h) { return h != null && TAUX.some(function (t) { return Math.abs(Math.round(h * t / 10000) - v) <= R.toleranceTva; }); });
+      if (k < 0) orpheline = lt; else libres[k] = null;
+    });
+    return orpheline;
+  }
   function controleTaux(e, ht, tva, sens, rv, R) {
     var racinesHt = sens === "achat" ? ["6", "2"] : ["70"], racinesTva = sens === "achat" ? ["4456"] : ["4457"];
     var lignesHt = e.lignes.filter(function (l) { return commence(l.compte, racinesHt); });
     var lignesTva = e.lignes.filter(function (l) { return commence(l.compte, racinesTva); });
     // En achat, une seule ligne de charge regroupe souvent plusieurs taux (épicerie, fournitures) : pas de contrôle strict.
     var simple = sens !== "achat" && lignesHt.length === 1 && lignesTva.length === 1;
+    // Vente à plusieurs taux (ticket Z) : chaque ligne de TVA doit répondre à une ligne de HT à un taux légal.
+    if (sens !== "achat" && lignesHt.length >= 2 && lignesTva.length === lignesHt.length) {
+      var orpheline = tvaOrpheline(lignesHt, lignesTva, R);
+      if (!orpheline) return;
+      rv.ajoute({ controle: "71", categorie: CATEGORIES.tva, importance: "jaune", cle: e.cle,
+        compte: e.titre || "Journal " + e.journal + " n° " + e.num + " (pièce " + (e.piece || "?") + ")",
+        correction: "Vente à plusieurs taux : la ligne de TVA " + compteCourt(orpheline.compte) + " de " + euros(orpheline.credit - orpheline.debit) + " ne correspond à aucune ligne de HT à un taux légal (20 %, 10 %, 5,5 %, 2,1 %). Reprendre la ventilation par taux sur la pièce (ticket Z, facture).",
+        justification: "Sur une vente à plusieurs taux, chaque base HT porte sa propre TVA. Une TVA qui ne répond à aucune base trahit une base ou un taux mal saisi, et fausse la TVA collectée déclarée.",
+        montant: orpheline.credit - orpheline.debit, details: e.lignes.map(refLigne) });
+      return;
+    }
     var bon = simple
       ? TAUX.some(function (t) { return Math.abs(Math.round(ht * t / 10000) - tva) <= R.toleranceTva; })
       : tva <= Math.round(lignesHt.reduce(function (s, l) { return s + (sens === "achat" ? l.debit : l.credit); }, 0) * 0.2) + R.toleranceTva;
     if (bon) return;
     var taux = ht ? Math.round(tva * 10000 / ht) / 100 : 0;
-    var proche = TAUX.reduce(function (m, t) { return Math.abs(Math.round(ht * t / 10000) - tva) < Math.abs(Math.round(ht * m / 10000) - tva) ? t : m; });
-    var attendu = Math.round(ht * proche / 10000), tauxFr = String(proche / 100).replace(".", ",");
+    // À l'achat, le TTC du fournisseur fait foi : la TVA attendue se calcule sur lui (juste même si HT et TVA sont inversés).
+    var ttc = sens === "achat" ? somme(e, ["40"], "credit") : 0;
+    var attenduDe = function (t) { return ttc > 0 ? Math.round(ttc * t / (10000 + t)) : Math.round(ht * t / 10000); };
+    var proche = TAUX.reduce(function (m, t) { return Math.abs(attenduDe(t) - tva) < Math.abs(attenduDe(m) - tva) ? t : m; });
+    var attendu = attenduDe(proche), tauxFr = String(proche / 100).replace(".", ",");
     rv.ajoute({ controle: "71", categorie: CATEGORIES.tva, importance: "jaune", cle: e.cle,
-      compte: "Journal " + e.journal + " n° " + e.num + " (pièce " + (e.piece || "?") + ")",
+      compte: e.titre || "Journal " + e.journal + " n° " + e.num + " (pièce " + (e.piece || "?") + ")",
       correction: "La TVA représente " + String(taux).replace(".", ",") + " % du HT, ce qui ne correspond à aucun taux (20 %, 10 %, 5,5 %, 2,1 %). Vérifier les montants sur la facture" + (sens === "achat" ? ", ou une TVA partiellement récupérable (carburant, facture à plusieurs taux)." : ", ou une facture à plusieurs taux."),
       justification: "La TVA d'une facture se calcule sur le HT au taux de l'opération. Un rapport TVA/HT hors des taux légaux signale une erreur de saisie du HT ou de la TVA, sauf facture à plusieurs taux, qu'il faut alors pouvoir justifier ligne par ligne.",
       montant: tva - attendu,
-      piste: { titre: "TVA de la pièce " + (e.piece || e.num), lignes: [["", "TVA comptabilisée", tva], ["−", "TVA attendue au taux de " + tauxFr + " % sur un HT de " + euros(ht), attendu], ["=", "Écart", tva - attendu]], note: "Taux constaté : " + String(taux).replace(".", ",") + " %." },
+      piste: { titre: "TVA de la pièce " + (e.piece || e.num), lignes: [["", "TVA comptabilisée", tva], ["−", "TVA attendue au taux de " + tauxFr + " % " + (ttc > 0 ? "sur un TTC de " + euros(ttc) : "sur un HT de " + euros(ht)), attendu], ["=", "Écart", tva - attendu]], note: "Taux constaté : " + String(taux).replace(".", ",") + " % du HT." },
       details: e.lignes.map(refLigne) });
   }
   function controleDatePiece(e, ex, rv, R) {
@@ -273,29 +304,42 @@
   }
 
   // 31 à 33 : doublons
-  function controlesDoublons(ecr, rv, R) {
+  function controlesDoublons(ecr, rv, R, tresorerie) {
     var achats = ecr.filter(function (e) { return e.achat; }).map(function (e) {
       var l = e.lignes.filter(function (x) { return commence(x.compte, ["40"]); })[0];
       return { e: e, tiers: tiersDe(l), nom: nomTiers(l), ttc: somme(e, ["40"], "credit") };
     });
+    var norm = function (p) { return String(p || "").toUpperCase().replace(/[\s.\-_\/]/g, ""); };
+    var ventil = function (e) {
+      var m = {};
+      e.lignes.forEach(function (l) { if (commence(l.compte, ["6", "2", "4456"])) m[l.compte] = (m[l.compte] || 0) + l.debit - l.credit; });
+      return Object.keys(m).sort().map(function (k) { return k + "=" + m[k]; }).join(";");
+    };
     for (var i = 0; i < achats.length; i++) for (var j = i + 1; j < achats.length; j++) {
       var a = achats[i], b = achats[j];
       if (a.tiers !== b.tiers || a.ttc !== b.ttc || !a.ttc) continue;
-      // Même référence : seulement une référence de facture (avec un chiffre) et à moins de 25 jours,
-      // pour ne pas prendre pour des doublons les factures récurrentes (loyer « Bail » chaque mois).
-      var ecartJ = Math.abs(jour(a.e.date) - jour(b.e.date));
-      var memePiece = a.e.piece && a.e.piece === b.e.piece && /\d/.test(a.e.piece) && ecartJ < 25;
-      var proche = ecartJ <= R.ecartDoublon;
-      if (!memePiece && !proche) continue;
-      rv.ajoute({ controle: "31", categorie: CATEGORIES.doublons, importance: "rouge", cle: [a.e.cle, b.e.cle].sort().join("+"),
+      var ecartJ = Math.abs(jour(a.e.date) - jour(b.e.date)), proche = ecartJ <= R.ecartDoublon;
+      var ra = norm(a.e.piece), rb = norm(b.e.piece), importance = null, motif = "";
+      if (ra && rb && ra === rb) {
+        // Même référence : une référence de facture (avec un chiffre) à moins de 25 jours ; une référence
+        // générique (loyer « Bail » chaque mois) seulement si les dates sont proches.
+        if ((/\d/.test(ra) && ecartJ < 25) || proche) { importance = "rouge"; motif = " sous la même référence " + a.e.piece; }
+      } else if (ra && rb) {
+        // Références différentes : deux factures, sauf si tout est identique (montants par compte).
+        if (proche && ventil(a.e) === ventil(b.e)) { importance = "jaune"; motif = " ventilées à l'identique, sous deux références (" + a.e.piece + " et " + b.e.piece + ")"; }
+      } else if (proche) { importance = "rouge"; motif = " à " + ecartJ + " jour(s) d'intervalle, dont l'une sans référence"; }
+      if (!importance) continue;
+      rv.ajoute({ controle: "31", categorie: CATEGORIES.doublons, importance: importance, cle: [a.e.cle, b.e.cle].sort().join("+"),
         compte: a.nom,
-        correction: "Deux factures d'achat de " + euros(a.ttc) + (memePiece ? " sous la même référence " + a.e.piece : " à " + Math.abs(jour(a.e.date) - jour(b.e.date)) + " jour(s) d'intervalle") + ". Vérifier sur les pièces ; si c'est la même facture, supprimer l'une des deux saisies.",
-        justification: "Une facture saisie deux fois double la charge et la TVA déductible, et le fournisseur paraît créancier à tort. Le risque est fréquent quand la même facture arrive par courrier et par courriel, ou par la reconnaissance automatique de pièces.",
+        correction: "Deux factures d'achat de " + euros(a.ttc) + motif + ". " + (importance === "rouge"
+          ? "Vérifier sur les pièces ; si c'est la même facture, supprimer l'une des deux saisies."
+          : "Vérifier sur les pièces s'il s'agit de deux factures distinctes ou de l'échéance suivante (charge constatée d'avance en 486 si elle dépasse la clôture) ; supprimer l'une des saisies s'il s'agit de la même facture."),
+        justification: "Une facture saisie deux fois double la charge et la TVA déductible, et le fournisseur paraît créancier à tort. Le risque est fréquent quand la même facture arrive par courrier et par courriel, ou par la reconnaissance automatique de pièces. Deux références distinctes rendent le doublon moins probable sans l'exclure.",
         montant: a.ttc, details: [refLigne(a.e.lignes[0]), refLigne(b.e.lignes[0])] });
     }
-    var ventes = ecr.filter(function (e) { return e.vente; }).map(function (e) {
-      var l = e.lignes.filter(function (x) { return commence(x.compte, ["41"]); })[0];
-      return { e: e, tiers: tiersDe(l), nom: nomTiers(l), ttc: somme(e, ["41"], "debit") };
+    var ventes = ecr.filter(function (e) { return e.vente && (!tresorerie || !e.tresorerie); }).map(function (e) {
+      var l = e.lignes.filter(function (x) { return commence(x.compte, ["41"]); })[0] || e.lignes.filter(function (x) { return commence(x.compte, ["53", "511"]); })[0];
+      return { e: e, tiers: tiersDe(l), nom: nomTiers(l), ttc: somme(e, ["41", "53", "511"], "debit") };
     });
     for (i = 0; i < ventes.length; i++) for (j = i + 1; j < ventes.length; j++) {
       var v = ventes[i], w = ventes[j];
@@ -365,7 +409,7 @@
         var vieilles = ouvertes.filter(function (l) { return jour(l.date) < limite && !apparies[l.ligne]; });
         if (vieilles.length) {
           var tot = vieilles.reduce(function (s, l) { return s + l.debit - l.credit; }, 0);
-          rv.ajoute({ controle: "41", categorie: CATEGORIES.lettrage, importance: Math.abs(tot) >= 100000 ? "rouge" : "jaune", cle: k,
+          rv.ajoute({ controle: "41", categorie: CATEGORIES.lettrage, importance: Math.abs(tot) >= 100000 ? "rouge" : Math.abs(tot) >= 5000 ? "jaune" : "vert", cle: k,
             compte: c.nom,
             correction: vieilles.length + " ligne" + (vieilles.length > 1 ? "s" : "") + " non lettrée" + (vieilles.length > 1 ? "s" : "") + " de plus de " + R.delaiLettrage + " jours (net " + euros(tot) + "). " + (c.client ? "Rechercher l'encaissement ; à défaut, relancer le client et apprécier le risque d'impayé." : "Rechercher le règlement ; à défaut, demander un relevé au fournisseur."),
             justification: "Une ligne non lettrée depuis plus de " + R.delaiLettrage + " jours est soit une facture impayée, soit un règlement mal affecté. Le délai de paiement de droit commun est de 60 jours au plus (code de commerce, art. L441-10) : au-delà, la créance devient douteuse ou le règlement a été imputé ailleurs.",
@@ -384,7 +428,7 @@
       // 43 : solde inversé
       var inverse = c.client ? solde < -100 : (estFournisseur(k) && solde > 100);
       if (inverse) {
-        rv.ajoute({ controle: "43", categorie: CATEGORIES.lettrage, importance: "jaune", cle: k,
+        rv.ajoute({ controle: "43", categorie: CATEGORIES.lettrage, importance: Math.abs(solde) >= 5000 ? "jaune" : "vert", cle: k,
           compte: c.nom,
           correction: (c.client ? "Client créditeur de " : "Fournisseur débiteur de ") + euros(Math.abs(solde)) + ". Rechercher un règlement en double, un avoir non imputé ou une facture non saisie ; reclasser en " + (c.client ? "419 (avance ou avoir à rembourser)" : "409 (avance ou avoir à recevoir)") + " s'il est justifié.",
           justification: "Un client doit normalement à l'entreprise (solde débiteur) et l'entreprise doit à son fournisseur (solde créditeur). Le sens inverse traduit une anomalie de saisie ou une situation particulière (acompte, avoir) qui se présente au bilan dans les comptes 409 et 419 (PCG, art. 1214-40 et 1214-41).",
@@ -396,7 +440,10 @@
   }
 
   // 51 et 52 : caisse
-  function controlesCaisse(lignes, rv, R) {
+  function finDeMois(d) { return d.j === new Date(Date.UTC(d.a, d.m, 0)).getUTCDate(); }
+  function controlesCaisse(lignes, ecr, ex, rv, R) {
+    var ventes = {};
+    ecr.forEach(function (e) { if (e.vente) ventes[e.cle] = 1; });
     var caisses = {};
     lignes.forEach(function (l) { if (commence(l.compte, ["53"])) (caisses[l.compte] = caisses[l.compte] || []).push(l); });
     Object.keys(caisses).forEach(function (compte) {
@@ -407,12 +454,25 @@
         if (!cur || rang(cur.date) !== rang(l.date)) { cur = { date: l.date, avant: solde, entrees: 0, sorties: 0 }; parJour.push(cur); }
         cur.entrees += l.debit; cur.sorties += l.credit; solde += l.debit - l.credit; cur.apres = solde;
       });
+      // Recettes centralisées en fin de mois (ticket Z mensuel) : le solde au jour le jour n'a pas de
+      // sens, seul compte le solde de fin de mois (et celui de la date d'arrêté).
+      var debits = 0, debitsZ = 0;
+      ls.forEach(function (l) { if (estAN(l)) return; debits += l.debit; if (ventes[l.journal + "|" + l.num] && finDeMois(l.date)) debitsZ += l.debit; });
+      var centralisee = debits > 0 && debitsZ >= debits * 0.8;
+      if (centralisee) {
+        parJour = parJour.filter(function (j, i) { var s2 = parJour[i + 1]; return !s2 || s2.date.m !== j.date.m || s2.date.a !== j.date.a; });
+        rv.ajoute({ controle: "51", categorie: CATEGORIES.caisse, importance: "vert", cle: compte + "|centralisee",
+          compte: nom,
+          correction: "Les recettes en espèces sont comptabilisées en une fois en fin de mois (" + Math.round(debitsZ * 100 / debits) + " % des entrées en caisse). Le solde n'est donc contrôlé qu'en fin de mois. Demander le brouillard de caisse pour s'assurer d'une tenue au jour le jour.",
+          justification: "Les recettes au comptant doivent être enregistrées jour par jour (code de commerce, art. R123-174 ; BOI-BIC-DECLA-30-10-20-40). Une centralisation mensuelle est admise si un brouillard de caisse quotidien la justifie ; sans lui, la comptabilité peut être jugée non probante.",
+          details: [] });
+      }
       var negatifs = parJour.filter(function (j) { return j.apres < 0; });
       if (negatifs.length) {
         var pire = negatifs.reduce(function (a, b) { return b.apres < a.apres ? b : a; });
         rv.ajoute({ controle: "51", categorie: CATEGORIES.caisse, importance: "rouge", cle: compte,
           compte: nom,
-          correction: "La caisse est créditrice " + negatifs.length + " jour" + (negatifs.length > 1 ? "s" : "") + ", la première fois le " + dateFr(negatifs[0].date) + " ; au pire " + euros(pire.apres) + " le " + dateFr(pire.date) + ". Rechercher les recettes en espèces non saisies, ou des dépenses payées en réalité par un autre moyen (carte, compte personnel).",
+          correction: "La caisse est créditrice " + negatifs.length + (centralisee ? " fin" + (negatifs.length > 1 ? "s" : "") + " de mois" : " jour" + (negatifs.length > 1 ? "s" : "")) + ", la première fois le " + dateFr(negatifs[0].date) + " ; au pire " + euros(pire.apres) + " le " + dateFr(pire.date) + ". Rechercher les recettes en espèces non saisies, ou des dépenses payées en réalité par un autre moyen (carte, compte personnel).",
           justification: "On ne peut pas sortir de la caisse plus d'espèces qu'elle n'en contient : son solde est débiteur ou nul (PCG, compte 53 « Caisse », titre XII, p. 174). Un solde créditeur est le signe d'une caisse non tenue au jour le jour ou de recettes omises, et peut conduire à écarter la comptabilité lors d'un contrôle fiscal.",
           montant: pire.apres,
           piste: { titre: "Caisse au " + dateFr(pire.date), lignes: [["", "Solde de la veille", pire.avant], ["+", "Encaissements du jour", pire.entrees], ["−", "Décaissements du jour", pire.sorties], ["=", "Solde du soir", pire.apres]] },
@@ -467,7 +527,7 @@
 
   // 72 : TVA déduite sur des dépenses exclues ; 71 pour les achats
   var EXCLUSIONS = [
-    { test: function (l) { return commence(l.compte, ["6234"]); }, cle: "cadeaux", texte: "cadeaux",
+    { test: function (l) { return commence(l.compte, ["6234"]); }, cle: "cadeaux", texte: "cadeaux", seuilTtc: 7300,
       correction: "TVA déduite sur des cadeaux. Elle n'est récupérable que pour les cadeaux de faible valeur (73 € TTC au plus par bénéficiaire et par an) ; au-delà, la réintégrer dans la charge.",
       justification: "La TVA sur les biens cédés sans contrepartie est exclue du droit à déduction, sauf objets de très faible valeur (CGI, ann. II, art. 206 IV-2-3° ; seuil de 73 € TTC par bénéficiaire et par an). Il faut donc connaître le bénéficiaire et la valeur unitaire." },
     { test: function (l) { return commence(l.compte, ["625"]) && /h[oô]tel|logement|nuit[ée]e|airbnb|h[ée]bergement/i.test(l.libelle); }, cle: "logement", texte: "logement",
@@ -480,20 +540,21 @@
       correction: "TVA déduite à 100 % sur un carburant. Pour l'essence et le gazole utilisés dans un véhicule de tourisme, la TVA n'est déductible qu'à 80 % : réintégrer 20 % de la TVA dans la charge.",
       justification: "La TVA sur les carburants des véhicules de tourisme est déductible à 80 % (CGI, art. 298, 4-1°) ; elle l'est à 100 % pour les véhicules utilitaires. Le libellé seul ne suffit pas : vérifier le véhicule concerné.", plein: true }
   ];
-  function controlesTvaAchats(ecr, rv, R) {
+  function controlesTvaAchats(ecr, rv, R, sansTaux) {
     ecr.forEach(function (e) {
       if (!e.achat) return;
       var tva = somme(e, ["4456"], "debit");
       var ht = somme(e, ["6", "2"], "debit");
       if (tva <= 0) return;
-      controleTaux(e, ht, tva, "achat", rv, R);
+      if (!(sansTaux && sansTaux(e))) controleTaux(e, ht, tva, "achat", rv, R);
       EXCLUSIONS.forEach(function (x) {
         var vise = e.lignes.filter(x.test);
         if (!vise.length) return;
         var base = vise.reduce(function (s, l) { return s + l.debit - l.credit; }, 0);
         if (x.plein && Math.abs(Math.round(base * 0.2) - tva) > R.toleranceTva) return; // déjà à 80 % ou taux différent
+        if (x.seuilTtc && base + tva <= x.seuilTtc) return; // cadeau de faible valeur : TVA récupérable
         rv.ajoute({ controle: "72", categorie: CATEGORIES.tva, importance: "jaune", cle: e.cle + "|" + x.cle,
-          compte: compteCourt(vise[0].compte) + " " + (vise[0].compteLib || x.texte) + " – pièce " + (e.piece || e.num),
+          compte: compteCourt(vise[0].compte) + " " + (vise[0].compteLib || x.texte) + " – " + (e.titre || "pièce " + (e.piece || e.num)),
           correction: x.correction, justification: x.justification, montant: tva,
           details: e.lignes.map(refLigne) });
       });
@@ -542,6 +603,7 @@
         if (rang(cible) >= rang(p.debut) && rang(cible) <= rang(p.fin)) (rattache[rang(p.debut)] = rattache[rang(p.debut)] || []).push(e);
       });
     });
+    var ecarts = [];
     periodes.forEach(function (p) {
       var a = jour(p.debut), b = jour(p.fin);
       var ods = rattache[rang(p.debut)] || [];
@@ -561,7 +623,32 @@
         collectee += somme(e, ["4457"], "credit");
       });
       var declaree = ods.reduce(function (s, e) { return s + somme(e, ["4457"], "debit"); }, 0);
-      if (Math.abs(collectee - declaree) > R.toleranceTva) {
+      ecarts.push({ p: p, ods: ods, collectee: collectee, declaree: declaree, ecart: collectee - declaree });
+    });
+    // Des écarts qui s'annulent sur plusieurs périodes sont un décalage de rattachement (vente ou
+    // encaissement comptabilisé un mois, déclaré le suivant) : un seul point, en vert.
+    var suite = [], cumul = 0;
+    ecarts.forEach(function (x) {
+      if (!suite.length && Math.abs(x.ecart) <= R.toleranceTva) return;
+      suite.push(x); cumul += x.ecart;
+      if (suite.length > 1 && Math.abs(cumul) <= R.toleranceTva) {
+        var de = libPeriode(suite[0].p), a = libPeriode(suite[suite.length - 1].p);
+        // Un rattrapage étalé (plus de deux périodes) ou un premier écart important reste à vérifier.
+        var etale = suite.filter(function (y) { return Math.abs(y.ecart) > R.toleranceTva; }).length > 2 || Math.abs(suite[0].ecart) >= 100000;
+        rv.ajoute({ controle: "73", categorie: CATEGORIES.tva, importance: etale ? "jaune" : "vert", cle: "tva-compense|" + rang(suite[0].p.debut),
+          compte: "4457 TVA collectée – " + de + " à " + a,
+          correction: "Les écarts entre TVA collectée comptabilisée et TVA déclarée se compensent de " + de + " à " + a + " (" +
+            suite.map(function (y) { return libPeriode(y.p) + " " + euros(y.ecart); }).join(", ") + "). Vérifier qu'il s'agit d'un décalage de date (opération comptabilisée sur un mois, déclarée sur le suivant) ; aucun rappel de TVA n'est à prévoir.",
+          justification: "Un écart qui s'annule sur les périodes suivantes ne change pas le total de TVA due : elle a été déclarée, mais sur une autre période. Il faut vérifier que chaque opération est rattachée à la bonne déclaration (date de facture en engagement, date d'encaissement en trésorerie). Un rattrapage étalé sur plusieurs mois ou portant sur un montant important constitue un retard de paiement, passible de l'intérêt de retard (CGI, art. 1727).",
+          montant: etale ? suite[0].ecart : 0,
+          piste: { titre: "Écarts de TVA collectée de " + de + " à " + a, lignes: suite.map(function (y, i) { return [i ? (y.ecart < 0 ? "−" : "+") : "", "Écart de " + libPeriode(y.p), i ? Math.abs(y.ecart) : y.ecart]; }).concat([["=", "Écart cumulé", cumul]]) },
+          details: [] });
+        suite = []; cumul = 0;
+      }
+    });
+    suite.forEach(function (x) {
+      var p = x.p, ods = x.ods, collectee = x.collectee, declaree = x.declaree;
+      if (Math.abs(x.ecart) > R.toleranceTva) {
         rv.ajoute({ controle: "73", categorie: CATEGORIES.tva, importance: Math.abs(collectee - declaree) >= 10000 ? "rouge" : "jaune", cle: "tva|" + rang(p.debut),
           compte: "4457 TVA collectée – " + libPeriode(p),
           correction: "La TVA collectée comptabilisée (" + euros(collectee) + ") diffère de la TVA reprise dans l'OD de déclaration (" + euros(declaree) + "), soit " + euros(collectee - declaree) + ". Rapprocher la déclaration du grand livre : vente saisie après le dépôt, erreur de déclaration ou OD erronée.",
@@ -573,10 +660,165 @@
     });
   }
 
+  // 91 : petit matériel passé en charges au-delà du seuil des biens de faible valeur
+  function controlesCharges(lignes, rv) {
+    lignes.forEach(function (l) {
+      if (estAN(l) || !commence(l.compte, ["6063", "6068"]) || l.debit - l.credit < 50000) return;
+      rv.ajoute({ controle: "91", categorie: CATEGORIES.charges, importance: "jaune", cle: l.journal + "|" + l.num + "|" + l.ligne,
+        compte: compteCourt(l.compte) + " " + (l.compteLib || "Petit équipement") + " – " + dateFr(l.date) + " (pièce " + (l.piece || l.num) + ")",
+        correction: "Achat de " + euros(l.debit - l.credit) + " HT passé en charges. Vérifier sur la facture : un bien durable d'une valeur unitaire supérieure à 500 € HT s'immobilise (compte 21) et s'amortit.",
+        justification: "Les biens de faible valeur (moins de 500 € HT l'unité) peuvent être passés en charges (BOI-BIC-CHG-20-30-10, § 10). Au-delà, un bien destiné à servir durablement est une immobilisation (PCG, art. 212-1) : le passer en charges minore le résultat de l'exercice.",
+        montant: l.debit - l.credit, details: [refLigne(l)] });
+    });
+  }
+  // 83 : charges à payer et produits ou charges constatés d'avance repris en à-nouveau, non extournés
+  function controlesExtournes(lignes, ex, rv) {
+    var regul = ["408", "418", "4286", "4386", "4486", "4686", "486", "487"];
+    var an = lignes.filter(function (l) { return estAN(l) && commence(l.compte, regul) && !l.lettrage && (l.debit || l.credit); });
+    var cours = lignes.filter(function (l) { return !estAN(l) && commence(l.compte, regul); });
+    var pris = {}, restants = [];
+    an.forEach(function (l) {
+      var k = -1;
+      for (var i = 0; i < cours.length; i++) {
+        var c = cours[i];
+        if (!pris[i] && c.compte === l.compte && c.debit === l.credit && c.credit === l.debit) { k = i; break; }
+      }
+      if (k >= 0) pris[k] = 1; else restants.push(l);
+    });
+    // Extourne globale : une seule écriture qui reprend plusieurs à-nouveaux du même compte.
+    var parCompte = {};
+    restants.forEach(function (l) { (parCompte[l.compte] = parCompte[l.compte] || { an: 0, inverse: 0 }).an += l.debit - l.credit; });
+    cours.forEach(function (c, i) { if (!pris[i] && parCompte[c.compte]) parCompte[c.compte].inverse += c.credit - c.debit; });
+    restants.forEach(function (l) {
+      var pc = parCompte[l.compte];
+      if (pc.an !== 0 && pc.inverse === pc.an) return;
+      rv.ajoute({ controle: "83", categorie: CATEGORIES.od, importance: "jaune", cle: l.compte + "|" + l.ligne,
+        compte: compteCourt(l.compte) + " " + (l.compteLib || "Régularisation") + " – à-nouveau",
+        correction: "L'à-nouveau de " + euros(l.debit || l.credit) + " (" + (l.libelle || "régularisation de clôture") + ") n'est pas extourné dans l'exercice. Passer l'écriture inverse à l'ouverture, ou lettrer l'à-nouveau avec la facture ou l'écriture qui le solde.",
+        justification: "Les régularisations de la clôture précédente (factures non parvenues, charges et produits constatés d'avance) s'annulent à l'ouverture de l'exercice suivant (PCG, art. 1214-48 et 1214-41). Sans extourne, la charge ou le produit est compté deux fois.",
+        montant: l.debit - l.credit, details: [refLigne(l)] });
+    });
+  }
+
+  // ---- Comptabilité de trésorerie ------------------------------------------------------------
+  // Les recettes et les dépenses sont saisies au relevé : une écriture de banque regroupe souvent
+  // toute une journée, avec une ligne de banque centralisée. On reconstitue chaque opération en
+  // rassemblant les lignes de même libellé (produit ou charge, et sa TVA).
+  function operations(ecr) {
+    var out = [];
+    ecr.forEach(function (e) {
+      if (e.an || !e.tresorerie) return;
+      var groupes = {}, ordre = [];
+      e.lignes.forEach(function (l) {
+        if (commence(l.compte, ["5"])) return;
+        var k = String(l.libelle || "").toLowerCase().replace(/\s+/g, " ").trim();
+        if (!groupes[k]) { groupes[k] = []; ordre.push(k); }
+        groupes[k].push(l);
+      });
+      ordre.forEach(function (k, i) {
+        var lg = groupes[k], o = { ecriture: e, cle: e.cle + "#" + i, journal: e.journal, num: e.num, date: lg[0].date, piece: lg[0].piece, libelle: lg[0].libelle, lignes: lg };
+        o.titre = "Banque du " + dateFr(o.date) + " – « " + o.libelle + " »";
+        o.ht = somme(o, ["70"], "credit");
+        o.tvaVente = somme(o, ["4457"], "credit");
+        o.charge = somme(o, ["6", "2"], "debit");
+        o.vente = o.ht > 0;
+        o.achat = o.charge > 0;
+        out.push(o);
+      });
+    });
+    return out;
+  }
+  function controlesTresorerie(ops, rv, R) {
+    // La TVA est souvent saisie sous le libellé d'une autre opération du même jour : on juge d'abord
+    // l'écriture de banque entière. Si sa TVA est juste, ses opérations ne donnent ni 23 ni 71.
+    var juge = {};
+    ops.forEach(function (o) {
+      var e = o.ecriture;
+      if (juge[e.cle]) return;
+      var ht = somme(e, ["70"], "credit"), tva = somme(e, ["4457"], "credit");
+      var tvaD = somme(e, ["4456"], "debit"), base = somme(e, ["60", "61", "62", "21", "22", "23"], "debit");
+      var l70 = e.lignes.filter(function (l) { return commence(l.compte, ["70"]); }), l4457 = e.lignes.filter(function (l) { return commence(l.compte, ["4457"]); });
+      juge[e.cle] = {
+        vente: ht > 0 && tva > 0 && (TAUX.some(function (t) { return Math.abs(Math.round(ht * t / 10000) - tva) <= R.toleranceTva; }) ||
+          (l70.length >= 2 && l4457.length === l70.length && !tvaOrpheline(l70, l4457, R))),
+        achat: tvaD <= Math.round(base * 0.2) + R.toleranceTva
+      };
+    });
+    // 25 : mois sans TVA collectée, alors que les autres mois en portent
+    // (totaux pris sur les écritures entières : la TVA d'une recette peut porter le libellé d'une autre)
+    var mois = {}, vues = {};
+    ops.forEach(function (o) {
+      if (!o.vente) return;
+      var e = o.ecriture, k = e.date.a * 100 + e.date.m;
+      var m = mois[k] = mois[k] || { k: k, ht: 0, tva: 0, ops: [] };
+      m.ops.push(o);
+      if (vues[e.cle]) return;
+      vues[e.cle] = 1;
+      m.ht += somme(e, ["70"], "credit"); m.tva += somme(e, ["4457"], "credit");
+    });
+    var retenus = Object.keys(mois).map(function (k) { return mois[k]; }).filter(function (m) { return m.ht >= 100000; });
+    var exclus = {};
+    var pct = function (x) { return String(Math.round(x * 1000) / 10).replace(".", ",") + " %"; };
+    if (retenus.length >= 3) {
+      retenus.forEach(function (m) {
+        var autres = retenus.filter(function (x) { return x !== m; }).map(function (x) { return x.tva / x.ht; }).sort(function (a, b) { return a - b; });
+        var med = autres.length % 2 ? autres[(autres.length - 1) / 2] : (autres[autres.length / 2 - 1] + autres[autres.length / 2]) / 2;
+        if (med < 0.02 || m.tva / m.ht >= med / 4) return;
+        m.ops.forEach(function (o) { exclus[o.cle] = 1; });
+        var attendu = Math.round(m.ht * med), lib = MOIS[m.k % 100 - 1] + " " + Math.floor(m.k / 100);
+        rv.ajoute({ controle: "25", categorie: CATEGORIES.ventes, importance: "rouge", cle: "mois|" + m.k,
+          compte: "4457 TVA collectée – recettes de " + lib,
+          correction: "Les recettes de " + lib + " (" + euros(m.ht) + ") ne portent que " + euros(m.tva) + " de TVA collectée, soit " + pct(m.tva / m.ht) + ", contre " + pct(med) + " pour les autres mois (médiane). Vérifier la ventilation de la TVA de ce mois et la déclaration correspondante.",
+          justification: "Une activité stable garde un rapport TVA collectée / recettes à peu près constant. Un mois qui s'en écarte nettement signale le plus souvent une TVA non ventilée à la saisie : la TVA due n'est alors pas déclarée, ce qui expose à un rappel avec intérêts de retard.",
+          montant: attendu - m.tva,
+          piste: { titre: "TVA collectée attendue – " + lib, lignes: [["", "Recettes HT du mois au taux habituel de " + pct(med), attendu], ["−", "TVA collectée comptabilisée", m.tva], ["=", "TVA manquante estimée", attendu - m.tva]] },
+          details: m.ops.map(function (o) { return refLigne(o.lignes[0]); }) });
+      });
+    }
+    // 23 : recettes sans TVA, regroupées en un seul point
+    var sans = ops.filter(function (o) { return o.vente && o.tvaVente === 0 && !juge[o.ecriture.cle].vente && !exclus[o.cle]; });
+    if (sans.length) {
+      var total = sans.reduce(function (s, o) { return s + o.ht; }, 0);
+      rv.ajoute({ controle: "23", categorie: CATEGORIES.ventes, importance: "jaune", cle: "tresorerie-sans-tva",
+        compte: "70 Recettes encaissées sans TVA",
+        correction: sans.length + " encaissement" + (sans.length > 1 ? "s" : "") + " en produits sans TVA collectée (" + euros(total) + " au total), sur des journées dont la TVA ne couvre pas les recettes. Vérifier pour chacun le motif : exonération, débours, acompte déjà taxé ou remboursement ; à défaut, ventiler la TVA.",
+        justification: "En trésorerie, la TVA sur les prestations de services est due à l'encaissement (CGI, art. 269, 2-c) : chaque recette taxable doit porter sa TVA collectée. Une recette sans TVA doit pouvoir être justifiée par un motif d'exonération ou par sa nature (débours, remboursement).",
+        montant: total, details: sans.map(function (o) { return refLigne(o.lignes[0]); }) });
+    }
+    // 71 et 72 : taux et exclusions, sur chaque opération
+    ops.forEach(function (o) { if (o.vente && o.tvaVente > 0 && !juge[o.ecriture.cle].vente) controleTaux(o, o.ht, o.tvaVente, "vente", rv, R); });
+    controlesTvaAchats(ops, rv, R, function (o) { return juge[o.ecriture.cle].achat; });
+    // 31 : même dépense (même libellé, même montant) comptabilisée deux fois à quelques jours d'écart
+    var dep = ops.filter(function (o) { return o.achat; });
+    var par = {};
+    dep.forEach(function (o) {
+      var k = String(o.libelle).toLowerCase().replace(/\s+/g, " ").trim() + "|" + o.charge;
+      (par[k] = par[k] || []).push(o);
+    });
+    Object.keys(par).forEach(function (k) {
+      var g = par[k].sort(function (a, b) { return jour(a.date) - jour(b.date); });
+      for (var i = 1; i < g.length; i++) {
+        var a = g[i - 1], b = g[i];
+        if (jour(b.date) - jour(a.date) > R.ecartDoublon) continue;
+        rv.ajoute({ controle: "31", categorie: CATEGORIES.doublons, importance: "rouge", cle: [a.cle, b.cle].sort().join("+"),
+          compte: compteCourt(a.lignes[0].compte) + " " + (a.lignes[0].compteLib || "Charge") + " – « " + a.libelle + " »",
+          correction: "Même dépense de " + euros(a.charge) + " comptabilisée deux fois (" + dateFr(a.date) + " et " + dateFr(b.date) + "). Pointer avec le relevé : si le relevé ne porte qu'un paiement, supprimer le doublon.",
+          justification: "En trésorerie, chaque dépense suit le relevé ligne pour ligne. Une opération importée deux fois (relevé chargé deux fois, synchronisation bancaire) double la charge et la TVA déductible.",
+          montant: a.charge, details: a.lignes.concat(b.lignes).map(refLigne) });
+      }
+    });
+  }
+  function detecteMethode(lignes) {
+    var tiers = lignes.filter(function (l) { return !estAN(l) && estTiers(l.compte); }).length;
+    return tiers >= 10 ? "engagement" : "tresorerie";
+  }
+
   // 81 : OD de paie mensuelles
-  function controlesPaie(ecr, ex, salaries, rv) {
+  // En trésorerie, les salaires se paient directement par la banque (641 au débit, sans 421) :
+  // le mois est couvert dès qu'un salaire y est comptabilisé.
+  function controlesPaie(ecr, ex, salaries, tresorerie, rv) {
     if (!salaries) return;
-    var paie = ecr.filter(function (e) { return e.paie; });
+    var paie = ecr.filter(function (e) { return tresorerie ? !e.an && somme(e, ["641", "644"], "debit") > 0 : e.paie; });
     var fin = deJour(jour(ex.arrete) - 31);
     if (rang(fin) < rang(ex.debut)) return;
     var mois = moisListe(ex.debut, fin);
@@ -585,8 +827,10 @@
       var fait = paie.some(function (e) { return e.date.a === x.a && e.date.m === x.m; });
       if (fait) return;
       rv.ajoute({ controle: "81", categorie: CATEGORIES.od, importance: "rouge", cle: "paie|" + (x.a * 100 + x.m),
-        compte: "641 / 421 / 431 – paie de " + MOIS[x.m - 1] + " " + x.a,
-        correction: "Pas d'écriture de paie pour " + MOIS[x.m - 1] + " " + x.a + ". Demander le journal de paie du mois et passer l'OD (salaires bruts, charges, net à payer).",
+        compte: (tresorerie ? "641 Salaires" : "641 / 421 / 431") + " – paie de " + MOIS[x.m - 1] + " " + x.a,
+        correction: tresorerie
+          ? "Aucun salaire comptabilisé en " + MOIS[x.m - 1] + " " + x.a + ". Vérifier sur le relevé le virement des salaires du mois et son imputation (641 plutôt qu'un compte d'attente ou un compte de l'exploitant)."
+          : "Pas d'écriture de paie pour " + MOIS[x.m - 1] + " " + x.a + ". Demander le journal de paie du mois et passer l'OD (salaires bruts, charges, net à payer).",
         justification: "Les salaires et les charges sociales se rattachent au mois où le travail est fait (indépendance des exercices ; fonctionnement des comptes 42 et 43 : PCG, art. 1214-42 et 1214-43). Un mois manquant sous-estime les charges, fausse les dettes sociales et empêche de rapprocher les DSN.",
         details: [] });
     });
@@ -598,7 +842,7 @@
     Object.keys(REGLAGES).forEach(function (k) { R[k] = options && options[k] != null ? options[k] : REGLAGES[k]; });
     var lignes = (r && r.lignes) || [];
     var rv = new Revue();
-    var res = { reglages: R, constats: rv.constats, exercice: null, regimeTva: "aucun", regimeDetecte: "aucun", salaries: false, salariesDetectes: false, nbEcritures: 0 };
+    var res = { reglages: R, constats: rv.constats, exercice: null, regimeTva: "aucun", regimeDetecte: "aucun", salaries: false, salariesDetectes: false, methode: "engagement", methodeDetectee: "engagement", nbEcritures: 0 };
     if (!lignes.length) return res;
     var ex = exercice(r, lignes);
     var ecr = ecritures(lignes);
@@ -608,15 +852,21 @@
     res.regimeTva = R.regimeTva === "auto" ? res.regimeDetecte : R.regimeTva;
     res.salariesDetectes = lignes.some(function (l) { return commence(l.compte, ["641", "421", "431"]) && !estAN(l); });
     res.salaries = R.salaries === "auto" ? res.salariesDetectes : R.salaries === "oui";
+    res.methodeDetectee = detecteMethode(lignes);
+    res.methode = R.methode === "auto" ? res.methodeDetectee : R.methode;
+    var tresorerie = res.methode === "tresorerie";
 
-    controlesVentes(ecr, ex, rv, R);
-    controlesDoublons(ecr, rv, R);
-    controlesTiers(lignes, ex, rv, R);
-    controlesCaisse(lignes, rv, R);
+    controlesVentes(ecr, ex, rv, R, tresorerie);
+    controlesDoublons(ecr, rv, R, tresorerie);
+    if (tresorerie) controlesTresorerie(operations(ecr), rv, R);
+    else controlesTiers(lignes, ex, rv, R); // sans comptes de tiers suivis en trésorerie
+    controlesCaisse(lignes, ecr, ex, rv, R);
+    controlesCharges(lignes, rv);
+    if (!tresorerie) controlesExtournes(lignes, ex, rv);
     controlesAttente(lignes, rv);
     controlesTvaAchats(ecr, rv, R);
     controlesTvaPeriodes(ecr, ex, res.regimeTva, rv, R);
-    controlesPaie(ecr, ex, res.salaries, rv);
+    controlesPaie(ecr, ex, res.salaries, tresorerie, rv);
 
     var ordre = { rouge: 0, jaune: 1, vert: 2 };
     rv.constats.sort(function (a, b) { return ordre[a.importance] - ordre[b.importance] || (a.controle < b.controle ? -1 : a.controle > b.controle ? 1 : 0); });

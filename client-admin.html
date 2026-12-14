@@ -45,6 +45,9 @@ input[type="email"], input[type="search"], select { height: 40px; padding: 0 12p
 input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .invitation { display: flex; gap: 10px; flex-wrap: wrap; }
 .invitation input { flex: 1 1 280px; max-width: 420px; }
+.etat-ajout { margin: 12px 0 0; font-size: 14px; color: var(--texte); }
+.etat-ajout:empty { display: none; }
+.etat-ajout.erreur { color: var(--erreur); }
 .bouton { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 .bouton:hover { background: #172d4a; }
 .bouton:disabled { opacity: .6; cursor: default; }
@@ -114,19 +117,24 @@ footer a { color: var(--discret); }
 
 <main>
   <h1>Administration du portail</h1>
-  <p class="sous-titre">Comptes et accès du portail client : invitations, type d'accès de chaque domaine, comptes, blocages et suppressions. Un compte ouvre les outils du portail selon le type d'accès de son domaine (Client ou Tarifold). Le journal en bas de page garde la trace des actions.</p>
+  <p class="sous-titre">Comptes et accès du portail client : ajout de comptes, outils clients, type d'accès de chaque domaine, comptes, blocages et suppressions. Un compte ouvre les outils du portail selon le type d'accès de son domaine (Client ou Tarifold). Le journal en bas de page garde la trace des actions.</p>
   <p class="sous-titre">Le rôle d'administrateur se règle dans l'<a href="admin.html">administration du site</a>.</p>
   <p class="message" id="message" role="status"></p>
 
   <div id="zoneAdmin" hidden>
     <section class="carte" aria-labelledby="titreInvitation">
-      <div class="tete"><h2 id="titreInvitation">Inviter une personne</h2></div>
+      <div class="tete"><h2 id="titreInvitation">Ajouter un compte</h2></div>
       <form class="invitation" id="formInvitation" novalidate>
-        <label for="invite" class="sr-only" hidden>Adresse mail à inviter</label>
-        <input id="invite" type="email" autocomplete="off" spellcheck="false" inputmode="email" placeholder="prenom.nom@entreprise.fr" required aria-label="Adresse mail à inviter">
-        <button class="bouton" id="inviter" type="submit">Envoyer l'invitation</button>
+        <input id="invite" type="email" autocomplete="off" spellcheck="false" inputmode="email" placeholder="prenom.nom@entreprise.fr" required aria-label="Adresse mail du compte à ajouter">
+        <select id="typeInvite" aria-label="Type d'accès du domaine">
+          <option value="">Type d'accès du domaine…</option>
+          <option value="client">Client</option>
+          <option value="tarifold">Tarifold</option>
+        </select>
+        <button class="bouton" id="inviter" type="submit">Ajouter le compte</button>
       </form>
-      <p class="aide">La personne reçoit le mail de connexion du portail (code à usage unique, valable une heure) et son compte apparaît aussitôt dans la liste. Si son domaine n'a pas encore de type d'accès, réglez-le ci-dessous : sans lui, la personne n'ouvre aucun outil.</p>
+      <p class="etat-ajout" id="etatAjout" role="status"></p>
+      <p class="aide">Le compte est créé aussitôt et la personne reçoit le mail de connexion du portail (code à usage unique, valable une heure). Le type d'accès s'applique à tout le domaine de l'adresse : il est réglé en même temps s'il ne l'est pas encore. Pour une adresse de messagerie grand public (gmail.com, orange.fr…), le type ne peut pas être réglé : il ouvrirait le portail à tous ses utilisateurs.</p>
     </section>
 
     <section class="carte" aria-labelledby="titreOutils">
@@ -459,27 +467,50 @@ footer a { color: var(--discret); }
     }).catch(function (err) { message("Les comptes n'ont pas pu être lus (" + err.message + ").", true); });
   }
 
-  // Invitation au portail : le lien du mail ramène sur client.html (mail du portail).
+  // Ajout d'un compte au portail : le type d'accès du domaine est réglé d'abord (s'il est choisi et
+  // différent), puis le mail part ; le lien ramène sur client.html (mail du portail). Le compte est
+  // créé par Supabase à l'envoi du mail.
+  var MESSAGERIES = ["gmail.com", "googlemail.com", "outlook.com", "outlook.fr", "hotmail.com", "hotmail.fr", "live.com", "live.fr", "msn.com",
+    "yahoo.com", "yahoo.fr", "icloud.com", "me.com", "orange.fr", "wanadoo.fr", "free.fr", "sfr.fr", "neuf.fr", "laposte.net", "bbox.fr",
+    "gmx.fr", "gmx.com", "proton.me", "protonmail.com", "aol.com"];
+  function etatAjout(texte, erreur) { $("etatAjout").textContent = texte || ""; $("etatAjout").className = "etat-ajout" + (erreur ? " erreur" : ""); }
   $("formInvitation").addEventListener("submit", function (e) {
     e.preventDefault();
-    var email = $("invite").value.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { message("Saisissez une adresse mail valide.", true); return; }
+    var email = $("invite").value.trim().toLowerCase(), type = $("typeInvite").value, dom = domaine(email);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { etatAjout("Saisissez une adresse mail valide.", true); return; }
+    var actuel = categories[dom] || "", grandPublic = MESSAGERIES.indexOf(dom) !== -1;
+    if (type && grandPublic) { etatAjout(dom + " est une messagerie grand public : son type d'accès ne peut pas être réglé. Ajoutez la personne avec l'adresse de son entreprise.", true); return; }
+    if (!type && P.PORTAIL.indexOf(actuel) === -1 && !grandPublic) { etatAjout("Choisissez le type d'accès du domaine " + dom + " (Client ou Tarifold).", true); return; }
     var connu = liste.some(function (c) { return c.email.toLowerCase() === email; });
-    $("inviter").disabled = true;
-    message("Envoi de l'invitation…");
-    C.invite(email, "client.html").then(function () {
-      return C.noteInvitation(email).catch(function () {}).then(function () { chargeJournal(); return C.comptes(); }).then(function (l) {
-        liste = l; nouveau = email; $("invite").value = ""; $("filtre").value = "";
-        if (!duPortail(email)) $("perimetre").value = "tous";
-        afficheTout();
-      }, function () {}).then(function () {
-        var cat = categories[domaine(email)] || "";
-        message((connu ? "Ce compte existait déjà : un nouveau code a été envoyé à " : "Invitation envoyée à ") + email + "." +
-          (P.PORTAIL.indexOf(cat) === -1 ? " Son domaine (" + domaine(email) + ") n'a pas encore le type Client ou Tarifold : réglez-le dans « Domaines »." : ""));
-      });
-    }, function (err) {
-      message(err.statut === 429 ? "Trop d'envois : patientez une minute avant de renvoyer une invitation." : "L'invitation n'a pas pu être envoyée (" + err.message + ").", true);
-    }).then(function () { $("inviter").disabled = false; });
+    var reglage = function () { return type && type !== actuel ? C.definitCategorie(dom, type).then(function () { categories[dom] = type; }) : Promise.resolve(); };
+    var change = type && type !== actuel && actuel;
+    var suite = function () {
+      $("inviter").disabled = true;
+      etatAjout("Ajout du compte…");
+      reglage().then(function () {
+        return C.invite(email, "client.html").then(function () {
+          return C.noteInvitation(email).catch(function () {}).then(function () { chargeJournal(); return C.comptes(); }).then(function (l) {
+            liste = l; nouveau = email; $("invite").value = ""; $("typeInvite").value = ""; $("filtre").value = "";
+            $("perimetre").value = duPortail(email) ? "portail" : "tous";
+            afficheTout();
+            var ligne = document.querySelector("#comptes tr.nouveau");
+            if (ligne) ligne.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }, function () {}).then(function () {
+            var cat = categories[dom] || "";
+            etatAjout((connu ? "Ce compte existait déjà : un nouveau code a été envoyé à " : "Compte ajouté : " + email + ". Le mail de connexion lui a été envoyé") +
+              (connu ? email + "." : ".") + (P.PORTAIL.indexOf(cat) !== -1 ? " Domaine " + dom + " : accès " + LIBELLES[cat] + "." :
+              " Son domaine n'ouvre aucun outil du portail pour le moment."));
+          });
+        }, function (err) {
+          etatAjout(err.statut === 429 ? "Trop d'envois : patientez une minute avant d'ajouter un autre compte (30 mails par heure au plus)." : "Le mail n'a pas pu être envoyé (" + err.message + ").", true);
+        });
+      }, function (err) {
+        etatAjout("Le type d'accès n'a pas été enregistré, le compte n'a pas été ajouté (" + err.message + ").", true);
+      }).then(function () { $("inviter").disabled = false; });
+    };
+    // Changer le type d'un domaine déjà réglé touche tous ses comptes : confirmation.
+    if (change) confirmer("Changer le type d'accès de " + dom + " ?", "Ce domaine a aujourd'hui l'accès " + LIBELLES[actuel] + ". Tous ses comptes passeront à l'accès " + LIBELLES[type] + ".", "Changer et ajouter", suite);
+    else suite();
   });
 
   $("filtre").addEventListener("input", afficheComptes);

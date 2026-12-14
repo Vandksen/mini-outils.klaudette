@@ -24,3 +24,9 @@ Le dépôt est publié tel quel sur mini-outils.fr à chaque push sur `main`.
 31. Principe : un justificatif PDF porte en pièce jointe le contenu de l'outil (« mini-outils.mo », même contenu qu'un export .mo), pour être réimporté avec « Importer ».
 32. Code : `doc.joindre = true` sur le document (pdf.js) ; `MiniPdf.fiche()` le pose déjà. Le contenu vient de `MiniDossiers.contenuOutil()`, la lecture de `MiniDossiers.lisFichier()`.
 33. Règle : jamais de pièce jointe dans un document destiné au client (PDF client de la Revue des tiers, Points en suspens, tout courrier ou liste à envoyer). Seuls les justificatifs et documents internes (supervision) en portent.
+
+## 40. Documentation de référence
+
+41. Source : dossier Google Drive `documentation.klaudette` (ID `1W3ryj_8Av04pPX8GFrdT3jk3pF_7WFts`). L'index `CLAUDE.md` de ce dossier se retrouve par recherche, jamais par un ID mémorisé ; les chapitres sont dans le sous-dossier `chapitres` (ID `1Y5X0JHBVHHXkkAwGb_xDObtZNsae0ZNX`).
+42. Copies locales : `documentation/reference/`, avec le registre `_registre.md`. Le dossier `documentation/` est exclu du dépôt (`.gitignore`) : il n'est jamais publié sur le site.
+43. Avant d'utiliser une copie, lancer le contrôle de fraîcheur de la skill documentation-klaudette (section 50).

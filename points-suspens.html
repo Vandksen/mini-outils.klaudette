@@ -904,7 +904,7 @@
   function objetMail() {
     var client = $("client").value.trim(), v = variables();
     var sujet = etat.contexte === "tenue" ? "Points en suspens au " + dateListe() : "Préparation de votre bilan " + v.exercice;
-    return client ? client + " - " + sujet : sujet;
+    return client ? client.toUpperCase() + " - " + sujet : sujet;
   }
   function listeTexte() {
     var l = [], num = 0;

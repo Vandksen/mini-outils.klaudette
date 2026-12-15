@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.132.0";
+  var VERSION = "1.132.1";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -29,6 +29,10 @@ window.MiniOutils = (function () {
   };
 
   // Catégorie « Outils de production » du menu : écritures courantes de la tenue.
+  // Catégorie « Onboarding » : arrivée d'un nouveau client (reprise du dossier auprès du confrère).
+  var ONBOARDING = [
+    { fichier: "reprise-dossier.html", nom: "Reprise de dossier", type: "calcul", nouveau: "2026-12-15", mots: "reprise dossier nouveau client confrere precedent expert comptable lettre de mission mail fec deontologie 163 relance ics" }
+  ];
   // Pour ajouter un outil : une ligne ici, à sa place dans l'ordre d'affichage.
   var PRODUCTION = [
     { fichier: "extournes.html", nom: "Extournes", type: "detail", mots: "contre-passation ouverture inventaire reprise extourne 4081 4181 4686 4687" },
@@ -37,8 +41,7 @@ window.MiniOutils = (function () {
     { fichier: "rem-gerance.html", nom: "Rémunération gérance", type: "calcul", mots: "gerant remuneration 644 108 compte courant 455" },
     { fichier: "indemnites-km.html", nom: "Indemnités kilométriques", type: "calcul", mots: "ik kilometres kilometriques bareme frais vehicule deplacement 6251" },
     { fichier: "import-banque.html", nom: "Import banque", type: "detail", mots: "releve banque 512 csv import rapprochement bancaire" },
-    { fichier: "cotisations-urssaf.html", nom: "Cotisations Urssaf", type: "document", nouveau: "2026-12-14", mots: "urssaf cotisations sociales regularisation provisionnelles definitives artiste auteur tns csg crds cfp 431 646 6378" },
-    { fichier: "reprise-dossier.html", nom: "Reprise de dossier", type: "calcul", nouveau: "2026-12-15", mots: "reprise dossier nouveau client confrere precedent expert comptable lettre de mission mail fec deontologie 163 relance ics" }
+    { fichier: "cotisations-urssaf.html", nom: "Cotisations Urssaf", type: "document", nouveau: "2026-12-14", mots: "urssaf cotisations sociales regularisation provisionnelles definitives artiste auteur tns csg crds cfp 431 646 6378" }
   ];
   // Catégorie « Clôture » du menu : calculs et écritures d'inventaire, révision des comptes.
   var CLOTURE = [
@@ -71,7 +74,7 @@ window.MiniOutils = (function () {
     { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true, mots: "evaluation cession valorisation titres" },
     { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul", mots: "interets moratoires retard paiement 40 indemnite forfaitaire recouvrement" }
   ];
-  var OUTILS = PRODUCTION.concat(CLOTURE, FISCALITE, CONSEIL);
+  var OUTILS = ONBOARDING.concat(PRODUCTION, CLOTURE, FISCALITE, CONSEIL);
   // Outils retirés du site mais gardés pour un usage en local : absents du menu et de l'accueil,
   // ils gardent l'encadré « Menu » des dossiers (outilPage).
   // Pour en retirer un : sa ligne de OUTILS vient ici. Vide pour l'instant.
@@ -83,7 +86,7 @@ window.MiniOutils = (function () {
   // La page de l'outil reste ouverte à qui en a l'adresse.
   function estCabinet() { return document.documentElement.classList.contains("categorie-cabinet"); }
   function marqueHorsCabinet(racine) {
-    PRODUCTION.concat(CLOTURE, FISCALITE, CONSEIL).forEach(function (o) {
+    ONBOARDING.concat(PRODUCTION, CLOTURE, FISCALITE, CONSEIL).forEach(function (o) {
       if (!o.horsCabinet) return;
       Array.prototype.forEach.call((racine || document).querySelectorAll('a[href="' + o.fichier + '"]'), function (a) { a.classList.add("hors-cabinet"); });
     });
@@ -980,6 +983,10 @@ window.MiniOutils = (function () {
       '<button type="button" data-apparence="clair" aria-label="Clair" title="Clair">' + icone("soleil", 16) + '</button>' +
       '<button type="button" data-apparence="sombre" aria-label="Sombre" title="Sombre">' + icone("lune", 16) + '</button>' +
       '<button type="button" data-apparence="" aria-label="Auto : comme l\u2019ordinateur" title="Auto : comme l\u2019ordinateur"><span class="mot-auto">AUTO</span></button></span></div></div>' +
+      rubrique("onboarding", "Onboarding", ONBOARDING.map(function (o, i) {
+        return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
+      }).join(""), "outil") +
       rubrique("production", '<span class="long">Outils de </span><span class="court">production</span>', PRODUCTION.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
@@ -1874,7 +1881,7 @@ window.MiniOutils = (function () {
     if (!ecritures.length) return;
     var p = litPile();
     var page = pageCourante(), j = journal();
-    var outil = PRODUCTION.concat(CLOTURE, FISCALITE, CONSEIL, ANALYSE, DASHBOARD).filter(function (o) { return o.fichier === page; })[0];
+    var outil = ONBOARDING.concat(PRODUCTION, CLOTURE, FISCALITE, CONSEIL, ANALYSE, DASHBOARD).filter(function (o) { return o.fichier === page; })[0];
     p.lots.push({
       nom: outil ? outil.nom : document.title.split(" — ")[0],
       lignes: ecritures.map(function (e) {

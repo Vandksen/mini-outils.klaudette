@@ -33,7 +33,7 @@ function liste(nom) {
   while ((x = re.exec(corps))) r.push({ fichier: x[1], nom: x[2], pro: /pro:\s*true/.test(x[3]), liste: nom });
   return r;
 }
-var outils = [].concat(liste("PRODUCTION"), liste("REVISION"), liste("TAXES"), liste("ANALYSE"), liste("HORS_MENU"));
+var outils = [].concat(liste("ONBOARDING"), liste("PRODUCTION"), liste("REVISION"), liste("TAXES"), liste("ANALYSE"), liste("HORS_MENU"));
 var donnees = [].concat(liste("DASHBOARD"), liste("REFERENTIEL"));
 var pages = outils.concat(donnees);
 if (outils.length < 10) signale("erreur", "commun.js", "listes des outils introuvables ou presque vides (" + outils.length + " outils lus) : le format de commun.js a peut-être changé");

@@ -626,18 +626,23 @@ button.entree { border: 0; background: none; font: inherit; font-size: 14px; tex
   .bord-page { top: var(--page); left: var(--jour); right: var(--jour); }
 }
 /* Fenêtre étroite : le « M » seul à la place du nom, puis plus de flèches à côté des catégories. */
-@media screen and (min-width: 821px) and (max-width: 1080px) {
+@media screen and (min-width: 821px) and (max-width: 1180px) {
   body.menu-replie .logo svg.mot:not(.lettre-m) { display: none; }
   body.menu-replie .logo svg.lettre-m { display: block; height: 24px; }
   body.menu-replie #menu .logo { padding-right: 6px; }
 }
-@media screen and (min-width: 821px) and (max-width: 960px) {
+@media screen and (min-width: 821px) and (max-width: 1080px) {
   body.menu-replie #menu .rubrique .chevron { display: none; }
   body.menu-replie #menu .rubrique { padding: 0 8px; }
 }
-/* Fenêtre de moins de 1 280 px : le bandeau ne tient plus avec le pied (calcul local, version), qui
+/* Fenêtre de moins de 960 px : titres et recherche resserrés, pour que les huit catégories tiennent. */
+@media screen and (min-width: 821px) and (max-width: 960px) {
+  body.menu-replie #menu .rubrique { padding: 0 6px; }
+  body.menu-replie #menu .recherche-menu { min-width: 110px; }
+}
+/* Fenêtre de moins de 1 440 px : le bandeau ne tient plus avec le pied (calcul local, version), qui
    le faisait déborder à droite avec le bouton de remise à gauche. Le pied reste dans le menu de gauche. */
-@media screen and (min-width: 821px) and (max-width: 1280px) {
+@media screen and (min-width: 821px) and (max-width: 1440px) {
   body.menu-replie #menu .pied { display: none; }
 }
 

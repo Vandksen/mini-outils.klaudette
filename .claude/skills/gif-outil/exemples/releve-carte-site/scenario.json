@@ -5,7 +5,7 @@
   "etapes": [
     {
       "num": "Relevé de carte différée",
-      "texte": "Du relevé de carte bancaire à l'écriture 467CB / 467RelCB",
+      "texte": "Du relevé de carte bancaire à l'écriture 467CB / 467RELCB",
       "cible": "h1",
       "duree": 2.5
     },
@@ -18,7 +18,7 @@
     },
     {
       "num": "2",
-      "texte": "Date du débit, montant débité et pièce sont repris ; les comptes 467CB et 467RelCB se changent",
+      "texte": "Date du débit, montant débité et pièce sont repris ; les comptes 467CB et 467RELCB se changent",
       "cible": "#montantDebit",
       "duree": 3.5,
       "actions": [
@@ -89,7 +89,7 @@
     },
     {
       "num": "4",
-      "texte": "Un paiement par ligne au 467CB, le total débité au 467RelCB",
+      "texte": "Un paiement par ligne au 467CB, le total débité au 467RELCB",
       "cible": "section.panel:has(#lignes)",
       "duree": 3.8,
       "actions": [

@@ -52,7 +52,7 @@ Pièges connus (tournage des 36 démos, décembre 2026) :
 - Le tournage fixe la langue (fr-FR), coupe le réseau et marque la fenêtre d'avis comme déjà vue.
 
 Trame à suivre, 9 à 12 images :
-31. Titre de l'outil : ce qu'il fait en une ligne (« Du relevé de carte bancaire à l'écriture 467CB / 467RelCB »).
+31. Titre de l'outil : ce qu'il fait en une ligne (« Du relevé de carte bancaire à l'écriture 467CB / 467RELCB »).
 32. 0 : le document lu (cadre).
 33. 1 : la zone de dépôt (« lu dans le navigateur, jamais envoyé »), puis le message de lecture (ce qui a été trouvé, en chiffres).
 34. 2 : les réglages repris ou modifiables (date, pièce, comptes).

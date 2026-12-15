@@ -4,9 +4,9 @@
    Les paiements par carte à débit différé sont regroupés par la banque et débités en une fois
    (fin de mois). Chaque achat est passé, avec sa pièce, au crédit du compte d'attente des
    paiements par carte (467CB) ; le débit de la banque est imputé, depuis le relevé de compte, au
-   débit du compte du relevé (467RelCB). Le relevé de carte solde l'un par l'autre :
+   débit du compte du relevé (467RELCB). Le relevé de carte solde l'un par l'autre :
    débit 467CB, une ligne par paiement (lettrage avec la pièce d'achat) ;
-   crédit 467RelCB du total débité (lettrage avec la ligne de banque).
+   crédit 467RELCB du total débité (lettrage avec la ligne de banque).
 
    lire(lignes) -> { reconnu, banque, dateReleve, debit: { date, montant }, cartes: [{ numero, porteur }],
                      paiements: [{ date, commercant, lieu, montant, carte, devise }], alertes }
@@ -181,7 +181,7 @@
      ligne à la date de l'achat), detail ("paiement" | "carte") } */
   function ecritures(d, o) {
     o = o || {};
-    var cb = o.compteCB || "467CB", rel = o.compteReleve || "467RelCB", prefixe = o.prefixe == null ? "CB " : o.prefixe;
+    var cb = o.compteCB || "467CB", rel = o.compteReleve || "467RELCB", prefixe = o.prefixe == null ? "CB " : o.prefixe;
     var dDebit = dateTexte(o.date), r = [];
     var ligne = function (dt, compte, libelle, montant, sens) {
       // sens : "D" ou "C" pour un montant positif ; un montant négatif passe de l'autre côté.

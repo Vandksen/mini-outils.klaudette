@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1136DB">
-<meta name="description" content="Lit le relevé mensuel d'une carte bancaire à débit différé et prépare l'écriture : paiements au débit du compte d'attente 467CB, total débité au crédit du compte du relevé 467RelCB, avec contrôle du total.">
+<meta name="description" content="Lit le relevé mensuel d'une carte bancaire à débit différé et prépare l'écriture : paiements au débit du compte d'attente 467CB, total débité au crédit du compte du relevé 467RELCB, avec contrôle du total.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-m-180.png">
 <title>Relevé de carte différée — Mini-outils</title>
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Mini-outils">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Relevé de carte différée — Mini-outils">
-<meta property="og:description" content="Relevé de carte bancaire à débit différé transformé en écriture : 467CB au débit, 467RelCB au crédit.">
+<meta property="og:description" content="Relevé de carte bancaire à débit différé transformé en écriture : 467CB au débit, 467RELCB au crédit.">
 <meta property="og:url" content="https://mini-outils.fr/releve-carte.html">
 <link rel="canonical" href="https://mini-outils.fr/releve-carte.html">
 <meta name="twitter:card" content="summary">
@@ -50,8 +50,8 @@
   <div class="conteneur">
     <p class="eyebrow">Banque — carte bancaire à débit différé</p>
     <h1>Relevé de <em>carte différée.</em></h1>
-    <p class="lead">Une carte à débit différé regroupe les paiements du mois et la banque les débite en une fois. Chaque achat est passé avec sa pièce au crédit du compte d'attente des paiements par carte (467CB) ; le débit de la banque va au débit du compte du relevé (467RelCB). Déposez le relevé mensuel de la carte : l'outil solde l'un par l'autre.</p>
-    <p class="lead">Une ligne au débit de 467CB par paiement, pour la lettrer avec la pièce d'achat, et le total débité au crédit de 467RelCB, pour le lettrer avec la ligne de banque. L'écriture n'est prête que si la somme des paiements égale le montant débité.</p>
+    <p class="lead">Une carte à débit différé regroupe les paiements du mois et la banque les débite en une fois. Chaque achat est passé avec sa pièce au crédit du compte d'attente des paiements par carte (467CB) ; le débit de la banque va au débit du compte du relevé (467RELCB). Déposez le relevé mensuel de la carte : l'outil solde l'un par l'autre.</p>
+    <p class="lead">Une ligne au débit de 467CB par paiement, pour la lettrer avec la pièce d'achat, et le total débité au crédit de 467RELCB, pour le lettrer avec la ligne de banque. L'écriture n'est prête que si la somme des paiements égale le montant débité.</p>
 
     <div class="grille">
 
@@ -94,7 +94,7 @@
           </div>
           <div class="champ">
             <label for="compteReleve">Compte du relevé<span class="aide">Au crédit</span></label>
-            <input id="compteReleve" type="text" value="467RelCB">
+            <input id="compteReleve" type="text" value="467RELCB">
           </div>
           <div class="champ">
             <label for="prefixe">Début du libellé</label>
@@ -158,7 +158,7 @@
 
 <footer class="site-footer">
   <div class="conteneur">
-    <span>Paiements au débit de 467CB, total débité au crédit de 467RelCB</span>
+    <span>Paiements au débit de 467CB, total débité au crédit de 467RELCB</span>
     <span>Lecture et calcul dans votre navigateur : le relevé n'est jamais envoyé.</span>
   </div>
 </footer>
@@ -307,7 +307,7 @@
     var cartes = R.parCarte(paiements).length;
     if (cartes > 1 && $("detail").value === "paiement") alertes.push(cartes + " cartes sur le relevé : le compte du relevé est crédité du total débité, en une ligne.");
     var ecr = R.ecritures({ paiements: paiements }, {
-      date: dt, piece: $("piece").value.trim(), compteCB: $("compteCB").value.trim() || "467CB", compteReleve: $("compteReleve").value.trim() || "467RelCB",
+      date: dt, piece: $("piece").value.trim(), compteCB: $("compteCB").value.trim() || "467CB", compteReleve: $("compteReleve").value.trim() || "467RELCB",
       prefixe: $("prefixe").value, detail: $("detail").value, dateAchat: $("dateAchat").checked
     });
     var blocage = "";

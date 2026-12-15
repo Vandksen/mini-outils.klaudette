@@ -80,7 +80,7 @@
     options = options || {};
     var c = options.charte || {}, ACCENT = c.accent || BLEU, ENC = c.encre || ENCRE, GR = c.gris || GRIS,
         NUM = c.numero || BLEU, SEC = c.section || BLEU, JC = c.justifie ? '<w:jc w:val="both"/>' : "";
-    var corps = [], images = [], marge = Math.round((options.marges || 2) * 567);   // cm -> vingtièmes de point
+    var corps = [], images = [], liens = [], marge = Math.round((options.marges || 2) * 567);   // cm -> vingtièmes de point
     var largeurUtile = 11906 - 2 * marge;   // A4 : 11 906 vingtièmes de point de large
     var para = function (contenu, pPr) { corps.push("<w:p>" + (pPr ? "<w:pPr>" + pPr + "</w:pPr>" : "") + contenu + "</w:p>"); };
     var espace = function (avant, apres) { return '<w:spacing w:before="' + (avant || 0) + '" w:after="' + (apres || 0) + '"/>'; };
@@ -129,6 +129,13 @@
              '<w:tabs><w:tab w:val="left" w:pos="709"/></w:tabs><w:ind w:left="709" w:hanging="284"/>' + JC + espace(0, 30));
         return d;
       },
+      // Bouton : texte blanc en gras sur fond de couleur, lien cliquable vers l'adresse donnée.
+      bouton: function (texte, adresse, fond) {
+        liens.push(adresse);
+        var p = '<w:rPr><w:b/><w:color w:val="FFFFFF"/><w:shd w:val="clear" w:color="auto" w:fill="' + (fond || ACCENT) + '"/></w:rPr>';
+        para('<w:hyperlink r:id="rIdLien' + liens.length + '"><w:r>' + p + '<w:t xml:space="preserve">   ' + x(texte) + '   </w:t></w:r></w:hyperlink>', espace(60, 200));
+        return d;
+      },
       saut: function () { para('<w:r><w:br w:type="page"/></w:r>'); return d; },
       // Image JPEG { largeur, hauteur (pixels), jpeg (base64) }, à la largeur utile au plus, et à
       // la hauteur donnée (en cm) au plus. o : largeurCm (largeur imposée), gauche (sans cadre,
@@ -166,6 +173,7 @@
         var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
           '<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
           (piedTexte ? '<Relationship Id="rIdPied" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' : "") +
+          liens.map(function (l, k) { return '<Relationship Id="rIdLien' + (k + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + x(l) + '" TargetMode="External"/>'; }).join("") +
           images.map(function (im, k) { return '<Relationship Id="rIdImage' + (k + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image' + (k + 1) + '.jpeg"/>'; }).join("") +
           "</Relationships>";
         var zip = creerZip()

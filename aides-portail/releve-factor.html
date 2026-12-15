@@ -47,6 +47,18 @@ blockquote { margin: 12px 0; padding: 8px 16px; border-left: 3px solid var(--ver
 .schema { margin: 16px 0 20px; } .schema svg { display: block; width: 100%; height: auto; }
 @media print { .schema { break-inside: avoid; } }
 @media (max-width: 600px) { .schema { overflow-x: auto; -webkit-overflow-scrolling: touch; } .schema svg { min-width: 560px; } }
+/* Téléphone : marges réduites. Impression : tableaux en pleine largeur, sans coupure à droite,
+   titres gardés avec ce qui les suit, marges de page (1.131.2). */
+@media (max-width: 600px) { body { padding: 20px 16px 48px; font-size: 15px; } h1 { font-size: 19px; } }
+@page { margin: 16mm 14mm; }
+@media print {
+  body { font-size: 11pt; }
+  table { display: table; overflow: visible; font-size: 9.5pt; }
+  td, th { white-space: normal !important; }
+  tr, .schema, figure { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
 </style>
 </head>
 <body>

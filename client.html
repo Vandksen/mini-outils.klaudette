@@ -81,6 +81,9 @@ section.espace + section.espace { margin-top: 48px; }
 a.outil { display: block; padding: 22px 24px; background: var(--carte); border: 1px solid var(--filet); border-radius: 10px; color: inherit; text-decoration: none; transition: border-color .15s; }
 a.outil:hover { border-color: var(--accent); }
 a.outil strong { display: block; margin-bottom: 4px; color: var(--encre); font-size: 16px; font-weight: 500; }
+/* Outil en bêta (beta: true dans outils-client.js, depuis 1.131.0). */
+.pastille-beta { display: inline-flex; align-items: center; height: 16px; margin-left: 8px; padding: 0 6px; border-radius: 4px; vertical-align: 2px;
+  background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
 a.outil span { color: var(--discret); font-size: 14px; }
 /* Rappel du fonctionnement local et installation */
 .local { display: grid; grid-template-columns: auto 1fr auto; gap: 14px 16px; align-items: start; margin: -16px 0 8px; padding: 18px 20px; background: var(--carte); border: 1px solid var(--filet); border-radius: 10px; }
@@ -319,6 +322,7 @@ body.mode-connexion main { max-width: none; padding: 0; }
           var a = document.createElement("a"), n = document.createElement("strong"), d = document.createElement("span");
           a.className = "outil"; a.href = o.fichier;
           n.textContent = o.nom; d.textContent = o.description || "";
+          if (o.beta) { var bt = document.createElement("span"); bt.className = "pastille-beta"; bt.textContent = "BÊTA"; bt.title = "Outil en bêta : en cours de mise au point"; n.appendChild(bt); }
           a.appendChild(n); a.appendChild(d);
           // Fournisseur de l'outil, sous la description : gardé seulement si les outils du compte
           // viennent de plusieurs fournisseurs (sinon le pied de page suffit, voir plus bas).

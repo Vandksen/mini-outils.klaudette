@@ -131,5 +131,83 @@ verifie("X3 : site manquant signalé", A.exportX3(ecr, {}).erreurs.length === 1)
 verifie("texte sans relevé CCV : non reconnu", !A.lire(["COMPTE COMPENSATION/AJUSTEMENT", "01/03/26 260301000009 Compte dédié viré 02/03/26 1.000,00 1.000,00"]).reconnu);
 verifie("libellés reconnus", A.compteDe("Ajustement Réserve BIS(Complément)") === "reb" && A.compteDe("Réajustement FDG (Retrait)") === "fdg" && A.compteDe("Minimum de commission") === "frais");
 
+// ---------- Relevé d'un autre compte (réserve URSSAF), fictif, au dessin du factor ----------
+var REU = [
+  "RESERVE U.  Pays : FRANCE  Devise : EUR  REU",
+  "Relevé numéro  7  du  31/03/26  Domestique",
+  "Date Référence  Libellé Opérations  Valeur  Débit  Crédit  Solde",
+  "28/02/26  SOLDE DU PRECEDENT RELEVE  50.000,00",
+  "05/03/26 260305000001 Ajustement de Réserve URSSAF  05/03/26  20.000,00  30.000,00",
+  "10/03/26 260310000002 Virement Réserve URSSAF sur Achat  10/03/26  3.992,00  33.992,00",
+  "10/03/26 260310000002 Virement Réserve URSSAF sur Achat  10/03/26  800,00  34.792,00",
+  "31/03/26  SOLDE DU RELEVE  34.792,00",
+  "Page 1"
+];
+var rc = A.relevesComptes(REU);
+verifie("relevé de réserve reconnu (REU → 467065)", rc.length === 1 && rc[0].code === "reu" && rc[0].codeReleve === "REU" && rc[0].numero === 7, rc.map(function (b) { return [b.code, b.numero]; }));
+var reu = rc[0];
+verifie("réserve : soldes et date du précédent relevé", reu.precedent === 5000000 && reu.final === 3479200 && reu.datePrecedent.m === 2 && reu.dateReleve.m === 3, [reu.precedent, reu.final]);
+verifie("réserve : ajustement au débit, virements au crédit", reu.lignes[0].debit === 2000000 && reu.lignes[1].credit === 399200 && reu.lignes[2].credit === 80000, reu.lignes);
+verifie("réserve : libellé gardé tel qu'écrit", reu.lignes[0].libelle === "Ajustement de Réserve URSSAF");
+verifie("relevé CCV absent du document de réserve", !A.lire(REU).reconnu);
+verifie("le relevé du compte courant n'est pas lu comme un autre compte", !A.relevesComptes(texte).length);
+var ctlR = A.controlesCompte(reu, { numero: 6, final: 5000000 });
+verifie("réserve : solde et suite conformes", ctlR.length === 2 && ctlR.every(function (c) { return c.ok; }), ctlR);
+verifie("réserve : relevé manquant signalé", A.controlesCompte(reu, { numero: 5, final: 5000000 }).filter(function (c) { return c.cle === "suite"; })[0].ok === false);
+verifie("libellé « Ajustement de Réserve URSSAF » au 467065", A.compteDe("Ajustement de Réserve URSSAF") === "reu" && A.reconnait("Ajustement de Réserve URSSAF").libelle === "Ajustement de Réserve URSSAF");
+// Rapprochement avec le compte courant fictif lu plus haut : les deux virements y sont, l'ajustement non.
+var rap = A.rapproche(lu.lignes, reu);
+verifie("rapprochement : deux virements retrouvés au compte courant", rap.paires.length === 2, rap.paires.length);
+verifie("rapprochement : ajustement absent du compte courant", rap.releveSeuls.length === 1 && rap.releveSeuls[0].debit === 2000000 && !rap.ccvSeuls.length, rap);
+verifie("rapprochement : écart = ajustement", rap.ecart === -2000000 && rap.totalCcv === 479200, [rap.ecart, rap.totalCcv]);
+
+// ---------- Situation des comptes acheteurs, fictive ----------
+// Colonnes : Garantie, Date, Encours, Disponible, Retard>1M ; case vide = zéro.
+var X = { garantie: 330, encours: 415, disponible: 451, retard: 514 };
+function sca(nom, code, valeurs) {
+  var pos = [{ x: 43, fin: 160, t: nom }, { x: 228, fin: 273, t: code }, { x: 283, fin: 308, t: "00012" }], txt = [nom, code, "00012"];
+  Object.keys(valeurs).forEach(function (k) { pos.push({ x: X[k], fin: X[k] + 10, t: String(valeurs[k]) }); txt.push(String(valeurs[k])); });
+  return { t: txt.join("  "), p: pos };
+}
+var SCA = [
+  { t: "Le 30/11/26", p: [{ x: 475, fin: 520, t: "Le 30/11/26" }] },
+  { t: "SITUATION COMPTES ACHETEURS  Pays: FRANCE  Devise : EUR  SCA", p: [{ x: 43, fin: 249, t: "SITUATION COMPTES ACHETEURS" }, { x: 292, fin: 349, t: "Pays: FRANCE" }, { x: 418, fin: 468, t: "Devise : EUR" }, { x: 499, fin: 525, t: "SCA" }] },
+  { t: "RAISON SOCIALE DES ACHETEURS  Codes  Garantie  Date  Encours Disponible Retard>1M", p: [{ x: 43, fin: 183, t: "RAISON SOCIALE DES ACHETEURS" }, { x: 235, fin: 260, t: "Codes" }, { x: 307, fin: 340, t: "Garantie" }, { x: 360, fin: 377, t: "Date" }, { x: 391, fin: 510, t: "Encours Disponible Retard>1M" }] },
+  sca("ALPHA PAPETERIE", "111111118", { garantie: 40, disponible: 40 }),            // encours nul
+  { t: "67000  STRASBOURG  /0000001/", p: [{ x: 67, fin: 89, t: "67000" }, { x: 127, fin: 180, t: "STRASBOURG" }, { x: 278, fin: 314, t: "/0000001/" }] },
+  sca("BETA BUREAU", "222222226", { garantie: 40, encours: 40 }),                   // garantie pleine
+  { t: "75001  PARIS  /0000002/", p: [{ x: 67, fin: 89, t: "75001" }, { x: 127, fin: 160, t: "PARIS" }, { x: 278, fin: 314, t: "/0000002/" }] },
+  sca("GAMMA DISTRIBUTION", "333333334", { garantie: 250, encours: 266, retard: 36 }), // dépassement et retard
+  { t: "59000  LILLE  /0000003/", p: [{ x: 67, fin: 89, t: "59000" }, { x: 127, fin: 160, t: "LILLE" }, { x: 278, fin: 314, t: "/0000003/" }] },
+  { t: "X", p: [{ x: 4, fin: 18, t: "X" }] },
+  sca("DELTA SA", "444444442", { encours: 2, retard: 1 }),                            // sans ligne
+  { t: "X  69000  LYON  /0000004/  SANS LIGNE", p: [{ x: 4, fin: 18, t: "X" }, { x: 67, fin: 89, t: "69000" }, { x: 127, fin: 160, t: "LYON" }, { x: 278, fin: 314, t: "/0000004/" }, { x: 331, fin: 380, t: "SANS LIGNE" }] },
+  sca("EPSILON", "555555550", { garantie: 65, encours: -3, disponible: 65 }),         // encours négatif
+  { t: "42000  ST ETIENNE  /0000005/", p: [{ x: 67, fin: 89, t: "42000" }, { x: 127, fin: 160, t: "ST ETIENNE" }, { x: 278, fin: 314, t: "/0000005/" }] },
+  { t: "SITUATION COMPTES ACHETEURS  Pays: REPUBLIQUE TCHE  Devise : EUR  SCA", p: [{ x: 43, fin: 249, t: "SITUATION COMPTES ACHETEURS" }, { x: 292, fin: 380, t: "Pays: REPUBLIQUE TCHE" }, { x: 418, fin: 468, t: "Devise : EUR" }] },
+  { t: "RAISON SOCIALE DES ACHETEURS  Codes  Garantie  Date  Encours Disponible Retard>1M", p: [{ x: 43, fin: 183, t: "RAISON SOCIALE DES ACHETEURS" }, { x: 235, fin: 260, t: "Codes" }, { x: 307, fin: 340, t: "Garantie" }, { x: 360, fin: 377, t: "Date" }, { x: 391, fin: 510, t: "Encours Disponible Retard>1M" }] },
+  sca("ZETA S R O", "000000000", { garantie: 130, encours: 102, disponible: 28, retard: 22 }),
+  { t: "19300  PRAHA  /0000006/", p: [{ x: 67, fin: 89, t: "19300" }, { x: 127, fin: 160, t: "PRAHA" }, { x: 278, fin: 314, t: "/0000006/" }] }
+];
+var st = A.lireSituation(SCA.map(function (l) { return l.t; }), SCA.map(function (l) { return l.p; }));
+function ach(n) { return st.acheteurs.filter(function (x) { return x.nom === n; })[0] || {}; }
+verifie("situation reconnue : six acheteurs, date", st.reconnu && st.acheteurs.length === 6 && st.date.m === 11 && st.date.a === 2026, [st.acheteurs.length, st.date]);
+verifie("colonnes par position : encours nul (40 au disponible)", ach("ALPHA PAPETERIE").garantie === 40 && ach("ALPHA PAPETERIE").encours === 0 && ach("ALPHA PAPETERIE").disponible === 40, ach("ALPHA PAPETERIE"));
+verifie("colonnes par position : garantie pleine (40 à l'encours)", ach("BETA BUREAU").encours === 40 && ach("BETA BUREAU").disponible === 0, ach("BETA BUREAU"));
+verifie("dépassement et retard", ach("GAMMA DISTRIBUTION").retard === 36 && A.nonGaranti(ach("GAMMA DISTRIBUTION")) === 16, ach("GAMMA DISTRIBUTION"));
+verifie("sans ligne, repères de marge ignorés", ach("DELTA SA").sansLigne && ach("DELTA SA").encours === 2 && ach("DELTA SA").retard === 1 && ach("DELTA SA").ville === "69000 LYON", ach("DELTA SA"));
+verifie("encours négatif", ach("EPSILON").encours === -3 && ach("EPSILON").disponible === 65 && !ach("EPSILON").aVerifier, ach("EPSILON"));
+verifie("pays étranger, code à zéros", ach("ZETA S R O").pays === "République tchèque" && ach("ZETA S R O").siren === "" && ach("ZETA S R O").retard === 22, ach("ZETA S R O"));
+verifie("aucune alerte de lecture", !st.alertes.length, st.alertes);
+var sy = A.syntheseSituation(st);
+verifie("synthèse : encours, non garanti, retards", sy.encours === 407 && sy.nonGaranti === 18 && sy.retard === 59 && sy.enRetard === 3 && sy.depassements === 1, sy);
+// Sans positions (scan) : colonnes déduites de la règle disponible = garantie − encours.
+var st2 = A.lireSituation(SCA.map(function (l) { return l.t; }));
+function ach2(n) { return st2.acheteurs.filter(function (x) { return x.nom === n; })[0] || {}; }
+verifie("sans position : six acheteurs", st2.acheteurs.length === 6, st2.acheteurs.length);
+verifie("sans position : lecture sûre quand elle est unique", ach2("GAMMA DISTRIBUTION").retard === 36 && !ach2("GAMMA DISTRIBUTION").aVerifier && ach2("ZETA S R O").disponible === 28 && ach2("DELTA SA").encours === 2, [ach2("GAMMA DISTRIBUTION"), ach2("DELTA SA")]);
+verifie("sans position : « 40 40 » ambigu signalé, une seule alerte", !!ach2("ALPHA PAPETERIE").aVerifier && !!ach2("BETA BUREAU").aVerifier && st2.alertes.length === 1 && /2 lignes/.test(st2.alertes[0]), st2.alertes);
+verifie("document sans situation : non reconnu", !A.lireSituation(texte).reconnu);
+
 console.log(ok + " contrôles réussis, " + ko + " en échec.");
 process.exit(ko ? 1 : 0);

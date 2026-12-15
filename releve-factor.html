@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#009837">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Espace client Tarifold : lit le relevé du compte courant du factor et prépare l'écriture d'OD, avec les contrôles du relevé.">
+<meta name="description" content="Espace client Tarifold : lit les documents du factor (compte courant, réserves, situation des comptes acheteurs), prépare l'écriture d'OD et contrôle les réserves et les acheteurs.">
 <link rel="apple-touch-icon" href="icones/icone-m-180.png">
 <link rel="icon" href="icones/icone-m-192.png">
 <title>Relevé du factor — Espace client</title>
@@ -53,7 +53,6 @@
   .table-saisie tr.attente td { background: rgba(200, 60, 40, .06); }
   .table-saisie .lu { display: block; font-size: 11px; color: var(--muted, #6b7480); white-space: nowrap; }
   .table-saisie .lu.avertir { color: #a3261b; }
-  .table-saisie button.supprimer { border: 0; background: none; color: var(--muted, #6b7480); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 6px; }
   .controles { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .controles li { color: var(--ink); display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; padding: 12px 14px; border: 1px solid var(--line, #dfe3e8); border-radius: 8px; background: #fff; }
   .controles li .pastille { width: 18px; height: 18px; border-radius: 50%; margin-top: 2px; }
@@ -69,6 +68,41 @@
   details.x3 input, details.x3 select { font-family: inherit; }
   .etat-x3 { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
   .etat-x3.erreur { color: var(--rouge); }
+  /* Pastille « BÊTA » (depuis 1.131.0) : outil en cours de mise au point. */
+  .eyebrow .pastille-beta { margin-left: 8px; }
+  /* Documents lus (tableau 01). */
+  .documents-lus { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; }
+  .documents-lus:empty { display: none; }
+  .documents-lus li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; }
+  .documents-lus .type-doc { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .06em; padding: 2px 6px; border-radius: 4px; background: var(--chip); color: var(--blue-texte); white-space: nowrap; margin-top: 1px; }
+  .documents-lus li.inconnu .type-doc { background: rgba(200, 60, 40, .08); color: #a3261b; }
+  .documents-lus .nom-doc { display: block; font-weight: 600; color: var(--ink); word-break: break-word; }
+  .documents-lus .detail-doc { display: block; color: var(--muted); }
+  .documents-lus button.supprimer, .table-saisie button.supprimer { border: 0; background: none; color: var(--muted, #6b7480); cursor: pointer; font-size: 18px; line-height: 1; padding: 2px 6px; }
+  /* Sections 06 et 07, sous la grille, sur toute la largeur. */
+  .grille + .panel, .panel + .panel.large { margin-top: 32px; }
+  .panel.large .intro { margin: 0 0 16px; color: var(--muted); font-size: 14px; max-width: 900px; }
+  .panel.large h3 { font-size: 16px; margin: 24px 0 10px; color: var(--ink); }
+  .panel.large h3:first-of-type { margin-top: 8px; }
+  .panel.large h3 .discret { font-weight: 400; color: var(--muted); font-size: 14px; }
+  .vide-section { margin: 0; padding: 16px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 14px; }
+  .panel.large .controles { margin: 12px 0; }
+  .panel.large details { margin-top: 12px; }
+  .panel.large details summary { cursor: pointer; font-weight: 600; color: var(--blue-texte); }
+  .panel.large details .cadre-table { margin-top: 10px; }
+  .panel.large table td.ko, .panel.large table .ko { color: #a3261b; font-weight: 600; }
+  .panel.large table td.ok { color: #2f6b3a; }
+  .panel.large table tr.sous-total td { font-weight: 600; background: var(--cream); }
+  .chiffres-cles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0 0 20px; }
+  .chiffres-cles div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .chiffres-cles span { display: block; font-size: 12px; color: var(--muted); }
+  .chiffres-cles strong { display: block; font-size: 22px; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .chiffres-cles .alerte strong { color: #a3261b; }
+  .constat { display: inline-block; margin: 1px 4px 1px 0; padding: 1px 7px; border-radius: 9999px; font-size: 12px; background: var(--chip); color: var(--blue-texte); white-space: nowrap; }
+  .constat.ko { background: rgba(200, 60, 40, .08); color: #a3261b; }
+  .constat.att { background: #fdf3e1; color: #8a5200; }
+  .barre-acheteurs { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 24px 0 10px; }
+  .barre-acheteurs h3 { margin: 0 !important; }
 </style>
 </head>
 <body class="espace-client">
@@ -89,9 +123,9 @@
 <div id="contenu" hidden>
 <main>
   <div class="conteneur">
-    <p class="eyebrow" id="surtitre">Affacturage CIC Factoring Solutions — compte courant vendeur (CCV)</p>
+    <p class="eyebrow" id="surtitre">Affacturage CIC Factoring Solutions — documents du mois<span class="pastille-pro pastille-beta" title="Outil en bêta : en cours de mise au point. Vérifiez les résultats avant de les reprendre.">BÊTA</span></p>
     <h1>Relevé du <em>factor.</em></h1>
-    <p class="lead">Déposez le relevé mensuel du factor. L'outil lit le relevé du compte courant (CCV), passe chaque ligne au compte qui la reflète, contrôle le relevé, puis prépare l'écriture d'OD.</p>
+    <p class="lead">Déposez les documents mensuels du factor, un ou plusieurs à la fois : relevé du compte courant (CCV), relevés des réserves et du fonds de garantie, situation des comptes acheteurs. L'outil reconnaît chaque document, prépare l'écriture d'OD du compte courant, rapproche les réserves (tableau 06) et fait le point sur les acheteurs (tableau 07).</p>
     <p><button class="btn ghost" id="documentation" type="button">Documentation</button></p>
     <p class="lead">Chaque ligne au crédit du relevé est créditée à son compte. Chaque ligne au débit est débitée. Le compte courant du factor (467062) reçoit le solde de chaque remise. Les virements du compte dédié et l'arrivée du financement en banque restent au journal de banque.</p>
 
@@ -99,15 +133,16 @@
 
       <div class="colonne">
         <section class="panel">
-          <p class="eyebrow">01 — Relevé</p>
+          <p class="eyebrow">01 — Documents du factor</p>
           <label class="lecteur-depot" id="depot">
-            <input id="fichier" class="lecteur-fichier" type="file" accept="application/pdf,.pdf,image/*">
-            <span class="lecteur-titre">Glisser le relevé du factor ici</span>
-            <span class="lecteur-sous">ou cliquer pour choisir (PDF ou scan)</span>
+            <input id="fichier" class="lecteur-fichier" type="file" accept="application/pdf,.pdf,image/*" multiple>
+            <span class="lecteur-titre">Glisser les documents du factor ici</span>
+            <span class="lecteur-sous">ou cliquer pour choisir (PDF ou scan, plusieurs à la fois)</span>
           </label>
           <div class="lecteur-suivi">
             <p class="lecteur-etat" id="etatLecture" role="status"></p>
           </div>
+          <ul class="documents-lus" id="documentsLus" aria-label="Documents lus"></ul>
         </section>
 
         <section class="panel">
@@ -144,7 +179,7 @@
 
       <div class="colonne">
         <section class="panel">
-          <p class="eyebrow">03 — Lignes du relevé</p>
+          <p class="eyebrow">03 — Lignes du compte courant</p>
           <p class="aide-table" style="margin:0 0 12px;color:var(--muted,#6b7480);font-size:14px">Montants déduits des soldes successifs du relevé. Sous un montant, « lu » indique un montant lu différent, corrigé par les soldes. Vous pouvez corriger un libellé, un compte ou un montant.</p>
           <div class="cadre-table">
             <table class="table-saisie" id="tableLignes">
@@ -191,6 +226,18 @@
       </div>
 
     </div>
+
+    <section class="panel large" id="panneauComptes">
+      <p class="eyebrow">06 — Réserves et fonds de garantie</p>
+      <p class="intro">Le relevé d'un autre compte du factor (réserve URSSAF, fonds de garantie…) ne donne pas d'écriture : ses mouvements arrivent déjà par le compte courant. L'outil contrôle ses soldes, la suite des relevés, les rapproche des lignes du compte courant de la même période et donne le solde attendu du compte qui le reflète.</p>
+      <div id="comptesFactor"></div>
+    </section>
+
+    <section class="panel large" id="panneauAcheteurs">
+      <p class="eyebrow">07 — Comptes acheteurs</p>
+      <p class="intro">Situation des comptes acheteurs du factor, en milliers d'euros (k€) comme sur le document : garantie accordée, encours de factures achetées, disponible et retard de plus d'un mois. L'encours au-delà de la garantie, ou chez un acheteur sans ligne de garantie, reste au risque de l'entreprise. Déposez plusieurs mois pour suivre l'évolution.</p>
+      <div id="acheteurs"></div>
+    </section>
   </div>
   <!-- Lignes du relevé et soldes, recopiés à chaque calcul (enregistrement dans les dossiers). -->
   <input type="hidden" id="donneesReleve">
@@ -276,6 +323,7 @@
   ] };
   // Solde final de l'exemple : le précédent plus les lignes.
   EXEMPLE.final = EXEMPLE.lignes.reduce(function (s, x) { return s + x.credit - x.debit; }, EXEMPLE.precedent);
+  EXEMPLE.documents = []; EXEMPLE.releves = []; EXEMPLE.situations = [];
   function copie(o) { return JSON.parse(JSON.stringify(o)); }
   var d = copie(EXEMPLE);
   var derniere = []; // dernières écritures calculées, pour l'export Sage X3
@@ -285,13 +333,15 @@
     var x;
     try { x = JSON.parse($("donneesReleve").value); } catch (err) { return; }
     if (!x || !x.lignes) return;
-    d = x; dessineLignes(); calcule();
+    d = x; d.documents = d.documents || []; d.releves = d.releves || []; d.situations = d.situations || [];
+    dessineDocuments(); dessineLignes(); dessineAcheteurs(); calcule();
   }
   document.addEventListener("mini-outils-reinitialise", chargeEtat);
   $("donneesReleve").addEventListener("input", chargeEtat);
   document.addEventListener("click", function (ev) {
     if (!ev.target.closest || !ev.target.closest("#vider")) return;
-    d = { precedent: null, final: null, lignes: [] }; dessineLignes(); calcule();
+    d = { precedent: null, final: null, lignes: [], documents: [], releves: [], situations: [] };
+    dessineDocuments(); dessineLignes(); dessineAcheteurs(); calcule();
   });
 
   function deux(n) { return (n < 10 ? "0" : "") + n; }
@@ -384,6 +434,9 @@
       if (c.piste) M.pisteCalcul(li.querySelector("strong"), { contexte: "Contrôles du relevé", titre: c.titre, lignes: c.piste.map(function (p) { return p[2] === null ? [p[0], p[1], 0, p[3]] : p; }), cle: "ctl." + c.cle });
       ul.appendChild(li);
     });
+    (d.releves || []).forEach(function (b) { (b.alertes || []).forEach(function (t) { alertes.push(b.titre + " : " + t); }); });
+    (d.situations || []).forEach(function (x) { (x.alertes || []).forEach(function (t) { alertes.push(t); }); });
+    dessineComptes(cpt);
     var attente = d.lignes.filter(function (x) { return x.code === "attente"; }).length;
     if (attente) alertes.push(attente + " ligne" + (attente > 1 ? "s" : "") + " au compte d'attente : choisissez leur compte dans le tableau 03.");
 
@@ -413,7 +466,7 @@
     if (corps.children.length) M.navigationFleches(corps, ".a-piste");
 
     var ecr = A.ecritures(d.lignes, { comptes: cpt, regroupement: $("regroupement").value, piece: $("piece").value.trim() });
-    var blocage = d.lignes.length ? "" : "Déposez le relevé du factor, ou ajoutez ses lignes dans le tableau 03.";
+    var blocage = d.lignes.length ? "" : "Déposez le relevé du compte courant du factor, ou ajoutez ses lignes dans le tableau 03.";
     if (blocage) ecr = [];
     M.rendre(ecr, blocage, alertes);
     derniere = blocage ? [] : ecr;
@@ -467,37 +520,425 @@
     etatX3(x.pieces + " pièce" + (x.pieces > 1 ? "s" : "") + " exportée" + (x.pieces > 1 ? "s" : "") + " (" + x.lignes + " lignes, modèle " + (r.modele || "GAS") + "). À importer dans Sage X3 avec le modèle d'import des écritures.");
   });
 
-  // ---------- Lecture du relevé ----------
-  function lisFichier(f) {
-    if (!f) return;
-    $("depot").classList.add("occupe");
-    L.lireDocument(f, { pagesMax: 30, pagesOcrMax: 12, etat: function (t) { $("etatLecture").textContent = t; },
-                        // Le relevé du compte courant suffit : la lecture s'arrête à son solde final.
-                        assez: function (doc) { return /compte\s*courant[\s\S]*solde\s*du\s*relev/i.test(doc.texte); } }).then(function (doc) {
+  // ---------- Lecture des documents ----------
+  // Chaque fichier est lu sur le poste, puis reconnu : relevé du compte courant (tableaux 03 à 05),
+  // relevés des autres comptes (tableau 06), situation des comptes acheteurs (tableau 07). Un
+  // fichier peut en contenir plusieurs. Un nouveau relevé du compte courant remplace le précédent ;
+  // un relevé déjà lu (même compte, même numéro) ou une situation de même date est remplacé.
+  function dateFr(x) { return x ? jjmm(x) : "?"; }
+  // Nom d'un relevé d'un autre compte, en clair, suivi du code du factor.
+  var NOMS_RELEVES = { reu: "Réserve URSSAF", fdg: "Fonds de garantie", caf: "Compte d'affacturage", cca: "Compensation et ajustement", reb: "Réserve bis", res: "Réserve disponible" };
+  function nomReleve(b) { return (NOMS_RELEVES[b.code] || b.titre) + (b.codeReleve ? " (" + b.codeReleve + ")" : ""); }
+  function lisUn(f, k, n) {
+    var pre = n > 1 ? "Document " + (k + 1) + " sur " + n + " — " : "";
+    return L.lireDocument(f, { pagesMax: 30, pagesOcrMax: 12, etat: function (t) { $("etatLecture").textContent = pre + t; },
+                               // Le relevé du compte courant suffit : la lecture s'arrête à son solde final.
+                               assez: function (doc) { return /compte\s*courant[\s\S]*solde\s*du\s*relev/i.test(doc.texte); } }).then(function (doc) {
+      var id = "doc-" + Date.now().toString(36) + "-" + k, vus = [], type = "";
       var r = A.lire(doc.lignes);
-      if (!r.reconnu) {
-        $("etatLecture").textContent = "Relevé non reconnu : aucun « Relevé compte courant » lu. Saisissez les lignes dans le tableau 03.";
-        return;
+      if (r.reconnu) {
+        d.precedent = r.precedent; d.final = r.final; d.lignes = r.lignes; d.alertesLecture = r.alertes.slice(); d.docCcv = id;
+        if (doc.ocr) d.alertesLecture.unshift("Relevé scanné, lu par reconnaissance de caractères : les montants sont déduits des soldes du relevé ; vérifiez le contrôle du solde (tableau 04).");
+        var corriges = r.lignes.filter(function (x) { return x.corrige; }).length;
+        if (corriges) d.alertesLecture.push(corriges + " montant" + (corriges > 1 ? "s" : "") + " lu" + (corriges > 1 ? "s" : "") + " différemment de l'écart des soldes : le montant retenu est celui des soldes (« lu » sous le montant, tableau 03).");
+        vus.push("Compte courant " + (r.numero ? "n° " + r.numero + " " : "") + "du " + dateFr(r.dateReleve) + " : " + r.lignes.length + " lignes");
+        type = "CCV";
       }
-      d = { precedent: r.precedent, final: r.final, lignes: r.lignes, alertesLecture: r.alertes.slice() };
-      if (doc.ocr) d.alertesLecture.unshift("Relevé scanné, lu par reconnaissance de caractères : les montants sont déduits des soldes du relevé ; vérifiez le contrôle du solde (tableau 04).");
-      var corriges = r.lignes.filter(function (x) { return x.corrige; }).length;
-      if (corriges) d.alertesLecture.push(corriges + " montant" + (corriges > 1 ? "s" : "") + " lu" + (corriges > 1 ? "s" : "") + " différemment de l'écart des soldes : le montant retenu est celui des soldes (« lu » sous le montant, tableau 03).");
-      dessineLignes();
-      $("etatLecture").textContent = "Relevé " + (r.numero ? "n° " + r.numero + " " : "") + (r.dateReleve ? "du " + jjmm(r.dateReleve) + " " : "") + "lu : " + r.lignes.length + " lignes du compte courant.";
-      $("regroupement").dispatchEvent(new Event("input", { bubbles: true }));
+      A.relevesComptes(doc.lignes).forEach(function (b) {
+        b.doc = id;
+        if (doc.ocr) b.alertes.unshift("relevé scanné, lu par reconnaissance de caractères : vérifiez le contrôle du solde (tableau 06).");
+        d.releves = d.releves.filter(function (x) { return !(x.code === b.code && x.numero === b.numero && dateFr(x.dateReleve) === dateFr(b.dateReleve)); });
+        d.releves.push(b);
+        vus.push(nomReleve(b) + " " + (b.numero ? "n° " + b.numero + " " : "") + "du " + dateFr(b.dateReleve) + " : " + b.lignes.length + " ligne" + (b.lignes.length > 1 ? "s" : ""));
+        type = type || b.codeReleve || "RELEVÉ";
+      });
+      var sit = A.lireSituation(doc.lignes, doc.positions);
+      if (sit.reconnu && sit.acheteurs.length) {
+        sit.doc = id;
+        if (doc.ocr) sit.alertes.unshift("Situation des comptes acheteurs scannée : colonnes déduites des montants, vérifiez les lignes signalées.");
+        d.situations = d.situations.filter(function (x) { return dateFr(x.date) !== dateFr(sit.date); });
+        d.situations.push(sit);
+        vus.push("Situation des comptes acheteurs au " + dateFr(sit.date) + " : " + sit.acheteurs.length + " acheteurs");
+        type = type || "SCA";
+      }
+      d.documents.push({ id: id, nom: f.name, type: type || "?", texte: vus.length ? vus.join(" ; ") : "Document non reconnu : ni relevé du factor, ni situation des comptes acheteurs.", reconnu: !!vus.length });
+      return vus.length ? f.name + " lu." : f.name + " non reconnu.";
     }, function (e) {
-      $("etatLecture").textContent = "Lecture impossible : " + (e && e.message || "erreur") + ".";
-    }).then(function () { $("depot").classList.remove("occupe"); });
+      d.documents.push({ id: "doc-" + Date.now().toString(36) + "-" + k, nom: f.name, type: "?", texte: "Lecture impossible : " + (e && e.message || "erreur") + ".", reconnu: false });
+      return f.name + " illisible.";
+    });
   }
-  $("fichier").addEventListener("change", function () { lisFichier(this.files[0]); this.value = ""; });
+  // Un document qui ne porte plus aucune donnée (relevé du compte courant remplacé…) quitte la liste.
+  function rangeDocuments() {
+    d.documents = (d.documents || []).filter(function (x) {
+      return !x.reconnu || x.id === d.docCcv || d.releves.some(function (b) { return b.doc === x.id; }) || d.situations.some(function (t) { return t.doc === x.id; });
+    });
+    d.releves.sort(function (a, b) { return a.code < b.code ? -1 : a.code > b.code ? 1 : cleD(a.dateReleve) - cleD(b.dateReleve); });
+    d.situations.sort(function (a, b) { return cleD(a.date) - cleD(b.date); });
+  }
+  function cleD(x) { return x ? x.a * 10000 + x.m * 100 + x.j : 0; }
+  function lisFichiers(liste) {
+    var fichiers = [].slice.call(liste || []);
+    if (!fichiers.length) return;
+    $("depot").classList.add("occupe");
+    d.documents = d.documents || []; d.releves = d.releves || []; d.situations = d.situations || [];
+    // Premier dépôt : l'exemple de départ du compte courant est retiré.
+    if (!d.documents.length && !d.docCcv) { d.lignes = []; d.precedent = null; d.final = null; d.alertesLecture = []; }
+    var bilan = [];
+    fichiers.reduce(function (p, f, k) {
+      return p.then(function () { return lisUn(f, k, fichiers.length).then(function (t) { bilan.push(t); }); });
+    }, Promise.resolve()).then(function () {
+      rangeDocuments();
+      var lus = d.documents.filter(function (x) { return x.reconnu; }).length;
+      var nonLus = fichiers.length - bilan.filter(function (t) { return / lu\.$/.test(t); }).length;
+      $("etatLecture").textContent = fichiers.length > 1 ? fichiers.length + " documents déposés" + (nonLus ? ", dont " + nonLus + " non reconnu" + (nonLus > 1 ? "s" : "") : ", tous reconnus") + "." : bilan.join(" ");
+      if (!lus && !d.lignes.length) $("etatLecture").textContent += " Saisissez les lignes du compte courant dans le tableau 03.";
+      dessineDocuments(); dessineLignes(); dessineAcheteurs();
+      $("regroupement").dispatchEvent(new Event("input", { bubbles: true }));
+    }).then(function () { $("depot").classList.remove("occupe"); }, function () { $("depot").classList.remove("occupe"); });
+  }
+
+  // ---------- Tableau 01 : documents lus ----------
+  function dessineDocuments() {
+    var ul = $("documentsLus");
+    ul.textContent = "";
+    (d.documents || []).forEach(function (x) {
+      var li = document.createElement("li"), t = document.createElement("span"), corps = document.createElement("span"), nom = document.createElement("span"), det = document.createElement("span");
+      if (!x.reconnu) li.className = "inconnu";
+      t.className = "type-doc"; t.textContent = x.reconnu ? x.type : "?";
+      nom.className = "nom-doc"; nom.textContent = x.nom;
+      det.className = "detail-doc"; det.textContent = x.texte;
+      corps.appendChild(nom); corps.appendChild(det);
+      var sup = document.createElement("button");
+      sup.type = "button"; sup.className = "supprimer"; sup.textContent = "×"; sup.title = "Retirer ce document"; sup.setAttribute("aria-label", "Retirer " + x.nom);
+      sup.addEventListener("click", function () {
+        d.documents = d.documents.filter(function (y) { return y.id !== x.id; });
+        d.releves = d.releves.filter(function (b) { return b.doc !== x.id; });
+        d.situations = d.situations.filter(function (b) { return b.doc !== x.id; });
+        if (d.docCcv === x.id) { d.docCcv = null; d.lignes = []; d.precedent = null; d.final = null; d.alertesLecture = []; }
+        dessineDocuments(); dessineLignes(); dessineAcheteurs(); calcule();
+      });
+      li.appendChild(t); li.appendChild(corps); li.appendChild(sup);
+      ul.appendChild(li);
+    });
+  }
+
+  // ---------- Tableau 06 : réserves et fonds de garantie ----------
+  function soldeReleve(c) { return c < 0 ? M.affiche(-c) + " DB" : M.affiche(c); }
+  function soldeCompte(c) { return c ? M.affiche(Math.abs(c)) + (c > 0 ? " D" : " C") : "0,00"; }
+  function ajouteCtl(ul, c, contexte) {
+    var li = document.createElement("li");
+    li.className = c.ok === true ? "ctl-ok" : c.ok === false ? "ctl-ko" : "ctl-info";
+    li.innerHTML = '<span class="pastille" aria-hidden="true"></span><div><strong></strong><span class="texte"></span></div>';
+    li.querySelector("strong").textContent = c.titre + (c.ok === true ? " : conforme" : c.ok === false ? " : écart" : "");
+    li.querySelector(".texte").textContent = c.texte;
+    if (c.piste) M.pisteCalcul(li.querySelector("strong"), { contexte: contexte, titre: c.titre, lignes: c.piste, cle: "ctl6." + c.cle });
+    ul.appendChild(li);
+  }
+  function enTete(table, titres) {
+    var tr = document.createElement("tr");
+    titres.forEach(function (t) { var th = document.createElement("th"); th.textContent = t[0]; if (t[1]) th.className = "droite"; tr.appendChild(th); });
+    var th = document.createElement("thead"); th.appendChild(tr); table.appendChild(th);
+  }
+  function dessineComptes(cpt) {
+    var zone = $("comptesFactor"), rel = d.releves || [];
+    zone.textContent = "";
+    if (!rel.length) {
+      var v = document.createElement("p"); v.className = "vide-section";
+      v.textContent = "Aucun relevé de réserve ni de fonds de garantie déposé. Déposez-les avec le relevé du compte courant du même mois (tableau 01) : l'outil contrôle leurs soldes et les rapproche.";
+      zone.appendChild(v); return;
+    }
+    var codes = [];
+    rel.forEach(function (b) { if (codes.indexOf(b.code) === -1) codes.push(b.code); });
+    codes.forEach(function (code) {
+      var liste = rel.filter(function (b) { return b.code === code; }), ref = A.COMPTES.filter(function (c) { return c.code === code; })[0];
+      var compte = (cpt && cpt[code]) || (ref ? ref.compte : "471000"), nom = ref ? ref.nom : "Compte non reconnu";
+      var h = document.createElement("h3");
+      h.textContent = compte + " — " + nom + " ";
+      var sp = document.createElement("span"); sp.className = "discret"; sp.textContent = "(relevé « " + nomReleve(liste[0]) + " »)"; h.appendChild(sp);
+      zone.appendChild(h);
+      // Relevés du compte, mois par mois.
+      var cadre = document.createElement("div"); cadre.className = "cadre-table";
+      var table = document.createElement("table");
+      enTete(table, [["Relevé"], ["Du"], ["Au"], ["Solde précédent", 1], ["Débits", 1], ["Crédits", 1], ["Solde du relevé", 1], ["Solde attendu du " + compte, 1]]);
+      var corps = document.createElement("tbody");
+      liste.forEach(function (b, i) {
+        var tr = document.createElement("tr"), td = 0, tc = 0;
+        b.lignes.forEach(function (l) { td += l.debit || 0; tc += l.credit || 0; });
+        cellule(tr, b.numero ? "n° " + b.numero : "—");
+        cellule(tr, dateFr(b.datePrecedent)); cellule(tr, dateFr(b.dateReleve));
+        cellule(tr, b.precedent === null ? "" : soldeReleve(b.precedent), "droite");
+        var cD = cellule(tr, M.affiche(td), "droite"), cC = cellule(tr, M.affiche(tc), "droite");
+        cellule(tr, b.final === null ? "" : soldeReleve(b.final), "droite");
+        var calc = (b.precedent || 0) + tc - td, cS = cellule(tr, soldeCompte(calc), "droite");
+        var titre = compte + " — relevé " + (b.numero ? "n° " + b.numero : "du " + dateFr(b.dateReleve));
+        [[cD, "debit", "Débits"], [cC, "credit", "Crédits"]].forEach(function (z) {
+          var src = b.lignes.filter(function (l) { return l[z[1]]; });
+          if (!src.length) return;
+          var piste = src.map(function (l, k) { return [k ? "+" : "", l.libelle + " du " + deux(l.date.j) + "/" + deux(l.date.m), l[z[1]]]; });
+          piste.push(["=", z[2], z[1] === "debit" ? td : tc]);
+          M.pisteCalcul(z[0], { contexte: "Réserves et fonds de garantie", titre: titre, lignes: piste, cle: code + "." + i + "." + z[1] });
+        });
+        M.pisteCalcul(cS, { contexte: "Réserves et fonds de garantie", titre: titre,
+          lignes: [["", "Solde précédent", b.precedent || 0], ["+", "Crédits", tc], ["−", "Débits", td], ["=", "Solde attendu du " + compte + (calc > 0 ? " (débiteur)" : calc < 0 ? " (créditeur)" : ""), Math.abs(calc)]],
+          note: "Un solde au crédit du relevé est dû par le factor : il figure au débit du " + compte + ".", cle: code + "." + i + ".solde", sources: [code + "." + i + ".debit", code + "." + i + ".credit"] });
+        corps.appendChild(tr);
+      });
+      table.appendChild(corps); cadre.appendChild(table); zone.appendChild(cadre);
+      M.navigationFleches(corps, ".a-piste");
+
+      // Contrôles et rapprochement, relevé par relevé.
+      liste.forEach(function (b, i) {
+        var ul = document.createElement("ul"); ul.className = "controles";
+        var ctx = compte + " — relevé " + (b.numero ? "n° " + b.numero : "du " + dateFr(b.dateReleve));
+        A.controlesCompte(b, i ? liste[i - 1] : null).forEach(function (c) { c.titre = c.titre + " (" + (b.numero ? "n° " + b.numero : dateFr(b.dateReleve)) + ")"; ajouteCtl(ul, c, ctx); });
+        var periode = d.lignes.some(function (l) { var k = cleD(l.date); return k > cleD(b.datePrecedent) && k <= cleD(b.dateReleve); });
+        var rap = null;
+        if (!periode) ajouteCtl(ul, { cle: "rap", titre: "Rapprochement avec le compte courant (" + (b.numero ? "n° " + b.numero : dateFr(b.dateReleve)) + ")", ok: null,
+          texte: "Relevé du compte courant du " + dateFr(b.datePrecedent) + " au " + dateFr(b.dateReleve) + " non déposé : déposez-le pour rapprocher les lignes." }, ctx);
+        else {
+          rap = A.rapproche(d.lignes, b);
+          var ok = !rap.releveSeuls.length && !rap.ccvSeuls.length && !rap.ecart, morceaux = [];
+          if (rap.paires.length) morceaux.push(rap.paires.length + " ligne" + (rap.paires.length > 1 ? "s" : "") + " retrouvée" + (rap.paires.length > 1 ? "s" : "") + " au compte courant.");
+          if (rap.releveSeuls.length) morceaux.push("Au relevé, absentes du compte courant : " + rap.releveSeuls.map(function (l) { return l.libelle + " du " + deux(l.date.j) + "/" + deux(l.date.m) + " (" + A.euros(l.debit || l.credit) + " €)"; }).join(" ; ") + ". Contrepartie à identifier avant de passer l'écriture.");
+          if (rap.ccvSeuls.length) morceaux.push("Au compte courant (tableau 03), absentes de ce relevé : " + rap.ccvSeuls.map(function (l) { return l.libelle + " du " + deux(l.date.j) + "/" + deux(l.date.m) + " (" + A.euros(l.debit || l.credit) + " €)"; }).join(" ; ") + ".");
+          ajouteCtl(ul, { cle: "rap", titre: "Rapprochement avec le compte courant (" + (b.numero ? "n° " + b.numero : dateFr(b.dateReleve)) + ")", ok: ok, texte: morceaux.join(" "),
+            piste: [["", "Mouvement net du relevé", rap.totalReleve], ["−", "Mouvement net au compte courant", rap.totalCcv], ["=", "Écart", rap.ecart]] }, ctx);
+        }
+        zone.appendChild(ul);
+        // Lignes du relevé, avec leur rapprochement.
+        var det = document.createElement("details"), sm = document.createElement("summary");
+        sm.textContent = "Lignes du relevé " + (b.numero ? "n° " + b.numero : "du " + dateFr(b.dateReleve)) + " (" + b.lignes.length + ")";
+        det.appendChild(sm);
+        var c2 = document.createElement("div"); c2.className = "cadre-table";
+        var t2 = document.createElement("table");
+        enTete(t2, [["Date"], ["Pièce"], ["Libellé"], ["Débit relevé", 1], ["Crédit relevé", 1], ["Compte courant"]]);
+        var b2 = document.createElement("tbody");
+        b.lignes.forEach(function (l) {
+          var tr = document.createElement("tr");
+          cellule(tr, deux(l.date.j) + "/" + deux(l.date.m)); cellule(tr, l.piece, "compte"); cellule(tr, l.libelle);
+          cellule(tr, l.debit ? M.affiche(l.debit) : "", "droite"); cellule(tr, l.credit ? M.affiche(l.credit) : "", "droite");
+          var etat = "", cl = "";
+          if (rap) {
+            var pr = rap.paires.filter(function (x) { return x.releve === l; })[0];
+            if (pr) { etat = "Retrouvée le " + deux(pr.ccv.date.j) + "/" + deux(pr.ccv.date.m); cl = "ok"; }
+            else if (rap.releveSeuls.indexOf(l) !== -1) { etat = "Absente"; cl = "ko"; }
+          }
+          cellule(tr, etat || "—", cl);
+          b2.appendChild(tr);
+        });
+        t2.appendChild(b2); c2.appendChild(t2); det.appendChild(c2); zone.appendChild(det);
+      });
+    });
+  }
+
+  // ---------- Tableau 07 : comptes acheteurs ----------
+  function kE(n) { return (n < 0 ? "−" : "") + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function kEu(n) { return kE(n) + " k€"; }
+  function moisFr(x) { return ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][x.m - 1] + " " + x.a; }
+  function cleAcheteur(x) { return x.reference || (x.pays + "|" + x.nom); }
+  // Constats d'un acheteur au dernier mois, comparé au mois précédent (null si pas de mois précédent).
+  function constats(x, avant) {
+    var r = [], ng = A.nonGaranti(x);
+    if (x.encours < 0) r.push(["Encours négatif (avoirs)", "att"]);
+    if (ng && !x.sansLigne) r.push(["Au-delà de la garantie", "ko"]);
+    if (x.sansLigne && x.encours > 0) r.push(["Sans ligne de garantie", "att"]);
+    if (x.retard) {
+      if (avant === null) r.push(["Retard", "ko"]);
+      else if (!avant || !avant.retard) r.push(["Nouveau retard", "ko"]);
+      else if (x.retard > avant.retard) r.push(["Retard en hausse", "ko"]);
+      else if (x.retard < avant.retard) r.push(["Retard en baisse", ""]);
+      else r.push(["Retard stable", "att"]);
+    }
+    if (avant && avant.garantie !== x.garantie) r.push(["Garantie " + kE(avant.garantie) + " → " + kE(x.garantie), ""]);
+    return r;
+  }
+  function dessineAcheteurs() {
+    var zone = $("acheteurs"), sits = d.situations || [];
+    zone.textContent = "";
+    if (!sits.length) {
+      var v = document.createElement("p"); v.className = "vide-section";
+      v.textContent = "Aucune situation des comptes acheteurs déposée. Déposez celle du mois (tableau 01), et celles des mois précédents pour suivre l'évolution.";
+      zone.appendChild(v); return;
+    }
+    var der = sits[sits.length - 1], av = sits.length > 1 ? sits[sits.length - 2] : null;
+    var syn = sits.map(function (x) { return A.syntheseSituation(x); }), s = syn[syn.length - 1];
+    var parRef = {};
+    if (av) av.acheteurs.forEach(function (x) { parRef[cleAcheteur(x)] = x; });
+
+    // Chiffres clés du dernier mois.
+    var cles = document.createElement("div"); cles.className = "chiffres-cles";
+    [["Encours au " + dateFr(der.date), kEu(s.encours), false], ["Garanties accordées", kEu(s.garantie), false], ["Encours non garanti", kEu(s.nonGaranti), s.nonGaranti > 0],
+     ["Retards de plus d'un mois", kEu(s.retard), s.retard > 0], ["Acheteurs en retard", String(s.enRetard) + " sur " + s.acheteurs, s.enRetard > 0]].forEach(function (c) {
+      var div = document.createElement("div"), sp = document.createElement("span"), st = document.createElement("strong");
+      if (c[2]) div.className = "alerte";
+      sp.textContent = c[0]; st.textContent = c[1];
+      div.appendChild(sp); div.appendChild(st); cles.appendChild(div);
+    });
+    zone.appendChild(cles);
+
+    // Synthèse, mois par mois (six derniers mois au plus).
+    var debut = Math.max(0, sits.length - 6);
+    var h = document.createElement("h3"); h.textContent = "Synthèse" + (sits.length > 1 ? " mois par mois" : "") + " (k€)"; zone.appendChild(h);
+    var cadre = document.createElement("div"); cadre.className = "cadre-table";
+    var table = document.createElement("table");
+    enTete(table, [["Au"]].concat(sits.slice(debut).map(function (x) { return [moisFr(x.date), 1]; })));
+    var corps = document.createElement("tbody");
+    var lignesSyn = [["Acheteurs suivis", "acheteurs"], ["Garanties accordées", "garantie"], ["Encours", "encours"], ["Disponible", "disponible"],
+                     ["Encours non garanti", "nonGaranti"], ["Retards de plus d'un mois", "retard"], ["Acheteurs en retard", "enRetard"]];
+    lignesSyn.forEach(function (ls) {
+      var tr = document.createElement("tr");
+      cellule(tr, ls[0]);
+      sits.slice(debut).forEach(function (sit, j) {
+        var t = syn[debut + j], val = t[ls[1]], td = cellule(tr, ls[1] === "acheteurs" || ls[1] === "enRetard" ? String(val) : kE(val), "droite");
+        if ((ls[1] === "nonGaranti" || ls[1] === "retard" || ls[1] === "enRetard") && val > 0) td.classList.add("ko");
+        var titre = ls[0] + " au " + dateFr(sit.date), piste = null;
+        if (ls[1] === "nonGaranti" || ls[1] === "retard") {
+          // Acheteur par acheteur.
+          var src = sit.acheteurs.filter(function (x) { return ls[1] === "retard" ? x.retard : A.nonGaranti(x); });
+          piste = src.map(function (x, k) { return [k ? "+" : "", x.nom + (ls[1] === "nonGaranti" ? (x.sansLigne ? " (sans ligne)" : " (encours " + kE(x.encours) + " − garantie " + kE(x.garantie) + ")") : ""), kEu(ls[1] === "retard" ? x.retard : A.nonGaranti(x))]; });
+        } else if (ls[1] !== "acheteurs" && ls[1] !== "enRetard") {
+          // Pays par pays.
+          piste = Object.keys(t.pays).filter(function (p) { return t.pays[p][ls[1]]; }).map(function (p, k) { return [k ? "+" : "", p, kEu(t.pays[p][ls[1]])]; });
+        }
+        if (piste) {
+          if (!piste.length) piste = [["", "Aucun acheteur concerné", kEu(0)]];
+          piste.push(["=", ls[0], kEu(val)]);
+          M.pisteCalcul(td, { contexte: "Comptes acheteurs", titre: titre, lignes: piste, cle: "sca." + ls[1] + "." + j });
+        }
+      });
+      corps.appendChild(tr);
+    });
+    table.appendChild(corps); cadre.appendChild(table); zone.appendChild(cadre);
+    M.navigationFleches(corps, ".a-piste");
+
+    // Acheteurs à suivre au dernier mois.
+    var suivre = der.acheteurs.filter(function (x) { return x.retard || (A.nonGaranti(x) && !x.sansLigne) || x.encours < 0; });
+    var sansLigne = der.acheteurs.filter(function (x) { return x.sansLigne && x.encours > 0 && !x.retard; });
+    suivre.sort(function (a, b) { return b.retard - a.retard || A.nonGaranti(b) - A.nonGaranti(a) || (a.nom < b.nom ? -1 : 1); });
+    var barre = document.createElement("div"); barre.className = "barre-acheteurs";
+    var h2 = document.createElement("h3"); h2.textContent = "Acheteurs à suivre au " + dateFr(der.date) + " (" + suivre.length + ")";
+    var bt = document.createElement("button"); bt.type = "button"; bt.className = "btn ghost"; bt.textContent = "Télécharger la situation (CSV)";
+    bt.addEventListener("click", function () { telechargeCsv(der, parRef, !!av); });
+    barre.appendChild(h2); barre.appendChild(bt); zone.appendChild(barre);
+    if (!suivre.length) {
+      var ok = document.createElement("p"); ok.className = "vide-section"; ok.textContent = "Aucun retard de plus d'un mois et aucun encours au-delà de la garantie."; zone.appendChild(ok);
+    } else {
+      var c3 = document.createElement("div"); c3.className = "cadre-table";
+      var t3 = document.createElement("table");
+      var titres = [["Acheteur"], ["Pays"], ["Garantie", 1], ["Encours", 1], ["Non garanti", 1], ["Retard > 1 mois", 1]];
+      if (av) titres.push(["Retard au " + dateFr(av.date), 1]);
+      titres.push(["Constat"]);
+      enTete(t3, titres);
+      var b3 = document.createElement("tbody");
+      suivre.forEach(function (x, i) {
+        var tr = document.createElement("tr"), avant = av ? parRef[cleAcheteur(x)] || false : null, ng = A.nonGaranti(x);
+        cellule(tr, x.nom + (x.sansLigne ? " (sans ligne)" : "")); cellule(tr, x.pays);
+        cellule(tr, kE(x.garantie), "droite"); cellule(tr, kE(x.encours), "droite");
+        var tdN = cellule(tr, ng ? kE(ng) : "", "droite" + (ng ? " ko" : ""));
+        if (ng) M.pisteCalcul(tdN, { contexte: "Comptes acheteurs", titre: x.nom + " au " + dateFr(der.date),
+          lignes: x.sansLigne ? [["", "Encours", kEu(x.encours)], ["−", "Garantie (sans ligne)", kEu(0)], ["=", "Non garanti", kEu(ng)]] : [["", "Encours", kEu(x.encours)], ["−", "Garantie", kEu(x.garantie)], ["=", "Non garanti", kEu(ng)]], cle: "sca.ng." + i });
+        cellule(tr, x.retard ? kE(x.retard) : "", "droite" + (x.retard ? " ko" : ""));
+        if (av) cellule(tr, avant ? (avant.retard ? kE(avant.retard) : "") : "absent", "droite");
+        var tdC = cellule(tr, "");
+        constats(x, avant).forEach(function (c) { var sp = document.createElement("span"); sp.className = "constat" + (c[1] ? " " + c[1] : ""); sp.textContent = c[0]; tdC.appendChild(sp); });
+        b3.appendChild(tr);
+      });
+      t3.appendChild(b3); c3.appendChild(t3); zone.appendChild(c3);
+      M.navigationFleches(b3, ".a-piste");
+    }
+    if (sansLigne.length) {
+      var totSl = sansLigne.reduce(function (t, x) { return t + x.encours; }, 0);
+      var detSl = document.createElement("details"), smSl = document.createElement("summary");
+      smSl.textContent = "Encours sans ligne de garantie, sans retard : " + sansLigne.length + " acheteur" + (sansLigne.length > 1 ? "s" : "") + ", " + kEu(totSl);
+      detSl.appendChild(smSl);
+      var cSl = document.createElement("div"); cSl.className = "cadre-table";
+      var tSl = document.createElement("table");
+      enTete(tSl, [["Acheteur"], ["Pays"], ["Encours non garanti", 1]].concat(av ? [["Encours au " + dateFr(av.date), 1]] : []));
+      var bSl = document.createElement("tbody");
+      sansLigne.sort(function (a, b) { return b.encours - a.encours || (a.nom < b.nom ? -1 : 1); }).forEach(function (x) {
+        var tr = document.createElement("tr"), avant = av ? parRef[cleAcheteur(x)] : null;
+        cellule(tr, x.nom); cellule(tr, x.pays); cellule(tr, kE(x.encours), "droite");
+        if (av) cellule(tr, avant ? kE(avant.encours) : "absent", "droite");
+        bSl.appendChild(tr);
+      });
+      var trT = document.createElement("tr"); trT.className = "sous-total";
+      cellule(trT, "Total"); cellule(trT, "");
+      var tdT = cellule(trT, kE(totSl), "droite");
+      M.pisteCalcul(tdT, { contexte: "Comptes acheteurs", titre: "Encours sans ligne de garantie, sans retard, au " + dateFr(der.date),
+        lignes: sansLigne.map(function (x, k) { return [k ? "+" : "", x.nom, kEu(x.encours)]; }).concat([["=", "Total", kEu(totSl)]]), cle: "sca.sansligne" });
+      if (av) cellule(trT, "");
+      bSl.appendChild(trT);
+      tSl.appendChild(bSl); cSl.appendChild(tSl); detSl.appendChild(cSl); zone.appendChild(detSl);
+    }
+    var note = document.createElement("p"); note.className = "intro"; note.style.marginTop = "12px";
+    note.textContent = "À la clôture, l'encours non garanti et les retards de plus d'un mois sont à examiner pour une éventuelle dépréciation des créances : le factor ne garantit que la part couverte par la garantie.";
+    zone.appendChild(note);
+
+    // Changements depuis le mois précédent.
+    if (av) {
+      var avantRefs = {}, nouveaux = [], sortis = [], garanties = [];
+      der.acheteurs.forEach(function (x) { avantRefs[cleAcheteur(x)] = true; var a = parRef[cleAcheteur(x)]; if (!a) nouveaux.push(x); else if (a.garantie !== x.garantie) garanties.push([x, a]); });
+      av.acheteurs.forEach(function (x) { if (!avantRefs[cleAcheteur(x)]) sortis.push(x); });
+      var det = document.createElement("details"), sm = document.createElement("summary");
+      sm.textContent = "Changements depuis le " + dateFr(av.date) + " : " + garanties.length + " garantie" + (garanties.length > 1 ? "s" : "") + " modifiée" + (garanties.length > 1 ? "s" : "") + ", " + nouveaux.length + " acheteur" + (nouveaux.length > 1 ? "s" : "") + " apparu" + (nouveaux.length > 1 ? "s" : "") + ", " + sortis.length + " disparu" + (sortis.length > 1 ? "s" : "");
+      det.appendChild(sm);
+      var ulc = document.createElement("ul");
+      garanties.forEach(function (g) { var li = document.createElement("li"); li.textContent = "Garantie de " + g[0].nom + " : " + kEu(g[1].garantie) + " → " + kEu(g[0].garantie) + "."; ulc.appendChild(li); });
+      nouveaux.forEach(function (x) { var li = document.createElement("li"); li.textContent = "Apparu : " + x.nom + " (" + x.pays + "), encours " + kEu(x.encours) + (x.sansLigne ? ", sans ligne" : ", garantie " + kEu(x.garantie)) + "."; ulc.appendChild(li); });
+      sortis.forEach(function (x) { var li = document.createElement("li"); li.textContent = "Disparu : " + x.nom + " (" + x.pays + "), encours " + kEu(x.encours) + " au " + dateFr(av.date) + "."; ulc.appendChild(li); });
+      if (!ulc.children.length) { var li0 = document.createElement("li"); li0.textContent = "Aucun changement."; ulc.appendChild(li0); }
+      det.appendChild(ulc); zone.appendChild(det);
+    }
+
+    // Tous les acheteurs du dernier mois, pays par pays.
+    var det2 = document.createElement("details"), sm2 = document.createElement("summary");
+    sm2.textContent = "Tous les acheteurs au " + dateFr(der.date) + " (" + der.acheteurs.length + ")";
+    det2.appendChild(sm2);
+    var c4 = document.createElement("div"); c4.className = "cadre-table";
+    var t4 = document.createElement("table");
+    enTete(t4, [["Acheteur"], ["SIREN"], ["Ville"], ["Garantie", 1], ["Encours", 1], ["Disponible", 1], ["Retard > 1 mois", 1]]);
+    var b4 = document.createElement("tbody");
+    Object.keys(s.pays).forEach(function (p) {
+      var st = document.createElement("tr"); st.className = "sous-total";
+      var tp = s.pays[p];
+      cellule(st, p + " (" + tp.acheteurs + ")"); cellule(st, ""); cellule(st, "");
+      ["garantie", "encours", "disponible", "retard"].forEach(function (k) { cellule(st, kE(tp[k]), "droite"); });
+      b4.appendChild(st);
+      der.acheteurs.filter(function (x) { return x.pays === p; }).forEach(function (x) {
+        var tr = document.createElement("tr");
+        cellule(tr, x.nom + (x.sansLigne ? " (sans ligne)" : "") + (x.aVerifier ? " — à vérifier" : ""));
+        cellule(tr, x.siren, "compte"); cellule(tr, x.ville);
+        ["garantie", "encours", "disponible", "retard"].forEach(function (k) { cellule(tr, x[k] ? kE(x[k]) : "", "droite" + (k === "retard" && x[k] ? " ko" : "")); });
+        b4.appendChild(tr);
+      });
+    });
+    t4.appendChild(b4); c4.appendChild(t4); det2.appendChild(c4); zone.appendChild(det2);
+  }
+  // Situation du dernier mois en CSV (Excel : point-virgule, UTF-8 avec BOM).
+  function telechargeCsv(sit, parRef, avecAvant) {
+    var t = [["Pays", "Acheteur", "SIREN", "Ville", "Référence factor", "Sans ligne", "Garantie (k€)", "Encours (k€)", "Disponible (k€)", "Non garanti (k€)", "Retard > 1 mois (k€)"].concat(avecAvant ? ["Retard mois précédent (k€)"] : []).concat(["Constat"])];
+    sit.acheteurs.forEach(function (x) {
+      var avant = avecAvant ? parRef[cleAcheteur(x)] || false : null;
+      t.push([x.pays, x.nom, x.siren, x.ville, x.reference, x.sansLigne ? "oui" : "", x.garantie, x.encours, x.disponible, A.nonGaranti(x), x.retard]
+        .concat(avecAvant ? [avant ? avant.retard : ""] : []).concat([constats(x, avant).map(function (c) { return c[0]; }).join(", ")]));
+    });
+    var texte = "﻿" + t.map(function (l) { return l.map(function (v) { v = String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(";"); }).join("\r\n") + "\r\n";
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([texte], { type: "text/csv;charset=utf-8" }));
+    a.download = "comptes-acheteurs-" + sit.date.a + "-" + deux(sit.date.m) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  $("fichier").addEventListener("change", function () { lisFichiers(this.files); this.value = ""; });
   ["dragenter", "dragover"].forEach(function (t) { $("depot").addEventListener(t, function (e) { e.preventDefault(); $("depot").classList.add("survol"); }); });
   ["dragleave", "drop"].forEach(function (t) { $("depot").addEventListener(t, function () { $("depot").classList.remove("survol"); }); });
-  $("depot").addEventListener("drop", function (e) { e.preventDefault(); lisFichier(e.dataTransfer.files[0]); });
+  $("depot").addEventListener("drop", function (e) { e.preventDefault(); lisFichiers(e.dataTransfer.files); });
   window.addEventListener("dragover", function (e) { e.preventDefault(); });
   window.addEventListener("drop", function (e) { if (!$("depot").contains(e.target)) e.preventDefault(); });
 
-  dessineLignes();
+  dessineDocuments(); dessineLignes(); dessineAcheteurs();
   M.brancher(["regroupement", "piece"], calcule);
 })();
 </script>

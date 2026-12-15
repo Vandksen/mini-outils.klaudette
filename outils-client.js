@@ -3,9 +3,10 @@
 // changer, pour chaque outil, le client qui le voit et le fournisseur qui le signe (table
 // « outils_portail » de Supabase, depuis 1.126.0). charge() fusionne ces réglages.
 // Exemple : { cle: "mon-outil", fichier: "mon-outil.html", nom: "Mon outil", description: "…", acces: ["tarifold"], fournisseur: "ariane" }
+// beta: true ajoute la pastille « BÊTA » sur la carte de l'outil (depuis 1.131.0).
 window.MiniPortail = {
   OUTILS: [
-    { cle: "releve-factor", fichier: "releve-factor.html", nom: "Relevé du factor", description: "Lit le relevé du compte courant du factor, le contrôle et prépare l'écriture d'OD.", acces: ["tarifold"], fournisseur: "ariane" }
+    { cle: "releve-factor", fichier: "releve-factor.html", nom: "Relevé du factor", description: "Lit les documents du factor (compte courant, réserves, comptes acheteurs), les contrôle et prépare l'écriture d'OD.", acces: ["tarifold"], fournisseur: "ariane", beta: true }
   ],
   // Types d'accès d'un domaine, dans l'ordre de la liste déroulante. Client et Tarifold ouvrent leur
   // espace du portail ; Cabinet les ouvre tous (depuis 1.130.0).

@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.137.0";
+  var VERSION = "1.137.1";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -254,6 +254,10 @@ window.MiniOutils = (function () {
   // effacer « fermer » (x-circle), retirer un élément « supprimer » (trash), etc. On ne recopie
   // jamais un tracé dans une page : M.icone("valide", 16) rend le SVG, en couleur du texte.
   var TRACES = {
+    // Flag Banner Fold (Phosphor, graisse Fill) : pastille « Nouveau ».
+    nouveau: "M131.79,69.65l-43.63,96A4,4,0,0,1,84.52,168H28.23a8.2,8.2,0,0,1-6.58-3.13,8,8,0,0,1,.43-10.25L57.19,116,22.08,77.38a8,8,0,0,1-.43-10.26A8.22,8.22,0,0,1,28.23,64h99.92A4,4,0,0,1,131.79,69.65ZM237.56,42.24A8.3,8.3,0,0,0,231.77,40H168a8,8,0,0,0-7.28,4.69l-42.57,93.65a4,4,0,0,0,3.64,5.66h57.79l-34.86,76.69a8,8,0,1,0,14.56,6.62l80-176A8,8,0,0,0,237.56,42.24Z",
+    // Text Superscript (Phosphor, graisse Fill) : étiquette « Calcul ».
+    exposant: "M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM126.55,179.41a8,8,0,1,1-13.1,9.18L92,158,70.55,188.59a8,8,0,1,1-13.1-9.18L82.23,144,57.45,108.59a8,8,0,1,1,13.1-9.18L92,130.05l21.45-30.64a8,8,0,0,1,13.1,9.18L101.77,144ZM192,160H152a8,8,0,0,1-6.4-12.8l36-48a12,12,0,1,0-19.15-14.46,13.06,13.06,0,0,0-2.58,4.81,8,8,0,1,1-15.68-3.18,28.17,28.17,0,1,1,50.2,22.44L168,144h24a8,8,0,0,1,0,16Z",
     calculatrice: "M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24ZM88,200a12,12,0,1,1,12-12A12,12,0,0,1,88,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,88,160Zm40,40a12,12,0,1,1,12-12A12,12,0,0,1,128,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,128,160Zm40,40a12,12,0,1,1,12-12A12,12,0,0,1,168,200Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,168,160Zm16-56a8,8,0,0,1-8,8H80a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8h96a8,8,0,0,1,8,8Z",
     valide: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm45.66,85.66-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32Z",
     fermer: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm37.66,130.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32L139.31,128Z",
@@ -339,7 +343,8 @@ window.MiniOutils = (function () {
   var PASTILLE_PRO = '<span class="pastille-pro" title="Outil PRO : réservé aux comptes qui y ont accès">PRO</span>';
   // Outil en bêta (beta: true) : gratuit pendant la bêta, il passera ensuite dans l'offre PRO.
   // Pastille « Nouveau » : pendant 30 jours après la date « nouveau » d'un outil (ajouté ou refait).
-  var PASTILLE_NOUVEAU = '<span class="pastille-pro pastille-nouveau" title="Outil ajouté ou refait récemment">NOUVEAU</span>';
+  // Même dessin que le repère « Local » : pilule claire, icône puis mot.
+  var PASTILLE_NOUVEAU = '<span class="pastille-nouveau" title="Outil ajouté ou refait récemment">' + icone("nouveau", 12) + '<span>Nouveau</span></span>';
   function estNouveau(o) { return !!o.nouveau && (Date.now() - new Date(o.nouveau).getTime()) < 30 * 864e5; }
   var PASTILLE_BETA = '<span class="pastille-pro pastille-beta" title="Outil en bêta : gratuit pendant la bêta, il passera ensuite dans l\u2019offre PRO">BÊTA</span>';
   // Compte (Phosphor User Circle, graisse Fill) : entrée « Connexion » du menu, page de connexion, verrou des outils PRO.
@@ -2327,7 +2332,8 @@ window.MiniOutils = (function () {
       if (!t) return null;
       var e = document.createElement("span");
       e.className = "type-outil type-" + outil.type;
-      e.textContent = t.nom;
+      e.innerHTML = (outil.type === "calcul" ? icone("exposant", 12) : "") + "<span></span>";
+      e.lastChild.textContent = t.nom;
       e.title = t.aide;
       return e;
     };

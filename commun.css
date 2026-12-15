@@ -940,9 +940,10 @@ div.segments button:focus-visible { outline: 2px solid var(--blue-texte); outlin
 
 /* Étiquette du type d'outil (commun.js, etiquettesType) : à la suite du surtitre d'une page
    d'outil, et sur les cartes de l'accueil. */
+/* Même dessin que le repère « Local » et la pastille « Nouveau » : pilule claire, icône puis mot. */
 .type-outil {
-  display: inline-flex; align-items: center; height: 20px; padding: 0 9px; border-radius: 9999px;
-  border: 1px solid color-mix(in srgb, var(--blue) 40%, transparent); background: color-mix(in srgb, var(--blue) 6%, transparent); color: var(--blue-texte);
+  display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 9px; border-radius: 9999px;
+  border: 1px solid transparent; background: var(--voile-bleu); color: var(--blue-texte);
   font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
   white-space: nowrap; vertical-align: 2px;
 }
@@ -957,6 +958,7 @@ div.segments button:focus-visible { outline: 2px solid var(--blue-texte); outlin
   text-transform: uppercase; text-decoration: none; white-space: nowrap; }
 .eyebrow .repere-local:hover { background: color-mix(in srgb, var(--blue) 16%, transparent); }
 .carte .type-outil { align-self: flex-start; margin-top: 4px; font-size: 11px; } /* sinon « .carte span » l'agrandit */
+.carte :is(.type-outil, .pastille-nouveau) span { font-size: inherit; }
 
 /* Fenêtre (élément <dialog>) : un cadre bleuté au centre, sur un fond assombri. Le contenu est
    dans .fenetre-corps, pour qu'un clic sur le fond, hors du cadre, la ferme. */
@@ -1170,8 +1172,16 @@ a.carte .num, a.carte .suite { display: none; }   /* numéro sans signification 
 .filtres-outils button[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
 .filtres-outils button[aria-pressed="true"] .compte { color: var(--on-blue-muted); }
 .filtres-outils button:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
-/* Pastille « Nouveau » (commun.js, estNouveau) : même dessin que PRO, en clair. */
-.pastille-nouveau { background: var(--voile-bleu); color: var(--blue-texte); }
+/* Pastille « Nouveau » (commun.js, estNouveau) : même dessin que le repère « Local », drapeau puis mot. */
+.pastille-nouveau {
+  display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 9px; border-radius: 9999px; flex: none; align-self: center;
+  background: var(--voile-bleu); color: var(--blue-texte); font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .06em;
+  font-style: normal; text-transform: uppercase; white-space: nowrap; vertical-align: 2px;
+}
+.eyebrow .pastille-nouveau { margin-left: 8px; vertical-align: middle; position: relative; top: -1px; }
+/* Menu et cartes de l'accueil : même pilule, en plus petit. */
+#menu .pastille-nouveau, .carte .pastille-nouveau { height: 16px; padding: 0 6px; gap: 3px; font-size: 10px; }
+#menu .pastille-nouveau svg, .carte .pastille-nouveau svg { width: 10px; height: 10px; }
 #menu .pastille-nouveau { background: var(--on-blue); color: var(--blue); }   /* fond crème dans les deux modes : texte en bleu plein, pas en bleu éclairci du mode sombre */
 /* Message « Nouveau dans la … » après une mise à jour (commun.js, nouveautes). */
 #nouveautes { position: fixed; z-index: 60; right: 20px; bottom: 20px; width: min(380px, calc(100vw - 40px)); padding: 16px 18px;

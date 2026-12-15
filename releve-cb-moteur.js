@@ -10,6 +10,9 @@
 
    lire(lignes) -> { reconnu, banque, dateReleve, debit: { date, montant }, cartes: [{ numero, porteur }],
                      paiements: [{ date, commercant, lieu, montant, carte, devise }], alertes }
+   Formats lus : relevés PDF des banques (« CB*3670 », « 02/10/26 AMAZON … 19,35 € ») et page « Espace
+   personnel » du Crédit Mutuel / CIC imprimée en PDF (« Carte Business 5137 42xx xxxx 6425 … »,
+   « Prélevé fin novembre 2026 : », achats signés « -525,00 EUR », remboursements « +727,76 EUR »).
    Montants en centimes ; un remboursement (avoir du commerçant) est un montant négatif.
    ecritures(donnees, options) -> lignes au format de M.rendre. */
 (function () {
@@ -33,14 +36,23 @@
   }
   function memeDate(a, b) { return a && b && a.a === b.a && a.m === b.m && a.j === b.j; }
 
-  var MONTANT = "(-\\s?)?(\\d{1,3}(?:[ \\u00a0\\u202f.]\\d{3})*,\\d{2})\\s*(?:€|EUR)?\\s*(-|CR|CREDIT|CRÉDIT)?";
-  var RE_PAIEMENT = new RegExp("^\\s*(\\d{2})[/.](\\d{2})(?:[/.](\\d{2,4}))?\\s+(.+?)\\s+" + MONTANT + "\\s*$", "i");
+  var MONTANT = "([-+]\\s?)?(\\d{1,3}(?:[ \\u00a0\\u202f.]\\d{3})*,\\d{2})\\s*(?:€|EUR)?\\s*(-|CR|CREDIT|CRÉDIT)?";
+  // Date du paiement, l'année facultative. Une année sur quatre chiffres peut être collée au
+  // commerçant (Crédit Mutuel, CIC : « 17/11/20262CO COM BITDEFEN ») ; sur deux chiffres, une
+  // espace suit toujours.
+  var RE_PAIEMENT = new RegExp("^\\s*(\\d{2})[/.](\\d{2})(?:[/.](\\d{4})\\s*|[/.](\\d{2})\\s+|\\s+)(.+?)\\s+" + MONTANT + "\\s*$", "i");
+  // Carte de l'espace personnel Crédit Mutuel / CIC : « Carte Business 5137 42xx xxxx 6425 M COIFFARD ARTHUR -3 386,25 EUR ».
+  var RE_CARTE_CM = new RegExp("^carte\\b.*?\\d{4}\\s*\\d{2}[x*]{2}\\s*[x*]{4}\\s*(\\d{4})\\s+(.*?)(?:\\s+" + MONTANT + ")?\\s*$", "i");
+  var MOIS_LUS = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
   var RE_CARTE = /\bCB\s*\*\s*(\d{4})\b\s*(.*)$/i;
   var RE_CARTE2 = /\bcarte\s*(?:n°|no|numero|numéro)?\s*[x*\s]*(\d{4})\b\s*(.*)$/i;
 
   function lire(lignes) {
     var r = { reconnu: false, banque: "", dateReleve: null, debit: null, cartes: [], paiements: [], alertes: [], totalLu: null };
     var carte = null, dernier = null, annonce = false;
+    // Relevé à montants signés (espace personnel Crédit Mutuel / CIC) : un achat y est écrit
+    // « -525,00 EUR » et un remboursement « +727,76 EUR », à l'inverse de la convention du moteur.
+    var signeBanque = false, totauxCartes = {};
     (lignes || []).forEach(function (brute) {
       var l = String(brute).replace(/ /g, " ").trim();
       if (!l) return;
@@ -68,13 +80,37 @@
           return;
         }
       }
+      // Espace personnel Crédit Mutuel / CIC : « Prélevé fin novembre 2026 : -3 386,25 EUR »,
+      // débité le dernier jour du mois ; une ligne par carte, cumulée.
+      if ((m = s.match(/^preleve (?:fin|le)?\s*(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\s+(\d{4})/))) {
+        var mp = l.match(new RegExp(MONTANT + "\\s*$", "i"));
+        if (mp) {
+          var mo = MOIS_LUS.indexOf(m[1]) + 1, an = parseInt(m[2], 10);
+          var dp = { a: an, m: mo, j: new Date(Date.UTC(an, mo, 0)).getUTCDate() };
+          if (r.debit && r.debit.montant !== null && memeDate(r.debit.date, dp)) r.debit.montant += centimes(mp[2]);
+          else r.debit = { date: dp, montant: centimes(mp[2]) };
+          signeBanque = true;
+          annonce = true;
+          return;
+        }
+      }
+      if (/^achats effectues sur la periode/.test(s)) { annonce = true; return; }
+      if (/^date\s+commerce\b.*\bdebit\b.*\bcredit\b/.test(s)) { signeBanque = true; annonce = true; return; }
       // Total du relevé (ligne « TOTAL » seule) : gardé pour le contrôle.
       if (/^total\b/.test(s)) {
         var mt = l.match(new RegExp(MONTANT + "\\s*$", "i"));
-        if (mt) r.totalLu = centimes(mt[2]) * (mt[1] || /^(CR|CREDIT|CRÉDIT|-)$/i.test(mt[3] || "") ? -1 : 1);
+        if (mt) r.totalLu = centimes(mt[2]) * ((mt[1] || "").trim() === "-" || /^(CR|CREDIT|CRÉDIT|-)$/i.test(mt[3] || "") ? -1 : 1);
         return;
       }
       if (/^sous-total\b/.test(s)) return;
+      if ((m = l.match(RE_CARTE_CM)) && !RE_PAIEMENT.test(l)) {
+        carte = { numero: m[1], porteur: m[2].trim() };
+        if (!r.cartes.some(function (c) { return c.numero === carte.numero; })) r.cartes.push(carte);
+        if (m[4]) totauxCartes[carte.numero] = centimes(m[4]);
+        signeBanque = true;
+        annonce = true;
+        return;
+      }
       // Carte et porteur : « CB*3670 S.RIVALAIN ».
       if ((m = l.match(RE_CARTE)) && !RE_PAIEMENT.test(l)) {
         carte = { numero: m[1], porteur: m[2].trim() };
@@ -94,15 +130,18 @@
       if (/^1\s*euro\s*=/i.test(l) || /^commission/i.test(s) && !RE_PAIEMENT.test(l)) return;
       // Paiement : « 02/10/26  AMAZON EU SARL  FR PAYLI2090401  19,35 € ».
       if ((m = l.match(RE_PAIEMENT))) {
-        var montant = centimes(m[6]);
+        var montant = centimes(m[7]);
         if (montant === null) return;
-        if (m[5] || /^(CR|CREDIT|CRÉDIT|-)$/i.test(m[7] || "")) montant = -montant;
-        var a = m[3] || (r.dateReleve ? r.dateReleve.a : (r.debit && r.debit.date ? r.debit.date.a : new Date().getFullYear()));
+        var signe = (m[6] || "").trim();
+        if (signeBanque) { if (signe === "+") montant = -montant; }
+        else if (signe === "-" || /^(CR|CREDIT|CRÉDIT|-)$/i.test(m[8] || "")) montant = -montant;
+        var a = m[3] || m[4] || (r.dateReleve ? r.dateReleve.a : (r.debit && r.debit.date ? r.debit.date.a : new Date().getFullYear()));
         var dt = date(m[1], m[2], a);
         if (!dt) return;
-        var texte = m[4].trim(), morceaux = texte.split(/\s{2,}/);
+        var texte = m[5].trim(), morceaux = texte.split(/\s{2,}/);
         if (/^(total|solde|report)/i.test(texte)) return;
-        var p = { date: dt, commercant: morceaux[0].trim(), lieu: morceaux.slice(1).join(" ").trim(), montant: montant, carte: carte ? carte.numero : "", devise: "" };
+        // « Regroupement » (paiements regroupés par le Crédit Mutuel) collé devant la ville.
+        var p = { date: dt, commercant: morceaux[0].trim(), lieu: morceaux.slice(1).join(" ").replace(/^regroupement\s*/i, "").trim(), montant: montant, carte: carte ? carte.numero : "", devise: "" };
         if (/avoir|rembours/i.test(texte) && montant > 0) p.montant = -montant;
         r.paiements.push(p);
         dernier = p;
@@ -112,6 +151,12 @@
     if (!r.debit && r.totalLu !== null) r.debit = { date: r.dateReleve, montant: r.totalLu };
     if (r.debit && !r.debit.date) r.debit.date = r.dateReleve;
     if (!r.dateReleve && r.debit) r.dateReleve = r.debit.date;
+    r.cartes.forEach(function (c) {
+      var t = totauxCartes[c.numero];
+      if (t === undefined || t === null) return;
+      var lus = somme(r.paiements.filter(function (p) { return p.carte === c.numero; }));
+      if (lus !== t) r.alertes.push("Carte *" + c.numero + " : le total de la carte (" + affiche(t) + " €) diffère de la somme des paiements lus (" + affiche(lus) + " €).");
+    });
     if (r.totalLu !== null && r.debit && r.totalLu !== r.debit.montant) r.alertes.push("Le total du relevé (" + affiche(r.totalLu) + " €) diffère du montant débité (" + affiche(r.debit.montant) + " €).");
     return r;
   }

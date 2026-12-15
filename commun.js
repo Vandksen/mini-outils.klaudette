@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.131.15";
+  var VERSION = "1.132.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -37,7 +37,8 @@ window.MiniOutils = (function () {
     { fichier: "rem-gerance.html", nom: "Rémunération gérance", type: "calcul", mots: "gerant remuneration 644 108 compte courant 455" },
     { fichier: "indemnites-km.html", nom: "Indemnités kilométriques", type: "calcul", mots: "ik kilometres kilometriques bareme frais vehicule deplacement 6251" },
     { fichier: "import-banque.html", nom: "Import banque", type: "detail", mots: "releve banque 512 csv import rapprochement bancaire" },
-    { fichier: "cotisations-urssaf.html", nom: "Cotisations Urssaf", type: "document", nouveau: "2026-12-14", mots: "urssaf cotisations sociales regularisation provisionnelles definitives artiste auteur tns csg crds cfp 431 646 6378" }
+    { fichier: "cotisations-urssaf.html", nom: "Cotisations Urssaf", type: "document", nouveau: "2026-12-14", mots: "urssaf cotisations sociales regularisation provisionnelles definitives artiste auteur tns csg crds cfp 431 646 6378" },
+    { fichier: "reprise-dossier.html", nom: "Reprise de dossier", type: "calcul", nouveau: "2026-12-15", mots: "reprise dossier nouveau client confrere precedent expert comptable lettre de mission mail fec deontologie 163 relance ics" }
   ];
   // Catégorie « Clôture » du menu : calculs et écritures d'inventaire, révision des comptes.
   var CLOTURE = [

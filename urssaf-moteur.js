@@ -18,7 +18,8 @@
    égales au total du calendrier :
      charges N   = provisionnel N, par nature ;
      charges N-1 = régularisation N-1 par nature + provisionnels N-1 appelés dans le calendrier,
-                   répartis au prorata des provisionnels N-1 déjà appelés de chaque nature.
+                   répartis au prorata des provisionnels N-1 déjà appelés de chaque nature
+                   (s'ils sont en moins, au prorata des régularisations positives).
 
    Montants en centimes. Le moteur tourne dans le navigateur (window.MoteurUrssaf) et sous Node
    (scripts/controle-urssaf.js). */
@@ -233,11 +234,16 @@
     credits.forEach(function (c) { if (c.exclue) { exclN1 += c.n1; exclProv += c.prov; } });
 
     // Montants N-1 par nature : régularisation, plus la part du supplément, moins la part exclue.
-    var partSupp = prorata(supplement, appele, u), periodes = { n1: {}, prov: {} }, regul = {}, avantExcl = {};
-    Object.keys(def).forEach(function (k) {
-      regul[k] = (def[k] || 0) - (appele[k] || 0);
-      avantExcl[k] = regul[k] + (partSupp[k] || 0);
-    });
+    // Supplément positif : au prorata des provisionnels N-1 déjà appelés. Supplément négatif (le
+    // calendrier porte moins que la régularisation, par exemple après correction d'un définitif) :
+    // déduit au prorata des régularisations positives, pour qu'aucune nature ne passe en négatif
+    // (une nature sans régularisation, comme la formation professionnelle, ne reçoit rien).
+    var periodes = { n1: {}, prov: {} }, regul = {}, avantExcl = {}, baseSupp = {};
+    Object.keys(def).forEach(function (k) { regul[k] = (def[k] || 0) - (appele[k] || 0); });
+    if (supplement < 0) Object.keys(regul).forEach(function (k) { if (regul[k] > 0) baseSupp[k] = regul[k]; });
+    else baseSupp = appele;
+    var partSupp = prorata(supplement, baseSupp, u);
+    Object.keys(def).forEach(function (k) { avantExcl[k] = regul[k] + (partSupp[k] || 0); });
     var partExclN1 = prorata(exclN1, avantExcl, u), partExclProv = prorata(exclProv, prov, u);
     Object.keys(def).forEach(function (k) {
       var nom = nomNature(k), lignes = [["", nom + " définitive " + aDef, def[k]]];
@@ -245,8 +251,8 @@
       var v = regul[k];
       if (partSupp[k]) {
         lignes.push(["=", nom + " régul " + aDef, v]);
-        lignes.push([partSupp[k] < 0 ? "−" : "+", "Provisionnels " + aDef + " appelés au calendrier " + aProv, Math.abs(partSupp[k]),
-          "dont " + affiche(supplement) + " × " + affiche(appele[k]) + " ÷ " + affiche(somme(appele))]);
+        lignes.push([partSupp[k] < 0 ? "−" : "+", supplement < 0 ? "Part de l'écart avec le calendrier " + aProv : "Provisionnels " + aDef + " appelés au calendrier " + aProv, Math.abs(partSupp[k]),
+          "dont " + affiche(Math.abs(supplement)) + " × " + affiche(baseSupp[k]) + " ÷ " + affiche(somme(baseSupp))]);
         v += partSupp[k];
       }
       if (partExclN1[k]) { lignes.push(["=", nom + " " + aDef, v]); lignes.push(["−", "Part des échéances déjà comptabilisées", partExclN1[k]]); v -= partExclN1[k]; }

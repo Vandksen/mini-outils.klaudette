@@ -561,10 +561,10 @@ td.montant, th.montant { text-align: right; font-family: var(--mono); white-spac
                     dateDepot: date, classes: lu.classes, priorite: priorite && !depots.length };   // un seul délai de priorité
         depots.push(dep);
         var e = T.echeances(o, date);
-        var lignes = [["Relance à 6 mois", e.relance6], ["Relance à 3 mois", e.relance3], ["Fin de validité", e.expiration], ["Fin du délai de grâce", e.grace]];
+        var lignes = [["Ouverture du renouvellement", e.ouverture], ["Relance à 6 mois", e.relance6], ["Relance à 3 mois", e.relance3], ["Fin de validité", e.expiration], ["Fin du délai de grâce", e.grace]];
         if (dep.priorite) lignes.unshift(["Fin du délai de priorité", e.priorite]);
-        lignes.push(["Ouverture du renouvellement", e.ouverture]);
-        lignes.sort(function (x, y) { return T.iso(x[1]) < T.iso(y[1]) ? -1 : 1; });
+        // Tri par date ; à date égale, l'ordre ci-dessus (l'ouverture avant la relance).
+        lignes.sort(function (x, y) { var a = T.iso(x[1]), b = T.iso(y[1]); return a < b ? -1 : (a > b ? 1 : 0); });
         lignes.forEach(function (l) {
           var tr = document.createElement("tr");
           cellule(tr, l[0]); cellule(tr, T.BAREMES[o].office); cellule(tr, M.dateFr(l[1]), "montant");

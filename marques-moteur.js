@@ -341,11 +341,15 @@
       var g = decale({ a: expiration.a, m: expiration.m, j: 1 }, 6);
       grace = { a: g.a, m: g.m, j: finDeMois(g.a, g.m) };
     }
+    // Relance à 6 mois : jamais avant l'ouverture du renouvellement (EUIPO : 6 mois avant la fin
+    // du mois d'échéance tomberait la veille de l'ouverture, le 30 juin pour un 31 décembre).
+    var relance6 = decale(expiration, -6);
+    if (iso(relance6) < iso(ouverture)) relance6 = ouverture;
     return {
       expiration: expiration,
       ouverture: ouverture,
       grace: grace,
-      relance6: decale(expiration, -6),
+      relance6: relance6,
       relance3: decale(expiration, -3),
       priorite: decale(dateDepot, 6),   // délai de priorité (Convention de Paris, art. 4) pour étendre la marque
       expirationOuvrable: jourOuvrable(expiration)

@@ -240,25 +240,39 @@ tr.combinaison .btn { height: auto; min-height: 32px; padding-top: 4px; padding-
 
     // Le règlement lui-même figure souvent dans le compte : la ligne la plus récente de ce montant
     // est mise à part, et les combinaisons cherchées sont celles qui la soldent. Sinon, la
-    // recherche porte sur les deux sens (total débiteur ou créditeur du montant).
+    // recherche suit le sens du solde : un compte débiteur attend un règlement de factures au
+    // débit (avoirs au crédit en déduction), et non une facture mêlée à un autre virement.
+    // L'autre sens n'est essayé que si celui du solde ne donne rien.
     var reglement = null, candidates = [], cibles = [], recherche = { trouvees: [], arret: false };
+    // Un règlement est de sens contraire au reste du compte : sur un compte client, une facture
+    // au débit du même montant n'est pas prise pour le règlement.
+    var estReglement = function (l) { return Math.abs(l.v) === cible && l.v * (solde - l.v) <= 0; };
     solutions = []; contexte = null;
     if (!blocage) {
       lignes.forEach(function (l) {
-        if (Math.abs(l.v) === cible && (!reglement || rang(l.date) >= rang(reglement.date))) reglement = l;
+        if (estReglement(l) && (!reglement || rang(l.date) >= rang(reglement.date))) reglement = l;
       });
       candidates = lignes.filter(function (l) { return l !== reglement; });
-      cibles = reglement ? [-reglement.v] : [cible, -cible];
+      var sens = solde < 0 ? -1 : 1;
+      cibles = reglement ? [-reglement.v] : (solde ? [sens * cible] : [cible, -cible]);
       recherche = cherche(candidates, cibles, tolerance, maxK);
+      if (!reglement && solde && !recherche.trouvees.length) {
+        cibles = [-sens * cible];
+        recherche = cherche(candidates, cibles, tolerance, maxK);
+        if (recherche.trouvees.length) alertes.push("Aucune combinaison dans le sens du solde (" + (solde > 0 ? "débiteur" : "créditeur") + ") : les combinaisons affichées donnent un total " + (solde > 0 ? "créditeur" : "débiteur") + ".");
+      }
       solutions = recherche.trouvees.map(function (s) {
         var proche = cibles.reduce(function (a, b) { return Math.abs(s.somme - a) <= Math.abs(s.somme - b) ? a : b; });
-        return { lignes: s.lignes.slice().sort(function (a, b) { return rang(a.date) - rang(b.date) || a.ordre - b.ordre; }), somme: s.somme, ecart: s.somme - proche };
+        // Lignes de sens contraire au total (avoirs, ou autre règlement mêlé à la combinaison).
+        var contraires = s.lignes.filter(function (l) { return l.v * s.somme < 0; });
+        return { lignes: s.lignes.slice().sort(function (a, b) { return rang(a.date) - rang(b.date) || a.ordre - b.ordre; }), somme: s.somme, ecart: s.somme - proche,
+                 contraires: contraires.length, montantContraire: contraires.reduce(function (t, l) { return t + Math.abs(l.v); }, 0) };
       });
-      // Les plus courtes d'abord, puis les plus exactes.
-      solutions.sort(function (a, b) { return a.lignes.length - b.lignes.length || Math.abs(a.ecart) - Math.abs(b.ecart); });
+      // Les plus courtes d'abord ; à longueur égale, celles d'un seul sens, puis les plus exactes.
+      solutions.sort(function (a, b) { return a.lignes.length - b.lignes.length || a.contraires - b.contraires || a.montantContraire - b.montantContraire || Math.abs(a.ecart) - Math.abs(b.ecart); });
       if (recherche.arret === "solutions") alertes.push("Seules les " + MAX_SOLUTIONS + " premières combinaisons sont affichées : réduisez l'écart toléré ou le nombre de lignes par combinaison.");
       if (recherche.arret === "essais") alertes.push("Recherche interrompue : le compte compte trop de lignes pour tout essayer. Les combinaisons affichées sont justes, mais d'autres peuvent exister. Réduisez le nombre de lignes par combinaison ou ne collez que la période utile.");
-      if (reglement && lignes.filter(function (l) { return Math.abs(l.v) === cible; }).length > 1)
+      if (reglement && lignes.filter(estReglement).length > 1)
         alertes.push("Plusieurs lignes du compte portent ce montant : la plus récente est prise pour le règlement.");
       if (!solutions.length) blocage = "Aucune combinaison de " + (maxK > 1 ? "1 à " + maxK + " lignes" : "1 ligne") + " ne donne " + M.affiche(cible) +
                                        (tolerance ? " à " + M.affiche(tolerance) + " près" : "") + ". Augmentez le nombre de lignes par combinaison ou l'écart toléré.";

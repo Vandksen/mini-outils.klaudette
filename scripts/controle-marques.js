@@ -48,7 +48,7 @@ var u = M.echeances("euipo", d(2026, 3, 12));
 verifie("EUIPO expiration en fin de mois", u.expiration, d(2036, 3, 31));
 verifie("EUIPO ouverture du renouvellement", u.ouverture, d(2035, 10, 1));
 verifie("EUIPO fin du délai de grâce", u.grace, d(2036, 9, 30));
-verifie("EUIPO relance à 6 mois", u.relance6, d(2035, 9, 30));
+verifie("EUIPO relance à 6 mois, le jour de l'ouverture et non la veille", u.relance6, d(2035, 10, 1));
 verifie("EUIPO relance à 3 mois", u.relance3, d(2035, 12, 31));
 
 // Suggestion de classes, d'après la liste officielle des classes (nice-donnees.js)

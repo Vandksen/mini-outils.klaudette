@@ -1287,6 +1287,9 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
 .pcg tbody td { vertical-align: middle; }
 .pcg tbody td.compte { width: 96px; font-family: var(--mono); font-size: 13px; white-space: nowrap; color: var(--blue-texte); }
 .pcg tbody td.copie { width: 36px; padding: 0; }
+/* Le texte du libellé se copie d'un clic. */
+.pcg tbody td.libelle { cursor: copy; }
+.pcg tbody td.libelle:hover { color: var(--blue-texte); }
 .pcg-copier {
   display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; cursor: pointer;
   border: 1px solid transparent; border-radius: var(--rayon-bouton); background: transparent; color: var(--blue-texte);

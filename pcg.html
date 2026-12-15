@@ -66,7 +66,7 @@
     <p class="eyebrow">Référentiel</p>
     <h1>Plan de comptes <em>normé.</em></h1>
     <p class="lead">Cet outil retrouve le compte à utiliser, avec un numéro à six chiffres et un libellé clair, pour tenir tous les dossiers avec les mêmes comptes.</p>
-    <p class="lead">Tapez un numéro ou un mot du libellé, ou choisissez une catégorie. Les comptes sont regroupés par racine, c'est-à-dire par leurs deux premiers chiffres. Le bouton placé après chaque libellé le copie. Une pastille signale les comptes touchés par la réforme du plan comptable de 2025 : « <span class="icone-texte" data-icone="valide" aria-hidden="true"></span> PCG 2025 » pour un compte du nouveau plan, « Avant 2025 » pour un compte de l'ancien plan.</p>
+    <p class="lead">Tapez un numéro ou un mot du libellé, ou choisissez une catégorie. Les comptes sont regroupés par racine, c'est-à-dire par leurs deux premiers chiffres. Un clic sur un libellé, ou sur le bouton placé après lui, le copie. Une pastille signale les comptes touchés par la réforme du plan comptable de 2025 : « <span class="icone-texte" data-icone="valide" aria-hidden="true"></span> PCG 2025 » pour un compte du nouveau plan, « Avant 2025 » pour un compte de l'ancien plan.</p>
 
     <div id="liste"></div>
     <p class="vide" id="aucun" hidden>Aucun compte ne correspond à cette recherche.</p>
@@ -262,7 +262,14 @@ function demarre() {
   }
   $("liste").addEventListener("click", function (e) {
     var b = e.target.closest(".pcg-copier");
-    if (b) copie(b.getAttribute("data-libelle"), b);
+    if (b) { copie(b.getAttribute("data-libelle"), b); return; }
+    // Un clic sur le texte du libellé le copie aussi, sauf si l'on sélectionne une partie du texte.
+    var td = e.target.closest("td.libelle");
+    if (!td) return;
+    var sel = window.getSelection && String(window.getSelection());
+    if (sel) return;
+    var bouton = td.parentNode.querySelector(".pcg-copier");
+    if (bouton) copie(bouton.getAttribute("data-libelle"), bouton);
   });
 
   $("categories").addEventListener("click", function (e) {

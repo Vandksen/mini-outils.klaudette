@@ -78,6 +78,8 @@ const STYLE = `#legende{position:fixed;left:50%;bottom:22px;transform:translateX
       // Sort du champ en cours (date remise au format JJ/MM/AAAA, texte revenu au début) sans défiler.
       case "sortir": await p.evaluate(() => { const e = document.activeElement; if (e && e.blur) { if ("scrollLeft" in e) e.scrollLeft = 0; e.blur(); } }); await p.waitForTimeout(300); break;
       case "touche": await p.keyboard.press(a.touche || "Escape"); await p.waitForTimeout(400); break;
+      // Page réservée (espace client) : le contenu est montré sans compte, pour le tournage seulement.
+      case "afficher": await p.evaluate(([m, c]) => document.querySelectorAll(m).forEach(e => { e.hidden = false; }) || document.querySelectorAll(c || "#__rien").forEach(e => { e.hidden = true; }), [a.cible, a.cacher]); await p.waitForTimeout(300); break;
       case "masquer": await p.evaluate(c => document.querySelectorAll(c).forEach(e => { e.style.visibility = "hidden"; }), a.cible); break;
       case "cocher": await p.locator(a.cible).first().setChecked(a.valeur !== false, { force: true }); await p.waitForTimeout(300); break;
       default: throw new Error("Action inconnue : " + a.type);

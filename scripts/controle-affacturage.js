@@ -163,6 +163,26 @@ verifie("rapprochement : deux virements retrouvés au compte courant", rap.paire
 verifie("rapprochement : ajustement absent du compte courant", rap.releveSeuls.length === 1 && rap.releveSeuls[0].debit === 2000000 && !rap.ccvSeuls.length, rap);
 verifie("rapprochement : écart = ajustement", rap.ecart === -2000000 && rap.totalCcv === 479200, [rap.ecart, rap.totalCcv]);
 
+// Relevé détaillé facture par facture (compte d'affacturage) : rapproché par total de la remise.
+var CAF = [
+  "COMPTE AFFACTURAGE  Pays : FRANCE  Devise : EUR  CAF",
+  "Relevé numéro  7  du  31/03/26  Domestique",
+  "28/02/26  SOLDE DU PRECEDENT RELEVE  0,00",
+  "10/03/26 260310000002 Facture F001  10/03/26  20.000,00  20.000,00DB",
+  "10/03/26 260310000002 Facture F002  10/03/26  30.000,00  50.000,00DB",
+  "31/03/26  SOLDE DU RELEVE  50.000,00DB",
+  "COMPTE AFFACTURAGE  Pays : ALLEMAGNE  Devise : EUR  CAF",
+  "Relevé numéro  7  du  31/03/26  Export",
+  "28/02/26  SOLDE DU PRECEDENT RELEVE  0,00",
+  "10/03/26 260310000002 Facture F003  10/03/26  10.000,00  10.000,00DB",
+  "31/03/26  SOLDE DU RELEVE  10.000,00DB"
+];
+var cafs = A.relevesComptes(CAF);
+verifie("deux relevés CAF n° 7 distingués par pays et zone", cafs.length === 2 && cafs[0].pays === "France" && cafs[0].zone === "Domestique" && cafs[1].pays === "Allemagne" && cafs[1].zone === "Export", cafs.map(function (b) { return [b.pays, b.zone]; }));
+var cafFr = { code: "caf", datePrecedent: cafs[0].datePrecedent, dateReleve: cafs[0].dateReleve, lignes: cafs[0].lignes };
+var rapCaf = A.rapproche([{ date: { a: 2026, m: 3, j: 10 }, piece: "260310000002", libelle: "Achat factures", code: "caf", debit: 0, credit: 5000000 }], cafFr);
+verifie("CAF : factures rapprochées par total de la remise", rapCaf.paires.length === 2 && rapCaf.paires[0].parPiece && !rapCaf.releveSeuls.length && !rapCaf.ccvSeuls.length && rapCaf.ecart === 0, rapCaf);
+
 // ---------- Situation des comptes acheteurs, fictive ----------
 // Colonnes : Garantie, Date, Encours, Disponible, Retard>1M ; case vide = zéro.
 var X = { garantie: 330, encours: 415, disponible: 451, retard: 514 };

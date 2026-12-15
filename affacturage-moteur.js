@@ -140,8 +140,12 @@
     for (i = debut; i < L.length; i++) {
       var t = L[i];
       if (r.numero === null) {
-        var n = /relev.\s*num.ro\s*(\S+)\s*du\s*(\d{2})[\/.](\d{2})[\/.](\d{2})/i.exec(t);
-        if (n) { r.numero = /^\d+$/.test(n[1]) ? parseInt(n[1], 10) : null; r.dateReleve = { j: +n[2], m: +n[3], a: 2000 + +n[4] }; }
+        var n = /relev.\s*num.ro\s*(\S+)\s*du\s*(\d{2})[\/.](\d{2})[\/.](\d{2})\s*(.*)$/i.exec(t);
+        if (n) {
+          r.numero = /^\d+$/.test(n[1]) ? parseInt(n[1], 10) : null; r.dateReleve = { j: +n[2], m: +n[3], a: 2000 + +n[4] };
+          // Zone du relevé (« Domestique », « Export »…), écrite après la date.
+          r.zone = propre(n[5]) || "";
+        }
       }
       if (/solde\s*du\s*pr.c.dent/i.test(t)) {
         var mp = montants(t); if (mp.length) precedent = signe(mp[mp.length - 1]);
@@ -236,9 +240,9 @@
   // Titre d'un relevé : « RESERVE U.  Pays : FRANCE  Devise : EUR  REU », la ligne suivante
   // portant « Relevé numéro ». Rend { titre, code } ou null.
   function titreReleve(L, i) {
-    var t = L[i], m = /^\s*(.+?)\s+pays\s*:.*devise\s*:?\s*[A-Z]{3}\s+([A-Za-z]{2,4})\s*$/i.exec(t);
+    var t = L[i], m = /^\s*(.+?)\s+pays\s*:\s*(.*?)\s*devise\s*:?\s*[A-Z]{3}\s+([A-Za-z]{2,4})\s*$/i.exec(t);
     if (!m || /situation\s*comptes/i.test(t)) return null;
-    for (var k = i + 1; k < Math.min(L.length, i + 3); k++) if (/relev.\s*num.ro/i.test(L[k])) return { titre: propre(m[1]), code: m[2].toUpperCase() };
+    for (var k = i + 1; k < Math.min(L.length, i + 3); k++) if (/relev.\s*num.ro/i.test(L[k])) return { titre: propre(m[1]), code: m[3].toUpperCase(), pays: m[2] ? nomPays(m[2]) : "" };
     return null;
   }
   // Tous les relevés d'un document, sauf celui du compte courant (lu par lire()).
@@ -251,7 +255,9 @@
       if (code === "ccv") continue;
       var b = lireBloc(L, i, false);
       if (!b.reconnu && b.precedent === null) continue;
-      b.titre = t.titre; b.codeReleve = t.code; b.code = code || "attente";
+      // Un même compte peut avoir plusieurs relevés du même numéro dans un document (un par pays
+      // ou par zone) : le pays et la zone les distinguent.
+      b.titre = t.titre; b.codeReleve = t.code; b.code = code || "attente"; b.pays = t.pays;
       b.reconnu = true;
       r.push(b);
     }
@@ -297,6 +303,19 @@
           x.pris = y.pris = true; paires.push({ releve: x.l, ccv: y.l, montant: x.m }); break;
         }
       });
+    });
+    // Un relevé détaillé facture par facture (compte d'affacturage) ne retrouve pas ses lignes une à
+    // une au compte courant, qui n'en porte que le total : les lignes restantes sont alors
+    // rapprochées par pièce (référence de remise), quand les deux totaux de la pièce sont égaux.
+    var parPiece = function (liste) { var g = {}; liste.forEach(function (z) { if (z.pris) return; (g[z.l.piece] = g[z.l.piece] || []).push(z); }); return g; };
+    var gRel = parPiece(rel), gCcv = parPiece(cote);
+    Object.keys(gRel).forEach(function (pc) {
+      var a = gRel[pc], b = gCcv[pc];
+      if (!b) return;
+      var sa = a.reduce(function (s, z) { return s + z.m; }, 0), sb = b.reduce(function (s, z) { return s + z.m; }, 0);
+      if (sa !== sb || !sa) return;
+      a.forEach(function (z) { z.pris = true; paires.push({ releve: z.l, ccv: b[0].l, montant: z.m, parPiece: true }); });
+      b.forEach(function (z) { z.pris = true; });
     });
     var tCcv = cote.reduce(function (s, y) { return s + y.m; }, 0), tRel = rel.reduce(function (s, x) { return s + x.m; }, 0);
     return { paires: paires, releveSeuls: rel.filter(function (x) { return !x.pris; }).map(function (x) { return x.l; }),

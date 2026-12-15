@@ -61,6 +61,10 @@
             <input id="client" type="text" value="SAS MIRABELLE" autocomplete="off">
           </div>
           <div class="champ">
+            <label for="siren">SIREN<span class="aide">Facultatif, en objet du mail</span></label>
+            <input id="siren" type="text" inputmode="numeric" autocomplete="off" placeholder="123 456 789">
+          </div>
+          <div class="champ">
             <label for="forme">Forme juridique</label>
             <select id="forme">
               <option value="sas">SAS ou SASU</option>
@@ -227,13 +231,23 @@
   // ---------- Mail ----------
   var CADOR = "En remplacement des FEC, vous pouvez si vous le souhaitez nous transmettre la dernière sauvegarde du dossier si votre logiciel de production comptable est Comptabilité Expert d'ACD Groupe (Cador).";
   function client() { return $("client").value.trim() || "DÉNOMINATION"; }
-  function objet() { return client() + " - Éléments nécessaires à la reprise du dossier"; }
+  // SIREN facultatif : 9 chiffres et clé de Luhn ; affiché par groupes de trois.
+  function chiffresSiren() { return $("siren").value.replace(/\s/g, ""); }
+  function sirenValide(s) {
+    if (!/^\d{9}$/.test(s)) return false;
+    var t = 0;
+    for (var i = 0; i < 9; i++) { var c = +s[8 - i]; if (i % 2) { c *= 2; if (c > 9) c -= 9; } t += c; }
+    return t % 10 === 0;
+  }
+  function siren() { var s = chiffresSiren(); return /^\d{9}$/.test(s) ? s.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3") : $("siren").value.trim(); }
+  function clientSiren() { return client() + (siren() ? " (SIREN " + siren() + ")" : ""); }
+  function objet() { return clientSiren() + " - Éléments nécessaires à la reprise du dossier"; }
   function appel() { var c = $("civilite").value; return c === "confrere" ? "Cher Confrère," : c === "consoeur" ? "Chère Consœur," : "Bonjour Madame, Bonjour Monsieur,"; }
   function salutation() { return $("civilite").value === "mm" ? "Bien cordialement," : "Bien confraternellement,"; }
   // Le mail en blocs : { t: texte } paragraphe, { liste: [...] } liste à puces, { gras: texte }.
   function blocs() {
     var b = [{ t: appel() }];
-    if ($("deonto").checked) b.push({ t: client() + " nous a confié la mission de tenue et de présentation de ses comptes. Conformément à l'article 163 du code de déontologie des experts-comptables, nous vous informons de cette reprise." });
+    if ($("deonto").checked) b.push({ t: clientSiren() + " nous a confié la mission de tenue et de présentation de ses comptes. Conformément à l'article 163 du code de déontologie des experts-comptables, nous vous informons de cette reprise." });
     else b.push({ t: "Nous vous contactons au sujet de la comptabilité du dossier cité en référence." });
     b.push({ t: "Afin de réaliser une reprise du dossier dans les meilleures conditions, et dans la mesure du possible, pourriez-vous s'il vous plaît nous transmettre par retour de mail les éléments suivants :" });
     b.push({ liste: elements() });
@@ -302,12 +316,14 @@
     $("resume").textContent = n + " élément" + (n > 1 ? "s" : "") + " à demander";
     $("sousResume").textContent = "au précédent expert-comptable de " + client() + (j ? ", relance prévue le " + dateLongue(j) : "") + ".";
     $("objet").textContent = objet();
+    $("siren").classList.toggle("erreur", !!chiffresSiren() && !sirenValide(chiffresSiren()));
+    $("siren").title = chiffresSiren() && !sirenValide(chiffresSiren()) ? "SIREN non valide : 9 chiffres attendus, avec une clé de contrôle" : "";
     dessineMail();
     $("rappel").disabled = !j;
     $("rappel").title = j ? "" : "Renseignez la date de relance";
     $("etat").textContent = "";
   }
-  ["client", "forme", "impot", "tva", "dirigeant", "salaries", "cloture", "civilite", "email", "deonto", "signature", "relance"].forEach(function (id) {
+  ["client", "siren", "forme", "impot", "tva", "dirigeant", "salaries", "cloture", "civilite", "email", "deonto", "signature", "relance"].forEach(function (id) {
     $(id).addEventListener("input", maj);
     $(id).addEventListener("change", maj);
   });

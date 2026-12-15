@@ -8,6 +8,8 @@
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="icones/icone-m-180.png">
 <link rel="icon" href="icones/icone-m-192.png">
+<link rel="manifest" href="client.webmanifest">
+<meta name="theme-color" content="#1f3a5f">
 <link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face { font-family: 'Inter Tight'; font-weight: 400; font-display: swap; src: url(polices/inter-tight-latin.woff2) format('woff2'); }
@@ -30,12 +32,14 @@ header.portail { background: var(--carte); border-bottom: 1px solid var(--filet)
 .marque span { font-size: 13px; color: var(--discret); padding-left: 12px; border-left: 1px solid var(--filet); }
 /* Compte Tarifold : le logo du client remplace « Espace client » à côté de Mini-outils (depuis 1.123.0). */
 .marques { display: flex; align-items: center; gap: 12px; }
-.logo-client { height: 22px; width: auto; padding-left: 12px; border-left: 1px solid var(--filet); box-sizing: content-box; }
+.logo-client { height: 30px; width: auto; padding-left: 12px; border-left: 1px solid var(--filet); box-sizing: content-box; }
 header.co-marque .marque span { display: none; }
-h2 .logo-section { display: block; height: 26px; width: auto; }
+h2 .logo-section { display: block; height: 36px; width: auto; }
 /* Signature du cabinet en pied de page (depuis 1.126.0) : logo officiel, ni recoloré ni déformé. */
 .signature { display: inline-block; white-space: nowrap; color: var(--discret); font-size: 13px; line-height: 1; }
 .signature img { width: auto; }
+/* Ligne de base de « ariane EXPERTS » : 233 px sur 400 dans le logo (aussi posé par outils-client.js). */
+.signature img[src*="ariane-experts-logo"] { vertical-align: -13.35px; }
 #signaturePied { display: inline-flex; gap: 24px; align-items: center; }
 /* Compte Tarifold connecté : couleurs du logo (vert #009837), comme l'outil Relevé du factor (depuis 1.124.1). */
 body.marque-tarifold { --fond: #F2F7F3; --filet: #D5E6D9; --accent: #009837; --accent-clair: #E3F0E6; }
@@ -78,6 +82,21 @@ a.outil { display: block; padding: 22px 24px; background: var(--carte); border: 
 a.outil:hover { border-color: var(--accent); }
 a.outil strong { display: block; margin-bottom: 4px; color: var(--encre); font-size: 16px; font-weight: 500; }
 a.outil span { color: var(--discret); font-size: 14px; }
+/* Rappel du fonctionnement local et installation */
+.local { display: grid; grid-template-columns: auto 1fr auto; gap: 14px 16px; align-items: start; margin: -16px 0 8px; padding: 18px 20px; background: var(--carte); border: 1px solid var(--filet); border-radius: 10px; }
+.local-icone { color: var(--accent); margin-top: -1px; }
+.local-texte strong { display: block; margin-bottom: 2px; color: var(--encre); font-size: 14px; font-weight: 500; }
+.local-texte span { display: block; color: var(--discret); font-size: 13px; line-height: 1.5; }
+.local-action { align-self: center; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.local-info { max-width: 260px; color: var(--discret); font-size: 12px; text-align: right; }
+.bouton.second { background: #fff; color: var(--accent); border: 1px solid #c9cfd6; white-space: nowrap; }
+.bouton.second:hover { background: var(--accent-clair); border-color: var(--accent); }
+body.marque-tarifold .bouton.second:hover { background: var(--accent-clair); color: #007A2C; }
+@media (max-width: 700px) {
+  .local { grid-template-columns: auto 1fr; }
+  .local-action { grid-column: 1 / -1; align-items: stretch; }
+  .local-info { max-width: none; text-align: left; }
+}
 a.outil .carte-signature { display: block; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--filet); font-size: 12px; }
 a.outil .carte-signature img { max-height: 32px; }
 .vide { padding: 28px 32px; background: var(--carte); border: 1px dashed #c9cfd6; border-radius: 10px; color: var(--discret); }
@@ -125,7 +144,7 @@ body.mode-connexion main { max-width: none; padding: 0; }
   <div class="barre">
     <div class="marques">
       <a class="marque" href="client.html"><strong>Mini-outils</strong><span>Espace client</span></a>
-      <img class="logo-client" id="logoClient" src="images/tarifold-logo.png" alt="Tarifold" width="88" height="22" hidden>
+      <img class="logo-client" id="logoClient" src="images/tarifold-logo.png" alt="Tarifold" width="120" height="30" hidden>
     </div>
     <div class="compte" id="compte" hidden>
       <span id="email"></span>
@@ -180,7 +199,7 @@ body.mode-connexion main { max-width: none; padding: 0; }
    <aside class="volet-image" aria-hidden="true">
      <div class="legende">
        <strong>Vos outils, accessibles en toute sécurité.</strong>
-       <span>Connexion par code à usage unique, sans mot de passe. Un espace ouvert par le cabinet pour votre entreprise.</span>
+       <span>Connexion par code à usage unique, sans mot de passe. Vos fichiers sont lus et calculés sur votre poste : ils ne sont jamais envoyés.</span>
      </div>
    </aside>
   </div>
@@ -190,6 +209,18 @@ body.mode-connexion main { max-width: none; padding: 0; }
     <p class="apercu" id="apercu" hidden>Aperçu administrateur : vous voyez tous les espaces du portail.</p>
     <h1 id="titreEspace">Votre espace</h1>
     <p class="sous-titre" id="sousTitre"></p>
+    <!-- Rappel du fonctionnement local et installation de l'application (depuis 1.128.0) -->
+    <div class="local" id="local">
+      <svg class="local-icone" width="22" height="22" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></svg>
+      <div class="local-texte">
+        <strong>Vos fichiers restent sur votre poste</strong>
+        <span>Les documents que vous déposez dans un outil sont lus et calculés dans votre navigateur. Ils ne sont envoyés ni au cabinet ni à un serveur. Seuls votre adresse mail et vos dates de connexion sont enregistrées, pour l'accès à votre espace.</span>
+      </div>
+      <div class="local-action" id="zoneInstaller" hidden>
+        <button type="button" class="bouton second" id="installer">Installer l'application</button>
+        <span class="local-info" id="installerInfo" role="status" hidden></span>
+      </div>
+    </div>
     <div id="sections"></div>
   </div>
 
@@ -287,7 +318,8 @@ body.mode-connexion main { max-width: none; padding: 0; }
           a.className = "outil"; a.href = o.fichier;
           n.textContent = o.nom; d.textContent = o.description || "";
           a.appendChild(n); a.appendChild(d);
-          // Fournisseur de l'outil, en petit sous la description.
+          // Fournisseur de l'outil, sous la description : gardé seulement si les outils du compte
+          // viennent de plusieurs fournisseurs (sinon le pied de page suffit, voir plus bas).
           var sig = window.MiniPortail.signature(o.fournisseur);
           sig.classList.add("carte-signature");
           a.appendChild(sig);
@@ -308,6 +340,7 @@ body.mode-connexion main { max-width: none; padding: 0; }
     // Pied de page : le fournisseur des outils du compte, ou les fournisseurs s'il y en a plusieurs ;
     // ARIANE EXPERTS tant qu'aucun outil n'est ouvert.
     var pied = $("signaturePied"), noms = Object.keys(vus);
+    if (noms.length < 2) Array.prototype.forEach.call(zone.querySelectorAll(".carte-signature"), function (x) { x.remove(); });
     pied.textContent = "";
     (noms.length ? noms : ["ariane"]).forEach(function (f) { pied.appendChild(window.MiniPortail.signature(f)); });
     vue("espace");
@@ -405,6 +438,32 @@ body.mode-connexion main { max-width: none; padding: 0; }
       vue("connexion"); etat("Vous êtes déconnecté.", "ok");
     });
   });
+
+  // ---------- Application installable (depuis 1.128.0) ----------
+  // Le manifeste client.webmanifest ouvre l'application sur l'espace client. Chrome et Edge
+  // proposent l'installation (beforeinstallprompt) ; Safari passe par « Sur l'écran d'accueil ».
+  var invite = null;
+  function enApplication() { return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
+  function majInstaller() { $("zoneInstaller").hidden = enApplication(); }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); invite = e; majInstaller(); });
+  window.addEventListener("appinstalled", function () {
+    invite = null;
+    $("installerInfo").textContent = "Application installée : retrouvez « Espace client » parmi vos applications.";
+    $("installerInfo").hidden = false;
+  });
+  $("installer").addEventListener("click", function () {
+    var info = $("installerInfo");
+    if (invite) { info.hidden = true; invite.prompt(); Promise.resolve(invite.userChoice).then(function () { invite = null; }); return; }
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    info.textContent = ios ? "Sur iPhone ou iPad : touchez le bouton Partager de Safari, puis « Sur l'écran d'accueil »."
+      : "Déjà installée sur ce poste, ou installation non proposée par ce navigateur. Sinon, ouvrez le menu du navigateur puis « Installer » ou « Ajouter à l'écran d'accueil ».";
+    info.hidden = false;
+  });
+  majInstaller();
+  // Service hors ligne commun au site (sw.js) : l'application s'ouvre même sans réseau.
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(function () {});
+  }
 
   demarre();
 })();

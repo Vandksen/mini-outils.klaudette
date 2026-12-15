@@ -707,7 +707,16 @@ body::before {
 dialog.fenetre.fenetre-demo { width: min(1040px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
 .fenetre-demo .demo-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .fenetre-demo .demo-image { display: block; width: 100%; height: auto; max-height: calc(100vh - 150px); object-fit: contain; border-radius: 6px; background: var(--cream); }
+.fenetre-demo .demo-pied { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-top: 10px; }
+.fenetre-demo .demo-pied .demo-note { margin: 0; }
 .fenetre-demo .demo-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+/* Lien du GIF, copié d'un clic (comme « Copier le lien pour le partager »). */
+.fenetre-demo .demo-lien { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 10px; border: 1px solid var(--line); border-radius: var(--rayon-bouton);
+  font-size: 13px; color: var(--blue-texte); text-decoration: none; background: var(--paper); overflow-wrap: anywhere; }
+.fenetre-demo .demo-lien:hover { background: var(--chip); }
+.fenetre-demo .demo-lien:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
+.fenetre-demo .demo-lien.fait { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.fenetre-demo .demo-lien svg { flex: none; }
 #barre-mobile, #fermer-menu { display: none; }
 .mobile-seul, #avis-mobile, #barre-resultat { display: none; }
 #fond { display: none; }

@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.136.16";
+  var VERSION = "1.136.17";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -2162,16 +2162,44 @@ window.MiniOutils = (function () {
         fenetre.innerHTML = '<div class="fenetre-corps"><div class="demo-tete"><p class="eyebrow" id="demo-titre"></p>' +
           '<button class="fermer" type="button" aria-label="Fermer">' + icone("fermer", 18) + '</button></div>' +
           '<img class="demo-image" alt="">' +
-          '<p class="demo-note">Animation d\u2019une vingtaine de secondes, qui repart au début. Les données montrées sont des exemples.</p></div>';
+          '<div class="demo-pied"><p class="demo-note">Animation d\u2019une vingtaine de secondes, qui repart au début. Les données montrées sont des exemples.</p>' +
+          '<a class="demo-lien" href="" title="Cliquer pour copier le lien de la démo (Ctrl ou ⌘ + clic pour l\u2019ouvrir)">' + ICONE_LIEN + '<span class="texte"></span></a></div></div>';
         fenetre.querySelector("#demo-titre").textContent = "Démo — " + nom;
         fenetre.querySelector(".demo-image").alt = "Démonstration animée de l'outil " + nom + ", étape par étape";
         fenetre.querySelector(".fermer").addEventListener("click", function () { fenetre.close(); });
         fenetre.addEventListener("click", function (e) { if (e.target === fenetre) fenetre.close(); });
         // Fermée, l'image est retirée : à la réouverture, l'animation repart du début.
         fenetre.addEventListener("close", function () { fenetre.querySelector(".demo-image").removeAttribute("src"); });
+        // Lien du GIF : un clic le copie pour le partager ; Ctrl, ⌘ ou clic du milieu l'ouvrent.
+        var lien = fenetre.querySelector(".demo-lien"), fin = null;
+        lien.addEventListener("click", function (e) {
+          if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+          e.preventDefault();
+          var adresse = lien.href, texte = lien.querySelector(".texte");
+          var annonce = function (t, ok) {
+            texte.textContent = t; lien.classList.toggle("fait", ok);
+            clearTimeout(fin);
+            fin = setTimeout(function () { texte.textContent = adresse.replace(/^https?:\/\//, ""); lien.classList.remove("fait"); }, 1600);
+          };
+          var secours = function () {
+            var ta = document.createElement("textarea");
+            ta.value = adresse; ta.style.position = "fixed"; ta.style.opacity = "0";
+            fenetre.appendChild(ta); ta.select();
+            var reussi = false;
+            try { reussi = document.execCommand("copy"); } catch (x) { reussi = false; }
+            fenetre.removeChild(ta);
+            annonce(reussi ? "Lien de la démo copié" : "Copie impossible dans ce navigateur", reussi);
+          };
+          if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(adresse).then(function () { annonce("Lien de la démo copié", true); }, secours);
+          else secours();
+        });
         document.body.appendChild(fenetre);
       }
-      fenetre.querySelector(".demo-image").src = "demos/" + page.replace(/\.html$/, "") + ".gif";
+      var gif = "demos/" + page.replace(/\.html$/, "") + ".gif", lienGif = fenetre.querySelector(".demo-lien");
+      lienGif.href = new URL(gif, location.href).href;
+      lienGif.querySelector(".texte").textContent = lienGif.href.replace(/^https?:\/\//, "");
+      lienGif.classList.remove("fait");
+      fenetre.querySelector(".demo-image").src = gif;
       fenetre.showModal();
     });
     return b;

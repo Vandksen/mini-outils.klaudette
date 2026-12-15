@@ -250,6 +250,11 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .entree .num { font-family: var(--mono); font-size: 10px; font-weight: 500; color: var(--on-blue-muted); width: 16px; flex: none; }
 .entree .lib { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entree:hover { background: rgba(248, 243, 230, .10); color: var(--on-blue); }
+/* Sous-menu d'une catégorie (« Banque » dans Production) : petit titre et trait au-dessus ; masqué
+   quand une recherche n'y laisse aucun outil. */
+.sous-menu { margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(248, 243, 230, .16); }
+.sous-menu:not(:has(.entree:not([hidden]))) { display: none; }
+.sous-menu-titre { display: block; padding: 6px 12px 2px; font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--on-blue-muted); }
 .entree[aria-current="page"] { background: var(--cream); color: var(--blue-texte); font-weight: 500; box-shadow: 0 6px 18px color-mix(in srgb, var(--bleu-nuit) 25%, transparent); }
 .entree[aria-current="page"] .num { color: var(--blue-texte); }
 /* Texte réservé aux lecteurs d'écran. */
@@ -1011,6 +1016,12 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   display: flex; align-items: center; gap: 14px; margin: 36px 0 14px;
   font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--blue-texte);
 }
+/* Sous-rubrique dans une grille de cartes (« Banque » dans Production) : sur toute la largeur. */
+.cartes-sous {
+  grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 8px 0 -4px;
+  font-family: var(--mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .1em; color: var(--muted);
+}
+.cartes-sous::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .cartes-titre::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, var(--blue) 25%, transparent); }
 .accueil section > p + .cartes-titre { margin-top: 28px; }
 .carte {

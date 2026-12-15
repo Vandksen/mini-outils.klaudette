@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.132.1";
+  var VERSION = "1.133.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -34,14 +34,17 @@ window.MiniOutils = (function () {
     { fichier: "reprise-dossier.html", nom: "Reprise de dossier", type: "calcul", nouveau: "2026-12-15", mots: "reprise dossier nouveau client confrere precedent expert comptable lettre de mission mail fec deontologie 163 relance ics" }
   ];
   // Pour ajouter un outil : une ligne ici, à sa place dans l'ordre d'affichage.
+  // « sous » : sous-menu de la catégorie (titre « Banque » dans le menu et sur l'accueil) ; les
+  // outils d'un même sous-menu se suivent, en fin de liste.
   var PRODUCTION = [
     { fichier: "extournes.html", nom: "Extournes", type: "detail", mots: "contre-passation ouverture inventaire reprise extourne 4081 4181 4686 4687" },
     { fichier: "abo-mensuel.html", nom: "Abonnement mensuel", type: "calcul", mots: "abonnement charges constatees avance cca 486 etalement loyer 613 pca 487" },
     { fichier: "loyer-bureau.html", nom: "Loyer du bureau à domicile", type: "calcul", mots: "domicile loyer quote-part bureau" },
     { fichier: "rem-gerance.html", nom: "Rémunération gérance", type: "calcul", mots: "gerant remuneration 644 108 compte courant 455" },
     { fichier: "indemnites-km.html", nom: "Indemnités kilométriques", type: "calcul", mots: "ik kilometres kilometriques bareme frais vehicule deplacement 6251" },
-    { fichier: "import-banque.html", nom: "Import banque", type: "detail", mots: "releve banque 512 csv import rapprochement bancaire" },
-    { fichier: "cotisations-urssaf.html", nom: "Cotisations Urssaf", type: "document", nouveau: "2026-12-14", mots: "urssaf cotisations sociales regularisation provisionnelles definitives artiste auteur tns csg crds cfp 431 646 6378" }
+    { fichier: "cotisations-urssaf.html", nom: "Cotisations Urssaf", type: "document", nouveau: "2026-12-14", mots: "urssaf cotisations sociales regularisation provisionnelles definitives artiste auteur tns csg crds cfp 431 646 6378" },
+    { fichier: "import-banque.html", nom: "Import banque", sous: "Banque", type: "detail", mots: "releve banque 512 csv import rapprochement bancaire" },
+    { fichier: "releve-carte.html", nom: "Relevé de carte différée", sous: "Banque", type: "document", nouveau: "2026-12-15", mots: "releve carte bancaire cb debit differe 467 467cb 467relcb paiements carte regroupement banque" }
   ];
   // Catégorie « Clôture » du menu : calculs et écritures d'inventaire, révision des comptes.
   var CLOTURE = [
@@ -988,8 +991,13 @@ window.MiniOutils = (function () {
                ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil") +
       rubrique("production", '<span class="long">Outils de </span><span class="court">production</span>', PRODUCTION.map(function (o, i) {
-        return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
+        var entree = '<a class="entree outil' + (o.sous ? ' entree-sous' : '') + '" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + (o.sous ? ' ' + o.sous.toLowerCase() : '') + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
+        // Sous-menu : un titre avant le premier outil du groupe, le groupe fermé après le dernier.
+        var avant = PRODUCTION[i - 1], apres = PRODUCTION[i + 1];
+        if (o.sous && (!avant || avant.sous !== o.sous)) entree = '<div class="sous-menu" role="group" aria-label="' + o.sous + '"><span class="sous-menu-titre" aria-hidden="true">' + o.sous + '</span>' + entree;
+        if (o.sous && (!apres || apres.sous !== o.sous)) entree += '</div>';
+        return entree;
       }).join(""), "outil") +
       rubrique("cloture", "Clôture", CLOTURE.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +

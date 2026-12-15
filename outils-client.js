@@ -14,7 +14,7 @@ window.MiniPortail = {
   CLIENTS: [["tous", "Tous les clients"], ["client", "Client"], ["tarifold", "Tarifold"]],
   // Fournisseur qui signe l'outil (« Un service … ») : logo officiel, ni recoloré ni déformé.
   FOURNISSEURS: {
-    ariane: { nom: "ARIANE EXPERTS", logo: "images/ariane-experts-logo.svg", hauteur: 22, ratio: 1696 / 400 },
+    ariane: { nom: "ARIANE EXPERTS", logo: "images/ariane-experts-logo.svg", hauteur: 32, ratio: 1696 / 400 },
     // Logo carré illisible en petit : icône suivie du nom, comme dans le pied de page du site.
     structurre: { nom: "STRUCTURRE", logo: "icones/structurre.svg", hauteur: 20, ratio: 1, nomVisible: true }
   },

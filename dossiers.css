@@ -84,3 +84,5 @@ dialog.fenetre-dossier { width: min(460px, calc(100vw - 32px)); }
   border-radius: var(--rayon-m); background: var(--voile-bleu); color: var(--ink); }
 .reprise-saisie svg { flex: none; color: var(--blue-texte); }
 .reprise-saisie p { flex: 1 1 260px; margin: 0; font-size: 15px; }
+/* « Ignorer » à la taille de « Reprendre » (bouton fantôme agrandi, comme dans les confirmations). */
+.reprise-saisie .btn.ghost { height: 40px; padding: 0 18px; font-size: 14px; }

@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.137.5";
+  var VERSION = "1.137.6";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -2159,7 +2159,7 @@ window.MiniOutils = (function () {
     b.title = "Voir la démo : l'outil en animation";
     b.setAttribute("aria-label", "Voir la démo de l'outil");
     b.setAttribute("aria-haspopup", "dialog");
-    b.innerHTML = icone("youtube", 20);
+    b.innerHTML = icone("youtube", 20) + '<span class="texte">Démo</span>';
     b.addEventListener("click", function () {
       if (!fenetre) {
         var nom = (document.title || "").split(" — ")[0];

@@ -50,7 +50,7 @@
     },
     {
       "num": "3",
-      "texte": "Cochez les missions qui prennent fin et donnez la date de fin de chacune",
+      "texte": "Cochez les missions qui prennent fin : le courrier ne cite qu'elles, avec la date de fin de chacune",
       "cible": ".panel:has(#mCompta)",
       "marge": 70,
       "duree": 3.5
@@ -84,20 +84,6 @@
         {
           "type": "defile",
           "cible": ".rm-mission:has(#mPaie)"
-        }
-      ]
-    },
-    {
-      "num": "3",
-      "texte": "« Seulement celles cochées » : le courrier précise que les autres missions se poursuivent",
-      "cible": ".champ:has(#portee)",
-      "marge": 200,
-      "duree": 3,
-      "actions": [
-        {
-          "type": "choisir",
-          "cible": "#portee",
-          "valeur": "partielle"
         }
       ]
     },

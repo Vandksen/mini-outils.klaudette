@@ -141,13 +141,7 @@
       <div class="colonne">
         <section class="panel">
           <p class="eyebrow">03 — Les missions résiliées</p>
-          <div class="champ pleine">
-            <label for="portee">Portée</label>
-            <select id="portee" class="segments">
-              <option value="toutes">Toutes les missions</option>
-              <option value="partielle">Seulement celles cochées</option>
-            </select>
-          </div>
+          <p class="aide-bloc">Cochez les missions qui prennent fin : le courrier ne cite que celles-ci, chacune avec sa date de fin.</p>
 
           <div class="rm-mission">
             <div class="champ">
@@ -400,13 +394,12 @@
   }
   // Le courrier en blocs : { t } paragraphe, { liste } liste à puces.
   function corps() {
-    var mi = missions(), toutes = $("portee").value === "toutes", d = M.lireDate(val("dateLettre"));
+    var mi = missions(), d = M.lireDate(val("dateLettre"));
     var b = [{ t: "Madame, Monsieur," }];
     b.push({ t: "En ma qualité de " + $("qualite").value.toLowerCase() + " de " + societe() + ", je vous informe de notre décision de mettre fin à la lettre de mission" +
-               (d ? " du " + dateLongue(d) : "") + " qui nous lie à votre cabinet" + (toutes ? ", pour l'ensemble des missions qui vous sont confiées" : ", pour les missions citées ci-dessous") +
+               (d ? " du " + dateLongue(d) : "") + " qui nous lie à votre cabinet, pour les missions citées ci-dessous" +
                ". Chaque mission prendra fin à la date indiquée :" });
     b.push({ liste: mi.lignes.length ? mi.lignes : ["(aucune mission sélectionnée)"] });
-    if (!toutes) b.push({ t: "Les missions qui ne figurent pas dans cette liste se poursuivent dans les conditions prévues par la lettre de mission." });
     if ($("preavis").checked) b.push({ t: "Ces dates tiennent compte du délai de préavis prévu par la lettre de mission. Jusqu'à ces dates, je continuerai à vous transmettre les pièces nécessaires à vos travaux." });
     var succ = val("successeur");
     if (succ) b.push({ t: "La suite du dossier sera assurée par " + succ + ", qui prendra contact avec vous conformément à l'article 163 du code de déontologie des experts-comptables. Je vous remercie de lui transmettre les éléments nécessaires à la reprise du dossier." });

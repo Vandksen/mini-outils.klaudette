@@ -660,7 +660,7 @@ body::before {
 }
 /* Bouton « copier le lien de la page », en haut à droite du contenu. */
 #contenu { position: relative; }
-/* Conteneur des boutons du haut à droite : « Voir la démo » puis « Copier le lien ». */
+/* Conteneur des boutons du haut à droite : « Voir la démo » (icône seule) puis « Copier le lien ». */
 #actions-page { position: absolute; z-index: 4; top: 24px; right: 32px; display: flex; gap: 10px; }
 #copier-lien, #voir-demo {
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -672,6 +672,8 @@ body::before {
 #copier-lien:hover, #voir-demo:hover { background: var(--chip); }
 #voir-demo:focus-visible, #copier-lien:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 #copier-lien.fait { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+/* « Voir la démo » : l'icône seule, en carré, sur tous les écrans (l'intitulé reste dans l'infobulle). */
+#voir-demo { width: 40px; padding: 0; }
 /* Fenêtre de la démo : le GIF (1 000 px de large) à sa taille, réduit si l'écran est plus petit. */
 dialog.fenetre.fenetre-demo { width: min(1040px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
 .fenetre-demo .demo-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }

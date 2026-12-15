@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.134.2";
+  var VERSION = "1.134.3";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -2095,7 +2095,7 @@ window.MiniOutils = (function () {
 
   // Démos : outils qui ont un GIF de démonstration, rangé dans demos/<page>.gif (réalisé avec le
   // skill gif-outil). Pour en ajouter un : déposer le GIF et ajouter la page ici.
-  var DEMOS = ["abo-mensuel.html", "analyse-achats.html", "cfe-plafonnement.html", "controle-coherence.html", "dates-week-end.html", "decomposition-immeuble.html", "extournes.html", "fnp.html", "indemnites-km.html", "interets-courus.html", "lecteur-fec.html", "loyer-bureau.html", "marchand-de-biens.html", "medecins-secteur1.html", "penalites-retard.html", "plafond-vehicule.html", "rem-gerance.html", "reprise-dossier.html", "revalorisation-loyer.html", "subventions.html", "supervision-tenue.html", "tva-annee.html", "tva-avantages-nature.html", "tvs.html"];
+  var DEMOS = ["abo-mensuel.html", "analyse-achats.html", "avantage-nature.html", "cfe-plafonnement.html", "combinaisons.html", "controle-coherence.html", "cotisations-urssaf.html", "dates-week-end.html", "decomposition-immeuble.html", "extournes.html", "fnp.html", "import-banque.html", "indemnites-km.html", "interets-courus.html", "lecteur-fec.html", "loyer-bureau.html", "marchand-de-biens.html", "medecins-secteur1.html", "penalites-retard.html", "plafond-vehicule.html", "points-suspens.html", "recap-ca3.html", "recommandations.html", "releve-carte.html", "rem-gerance.html", "remuneration-dirigeant.html", "reprise-dossier.html", "revalorisation-loyer.html", "revue-tiers.html", "subventions.html", "supervision-tenue.html", "taxes-marque.html", "transmission.html", "tva-annee.html", "tva-avantages-nature.html", "tvs.html"];
   // Bouton « Copier le lien pour le partager », en haut à droite de chaque page : copie
   // l'adresse de la page, sans ses paramètres. Sur téléphone, seule l'icône est affichée.
   function lienPage() {
@@ -2156,10 +2156,10 @@ window.MiniOutils = (function () {
     var b = document.createElement("button"), fenetre = null;
     b.type = "button";
     b.id = "voir-demo";
-    b.title = "Voir en animation comment s'utilise cet outil";
+    b.title = "Voir la démo : l'outil en animation";
     b.setAttribute("aria-label", "Voir la démo de l'outil");
     b.setAttribute("aria-haspopup", "dialog");
-    b.innerHTML = icone("youtube", 18) + '<span class="texte">Voir la démo</span>';
+    b.innerHTML = icone("youtube", 20);
     b.addEventListener("click", function () {
       if (!fenetre) {
         var nom = (document.title || "").split(" — ")[0];

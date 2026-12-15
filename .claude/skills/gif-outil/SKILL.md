@@ -14,7 +14,7 @@ Exemple de référence : le GIF de « Relevé de carte différée » (releve-car
 - **Deux usages** : un GIF pour Simon (scratchpad, envoyé avec SendUserFile), ou la démo publiée sur la page de l'outil (section 60). Dans les deux cas, pas de commit sans l'accord de Simon (règles de `.claude/CLAUDE.md`).
 - **Démo publiée : données fictives seulement.** L'exemple de départ de la page, ou un document fictif fabriqué pour l'occasion (noms fictifs habituels : MIRABELLE ENTREPRISE, MARCHAL GLOBAL, Henri MARCHAL…). Jamais un document de client, même anonymisé.
 - **Pas de données de client visibles** : dans l'extrait du document, garder le titre et le tableau utile, laisser de côté l'en-tête (société, adresse, conseiller, numéro de compte) et masquer les noms de personnes (porteur de carte, gérant). Dans la page, retirer un nom de personne d'un message de lecture (action `remplace-texte`). Les noms de commerçants, montants et dates peuvent rester. Si Simon dit que le document est déjà anonymisé, ne pas y revenir.
-- **Rythme rapide** : Simon a demandé « plus rapide » la première fois. Montage par défaut à 0,6 fois les durées du scénario (environ 2 à 2,7 s par image, 20 à 25 s en tout).
+- **Rythme** : Simon a d'abord demandé « plus rapide » (0,6 fois les durées du scénario), puis 15 % de délai en plus entre les images. Montage par défaut à 0,69 fois les durées du scénario, 2,1 s au moins par image (environ 2,1 à 3,1 s par image, 20 à 25 s en tout).
 - **Logiciel** : ACDCompta (CADOR est le même logiciel, ne pas le présenter à part).
 
 ## 10. Préparer
@@ -41,7 +41,15 @@ Une étape = une image du GIF. Champs : `num` (numéro en jaune : titre de l'out
 
 Champs du scénario : `page` (fichier de l'outil), `serveur` (adresse du serveur local, `http://127.0.0.1:8765/` par défaut ; un port par tournage s'il y en a plusieurs en parallèle), `pro: true` pour un outil PRO (une session de démonstration lève le flou du verrou), `sortie` (dossier des images).
 
-Actions possibles : `fichier` (dépose un PDF et attend la fin de lecture), `remplir`, `choisir` (liste déroulante remplacée par les segments du site), `clic`, `survol` (avec `rang` pour viser la n-ième piste), `souris-ailleurs` (ferme l'aperçu d'une piste), `defile`, `remplace-texte`, `attendre`.
+Actions possibles : `fichier` (dépose un PDF et attend la fin de lecture), `remplir`, `choisir` (liste déroulante remplacée par les segments du site), `cocher` (case ou interrupteur, `valeur: false` pour décocher), `clic`, `survol` (avec `rang` pour viser la n-ième piste), `souris-ailleurs` (ferme l'aperçu d'une piste), `sortir` (quitte le champ en cours : date remise en JJ/MM/AAAA, texte revenu au début), `touche` (Échap par défaut), `masquer` (cache un élément gênant), `defile`, `remplace-texte`, `attendre`.
+
+Pièges connus (tournage des 36 démos, décembre 2026) :
+- `remplir` et `clic` font défiler la page vers le champ : terminer les actions par un `defile` si l'étape doit montrer autre chose. Après un clic qui déclenche un défilement doux, `attendre` avant `defile`.
+- L'encadré jaune ne se voit pas sur un `tbody`, un `tr` ou un tableau dans `.cadre-table` : viser le conteneur (`div.cadre-table:has(#id)`, `section.panel:has(#id)`) ou une cellule.
+- Barres fixées en haut de certaines pages (filtres de la Revue des tiers, recherche de Points en suspens) : `marge` de 270 à 330.
+- Zone de collage : finir le texte collé par un saut de ligne, sinon elle reste défilée à droite.
+- Les champs de date du site se remplissent en JJ/MM/AAAA.
+- Le tournage fixe la langue (fr-FR), coupe le réseau et marque la fenêtre d'avis comme déjà vue.
 
 Trame à suivre, 9 à 12 images :
 31. Titre de l'outil : ce qu'il fait en une ligne (« Du relevé de carte bancaire à l'écriture 467CB / 467RelCB »).
@@ -58,7 +66,7 @@ Légendes : une phrase, 110 caractères au plus, vocabulaire de la page (mêmes 
 
 ```bash
 node .claude/skills/gif-outil/tournage.js "$T/scenario.json"
-bash .claude/skills/gif-outil/montage.sh "$T/images" "<scratchpad>/<outil>-demo.gif"      # 3e argument : vitesse, 0.6 par défaut
+bash .claude/skills/gif-outil/montage.sh "$T/images" "<scratchpad>/<outil>-demo.gif"      # 3e argument : vitesse, 0.69 par défaut
 ```
 Le tournage signale les erreurs JavaScript de la page : il ne doit y en avoir aucune. Le montage donne la taille et la durée, et une planche de toutes les images (`images/planche.png`).
 

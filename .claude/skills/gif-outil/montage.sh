@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Montage du GIF à partir des images du tournage et de leurs durées (liste.txt).
 # Usage : bash montage.sh dossier-images fichier.gif [vitesse]
-#   vitesse : coefficient appliqué aux durées du scénario (0.6 par défaut : GIF « rapide »,
-#   chaque image restant au moins 1,8 s). 1 = durées du scénario telles quelles.
+#   vitesse : coefficient appliqué aux durées du scénario (0.69 par défaut : rythme validé par Simon,
+#   chaque image restant au moins 2,1 s). 1 = durées du scénario telles quelles.
 set -euo pipefail
-dossier="$1"; gif="$2"; vitesse="${3:-0.6}"
+dossier="$1"; gif="$2"; vitesse="${3:-0.69}"
 python3 - "$dossier/liste.txt" "$vitesse" > "$dossier/liste-montage.txt" <<'EOF'
 import re, sys
 v = float(sys.argv[2])
 s = open(sys.argv[1]).read()
-print(re.sub(r"duration ([\d.]+)", lambda m: "duration %.1f" % max(1.8, float(m.group(1)) * v), s), end="")
+print(re.sub(r"duration ([\d.]+)", lambda m: "duration %.1f" % max(2.1, float(m.group(1)) * v), s), end="")
 EOF
 # 10 images par seconde, 1 000 px de large, palette de 128 couleurs : environ 1 Mo pour 20 à 25 s.
 ffmpeg -loglevel error -y -f concat -safe 0 -i "$dossier/liste-montage.txt" \

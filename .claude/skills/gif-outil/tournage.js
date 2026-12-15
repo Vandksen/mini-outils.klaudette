@@ -4,7 +4,10 @@
 //
 // Usage : node tournage.js scenario.json
 // Le serveur local doit tourner (voir SKILL.md, 20) ; le scénario est décrit dans SKILL.md, 30.
-const { chromium } = require("playwright");
+// Playwright est installé globalement : on le cherche aussi dans le dossier global de npm.
+let chromium;
+try { ({ chromium } = require("playwright")); }
+catch (e) { ({ chromium } = require(require("child_process").execSync("npm root -g").toString().trim() + "/playwright")); }
 const fs = require("fs"), path = require("path");
 
 const scenario = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
@@ -15,13 +18,13 @@ const vue = { width: 1280, height: 760 };
 fs.mkdirSync(sortie, { recursive: true });
 fs.readdirSync(sortie).filter(f => /^f\d+\.png$/.test(f)).forEach(f => fs.unlinkSync(path.join(sortie, f)));
 
-const STYLE = `#legende{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;background:#111a3a;color:#fff;
+const STYLE = `#legende{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;width:max-content;background:#111a3a;color:#fff;
   font:600 19px/1.35 "Inter Tight",IT,sans-serif;padding:14px 22px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:1080px;text-align:center}
   #legende b{color:#FFC000;margin-right:8px} .surligne{outline:4px solid #FFC000 !important;outline-offset:4px;border-radius:6px}`;
 
 (async () => {
   const navigateur = await chromium.launch();
-  const ctx = await navigateur.newContext({ viewport: vue, deviceScaleFactor: 1, permissions: ["clipboard-read", "clipboard-write"] });
+  const ctx = await navigateur.newContext({ viewport: vue, deviceScaleFactor: 1, locale: "fr-FR", permissions: ["clipboard-read", "clipboard-write"] });
   // Outil PRO : une session de démonstration (administrateur, sur ce navigateur de tournage
   // seulement) lève le flou du verrou, sans connexion réelle.
   if (scenario.pro) await ctx.addInitScript(() => {
@@ -29,6 +32,8 @@ const STYLE = `#legende{position:fixed;left:50%;bottom:22px;transform:translateX
   });
   // Pas de sortie réseau pendant le tournage : comptes (Supabase) et mesure d'audience coupés.
   await ctx.route(/supabase\.co|google-analytics|googletagmanager/, r => r.abort());
+  // Fenêtre « Cet outil vous a fait gagner du temps ? » : déjà vue, elle ne s'ouvre pas pendant le tournage.
+  await ctx.addInitScript(page => { try { const a = {}; a[page] = { reponse: "", le: "2026-01-01" }; localStorage.setItem("mini-outils-avis", JSON.stringify(a)); } catch (e) {} }, scenario.page);
   const p = await ctx.newPage();
   const erreurs = [];
   p.on("pageerror", e => erreurs.push(e.message));
@@ -70,6 +75,11 @@ const STYLE = `#legende{position:fixed;left:50%;bottom:22px;transform:translateX
         await p.evaluate(([c, de, par]) => { const e = document.querySelector(c); e.textContent = e.textContent.replace(new RegExp(de), par); }, [a.cible, a.de, a.par || ""]);
         break;
       case "attendre": await p.waitForTimeout(a.ms || 500); break;
+      // Sort du champ en cours (date remise au format JJ/MM/AAAA, texte revenu au début) sans défiler.
+      case "sortir": await p.evaluate(() => { const e = document.activeElement; if (e && e.blur) { if ("scrollLeft" in e) e.scrollLeft = 0; e.blur(); } }); await p.waitForTimeout(300); break;
+      case "touche": await p.keyboard.press(a.touche || "Escape"); await p.waitForTimeout(400); break;
+      case "masquer": await p.evaluate(c => document.querySelectorAll(c).forEach(e => { e.style.visibility = "hidden"; }), a.cible); break;
+      case "cocher": await p.locator(a.cible).first().setChecked(a.valeur !== false, { force: true }); await p.waitForTimeout(300); break;
       default: throw new Error("Action inconnue : " + a.type);
     }
   }

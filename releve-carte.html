@@ -101,13 +101,6 @@
             <input id="prefixe" type="text" value="CB ">
           </div>
           <div class="champ">
-            <label for="detail">Une ligne par</label>
-            <select id="detail" class="segments">
-              <option value="paiement">Achat</option>
-              <option value="carte">Carte</option>
-            </select>
-          </div>
-          <div class="champ">
             <label for="dateAchat">Date de l'achat<span class="aide">Sur chaque ligne de paiement</span></label>
             <input id="dateAchat" type="checkbox" class="bascule" role="switch">
           </div>
@@ -305,10 +298,10 @@
     var vides = paiements.filter(function (x) { return !x.montant; }).length;
     if (vides) alertes.push(vides + " paiement" + (vides > 1 ? "s" : "") + " sans montant, laissé" + (vides > 1 ? "s" : "") + " hors de l'écriture.");
     var cartes = R.parCarte(paiements).length;
-    if (cartes > 1 && $("detail").value === "paiement") alertes.push(cartes + " cartes sur le relevé : le compte du relevé est crédité du total débité, en une ligne.");
+    if (cartes > 1) alertes.push(cartes + " cartes sur le relevé : le compte du relevé est crédité du total débité, en une ligne.");
     var ecr = R.ecritures({ paiements: paiements }, {
       date: dt, piece: $("piece").value.trim(), compteCB: $("compteCB").value.trim() || "467CB", compteReleve: $("compteReleve").value.trim() || "467RELCB",
-      prefixe: $("prefixe").value, detail: $("detail").value, dateAchat: $("dateAchat").checked
+      prefixe: $("prefixe").value, detail: "paiement", dateAchat: $("dateAchat").checked
     });
     var blocage = "";
     if (!paiements.length) blocage = "Déposez le relevé de carte, ou ajoutez les paiements dans le tableau 03.";
@@ -367,7 +360,7 @@
   window.addEventListener("drop", function (e) { if (!$("depot").contains(e.target)) e.preventDefault(); });
 
   dessine();
-  M.brancher(["date", "montantDebit", "piece", "compteCB", "compteReleve", "prefixe", "detail", "dateAchat"], calcule);
+  M.brancher(["date", "montantDebit", "piece", "compteCB", "compteReleve", "prefixe", "dateAchat"], calcule);
 })();
 </script>
 </body>

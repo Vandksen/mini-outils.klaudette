@@ -378,7 +378,7 @@
   var CONTEXTES = [["bilan", "Bilan"], ["tenue", "Tenue"]];
   var CIVILITES = [["madame", "Madame"], ["monsieur", "Monsieur"], ["maitre", "Maître"], ["docteur", "Docteur"], ["les-deux", "Madame, Monsieur"]];
   var ENVOIS = [["mail", "Dans le mail"], ["joint", "En pièce jointe"]];
-  var DELAIS = [["8", "8 j"], ["15", "15 j"], ["30", "1 mois"]];
+  var DELAIS = [["8", "8 j"], ["15", "15 j"], ["30", "1 mois"], ["aucun", "Sans date"]];
   var reduit = function () { return matchMedia("(prefers-reduced-motion: reduce)").matches; };
 
   // État de la liste, hors des champs du dossier (gardés par dossiers.js).
@@ -441,7 +441,7 @@
   }
   function majDelai() {
     var r = lireJour("dateRetour");
-    Array.prototype.forEach.call($("delaiRetour").children, function (b) { b.setAttribute("aria-pressed", String(!!r && isoJour(dateDans(+b.dataset.valeur)) === isoJour(r))); });
+    Array.prototype.forEach.call($("delaiRetour").children, function (b) { b.setAttribute("aria-pressed", String(b.dataset.valeur === "aucun" ? !r && !$("dateRetour").value.trim() : !!r && isoJour(dateDans(+b.dataset.valeur)) === isoJour(r))); });
   }
   // Clôture proposée : le dernier 31 décembre passé, ou celui de l'année à partir d'octobre.
   function clotureParDefaut() {
@@ -451,7 +451,12 @@
   // Délai choisi par un bouton (« 8 », « 15 », « 30 ») : la date de retour le suit quand la clôture
   // ou le contexte change ; une date tapée à la main le remet à vide.
   var delaiChoisi = "15";
-  function suitDelai() { if (delaiChoisi) { poseJour("dateRetour", dateDans(+delaiChoisi)); majDelai(); } }
+  // « Sans date » : le champ est vidé, et la liste ne mentionne aucune date de retour.
+  function suitDelai() {
+    if (!delaiChoisi) return;
+    if (delaiChoisi === "aucun") $("dateRetour").value = ""; else poseJour("dateRetour", dateDans(+delaiChoisi));
+    majDelai();
+  }
   function datesParDefaut() {
     poseJour("cloture", clotureParDefaut());
     delaiChoisi = etat.contexte === "tenue" ? "8" : "15";
@@ -466,7 +471,7 @@
     if (v === etat.contexte) return;
     etat.contexte = v;
     presse($("contexte"), v);
-    if (delaiChoisi) { delaiChoisi = v === "tenue" ? "8" : "15"; suitDelai(); }
+    if (delaiChoisi && delaiChoisi !== "aucun") { delaiChoisi = v === "tenue" ? "8" : "15"; suitDelai(); }
   }
 
   // ---------- Textes ----------
@@ -707,8 +712,14 @@
                                      : "Je vous prie de trouver ci-dessous les points en suspens pour la préparation de votre bilan :";
   }
   // Tenue : la liste est datée du jour ; bilan : de la clôture.
-  // Consigne commune à tous les points : remplace les « si rien, répondez rien » point par point.
-  var CONSIGNE = "Pour chaque point, une photo ou un PDF suffit. Si un point ne vous concerne pas, répondez simplement «\u00a0non concerné\u00a0».";
+  // Dépôt des pièces : phrase de fin de liste (mail, PDF, Word), avec le lien vers Dext.
+  var LIEN_DEXT = "https://app.dext.com";
+  var DEPOT = "Merci de déposer vos justificatifs sur Dext\u00a0: " + LIEN_DEXT + ".";
+  // Demande de retour, en fin de liste.
+  function demandeRetour(retour) {
+    return "Je vous remercie d'annoter la présente liste et ses annexes et de nous les retourner avec vos réponses" + (retour ? ", pour le " + jourFr(retour) : "") +
+      ". Un retour complet, accompagné de cette liste, nous permettra de traiter vos réponses dans les meilleurs délais.";
+  }
   function dateListe() { return etat.contexte === "tenue" ? jourFr(new Date()) : variables().cloture; }
   function titreListe() { return "Points en suspens au " + dateListe(); }
   function dessineDoc(vient) {
@@ -728,7 +739,6 @@
     }
     if ($("client").value.trim()) d.appendChild(el("p", "ps-intro ps-client", $("client").value.trim()));
     d.appendChild(el("p", "ps-intro ps-appel", salutation()));
-    d.appendChild(el("p", "ps-intro ps-consigne", CONSIGNE));
     d.appendChild(el("p", "ps-intro", introduction()));
     var num = 0;
     cycles.forEach(function (c) {
@@ -917,9 +927,9 @@
     var l = [salutation(), ""];
     var sujet = etat.contexte === "tenue" ? "à la suite de la tenue de votre comptabilité" : "pour la préparation du bilan " + v.exercice;
     l.push("Je vous prie de trouver " + (dansMail ? "ci-dessous" : "ci-joint") + " la liste des points en suspens " + sujet + ".");
-    l.push(CONSIGNE);
     if (dansMail && nbEnvoi()) l = l.concat(listeTexte(), [""]);
     else l.push("");
+    l.push(DEPOT, "");
     l.push("Je me tiens à votre entière disposition pour échanger sur ces demandes.", "");
     l.push("Je vous remercie par avance de votre retour complet" + (retour ? " pour le " + jourFr(retour) : "") + " et vous souhaite une bonne journée.");
     if ($("texteFin").value.trim()) l.push("", $("texteFin").value.trim());
@@ -985,8 +995,9 @@
       doc.texte(G, 78, titre, { taille: 22, gras: true });
     }
     y = 102;
-    var infos = [["Client", client || "—"], ["Date de clôture", v.cloture],
-                 ["Collaborateur", $("collaborateur").value.trim() || "—"], ["Retour souhaité", retour ? jourFr(retour) : "—"]];
+    var infos = [["Client", client || "—"], ["Date de clôture", v.cloture]]
+      .concat($("collaborateur").value.trim() ? [["Collaborateur", $("collaborateur").value.trim()]] : [])
+      .concat(retour ? [["Retour souhaité", jourFr(retour)]] : []);
     infos.forEach(function (c, k) {
       var x = k % 2 ? G + W / 2 + 8 : G;
       if (k % 2 === 0 && k) y += 26;
@@ -995,7 +1006,6 @@
     });
     y += 40;
     y = doc.paragraphe(G, y, W, salutation(), { taille: 10, couleur: "encre" }) + 2;
-    y = doc.paragraphe(G, y, W, CONSIGNE, { taille: 10, couleur: "encre" }) + 2;
     y = doc.paragraphe(G, y, W, introEnvoi(), { taille: 10, couleur: "encre" }) - 8;
 
     var num = 0, X = G + 20, LT = W - 20;
@@ -1043,7 +1053,7 @@
 
     section("Pour finir");
     y += 8;
-    var fin = ["Je vous remercie d'annoter la présente liste et ses annexes et de nous les retourner systématiquement avec vos réponses" + (retour ? ", pour le " + jourFr(retour) : "") + ". Les retours ne pourront pas être traités s'ils sont incomplets ou si cette liste et ses annexes ne sont pas jointes."];
+    var fin = [demandeRetour(retour), DEPOT];
     if ($("texteFin").value.trim()) fin.unshift($("texteFin").value.trim());
     if (contact()) fin.push(contact());
     fin.push(politesse());
@@ -1081,10 +1091,9 @@
     var nomCabinet = $("cabinet").value.trim();
     if (nomCabinet) d.mention(nomCabinet);
     d.titre(titreEnvoi());
-    d.infos([["Client", client || "—"], ["Clôture", v.cloture], ["Retour souhaité", retour ? jourFr(retour) : "—"]]
+    d.infos([["Client", client || "—"], ["Clôture", v.cloture]].concat(retour ? [["Retour souhaité", jourFr(retour)]] : [])
       .concat($("collaborateur").value.trim() ? [["Collaborateur", $("collaborateur").value.trim()]] : []));
     d.paragraphe(salutation());
-    d.paragraphe(CONSIGNE);
     d.paragraphe(introEnvoi());
     var num = 0;
     envoi().forEach(function (c) {
@@ -1108,8 +1117,8 @@
     }
     d.section("Pour finir");
     if ($("texteFin").value.trim()) d.paragraphe($("texteFin").value.trim());
-    d.paragraphe("Je vous remercie d'annoter la présente liste et ses annexes et de nous les retourner systématiquement avec vos réponses" + (retour ? ", pour le " + jourFr(retour) : "") +
-      ". Les retours ne pourront pas être traités s'ils sont incomplets ou si cette liste et ses annexes ne sont pas jointes.");
+    d.paragraphe(demandeRetour(retour));
+    d.paragraphe(DEPOT);
     if (contact()) d.paragraphe(contact());
     d.paragraphe(politesse());
     if ($("collaborateur").value.trim()) d.paragraphe($("collaborateur").value.trim(), { gras: true });
@@ -1138,8 +1147,7 @@
   function finCabinet(retour) {
     var fin = [];
     if ($("texteFin").value.trim()) fin.push($("texteFin").value.trim());
-    fin.push("Je vous remercie d'annoter la présente liste et ses annexes et de nous les retourner systématiquement avec vos réponses" + (retour ? ", pour le " + jourFr(retour) : "") +
-      ". Les retours ne pourront pas être traités s'ils sont incomplets ou si cette liste et ses annexes ne sont pas jointes.");
+    fin.push(demandeRetour(retour), DEPOT);
     if (contact()) fin.push(contact());
     fin.push(politesse());
     return fin;
@@ -1182,17 +1190,16 @@
     }
     doc.texte(G, 122, "Points en suspens", { taille: 16, gras: true, couleur: "noir" });
     doc.texte(G, 140, sousTitreCabinet(), { taille: 10, couleur: "grisCharte" });
-    var infos = [["Client", client || "—", true], ["Collaborateur", collab || "—", false], ["Retour souhaité", retour ? jourFr(retour) : "—", true]];
+    var infos = [["Client", client || "—", true]].concat(collab ? [["Collaborateur", collab, false]] : []).concat(retour ? [["Retour souhaité", jourFr(retour), true]] : []);
     doc.trait(G, 156, D, 156, "noir", 0.6);
     infos.forEach(function (c, k) {
-      var x = G + k * W / 3;
+      var x = G + k * W / infos.length;
       doc.texte(x, 170, c[0].toUpperCase(), { taille: 7, couleur: "grisCharte" });
-      doc.texte(x, 184, ajuste(c[1], W / 3 - 10, 10, c[2]), { taille: 10, gras: c[2], couleur: "noir" });
+      doc.texte(x, 184, ajuste(c[1], W / infos.length - 10, 10, c[2]), { taille: 10, gras: c[2], couleur: "noir" });
     });
     doc.trait(G, 194, D, 194, "noir", 0.6);
     y = 218;
     y = doc.paragraphe(G, y, W, salutation(), just) + 4;
-    y = doc.paragraphe(G, y, W, CONSIGNE, just) + 4;
     y = doc.paragraphe(G, y, W, introEnvoi(), just) - 4;
 
     var num = 0, X = G + 20, LT = W - 20;
@@ -1266,9 +1273,8 @@
     if (refCabinet()) d.morceaux([["Réf"], ["_", { gras: true, couleur: "F39910" }], ["/" + refCabinet()]], { align: "droite", apres: 360 });
     d.titre("Points en suspens", { taille: 16, apres: 40 });
     d.paragraphe(sousTitreCabinet(), { couleur: "6B6C6E", align: "gauche" });
-    d.bandeau([["Client", client || "—"], ["Collaborateur", collab || "—"], ["Retour souhaité", retour ? jourFr(retour) : "—"]]);
+    d.bandeau([["Client", client || "—"]].concat(collab ? [["Collaborateur", collab]] : []).concat(retour ? [["Retour souhaité", jourFr(retour)]] : []));
     d.paragraphe(salutation());
-    d.paragraphe(CONSIGNE);
     d.paragraphe(introEnvoi());
     var num = 0;
     envoi().forEach(function (c) {
@@ -1375,14 +1381,14 @@
     etat.contexte = v;
     etat.contexteChoisi = true;
     // La date de retour suit le contexte tant qu'elle est celle d'un bouton.
-    if (delaiChoisi) { delaiChoisi = v === "tenue" ? "8" : "15"; suitDelai(); }
+    if (delaiChoisi && delaiChoisi !== "aucun") { delaiChoisi = v === "tenue" ? "8" : "15"; suitDelai(); }
     maj();
   });
   segments($("profil"), PROFILS, etat.profil, function (v) { etat.profil = v; maj(); });
   segments($("civilite"), CIVILITES, etat.civilite, function (v) { etat.civilite = v; dessineDoc(); majMail(); change(); });
   segments($("envoi"), ENVOIS, etat.envoi, function (v) { etat.envoi = v; majMail(); change(); });
   segments($("delaiRetour"), DELAIS, "", function (v) {
-    poseJour("dateRetour", dateDans(+v));
+    if (v === "aucun") $("dateRetour").value = ""; else poseJour("dateRetour", dateDans(+v));
     $("dateRetour").dispatchEvent(new Event("input", { bubbles: true }));
     $("dateRetour").dispatchEvent(new Event("change", { bubbles: true }));
     delaiChoisi = v;

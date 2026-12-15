@@ -715,14 +715,15 @@
   // Dépôt des pièces : phrase de fin de liste (mail, PDF, Word), avec le lien vers Dext.
   var LIEN_DEXT = "https://app.dext.com";
   var DEPOT = "Merci de déposer vos justificatifs sur Dext\u00a0:";
-  // Dans le PDF et le Word, le lien est un bouton orange « app.dext.com », cliquable.
-  var BOUTON_DEXT = { bouton: "app.dext.com" };
-  function boutonPdf(doc, x, y) {
-    var t = BOUTON_DEXT.bouton, l = P.largeur(t, 10, true) + 28, h = 22;
-    doc.rectangle(x, y, l, h, "orange");
-    doc.texte(x + 14, y + 14.5, t, { taille: 10, gras: true, couleur: "blanc" });
-    doc.lien(x, y, l, h, LIEN_DEXT);
-    return y + h;
+  // Dans le PDF et le Word, « app.dext.com » suit la phrase : lien souligné, couleur Dext, cliquable.
+  var TEXTE_DEXT = "app.dext.com", COULEUR_DEXT = "00875A";
+  function lienDextPdf(doc, x, y, taille, couleurTexte) {
+    var avant = DEPOT + " ", xl = x + P.largeur(avant, taille), l = P.largeur(TEXTE_DEXT, taille);
+    doc.texte(x, y, avant, { taille: taille, couleur: couleurTexte });
+    doc.texte(xl, y, TEXTE_DEXT, { taille: taille, couleur: "dext" });
+    doc.trait(xl, y + 1.6, xl + l, y + 1.6, "dext", 0.6);
+    doc.lien(xl, y - taille, l, taille + 3, LIEN_DEXT);
+    return y + taille * 1.45;
   }
   // Demande de retour, en fin de liste.
   function demandeRetour(retour) {
@@ -1062,12 +1063,12 @@
 
     section("Pour finir");
     y += 8;
-    var fin = [demandeRetour(retour), DEPOT, BOUTON_DEXT];
+    var fin = [demandeRetour(retour), DEPOT];
     if ($("texteFin").value.trim()) fin.unshift($("texteFin").value.trim());
     if (contact()) fin.push(contact());
     fin.push(politesse());
     fin.forEach(function (t) {
-      if (t === BOUTON_DEXT) { place(32); y = boutonPdf(doc, G, y - 6) + 14; return; }
+      if (t === DEPOT) { place(20); y = lienDextPdf(doc, G, y + 4, 9.5, "encre") - 2; return; }
       place(hauteur(t, W, 9.5) + 6); y = doc.paragraphe(G, y + 4, W, t, { taille: 9.5, couleur: "encre" }) - 2;
     });
     if ($("collaborateur").value.trim()) { place(24); y = doc.paragraphe(G, y + 10, W, $("collaborateur").value.trim(), { taille: 10, gras: true }); }
@@ -1130,8 +1131,7 @@
     d.section("Pour finir");
     if ($("texteFin").value.trim()) d.paragraphe($("texteFin").value.trim());
     d.paragraphe(demandeRetour(retour));
-    d.paragraphe(DEPOT);
-    d.bouton(BOUTON_DEXT.bouton, LIEN_DEXT, "F39910");
+    d.lien(DEPOT + " ", TEXTE_DEXT, LIEN_DEXT, COULEUR_DEXT);
     if (contact()) d.paragraphe(contact());
     d.paragraphe(politesse());
     if ($("collaborateur").value.trim()) d.paragraphe($("collaborateur").value.trim(), { gras: true });
@@ -1160,7 +1160,7 @@
   function finCabinet(retour) {
     var fin = [];
     if ($("texteFin").value.trim()) fin.push($("texteFin").value.trim());
-    fin.push(demandeRetour(retour), DEPOT, BOUTON_DEXT);
+    fin.push(demandeRetour(retour), DEPOT);
     if (contact()) fin.push(contact());
     fin.push(politesse());
     return fin;
@@ -1257,7 +1257,7 @@
     }
     y += 14;
     finCabinet(retour).forEach(function (t) {
-      if (t === BOUTON_DEXT) { place(34); y = boutonPdf(doc, G, y - 4) + 10; return; }
+      if (t === DEPOT) { place(22); y = lienDextPdf(doc, G, y + 8, 10, "noir") - 2; return; }
       place(hauteur(t, W, 10) + 8); y = doc.paragraphe(G, y + 8, W, t, just) - 2;
     });
     if (collab) { place(30); y = doc.paragraphe(G, y + 18, W, collab, { taille: 10, gras: true, couleur: "noir" }); }
@@ -1313,7 +1313,7 @@
       jointes.forEach(function (a, k) { d.paragraphe("Annexe " + (k + 1) + " — " + titreAnnexe(a) + " (" + a.pages.length + (a.pages.length > 1 ? " pages)" : " page)")); });
     }
     d.paragraphe("", { apres: 0 });
-    finCabinet(retour).forEach(function (t) { if (t === BOUTON_DEXT) d.bouton(t.bouton, LIEN_DEXT, "F39910"); else d.paragraphe(t); });
+    finCabinet(retour).forEach(function (t) { if (t === DEPOT) d.lien(DEPOT + " ", TEXTE_DEXT, LIEN_DEXT, COULEUR_DEXT); else d.paragraphe(t); });
     if (collab) { d.paragraphe("", { apres: 0 }); d.paragraphe(collab, { gras: true }); }
     jointes.forEach(function (a, k) {
       a.pages.forEach(function (img, j) {

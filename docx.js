@@ -129,11 +129,11 @@
              '<w:tabs><w:tab w:val="left" w:pos="709"/></w:tabs><w:ind w:left="709" w:hanging="284"/>' + JC + espace(0, 30));
         return d;
       },
-      // Bouton : texte blanc en gras sur fond de couleur, lien cliquable vers l'adresse donnée.
-      bouton: function (texte, adresse, fond) {
+      // Paragraphe terminé par un lien cliquable, souligné, dans la couleur donnée.
+      lien: function (avant, texte, adresse, couleur) {
         liens.push(adresse);
-        var p = '<w:rPr><w:b/><w:color w:val="FFFFFF"/><w:shd w:val="clear" w:color="auto" w:fill="' + (fond || ACCENT) + '"/></w:rPr>';
-        para('<w:hyperlink r:id="rIdLien' + liens.length + '"><w:r>' + p + '<w:t xml:space="preserve">   ' + x(texte) + '   </w:t></w:r></w:hyperlink>', espace(60, 200));
+        var p = '<w:rPr><w:color w:val="' + (couleur || ACCENT) + '"/><w:u w:val="single"/></w:rPr>';
+        para(run(avant) + '<w:hyperlink r:id="rIdLien' + liens.length + '"><w:r>' + p + '<w:t xml:space="preserve">' + x(texte) + '</w:t></w:r></w:hyperlink>', espace(0, 120));
         return d;
       },
       saut: function () { para('<w:r><w:br w:type="page"/></w:r>'); return d; },

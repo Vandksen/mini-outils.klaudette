@@ -1140,7 +1140,7 @@ a.carte .num, a.carte .suite { display: none; }   /* numéro sans signification 
 .filtres-outils button:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 /* Pastille « Nouveau » (commun.js, estNouveau) : même dessin que PRO, en clair. */
 .pastille-nouveau { background: var(--voile-bleu); color: var(--blue-texte); }
-#menu .pastille-nouveau { background: var(--on-blue); color: var(--blue-texte); }
+#menu .pastille-nouveau { background: var(--on-blue); color: var(--blue); }   /* fond crème dans les deux modes : texte en bleu plein, pas en bleu éclairci du mode sombre */
 /* Message « Nouveau dans la … » après une mise à jour (commun.js, nouveautes). */
 #nouveautes { position: fixed; z-index: 60; right: 20px; bottom: 20px; width: min(380px, calc(100vw - 40px)); padding: 16px 18px;
   border-radius: var(--rayon-l); background: var(--surface-elevee); border: 1px solid var(--line);

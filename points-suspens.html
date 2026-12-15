@@ -716,7 +716,7 @@
   var LIEN_DEXT = "https://app.dext.com";
   var DEPOT = "Merci de déposer vos justificatifs sur Dext\u00a0:";
   // Dans le PDF et le Word, « app.dext.com » suit la phrase : lien souligné, couleur Dext, cliquable.
-  var TEXTE_DEXT = "app.dext.com", COULEUR_DEXT = "00875A";
+  var TEXTE_DEXT = "app.dext.com", COULEUR_DEXT = "F26522";
   function lienDextPdf(doc, x, y, taille, couleurTexte) {
     var avant = DEPOT + " ", xl = x + P.largeur(avant, taille), l = P.largeur(TEXTE_DEXT, taille);
     doc.texte(x, y, avant, { taille: taille, couleur: couleurTexte });

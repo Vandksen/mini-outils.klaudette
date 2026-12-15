@@ -29,7 +29,7 @@
     noir: [0, 0, 0], orange: [0.953, 0.6, 0.063], orangeClair: [0.969, 0.706, 0.275], grisCharte: [0.42, 0.424, 0.431],
     fondCharte: [0.953, 0.953, 0.953], traitCharte: [0.82, 0.82, 0.82],
     // Couleur des liens vers Dext (dépôt des justificatifs).
-    dext: [0.0, 0.529, 0.353]
+    dext: [0.949, 0.396, 0.133]
   };
   var SITE = "https://mini-outils.fr/";
 

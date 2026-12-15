@@ -1,6 +1,26 @@
 {
-  "maj": "2026-12-14T06:47:14+01:00",
+  "maj": "2026-12-15T06:47:13+01:00",
   "jours": [
+    {
+      "date": "2026-12-15",
+      "fiches": [
+        {
+          "id": "2026-12-15-suramortissement-industrie-40",
+          "theme": "Fiscalité",
+          "etiquette": "Loi de finances",
+          "impact": "suivre",
+          "titre": "Suramortissement « industrie 4.0 » : la version du 49.3 vise les PME et ETI industrielles pour 2027 à 2029",
+          "lignes": [
+            "Ce qui change : déduction extracomptable de 40 % à 120 % du prix de robots, machines à commande numérique, logiciels ou capteurs neufs, selon la taille et la zone d'aide régionale.",
+            "Qui est concerné : les PME et ETI au régime réel exerçant une activité de fabrication ou de transformation ; les entreprises commerciales ou de services sont exclues.",
+            "À partir de quand : biens acquis de 2027 à 2029 sur commande ferme passée depuis le 1er octobre 2026 ; le texte n'est pas encore définitivement adopté.",
+            "À faire au cabinet : repérer les clients industriels qui investissent et garder la date de leurs bons de commande, pour appliquer la déduction ligne XG ou 350 dès 2027."
+          ],
+          "source": { "nom": "Légifiscal", "url": "https://www.legifiscal.fr/actualites-fiscales/4786-nouveau-suramortissement-industrie-40-plf-2027-version-49-3.html" },
+          "officiel": { "nom": "Sénat — dossier du projet de loi de finances pour 2027", "url": "https://www.senat.fr/actualite/projet-de-loi-de-finances-pour-2027-8662.html" }
+        }
+      ]
+    },
     {
       "date": "2026-12-14",
       "fiches": [

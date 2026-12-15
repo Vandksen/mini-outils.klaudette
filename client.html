@@ -278,7 +278,9 @@ body.mode-connexion main { max-width: none; padding: 0; }
     $("email").textContent = s.email;
     if (s.bloque) { vue("bloque"); return; }
     var cat = s.categorie || "", admin = !!s.admin;
-    $("apercu").hidden = !admin;
+    var tout = window.MiniPortail.voitTout(cat, admin);
+    $("apercu").textContent = admin ? "Aperçu administrateur : vous voyez tous les espaces du portail." : "Accès cabinet : vous voyez tous les espaces du portail, pour suivre les dossiers.";
+    $("apercu").hidden = !tout;
     $("lienAdmin").hidden = !admin;
     $("titreEspace").textContent = cat === "tarifold" ? "Espace Tarifold" : "Votre espace";
     // Co-marquage : un compte Tarifold voit le logo Tarifold dans l'en-tête.
@@ -295,9 +297,9 @@ body.mode-connexion main { max-width: none; padding: 0; }
     var zone = $("sections"), vus = {};
     zone.textContent = "";
     ESPACES.forEach(function (esp) {
-      if (!admin && esp.pour.indexOf(cat) === -1) return;
+      if (!tout && esp.pour.indexOf(cat) === -1) return;
       // Pas de double titre : pour un compte Tarifold, l'espace commun s'appelle « Outils communs ».
-      var titre = esp.cle === "client" && (cat === "tarifold" || admin) ? "Outils communs" : esp.titre;
+      var titre = esp.cle === "client" && (cat === "tarifold" || tout) ? "Outils communs" : esp.titre;
       var outils = OUTILS.filter(function (o) {
         return esp.cle === "client" ? o.acces.indexOf("tous") !== -1 || o.acces.indexOf("client") !== -1 : o.acces.indexOf(esp.cle) !== -1;
       });

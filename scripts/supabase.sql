@@ -522,7 +522,9 @@ grant select, insert, update, delete on public.domaines to authenticated;
 -- Outils du portail client (1.126.0) : pour chaque outil (clé « releve-factor »…), le client qui le
 -- voit (« tous », « client » ou « tarifold ») et le fournisseur qui le signe (« ariane » ou
 -- « structurre »). Sans ligne, l'outil garde les valeurs par défaut de outils-client.js.
--- Un compte lit les lignes de son client (ou « tous ») ; un administrateur lit et change tout.
+-- Un compte lit les lignes de son client (ou « tous ») ; un compte Cabinet et un administrateur
+-- lisent tout (depuis 1.130.0), un compte Externe lit aussi les lignes du type Client ;
+-- seul un administrateur change.
 -- ---------------------------------------------------------------------------------------------
 create table if not exists public.outils_portail (
   outil text primary key check (outil <> ''),
@@ -537,7 +539,9 @@ create policy "outils_portail : lire les siens, ou tous pour un admin" on public
   for select to authenticated
   using (client = 'tous'
          or exists (select 1 from public.domaines d
-                    where d.domaine = split_part(lower((select auth.jwt()) ->> 'email'), '@', 2) and d.categorie = outils_portail.client)
+                    where d.domaine = split_part(lower((select auth.jwt()) ->> 'email'), '@', 2)
+                      and (d.categorie = outils_portail.client or d.categorie = 'cabinet'
+                           or (d.categorie = 'externe' and outils_portail.client = 'client')))
          or (select public.est_admin()));
 
 drop policy if exists "outils_portail : ranger, admin seulement" on public.outils_portail;
@@ -554,6 +558,11 @@ drop policy if exists "outils_portail : retirer, admin seulement" on public.outi
 create policy "outils_portail : retirer, admin seulement" on public.outils_portail
   for delete to authenticated
   using ((select public.est_admin()));
+
+-- Réglage par défaut du Relevé du factor (le même que dans outils-client.js) : sans lui, la
+-- documentation de l'outil ne serait lue que par les comptes Cabinet et les administrateurs.
+insert into public.outils_portail (outil, client, fournisseur) values ('releve-factor', 'tarifold', 'ariane')
+  on conflict (outil) do nothing;
 
 revoke all on public.outils_portail from anon, authenticated;
 grant select, insert, update, delete on public.outils_portail to authenticated;
@@ -578,6 +587,20 @@ create policy "guides : lire avec l'accès à l'outil" on storage.objects
     or (not (select public.est_bloque()) and exists (
       select 1 from public.acces a
       where a.compte = (select auth.uid()) and a.outil = (storage.foldername(name))[1]))));
+
+-- Documentation des outils du portail client (1.130.0) : même seau, dossier au nom de l'outil
+-- (« releve-factor/documentation.html »). Lue par les comptes non bloqués qui ont accès à l'outil
+-- dans le portail : type d'accès du domaine égal au client choisi pour l'outil (ou « tous »),
+-- Cabinet pour tous les outils, Externe pour ceux du type Client.
+drop policy if exists "guides : documentation du portail" on storage.objects;
+create policy "guides : documentation du portail" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'guides' and not (select public.est_bloque()) and exists (
+    select 1 from public.domaines d
+    left join public.outils_portail op on op.outil = (storage.foldername(name))[1]
+    where d.domaine = split_part(lower((select auth.jwt()) ->> 'email'), '@', 2)
+      and (d.categorie = 'cabinet' or op.client = 'tous' or op.client = d.categorie
+           or (d.categorie = 'externe' and op.client = 'client'))));
 
 drop policy if exists "guides : déposer, admin seulement" on storage.objects;
 create policy "guides : déposer, admin seulement" on storage.objects

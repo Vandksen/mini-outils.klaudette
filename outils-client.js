@@ -7,9 +7,10 @@ window.MiniPortail = {
   OUTILS: [
     { cle: "releve-factor", fichier: "releve-factor.html", nom: "Relevé du factor", description: "Lit le relevé du compte courant du factor, le contrôle et prépare l'écriture d'OD.", acces: ["tarifold"], fournisseur: "ariane" }
   ],
-  // Types d'accès d'un domaine, dans l'ordre de la liste déroulante. Client et Tarifold ouvrent le portail.
+  // Types d'accès d'un domaine, dans l'ordre de la liste déroulante. Client et Tarifold ouvrent leur
+  // espace du portail ; Cabinet les ouvre tous (depuis 1.130.0).
   TYPES: [["", "Aucun accès"], ["cabinet", "Cabinet"], ["externe", "Externe"], ["client", "Client"], ["tarifold", "Tarifold"]],
-  PORTAIL: ["client", "tarifold"],
+  PORTAIL: ["client", "tarifold", "cabinet"],
   // Client qui voit un outil : tous les comptes du portail, ou un type d'accès.
   CLIENTS: [["tous", "Tous les clients"], ["client", "Client"], ["tarifold", "Tarifold"]],
   // Fournisseur qui signe l'outil (« Un service … ») : logo officiel, ni recoloré ni déformé.
@@ -21,12 +22,16 @@ window.MiniPortail = {
     // Logo carré illisible en petit : icône suivie du nom, comme dans le pied de page du site.
     structurre: { nom: "STRUCTURRE", logo: "icones/structurre.svg", hauteur: 20, ratio: 1, nomVisible: true }
   },
-  // Outils qu'ouvre un type d'accès (un administrateur les a tous).
+  // Outils qu'ouvre un type d'accès. Un administrateur et un compte Cabinet (qui suit les dossiers)
+  // les ont tous ; un compte Externe a ceux de tous les clients et ceux du type Client (depuis 1.130.0).
   outilsDe: function (categorie, admin) {
+    var tout = this.voitTout(categorie, admin);
     return this.OUTILS.filter(function (o) {
-      return admin || o.acces.indexOf("tous") !== -1 || (!!categorie && o.acces.indexOf(categorie) !== -1);
+      return tout || o.acces.indexOf("tous") !== -1 || (!!categorie && o.acces.indexOf(categorie) !== -1) ||
+             (categorie === "externe" && o.acces.indexOf("client") !== -1);
     });
   },
+  voitTout: function (categorie, admin) { return !!admin || categorie === "cabinet"; },
   outil: function (cle) { return this.OUTILS.filter(function (o) { return o.cle === cle; })[0]; },
   // Relit les réglages de l'administration ; sans la table (script SQL pas relancé), garde les valeurs par défaut.
   // Rend true si les réglages ont pu être lus.

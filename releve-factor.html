@@ -89,9 +89,10 @@
 <div id="contenu" hidden>
 <main>
   <div class="conteneur">
-    <p class="eyebrow">Affacturage CIC Factoring Solutions — compte courant vendeur (CCV)</p>
+    <p class="eyebrow" id="surtitre">Affacturage CIC Factoring Solutions — compte courant vendeur (CCV)</p>
     <h1>Relevé du <em>factor.</em></h1>
     <p class="lead">Déposez le relevé mensuel du factor. L'outil lit le relevé du compte courant (CCV), passe chaque ligne au compte qui la reflète, contrôle le relevé, puis prépare l'écriture d'OD.</p>
+    <p><button class="btn ghost" id="documentation" type="button">Documentation</button></p>
     <p class="lead">Chaque ligne au crédit du relevé est créditée à son compte. Chaque ligne au débit est débitée. Le compte courant du factor (467062) reçoit le solde de chaque remise. Les virements du compte dédié et l'arrivée du financement en banque restent au journal de banque.</p>
 
     <div class="grille">
@@ -229,6 +230,26 @@
 (function () {
   "use strict";
   var M = window.MiniOutils, $ = M.$, A = window.MoteurAffacturage, L = window.MiniLecteur;
+
+  // Documentation de l'outil : fenêtre à part (document privé, lu après vérification de l'accès).
+  $("documentation").addEventListener("click", function () {
+    var url = "documentation-client.html?outil=releve-factor";
+    var w = Math.min(960, screen.availWidth - 40), h = Math.min(1000, screen.availHeight - 60);
+    var f = window.open(url, "documentation-releve-factor", "popup,width=" + w + ",height=" + h + ",left=" + Math.max(0, screen.availWidth - w - 20) + ",top=30");
+    if (f) f.focus(); else window.open(url, "_blank");
+  });
+
+  // Bouclier « Local », comme sur les outils du site : calcul sur le poste, rien n'est envoyé.
+  // Sans lien vers le site public : le portail reste à part.
+  var local = document.createElement("span");
+  local.className = "repere-local"; local.tabIndex = 0;
+  local.title = "Calcul sur votre poste : le relevé et vos saisies ne sont jamais envoyés. Règles fixes, sans intelligence artificielle.";
+  local.innerHTML = M.icone("securite", 12) + "<span>Local</span>";
+  $("surtitre").appendChild(local);
+  var rappel = document.createElement("p");
+  rappel.className = "fichier-local";
+  rappel.innerHTML = M.icone("securite", 16) + "<span>Ce fichier est lu sur votre poste. Il n'est envoyé nulle part.</span>";
+  $("depot").parentNode.insertBefore(rappel, $("depot").nextSibling);
 
   // Exemple de départ, fictif : une remise d'achat de factures, ses retenues, ses frais et son
   // financement, puis les frais de fin de mois. Montants en centimes.

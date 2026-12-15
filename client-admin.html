@@ -157,7 +157,7 @@ footer a { color: var(--discret); }
           <tbody id="domaines"></tbody>
         </table>
       </div>
-      <p class="aide">Client et Tarifold ouvrent l'espace correspondant du portail. Cabinet, Externe et Aucun accès renvoient au site public. Le choix est enregistré aussitôt.</p>
+      <p class="aide">Client et Tarifold ouvrent l'espace correspondant du portail. Cabinet ouvre tous les espaces du portail, pour suivre les dossiers ; Externe, les outils communs. Aucun accès renvoie au site public. Le choix est enregistré aussitôt.</p>
     </section>
 
     <section class="carte" aria-labelledby="titreComptes">
@@ -371,7 +371,7 @@ footer a { color: var(--discret); }
       P.OUTILS.forEach(function (o) {
         var oui = !c.bloque && ouverts.indexOf(o) !== -1;
         var cell = el("td", "centre " + (oui ? "oui" : "non"), oui ? "✓" : "—");
-        cell.title = oui ? (c.admin ? "Administrateur : tous les outils" : "Ouvert par le type d'accès " + LIBELLES[cat]) : c.bloque ? "Compte bloqué" : "Non ouvert pour ce type d'accès";
+        cell.title = oui ? (c.admin ? "Administrateur : tous les outils" : cat === "cabinet" ? "Cabinet : tous les outils" : "Ouvert par le type d'accès " + LIBELLES[cat]) : c.bloque ? "Compte bloqué" : "Non ouvert pour ce type d'accès";
         tr.appendChild(cell);
       });
       // Blocage

@@ -485,7 +485,7 @@ main > .conteneur.prose > .lead, main > .conteneur.prose > p:not(.eyebrow) { max
     var sel = document.createElement("select"), actuelle = categories[domaine] || "";
     sel.className = "categorie";
     sel.setAttribute("aria-label", "Type d'accès du domaine " + domaine);
-    sel.title = "Cabinet : site en orange. Client et Tarifold : espace dans le portail client. Externe et Aucun : site public.";
+    sel.title = "Cabinet : site en orange et tous les espaces du portail client. Client et Tarifold : leur espace dans le portail. Externe : site public et outils communs du portail. Aucun : site public.";
     TYPES_ACCES.forEach(function (choix) {
       var o = document.createElement("option");
       o.value = choix[0]; o.textContent = choix[1];

@@ -103,6 +103,13 @@
   .constat.att { background: #fdf3e1; color: #8a5200; }
   .barre-acheteurs { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 24px 0 10px; }
   .barre-acheteurs h3 { margin: 0 !important; }
+  /* Justificatifs des écritures (tableau 05, depuis 1.131.1) : pour information. */
+  .justificatifs { margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--cream); font-size: 13px; }
+  .justificatifs[hidden] { display: none; }
+  .justificatifs strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 13px; }
+  .justificatifs ul { margin: 0; padding-left: 18px; }
+  .justificatifs li { margin: 2px 0; color: var(--ink); }
+  .justificatifs .discret { color: var(--muted); }
 </style>
 </head>
 <body class="espace-client">
@@ -212,6 +219,7 @@
               <button class="btn ghost" id="telechargeX3" type="button">Télécharger pour Sage X3</button>
             </div>
           </div>
+          <div class="justificatifs" id="justificatifs" hidden></div>
           <div class="cadre-table">
             <table>
               <thead>
@@ -340,7 +348,7 @@
   $("donneesReleve").addEventListener("input", chargeEtat);
   document.addEventListener("click", function (ev) {
     if (!ev.target.closest || !ev.target.closest("#vider")) return;
-    d = { precedent: null, final: null, lignes: [], documents: [], releves: [], situations: [] };
+    d = { precedent: null, final: null, lignes: [], documents: [], releves: [], situations: [], sourceCcv: null };
     dessineDocuments(); dessineLignes(); dessineAcheteurs(); calcule();
   });
 
@@ -469,8 +477,47 @@
     var blocage = d.lignes.length ? "" : "Déposez le relevé du compte courant du factor, ou ajoutez ses lignes dans le tableau 03.";
     if (blocage) ecr = [];
     M.rendre(ecr, blocage, alertes);
+    dessineJustificatifs(ecr);
     derniere = blocage ? [] : ecr;
     $("telechargeX3").disabled = !derniere.length;
+  }
+
+  // ---------- Justificatifs des écritures (tableau 05) ----------
+  // Pour information : chaque écriture proposée renvoie au relevé du compte courant d'où elle vient
+  // (numéro, date, fichier) et aux pages où se trouvent ses lignes. L'écriture n'en est pas changée.
+  function dessineJustificatifs(ecr) {
+    var z = $("justificatifs"), src = d.sourceCcv;
+    z.textContent = "";
+    z.hidden = !src || !ecr.length;
+    if (z.hidden) return;
+    var st = document.createElement("strong");
+    st.textContent = "Justificatif : relevé du compte courant " + (src.numero ? "n° " + src.numero + " " : "") + "du " + dateFr(src.date) + " — " + src.nom;
+    z.appendChild(st);
+    // Écritures : une par « debut », de la première à la dernière de ses lignes.
+    var groupes = [];
+    ecr.forEach(function (e, i) {
+      if (e.debut || !groupes.length) groupes.push({ de: i, a: i, e: e, pages: [], main: 0 });
+      var g = groupes[groupes.length - 1];
+      g.a = i;
+      if (e.origine === undefined || e.origine < 0) return;
+      var l = d.lignes[e.origine];
+      if (!l) return;
+      if (l.page) { if (g.pages.indexOf(l.page) === -1) g.pages.push(l.page); } else g.main++;
+    });
+    var ul = document.createElement("ul");
+    groupes.forEach(function (g) {
+      var li = document.createElement("li"), sp = document.createElement("span");
+      li.textContent = "Lignes " + deux(g.de + 1) + " à " + deux(g.a + 1) + " · pièce " + g.e.piece + " du " + g.e.date + " → ";
+      g.pages.sort(function (a, b) { return a - b; });
+      var t = [];
+      if (g.pages.length) t.push((g.pages.length > 1 ? "pages " : "page ") + g.pages.join(", ") + (src.pages ? " sur " + src.pages : ""));
+      if (g.main) t.push(g.main + " ligne" + (g.main > 1 ? "s" : "") + " ajoutée" + (g.main > 1 ? "s" : "") + " ou sans page connue");
+      sp.className = t.length ? "" : "discret";
+      sp.textContent = t.length ? t.join(" ; ") : "relevé ci-dessus";
+      li.appendChild(sp);
+      ul.appendChild(li);
+    });
+    z.appendChild(ul);
   }
 
   // ---------- Export Sage X3 (modèle GAS) ----------
@@ -537,7 +584,9 @@
       var id = "doc-" + Date.now().toString(36) + "-" + k, vus = [], type = "";
       var r = A.lire(doc.lignes);
       if (r.reconnu) {
+        r.lignes.forEach(function (l) { l.page = doc.pages && l.rang !== undefined ? doc.pages[l.rang] : null; delete l.rang; });
         d.precedent = r.precedent; d.final = r.final; d.lignes = r.lignes; d.alertesLecture = r.alertes.slice(); d.docCcv = id;
+        d.sourceCcv = { nom: f.name, numero: r.numero, date: r.dateReleve, pages: doc.total };
         if (doc.ocr) d.alertesLecture.unshift("Relevé scanné, lu par reconnaissance de caractères : les montants sont déduits des soldes du relevé ; vérifiez le contrôle du solde (tableau 04).");
         var corriges = r.lignes.filter(function (x) { return x.corrige; }).length;
         if (corriges) d.alertesLecture.push(corriges + " montant" + (corriges > 1 ? "s" : "") + " lu" + (corriges > 1 ? "s" : "") + " différemment de l'écart des soldes : le montant retenu est celui des soldes (« lu » sous le montant, tableau 03).");
@@ -546,6 +595,7 @@
       }
       A.relevesComptes(doc.lignes).forEach(function (b) {
         b.doc = id;
+        b.lignes.forEach(function (l) { l.page = doc.pages && l.rang !== undefined ? doc.pages[l.rang] : null; delete l.rang; });
         if (doc.ocr) b.alertes.unshift("relevé scanné, lu par reconnaissance de caractères : vérifiez le contrôle du solde (tableau 06).");
         d.releves = d.releves.filter(function (x) { return !(x.code === b.code && x.numero === b.numero && dateFr(x.dateReleve) === dateFr(b.dateReleve)); });
         d.releves.push(b);
@@ -607,7 +657,9 @@
       if (!x.reconnu) li.className = "inconnu";
       t.className = "type-doc"; t.textContent = x.reconnu ? x.type : "?";
       nom.className = "nom-doc"; nom.textContent = x.nom;
-      det.className = "detail-doc"; det.textContent = x.texte;
+      det.className = "detail-doc";
+      det.textContent = x.texte + (!x.reconnu ? "" : x.id === d.docCcv ? " — justificatif des écritures du tableau 05." :
+        d.releves.some(function (b) { return b.doc === x.id; }) ? " — contrôle sans écriture, tableau 06." : " — suivi des acheteurs, tableau 07.");
       corps.appendChild(nom); corps.appendChild(det);
       var sup = document.createElement("button");
       sup.type = "button"; sup.className = "supprimer"; sup.textContent = "×"; sup.title = "Retirer ce document"; sup.setAttribute("aria-label", "Retirer " + x.nom);
@@ -615,7 +667,7 @@
         d.documents = d.documents.filter(function (y) { return y.id !== x.id; });
         d.releves = d.releves.filter(function (b) { return b.doc !== x.id; });
         d.situations = d.situations.filter(function (b) { return b.doc !== x.id; });
-        if (d.docCcv === x.id) { d.docCcv = null; d.lignes = []; d.precedent = null; d.final = null; d.alertesLecture = []; }
+        if (d.docCcv === x.id) { d.docCcv = null; d.sourceCcv = null; d.lignes = []; d.precedent = null; d.final = null; d.alertesLecture = []; }
         dessineDocuments(); dessineLignes(); dessineAcheteurs(); calcule();
       });
       li.appendChild(t); li.appendChild(corps); li.appendChild(sup);

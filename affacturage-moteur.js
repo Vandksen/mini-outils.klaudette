@@ -167,7 +167,7 @@
         date: { j: +m[1], m: +m[2], a: 2000 + +m[3] }, piece: m[4],
         libelle: rec ? rec.libelle : propre(brut), code: rec ? rec.code : "attente", sensHabituel: rec ? rec.sens : null,
         soldeLu: am.length ? signe(am[am.length - 1]) : null, montantLu: am.length > 1 ? am[0].centimes : null,
-        texte: t.trim()
+        texte: t.trim(), rang: i
       });
     }
     r.precedent = precedent;
@@ -521,8 +521,9 @@
       g.lignes.forEach(function (l) {
         if (!l.debit && !l.credit) return;
         net += (l.credit || 0) - (l.debit || 0);
+        // origine : rang de la ligne du relevé dans la liste reçue (justificatif de la ligne d'écriture).
         r.push({ date: date, piece: piece, compte: cpt(l.code), libelle: l.libelle + (l["export"] && !/Export/.test(l.libelle) ? " (export)" : ""),
-                 debit: l.debit ? l.debit : null, credit: l.credit ? l.credit : null, debut: premier });
+                 debit: l.debit ? l.debit : null, credit: l.credit ? l.credit : null, debut: premier, origine: lignes.indexOf(l) });
         premier = false;
       });
       if (net) r.push({ date: date, piece: piece, compte: cpt("ccv"),

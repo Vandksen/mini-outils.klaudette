@@ -108,6 +108,8 @@ verifie("pièce : référence de la remise", ecr.filter(function (e) { return e.
 var mois = A.ecritures(lu.lignes, { regroupement: "mois", piece: "FACTOR0326" });
 var ccvMois = mois.filter(function (e) { return e.compte === "467062"; });
 verifie("écriture du mois : une seule ligne 467062, crédit 64,40", ccvMois.length === 1 && ccvMois[0].credit === 6440 && mois[0].piece === "FACTOR0326", ccvMois);
+verifie("justificatif : chaque ligne d'écriture renvoie à sa ligne du relevé", ecr.every(function (e) { return e.compte === "467062" ? e.origine === undefined : lu.lignes[e.origine] && lu.lignes[e.origine].libelle === e.libelle.replace(/ \(export\)$/, ""); }));
+verifie("justificatif : rang de la ligne dans le document lu", texte[lu.lignes[0].rang].indexOf("Accès Internet") !== -1 && texte[lu.lignes[27].rang].indexOf("TVA sur C.D.F.") !== -1);
 verifie("comptes modifiables", A.ecritures(lu.lignes, { comptes: { ccv: "467000" } }).some(function (e) { return e.compte === "467000"; }));
 
 // Mouvements par compte.

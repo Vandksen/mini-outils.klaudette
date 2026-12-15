@@ -13,7 +13,8 @@
        var cg = MiniLecteur.carteGrise(doc);
      });
    doc.texte : tout le texte ; doc.lignes : ses lignes ; doc.ocr : true si lu par OCR ;
-   doc.positions : pour chaque ligne d'un PDF à texte, ses morceaux { x, fin, t } (null si lue par OCR). */
+   doc.positions : pour chaque ligne d'un PDF à texte, ses morceaux { x, fin, t } (null si lue par OCR) ;
+   doc.pages : pour chaque ligne, le numéro de sa page dans le document. */
 window.MiniLecteur = (function () {
   "use strict";
   var M = window.MiniOutils, $ = M.$;
@@ -159,7 +160,7 @@ window.MiniLecteur = (function () {
         return pdf.getPage(k).then(function (pg) {
           return pg.getTextContent().then(function (c) {
             var lignes = lignesPage(c);
-            if (texteUtile(lignes).length >= 30) { lu.pages.push({ lignes: lignes, positions: lignes.positions, ocr: false }); return; }
+            if (texteUtile(lignes).length >= 30) { lu.pages.push({ lignes: lignes, positions: lignes.positions, ocr: false, numero: k }); return; }
             // Page sans texte : c'est un scan, la reconnaissance de caractères prend le
             // relais, sauf si les données sont déjà trouvées ou le plafond atteint.
             if (lu.suffisant || lu.scannees >= ocrMax) { lu.scanneesNonLues++; return; }
@@ -171,7 +172,7 @@ window.MiniLecteur = (function () {
               if (effacerCadres) effaceCadres(toile);
               return reconnait(toile, z, ctl, "Page " + k + " sur " + n + " (page scannée " + lu.scannees + " sur " + ocrMax + " au plus)");
             }).then(function (lignesOcr) {
-              lu.pages.push({ lignes: lignesOcr, ocr: true });
+              lu.pages.push({ lignes: lignesOcr, ocr: true, numero: k });
               if (assez && assez(toutes())) lu.suffisant = true;
             });
           });
@@ -292,12 +293,13 @@ window.MiniLecteur = (function () {
     ctl.signal = new Promise(function (r) { ctl.declenche = r; });
     var assez = o.assez && function (lignes) { return o.assez({ lignes: lignes, texte: lignes.join("\n") }); };
     var p = lire(fichier, o.etat, ctl, assez, o.pagesOcrMax, o.effacerCadres, o.pagesMax).then(function (lu) {
-      var lignes = [], positions = [], ocr = false;
+      var lignes = [], positions = [], pages = [], ocr = false;
       lu.pages.forEach(function (pg) {
         lignes = lignes.concat(pg.lignes); ocr = ocr || pg.ocr;
+        pages = pages.concat(pg.lignes.map(function () { return pg.numero || 1; }));
         positions = positions.concat(pg.positions || pg.lignes.map(function () { return null; }));
       });
-      var doc = { nom: fichier.name, lignes: lignes, positions: positions, texte: lignes.join("\n"), ocr: ocr, total: lu.total, reste: lu.reste,
+      var doc = { nom: fichier.name, lignes: lignes, positions: positions, pages: pages, texte: lignes.join("\n"), ocr: ocr, total: lu.total, reste: lu.reste,
                   scannees: lu.scannees, scanneesNonLues: lu.scanneesNonLues, suffisant: lu.suffisant, arretPage: lu.arretPage };
       if (!doc.texte.replace(/\s/g, "")) throw new Error(lu.arretPage ? "Lecture arrêtée avant qu'un texte soit lu." : "Aucun texte lisible dans ce document.");
       return doc;

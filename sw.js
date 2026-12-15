@@ -82,6 +82,7 @@ const FICHIERS = [
   "client.html",
   "releve-factor.html",
   "documentation-client.html",
+  "aides-portail/releve-factor.html",
   "affacturage-moteur.js",
   "client-admin.html",
   "images/ariane-experts-logo.svg",

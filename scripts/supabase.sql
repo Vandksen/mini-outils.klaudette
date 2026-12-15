@@ -559,8 +559,7 @@ create policy "outils_portail : retirer, admin seulement" on public.outils_porta
   for delete to authenticated
   using ((select public.est_admin()));
 
--- Réglage par défaut du Relevé du factor (le même que dans outils-client.js) : sans lui, la
--- documentation de l'outil ne serait lue que par les comptes Cabinet et les administrateurs.
+-- Réglage par défaut du Relevé du factor, le même que dans outils-client.js.
 insert into public.outils_portail (outil, client, fournisseur) values ('releve-factor', 'tarifold', 'ariane')
   on conflict (outil) do nothing;
 
@@ -588,19 +587,9 @@ create policy "guides : lire avec l'accès à l'outil" on storage.objects
       select 1 from public.acces a
       where a.compte = (select auth.uid()) and a.outil = (storage.foldername(name))[1]))));
 
--- Documentation des outils du portail client (1.130.0) : même seau, dossier au nom de l'outil
--- (« releve-factor/documentation.html »). Lue par les comptes non bloqués qui ont accès à l'outil
--- dans le portail : type d'accès du domaine égal au client choisi pour l'outil (ou « tous »),
--- Cabinet pour tous les outils, Externe pour ceux du type Client.
+-- Règle de la documentation privée du portail (1.130.0), retirée en 1.130.1 : la documentation
+-- des outils du portail est désormais générale, publiée dans le site (dossier aides-portail).
 drop policy if exists "guides : documentation du portail" on storage.objects;
-create policy "guides : documentation du portail" on storage.objects
-  for select to authenticated
-  using (bucket_id = 'guides' and not (select public.est_bloque()) and exists (
-    select 1 from public.domaines d
-    left join public.outils_portail op on op.outil = (storage.foldername(name))[1]
-    where d.domaine = split_part(lower((select auth.jwt()) ->> 'email'), '@', 2)
-      and (d.categorie = 'cabinet' or op.client = 'tous' or op.client = d.categorie
-           or (d.categorie = 'externe' and op.client = 'client'))));
 
 drop policy if exists "guides : déposer, admin seulement" on storage.objects;
 create policy "guides : déposer, admin seulement" on storage.objects

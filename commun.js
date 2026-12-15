@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.133.0";
+  var VERSION = "1.134.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -271,6 +271,8 @@ window.MiniOutils = (function () {
     pleinEcran: "M93.66,202.34A8,8,0,0,1,88,216H48a8,8,0,0,1-8-8V168a8,8,0,0,1,13.66-5.66ZM88,40H48a8,8,0,0,0-8,8V88a8,8,0,0,0,13.66,5.66l40-40A8,8,0,0,0,88,40ZM211.06,160.61a8,8,0,0,0-8.72,1.73l-40,40A8,8,0,0,0,168,216h40a8,8,0,0,0,8-8V168A8,8,0,0,0,211.06,160.61ZM208,40H168a8,8,0,0,0-5.66,13.66l40,40A8,8,0,0,0,216,88V48A8,8,0,0,0,208,40Z",
     quitterPleinEcran: "M152,96V48a8,8,0,0,1,13.66-5.66l48,48A8,8,0,0,1,208,104H160A8,8,0,0,1,152,96ZM96,152H48a8,8,0,0,0-5.66,13.66l48,48A8,8,0,0,0,104,208V160A8,8,0,0,0,96,152ZM99.06,40.61a8,8,0,0,0-8.72,1.73l-48,48A8,8,0,0,0,48,104H96a8,8,0,0,0,8-8V48A8,8,0,0,0,99.06,40.61ZM208,152H160a8,8,0,0,0-8,8v48a8,8,0,0,0,13.66,5.66l48-48A8,8,0,0,0,208,152Z",
     // « lien » : le maillon d'origine du bouton « Copier le lien pour le partager », dessiné sur 32 (voir VUES).
+    // « youtube » (Phosphor YouTube Logo, graisse Regular) : bouton « Voir la démo », en haut à droite des outils qui ont un GIF.
+    youtube: "M164.44,121.34l-48-32A8,8,0,0,0,104,96v64a8,8,0,0,0,12.44,6.66l48-32a8,8,0,0,0,0-13.32ZM120,145.05V111l25.58,17ZM234.33,69.52a24,24,0,0,0-14.49-16.4C185.56,39.88,131,40,128,40s-57.56-.12-91.84,13.12a24,24,0,0,0-14.49,16.4C19.08,79.5,16,97.74,16,128s3.08,48.5,5.67,58.48a24,24,0,0,0,14.49,16.41C69,215.56,120.4,216,127.34,216h1.32c6.94,0,58.37-.44,91.18-13.11a24,24,0,0,0,14.49-16.41c2.59-10,5.67-28.22,5.67-58.48S236.92,79.5,234.33,69.52Zm-15.49,113a8,8,0,0,1-4.77,5.49c-31.65,12.22-85.48,12-86,12H128c-.54,0-54.33.2-86-12a8,8,0,0,1-4.77-5.49C34.8,173.39,32,156.57,32,128s2.8-45.39,5.16-54.47A8,8,0,0,1,41.93,68c30.52-11.79,81.66-12,85.85-12h.27c.54,0,54.38-.18,86,12a8,8,0,0,1,4.77,5.49C221.2,82.61,224,99.43,224,128S221.2,173.39,218.84,182.47Z",
     lien: "M30.0002 11.0287C29.9501 12.7695 29.2342 14.4248 28.0002 15.6537L23.6565 19.9999C23.0238 20.636 22.2713 21.1403 21.4424 21.4837C20.6136 21.827 19.7249 22.0024 18.8277 21.9999H18.8215C17.909 21.9993 17.0059 21.8158 16.1656 21.4603C15.3253 21.1048 14.5647 20.5844 13.9288 19.93C13.2929 19.2756 12.7947 18.5004 12.4634 17.6502C12.1322 16.8 11.9747 15.892 12.0002 14.9799C12.0077 14.7147 12.1202 14.4633 12.313 14.2811C12.5058 14.0988 12.7631 14.0006 13.0283 14.0081C13.2936 14.0155 13.545 14.128 13.7272 14.3209C13.9095 14.5137 14.0077 14.771 14.0002 15.0362C13.982 15.6811 14.0933 16.3231 14.3274 16.9243C14.5615 17.5255 14.9138 18.0736 15.3633 18.5364C15.8129 18.9991 16.3507 19.367 16.9448 19.6184C17.539 19.8698 18.1776 19.9995 18.8227 19.9999C19.4569 20.0016 20.0852 19.8775 20.6711 19.6348C21.2571 19.3921 21.7891 19.0357 22.2365 18.5862L26.5802 14.2424C27.4764 13.335 27.9772 12.1098 27.9732 10.8343C27.9692 9.55891 27.4608 8.33686 26.5589 7.435C25.6571 6.53313 24.435 6.0247 23.1596 6.02071C21.8842 6.01672 20.659 6.51749 19.7515 7.41369L18.3765 8.78869C18.1874 8.96831 17.9357 9.06697 17.6749 9.06363C17.4141 9.0603 17.165 8.95522 16.9806 8.77082C16.7962 8.58642 16.6911 8.33728 16.6878 8.07652C16.6844 7.81576 16.7831 7.56401 16.9627 7.37494L18.3377 5.99994C18.9721 5.36536 19.7253 4.86196 20.5542 4.51851C21.3832 4.17506 22.2717 3.99829 23.169 3.99829C24.0663 3.99829 24.9548 4.17506 25.7837 4.51851C26.6127 4.86196 27.3659 5.36536 28.0002 5.99994C28.6573 6.65864 29.1735 7.44416 29.5173 8.30868C29.8611 9.1732 30.0254 10.0986 30.0002 11.0287ZM13.6252 23.2074L12.2502 24.5824C11.8018 25.0339 11.268 25.3917 10.68 25.635C10.0921 25.8784 9.46157 26.0024 8.82522 25.9999C7.8706 25.9992 6.93763 25.7155 6.14418 25.1847C5.35073 24.6539 4.73242 23.8998 4.36737 23.0177C4.00232 22.1357 3.9069 21.1652 4.09319 20.2289C4.27947 19.2926 4.73909 18.4326 5.41398 17.7574L9.75023 13.4137C10.4332 12.7271 11.3069 12.2617 12.2577 12.0781C13.2086 11.8944 14.1927 12.0008 15.0823 12.3836C15.9718 12.7664 16.7258 13.4078 17.2461 14.2246C17.7665 15.0413 18.0292 15.9957 18.0002 16.9637C17.9928 17.2289 18.091 17.4862 18.2732 17.679C18.4555 17.8719 18.7069 17.9844 18.9721 17.9918C19.2373 17.9993 19.4946 17.9011 19.6874 17.7188C19.8803 17.5366 19.9928 17.2852 20.0002 17.0199C20.0242 16.0914 19.8593 15.1676 19.5155 14.3046C19.1717 13.4417 18.6562 12.6576 18.0002 11.9999C16.7192 10.7195 14.9821 10.0002 13.1708 10.0002C11.3596 10.0002 9.6225 10.7195 8.34148 11.9999L4.00023 16.3437C3.04551 17.298 2.39512 18.5139 2.13124 19.8378C1.86736 21.1616 2.00183 22.534 2.51766 23.7814C3.0335 25.0289 3.90754 26.0954 5.02934 26.8463C6.15113 27.5971 7.47033 27.9986 8.82022 27.9999C9.71756 28.0025 10.6065 27.8271 11.4356 27.4838C12.2647 27.1405 13.0174 26.6361 13.6502 25.9999L15.0252 24.6249C15.1871 24.4343 15.2716 24.19 15.2622 23.9401C15.2528 23.6902 15.1501 23.453 14.9744 23.275C14.7987 23.0971 14.5627 22.9915 14.3129 22.979C14.0632 22.9665 13.8178 23.048 13.6252 23.2074Z",
     installer: "M247.93,124.52C246.11,77.54,207.07,40,160.06,40A88.1,88.1,0,0,0,81.29,88.67h0A87.48,87.48,0,0,0,72,127.73,8.18,8.18,0,0,1,64.57,136,8,8,0,0,1,56,128a103.66,103.66,0,0,1,5.34-32.92,4,4,0,0,0-4.75-5.18A64.09,64.09,0,0,0,8,152c0,35.19,29.75,64,65,64H160A88.09,88.09,0,0,0,247.93,124.52Zm-50.27,25.14-32,32a8,8,0,0,1-11.32,0l-32-32a8,8,0,0,1,11.32-11.32L152,156.69V96a8,8,0,0,1,16,0v60.69l18.34-18.35a8,8,0,0,1,11.32,11.32Z",
     enregistrerSous: "M208,32H83.31A15.86,15.86,0,0,0,72,36.69L36.69,72A15.86,15.86,0,0,0,32,83.31V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM128,184a32,32,0,1,1,32-32A32,32,0,0,1,128,184ZM172,80a4,4,0,0,1-4,4H88a4,4,0,0,1-4-4V48h88Z",
@@ -2091,6 +2093,9 @@ window.MiniOutils = (function () {
     $("pile-credit").textContent = affiche(totC);
   }
 
+  // Démos : outils qui ont un GIF de démonstration, rangé dans demos/<page>.gif (réalisé avec le
+  // skill gif-outil). Pour en ajouter un : déposer le GIF et ajouter la page ici.
+  var DEMOS = ["decomposition-immeuble.html", "fnp.html", "interets-courus.html", "marchand-de-biens.html", "penalites-retard.html", "revalorisation-loyer.html", "subventions.html", "tva-annee.html", "tva-avantages-nature.html"];
   // Bouton « Copier le lien pour le partager », en haut à droite de chaque page : copie
   // l'adresse de la page, sans ses paramètres. Sur téléphone, seule l'icône est affichée.
   function lienPage() {
@@ -2103,7 +2108,13 @@ window.MiniOutils = (function () {
     // Le nom du bouton reste annoncé sur téléphone, où son texte est masqué.
     bouton.setAttribute("aria-label", "Copier le lien pour le partager");
     bouton.innerHTML = ICONE_LIEN + '<span class="texte">Copier le lien pour le partager</span>';
-    contenu.appendChild(bouton);
+    // Les deux boutons du haut de la page, côte à côte : « Voir la démo » (s'il y a un GIF), puis le lien.
+    var actions = document.createElement("div");
+    actions.id = "actions-page";
+    var page = location.pathname.split("/").pop() || "index.html";
+    if (DEMOS.indexOf(page) !== -1) actions.appendChild(boutonDemo(page));
+    actions.appendChild(bouton);
+    contenu.appendChild(actions);
     var message = $("message-copie");
     if (!message) {
       message = document.createElement("div");
@@ -2137,6 +2148,40 @@ window.MiniOutils = (function () {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(adresse).then(ok, secours);
       else secours();
     });
+  }
+
+  // Bouton « Voir la démo » : ouvre une fenêtre avec le GIF de l'outil, chargé seulement à
+  // l'ouverture (environ 1 Mo). Échap, « Fermer » ou un clic sur le fond la referment.
+  function boutonDemo(page) {
+    var b = document.createElement("button"), fenetre = null;
+    b.type = "button";
+    b.id = "voir-demo";
+    b.title = "Voir en animation comment s'utilise cet outil";
+    b.setAttribute("aria-label", "Voir la démo de l'outil");
+    b.setAttribute("aria-haspopup", "dialog");
+    b.innerHTML = icone("youtube", 18) + '<span class="texte">Voir la démo</span>';
+    b.addEventListener("click", function () {
+      if (!fenetre) {
+        var nom = (document.title || "").split(" — ")[0];
+        fenetre = document.createElement("dialog");
+        fenetre.className = "fenetre fenetre-demo";
+        fenetre.setAttribute("aria-labelledby", "demo-titre");
+        fenetre.innerHTML = '<div class="fenetre-corps"><div class="demo-tete"><p class="eyebrow" id="demo-titre"></p>' +
+          '<button class="fermer" type="button" aria-label="Fermer">' + icone("fermer", 18) + '</button></div>' +
+          '<img class="demo-image" alt="">' +
+          '<p class="demo-note">Animation d\u2019une vingtaine de secondes, qui repart au début. Les données montrées sont des exemples.</p></div>';
+        fenetre.querySelector("#demo-titre").textContent = "Démo — " + nom;
+        fenetre.querySelector(".demo-image").alt = "Démonstration animée de l'outil " + nom + ", étape par étape";
+        fenetre.querySelector(".fermer").addEventListener("click", function () { fenetre.close(); });
+        fenetre.addEventListener("click", function (e) { if (e.target === fenetre) fenetre.close(); });
+        // Fermée, l'image est retirée : à la réouverture, l'animation repart du début.
+        fenetre.addEventListener("close", function () { fenetre.querySelector(".demo-image").removeAttribute("src"); });
+        document.body.appendChild(fenetre);
+      }
+      fenetre.querySelector(".demo-image").src = "demos/" + page.replace(/\.html$/, "") + ".gif";
+      fenetre.showModal();
+    });
+    return b;
   }
 
   // Icône d'onglet : le « M » du logo, en bleu ; en mode cabinet, le « a » orange du logo ARIANE EXPERTS

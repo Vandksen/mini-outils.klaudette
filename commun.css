@@ -660,16 +660,23 @@ body::before {
 }
 /* Bouton « copier le lien de la page », en haut à droite du contenu. */
 #contenu { position: relative; }
-#copier-lien {
-  position: absolute; z-index: 4; top: 24px; right: 32px; display: flex; align-items: center; justify-content: center; gap: 8px;
+/* Conteneur des boutons du haut à droite : « Voir la démo » puis « Copier le lien ». */
+#actions-page { position: absolute; z-index: 4; top: 24px; right: 32px; display: flex; gap: 10px; }
+#copier-lien, #voir-demo {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
   height: 40px; padding: 0 18px 0 14px; cursor: pointer; border-radius: var(--rayon-bouton);
   font-family: var(--sans); font-size: 14px; font-weight: 500; white-space: nowrap;
   background: var(--paper); color: var(--blue-texte); border: 1px solid color-mix(in srgb, var(--blue) 35%, transparent);
   transition: background .15s, color .15s, border-color .15s;
 }
-#copier-lien:hover { background: var(--chip); }
-#copier-lien:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
+#copier-lien:hover, #voir-demo:hover { background: var(--chip); }
+#voir-demo:focus-visible, #copier-lien:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; }
 #copier-lien.fait { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+/* Fenêtre de la démo : le GIF (1 000 px de large) à sa taille, réduit si l'écran est plus petit. */
+dialog.fenetre.fenetre-demo { width: min(1040px, calc(100vw - 32px)); max-height: calc(100vh - 32px); }
+.fenetre-demo .demo-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.fenetre-demo .demo-image { display: block; width: 100%; height: auto; max-height: calc(100vh - 150px); object-fit: contain; border-radius: 6px; background: var(--cream); }
+.fenetre-demo .demo-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 #barre-mobile, #fermer-menu { display: none; }
 .mobile-seul, #avis-mobile, #barre-resultat { display: none; }
 #fond { display: none; }
@@ -1388,10 +1395,12 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   .conteneur { padding: 0 10px; }   /* avec le bleu du bord, aligné sur le bouton du menu */
   main { padding: 36px 0 48px; }
   /* Téléphone : le bouton redevient un rond, avec l'icône seule. */
-  #copier-lien { top: 95px; right: 10px; width: 40px; padding: 0; border-radius: var(--rayon-bouton); }
-  #copier-lien .texte { display: none; }
+  #actions-page { top: 95px; right: 10px; gap: 8px; }
+  #copier-lien, #voir-demo { width: 40px; padding: 0; border-radius: var(--rayon-bouton); }
+  #copier-lien .texte, #voir-demo .texte { display: none; }
   /* Le surtitre laisse la place à ce bouton ; l'étiquette du type d'outil passe à la ligne si besoin. */
   main > .conteneur > .eyebrow:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-right: 52px; }
+  body:has(#voir-demo) main > .conteneur > .eyebrow:first-child { padding-right: 100px; }
   main > .conteneur > .eyebrow:first-child > * { margin-left: 0; }
 
   /* Téléphone : l'installation de l'application se fait depuis un ordinateur. */
@@ -1471,7 +1480,7 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   #menu, #barre-mobile, .btn { display: none !important; }
   /* Rien d'interactif ni de passager sur le papier. */
   #nouveautes, #avis-outil, .reprise-saisie, .evitement, .bulle-aide, .choix-apparence, .pastille-nouveau,
-  .message.premiers-pas, #copier-lien, .aller-ligne { display: none !important; }
+  .message.premiers-pas, #actions-page, .aller-ligne { display: none !important; }
   /* Tableaux : en-tête répété sur chaque page, aucune ligne coupée en deux. */
   thead { display: table-header-group; }
   tr, .carte { break-inside: avoid; }

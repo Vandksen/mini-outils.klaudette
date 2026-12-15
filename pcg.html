@@ -25,7 +25,28 @@
 <link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// Version compacte (pcg.html?fenetre), ouverte par l'icône du menu dans une fenêtre à part :
+// la classe est posée avant l'affichage, pour que la page n'apparaisse pas d'abord en entier.
+if (/[?&]fenetre(=|&|$)/.test(location.search)) document.documentElement.classList.add("fenetre-pcg");
+</script>
 <style>
+/* Version compacte : ni menu, ni colonne des filtres, ni introduction, ni pied de page ; la
+   recherche reste en haut de la fenêtre, la liste des comptes juste dessous. */
+html.fenetre-pcg, html.fenetre-pcg body { display: block !important; background: var(--cream); }
+html.fenetre-pcg #contenu { min-height: 100vh; }
+html.fenetre-pcg :is(#menu, #filtres, #fond, #barre-mobile, .site-footer, #page > .eyebrow, #page > h1, #page > .lead) { display: none !important; }
+html.fenetre-pcg #contenu { margin: 0 !important; box-shadow: none; --barre-page: 0px; }
+html.fenetre-pcg #copier-lien { display: none !important; }
+html.fenetre-pcg main { padding: 0 !important; }
+html.fenetre-pcg #page { max-width: none; padding: 0 16px 24px !important; }
+.fenetre-tete { position: sticky; top: calc(var(--bandeau, 0px) / var(--zoom, 1)); z-index: 30; display: flex; align-items: center; gap: 10px; margin: 0 -16px 12px; padding: 12px 16px; background: var(--cream); border-bottom: 1px solid var(--line); }
+.fenetre-tete strong { flex: none; font-size: 14px; color: var(--blue-texte); }
+.fenetre-tete input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
+  background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: var(--rayon-bouton); }
+.fenetre-tete input:focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); }
+.fenetre-tete input::placeholder { color: var(--muted); opacity: 1; }
+.fenetre-tete .etat { flex: none; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 /* Coche de la pastille « PCG 2025 » (commun.css, .pcg-reforme), à la taille du texte. */
 .pcg-reforme svg.icone { margin-right: 4px; vertical-align: -2px; }
 </style>
@@ -286,6 +307,17 @@ function demarre() {
     // Recliquer sur le choix actif revient à « Tous les comptes ».
     choisitReforme(code === reforme ? -1 : code);
   });
+  // Version compacte : la recherche et le compteur passent dans une barre en haut de la liste.
+  if (document.documentElement.classList.contains("fenetre-pcg")) {
+    var tete = document.createElement("div"), nom = document.createElement("strong");
+    tete.className = "fenetre-tete";
+    nom.textContent = "Plan de comptes";
+    $("recherche").setAttribute("aria-label", "Rechercher un compte");
+    tete.append(nom, $("recherche"), $("compteur"));
+    $("page").insertBefore(tete, $("page").firstChild);
+    document.title = "Plan de comptes — Mini-outils";
+    $("recherche").focus();
+  }
   $("recherche").addEventListener("input", affiche);
   $("effacer").addEventListener("click", function () {
     $("recherche").value = "";

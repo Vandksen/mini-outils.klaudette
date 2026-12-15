@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.131.14";
+  var VERSION = "1.131.15";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -2723,8 +2723,8 @@ window.MiniOutils = (function () {
     document.addEventListener("click", function (e) {
       if (!e.target.closest || !e.target.closest("#ouvrir-pcg")) return;
       var l = 560, h = Math.min(900, screen.availHeight - 60), x = Math.max(0, screen.availWidth - l - 20);
-      var f = window.open("pcg.html", "plan-de-comptes", "popup=yes,width=" + l + ",height=" + h + ",left=" + x + ",top=30");
-      if (f) f.focus(); else window.open("pcg.html", "_blank");
+      var f = window.open("pcg.html?fenetre", "plan-de-comptes", "popup=yes,width=" + l + ",height=" + h + ",left=" + x + ",top=30");
+      if (f) f.focus(); else window.open("pcg.html?fenetre", "_blank");
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-installer]"), function (b) {
       b.insertAdjacentHTML("afterbegin", ICONE_INSTALLER);

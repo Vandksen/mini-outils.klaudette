@@ -183,6 +183,47 @@ var cafFr = { code: "caf", datePrecedent: cafs[0].datePrecedent, dateReleve: caf
 var rapCaf = A.rapproche([{ date: { a: 2026, m: 3, j: 10 }, piece: "260310000002", libelle: "Achat factures", code: "caf", debit: 0, credit: 5000000 }], cafFr);
 verifie("CAF : factures rapprochées par total de la remise", rapCaf.paires.length === 2 && rapCaf.paires[0].parPiece && !rapCaf.releveSeuls.length && !rapCaf.ccvSeuls.length && rapCaf.ecart === 0, rapCaf);
 
+// En-tête répété en haut de chaque page, page récapitulative « Equivalent EUR » : un seul relevé.
+var CAF2 = [
+  "COMPTE AFFACTURAGE  Pays : FRANCE  Devise : EUR  CAF",
+  "Relevé numéro  8  du  30/04/26  Domestique",
+  "31/03/26  SOLDE DU PRECEDENT RELEVE  50.000,00DB",
+  "02/04/26 260402100001 Virement Encaissé  03/04/26  1.000,00  49.000,00DB",
+  "COMPTES CONVENTIONNELS /99999",
+  "Page 1",
+  "COMPTE AFFACTURAGE  Pays : FRANCE  Devise : EUR  CAF",
+  "Relevé numéro  8  du  30/04/26  Domestique",
+  "02/04/26 260402800001 Compte dédié viré  03/04/26  1.000,00  50.000,00DB",
+  "COMPTES CONVENTIONNELS /99999",
+  "10/04/26 260410000003 Achat factures  10/04/26  5.000,00  55.000,00DB",
+  "30/04/26  SOLDE DU RELEVE  55.000,00DB",
+  "Page 2",
+  "COMPTE AFFACTURAGE  Pays : FRANCE  Devise : EUR  CAF",
+  "Relevé numéro  8  du  30/04/26  Domestique  Equivalent EUR de tous les comptes",
+  "31/03/26  SOLDE DU PRECEDENT RELEVE  50.000,00DB",
+  "02/04/26 260402100001 Virement Encaissé  03/04/26  1.000,00  49.000,00DB",
+  "02/04/26 260402800001 Compte dédié viré  03/04/26  1.000,00  50.000,00DB",
+  "10/04/26 260410000003 Achat factures  10/04/26  5.000,00  55.000,00DB",
+  "30/04/26  SOLDE DU RELEVE  55.000,00DB"
+];
+var caf2 = A.relevesComptes(CAF2);
+verifie("en-tête répété à chaque page : un seul relevé, trois lignes", caf2.length === 1 && caf2[0].lignes.length === 3 && caf2[0].zone === "Domestique", caf2.map(function (b) { return [b.zone, b.lignes.length]; }));
+var rap2 = A.rapproche([{ date: { a: 2026, m: 4, j: 10 }, piece: "260410000003", libelle: "Achat factures", code: "caf", debit: 0, credit: 500000 }],
+  { code: "caf", datePrecedent: caf2[0].datePrecedent, dateReleve: caf2[0].dateReleve, lignes: caf2[0].lignes });
+verifie("encaissement et virement au compte dédié : compensés dans le relevé", rap2.paires.length === 1 && rap2.compensees.length === 1 && rap2.compensees[0].montant === 100000 && !rap2.releveSeuls.length && rap2.ecart === 0, rap2);
+
+// ---------- Documents d'information : facture, positions, opérations diverses ----------
+var foa = A.documentInformatif(["FACTURE OPERATIONS AFFACTURAGE  Produit : Domestique  Devise :  EUR  FOA",
+  "Facture N.  FC260400000001  Date Facture  30/04/2026  Date d'échéance  30/04/2026", "Montant total HT :  100,00", "Montant total TTC :  120,00"]);
+verifie("facture des opérations reconnue et résumée", foa && foa.code === "foa" && /FC260400000001/.test(foa.resume) && /120,00 € TTC/.test(foa.resume) && foa.date.a === 2026, foa);
+var pso = A.documentInformatif(["POSITIONS ET SYNTHESE OPERATIONS  PSO", "au 30/04/26  Devise :  EUR", "A) POSITIONS"]);
+verifie("positions et synthèse reconnues", pso && pso.code === "pso" && /30\/04\/2026/.test(pso.resume), pso);
+var od = A.documentInformatif(["Le 30/04/26", "OPERATIONS DIVERSES  Pays :  FRANCE  Devise : EUR  OD",
+  "02/04/26  *0000001A  2026040100000100  Compte dédié viré  1.000,00  C.A.F.  C.C.A.",
+  "R  03/04/26  *0000001A  2026040200000100  Compte dédié viré  2.000,00  C.A.F.  C.C.A."]);
+verifie("opérations diverses reconnues, lignes comptées malgré la marge", od && od.code === "od" && /2 lignes/.test(od.resume), od);
+verifie("relevé de compte : pas un document d'information", A.documentInformatif(CAF) === null);
+
 // ---------- Situation des comptes acheteurs, fictive ----------
 // Colonnes : Garantie, Date, Encours, Disponible, Retard>1M ; case vide = zéro.
 var X = { garantie: 330, encours: 415, disponible: 451, retard: 514 };

@@ -80,6 +80,8 @@
   .type-docs .type-doc { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .06em; padding: 2px 6px; border-radius: 4px; background: var(--chip); color: var(--blue-texte); white-space: nowrap; }
   .type-docs.inconnus .type-doc { background: rgba(200, 60, 40, .08); color: #a3261b; }
   .type-docs .role-type { margin: 4px 0 6px; color: var(--muted); line-height: 1.4; }
+  .type-docs .titre-pdf { margin: 0 0 6px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .type-docs .titre-pdf-nom { font-family: var(--mono); font-size: 11px; color: var(--ink); background: var(--chip); padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
   .type-docs .non-depose { margin: 0; color: var(--muted); font-style: italic; }
   .type-docs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
   .type-docs li { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; padding: 6px 0 0; border-top: 1px solid var(--line); }
@@ -338,7 +340,7 @@
   ] };
   // Solde final de l'exemple : le précédent plus les lignes.
   EXEMPLE.final = EXEMPLE.lignes.reduce(function (s, x) { return s + x.credit - x.debit; }, EXEMPLE.precedent);
-  EXEMPLE.documents = []; EXEMPLE.releves = []; EXEMPLE.situations = [];
+  EXEMPLE.documents = []; EXEMPLE.releves = []; EXEMPLE.situations = []; EXEMPLE.informations = [];
   function copie(o) { return JSON.parse(JSON.stringify(o)); }
   var d = copie(EXEMPLE);
   var derniere = []; // dernières écritures calculées, pour l'export Sage X3
@@ -348,14 +350,14 @@
     var x;
     try { x = JSON.parse($("donneesReleve").value); } catch (err) { return; }
     if (!x || !x.lignes) return;
-    d = x; d.documents = d.documents || []; d.releves = d.releves || []; d.situations = d.situations || [];
+    d = x; d.documents = d.documents || []; d.releves = d.releves || []; d.situations = d.situations || []; d.informations = d.informations || [];
     dessineDocuments(); dessineLignes(); dessineAcheteurs(); calcule();
   }
   document.addEventListener("mini-outils-reinitialise", chargeEtat);
   $("donneesReleve").addEventListener("input", chargeEtat);
   document.addEventListener("click", function (ev) {
     if (!ev.target.closest || !ev.target.closest("#vider")) return;
-    d = { precedent: null, final: null, lignes: [], documents: [], releves: [], situations: [], sourceCcv: null };
+    d = { precedent: null, final: null, lignes: [], documents: [], releves: [], situations: [], informations: [], sourceCcv: null };
     dessineDocuments(); dessineLignes(); dessineAcheteurs(); calcule();
   });
 
@@ -618,6 +620,15 @@
         vus.push("sca");
         type = type || "SCA";
       }
+      // Facture des commissions, positions et synthèse, opérations diverses : reconnus, sans calcul.
+      var info = vus.length ? null : A.documentInformatif(doc.lignes);
+      if (info) {
+        info.doc = id;
+        d.informations = d.informations.filter(function (x) { return !(x.code === info.code && dateFr(x.date) === dateFr(info.date)); });
+        d.informations.push(info);
+        vus.push(info.code);
+        type = info.code.toUpperCase();
+      }
       d.documents.push({ id: id, nom: f.name, type: type || "?", texte: vus.length ? "" : "Ni relevé du factor, ni situation des comptes acheteurs.", reconnu: !!vus.length });
       return vus.length ? f.name + " lu." : f.name + " non reconnu.";
     }, function (e) {
@@ -628,7 +639,7 @@
   // Un document qui ne porte plus aucune donnée (relevé du compte courant remplacé…) quitte la liste.
   function rangeDocuments() {
     d.documents = (d.documents || []).filter(function (x) {
-      return !x.reconnu || x.id === d.docCcv || d.releves.some(function (b) { return b.doc === x.id; }) || d.situations.some(function (t) { return t.doc === x.id; });
+      return !x.reconnu || x.id === d.docCcv || d.releves.some(function (b) { return b.doc === x.id; }) || d.situations.some(function (t) { return t.doc === x.id; }) || (d.informations || []).some(function (t) { return t.doc === x.id; });
     });
     d.releves.sort(function (a, b) { return a.code < b.code ? -1 : a.code > b.code ? 1 : cleD(a.dateReleve) - cleD(b.dateReleve); });
     d.situations.sort(function (a, b) { return cleD(a.date) - cleD(b.date); });
@@ -638,7 +649,7 @@
     var fichiers = [].slice.call(liste || []);
     if (!fichiers.length) return;
     $("depot").classList.add("occupe");
-    d.documents = d.documents || []; d.releves = d.releves || []; d.situations = d.situations || [];
+    d.documents = d.documents || []; d.releves = d.releves || []; d.situations = d.situations || []; d.informations = d.informations || [];
     // Premier dépôt : l'exemple de départ du compte courant est retiré.
     if (!d.documents.length && !d.docCcv) { d.lignes = []; d.precedent = null; d.final = null; d.alertesLecture = []; }
     var bilan = [];
@@ -661,6 +672,7 @@
     d.documents = d.documents.filter(function (y) { return y.id !== id; });
     d.releves = d.releves.filter(function (b) { return b.doc !== id; });
     d.situations = d.situations.filter(function (b) { return b.doc !== id; });
+    d.informations = (d.informations || []).filter(function (b) { return b.doc !== id; });
     if (d.docCcv === id) { d.docCcv = null; d.sourceCcv = null; d.lignes = []; d.precedent = null; d.final = null; d.alertesLecture = []; }
     dessineDocuments(); dessineLignes(); dessineAcheteurs(); calcule();
   }
@@ -678,12 +690,23 @@
     }
     return li;
   }
-  function encadre(zone, code, titre, role, elements, vide) {
+  // pdf : titres imprimés en haut des documents, pour les retrouver parmi les envois du factor.
+  function encadre(zone, code, titre, role, elements, vide, pdf) {
     var div = document.createElement("div"), h = document.createElement("div"), c = document.createElement("span"), n = document.createElement("strong"), r = document.createElement("p");
     div.className = "type-docs" + (elements.length ? " depose" : "");
     h.className = "tete-type"; c.className = "type-doc"; c.textContent = code; n.textContent = titre;
     h.appendChild(c); h.appendChild(n); div.appendChild(h);
     r.className = "role-type"; r.textContent = role; div.appendChild(r);
+    if (pdf && pdf.length) {
+      var p = document.createElement("p"); p.className = "titre-pdf";
+      p.appendChild(document.createTextNode(pdf.length > 1 ? "Titres sur le PDF : " : "Titre sur le PDF : "));
+      pdf.forEach(function (t, k) {
+        if (t === "…") { p.appendChild(document.createTextNode(" et les autres relevés de compte du factor")); return; }
+        if (k) p.appendChild(document.createTextNode(k === pdf.length - 1 ? " ou " : ", "));
+        var c = document.createElement("span"); c.className = "titre-pdf-nom"; c.textContent = t; p.appendChild(c);
+      });
+      div.appendChild(p);
+    }
     if (elements.length) { var ul = document.createElement("ul"); elements.forEach(function (e) { ul.appendChild(e); }); div.appendChild(ul); }
     else { var v = document.createElement("p"); v.className = "non-depose"; v.textContent = vide; div.appendChild(v); }
     zone.appendChild(div);
@@ -695,7 +718,7 @@
     var ccv = [];
     if (d.docCcv && d.sourceCcv) ccv.push(elementDoc((d.sourceCcv.numero ? "N° " + d.sourceCcv.numero + " " : "") + "du " + dateFr(d.sourceCcv.date) + " · " + d.lignes.length + " lignes", d.docCcv));
     encadre(zone, "CCV", "Relevé du compte courant", "Donne l'écriture d'OD du mois (tableaux 03 à 05).", ccv,
-            d.lignes.length && !d.docCcv ? "Non déposé : l'exemple de départ est affiché." : "Non déposé.");
+            d.lignes.length && !d.docCcv ? "Non déposé : l'exemple de départ est affiché." : "Non déposé.", [A.TITRES_PDF.ccv]);
     // 2. Relevés des autres comptes : une ligne par compte et par document.
     var autres = [];
     (d.releves || []).forEach(function (b) {
@@ -709,11 +732,15 @@
         e.liste.forEach(function (x) { var t = (x.numero ? "n° " + x.numero + " " : "") + "du " + dateFr(x.dateReleve); if (dates.indexOf(t) === -1) dates.push(t); });
         var sous = e.liste.length > 1 ? " · " + e.liste.length + " relevés (" + e.liste.map(function (x) { return [x.pays, x.zone].filter(Boolean).join(" ") || "—"; }).filter(function (v, i, t) { return t.indexOf(v) === i; }).join(", ") + ")" : "";
         return elementDoc(nomReleve(b) + " " + dates.join(", ") + sous, e.doc);
-      }), "Non déposés.");
+      }), "Non déposés.", [A.TITRES_PDF.reu, A.TITRES_PDF.caf, "…"]);
     // 3. Situation des comptes acheteurs.
     encadre(zone, "SCA", "Situation des comptes acheteurs", "Encours, garanties et retards des acheteurs (tableau 07). Déposez plusieurs mois pour suivre l'évolution.",
-      (d.situations || []).map(function (x) { return elementDoc("Au " + dateFr(x.date) + " · " + x.acheteurs.length + " acheteurs", x.doc); }), "Non déposée.");
-    // 4. Documents non reconnus.
+      (d.situations || []).map(function (x) { return elementDoc("Au " + dateFr(x.date) + " · " + x.acheteurs.length + " acheteurs", x.doc); }), "Non déposée.", [A.TITRES_PDF.sca]);
+    // 4. Documents d'information : reconnus, sans calcul.
+    encadre(zone, "FOA · PSO · OD", "Documents d'information", "Facultatifs : reconnus et listés pour mémoire, l'outil ne s'en sert pas pour l'écriture ni pour les contrôles.",
+      (d.informations || []).map(function (x) { return elementDoc(x.resume, x.doc); }), "Non déposés.",
+      [A.TITRES_PDF.foa, A.TITRES_PDF.pso, A.TITRES_PDF.od]);
+    // 5. Documents non reconnus.
     var inconnus = (d.documents || []).filter(function (x) { return !x.reconnu; });
     if (inconnus.length) encadre(zone, "?", "Documents non reconnus", "Ni relevé du factor, ni situation des comptes acheteurs : vérifiez le fichier.",
       inconnus.map(function (x) { return elementDoc(x.texte, x.id, x.nom); }), "");
@@ -813,6 +840,8 @@
           var une = rap.paires.filter(function (x) { return !x.parPiece; }).length, piece = rap.paires.length - une;
           if (une) morceaux.push(une + " ligne" + (une > 1 ? "s" : "") + " retrouvée" + (une > 1 ? "s" : "") + " au compte courant.");
           if (piece) morceaux.push(piece + " ligne" + (piece > 1 ? "s" : "") + " rapprochée" + (piece > 1 ? "s" : "") + " par le total de leur remise.");
+          var nc = (rap.compensees || []).length;
+          if (nc) morceaux.push(nc * 2 + " lignes se compensent deux à deux dans le relevé (encaissement puis virement au compte dédié, même montant) : sans effet sur le solde, elles n'ont pas à paraître au compte courant.");
           var liste3 = function (t) { return t.slice(0, 6).map(function (l) { return l.libelle + " du " + deux(l.date.j) + "/" + deux(l.date.m) + " (" + A.euros(l.debit || l.credit) + " €)"; }).join(" ; ") + (t.length > 6 ? " ; et " + (t.length - 6) + " autres" : ""); };
           if (rap.releveSeuls.length) morceaux.push("Au relevé, absentes du compte courant : " + liste3(rap.releveSeuls) + ". Contrepartie à identifier avant de passer l'écriture.");
           if (rap.ccvSeuls.length) morceaux.push("Au compte courant (tableau 03), absentes de ces relevés : " + liste3(rap.ccvSeuls) + ".");
@@ -837,6 +866,7 @@
             if (rap) {
               var pr = rap.paires.filter(function (x) { return x.releve === l; })[0];
               if (pr) { etat = (pr.parPiece ? "Dans la remise du " : "Retrouvée le ") + deux(pr.ccv.date.j) + "/" + deux(pr.ccv.date.m); cl = "ok"; }
+              else if ((rap.compensees || []).some(function (x) { return x.credit === l || x.debit === l; })) { etat = "Compensée dans le relevé"; cl = "ok"; }
               else if (rap.releveSeuls.indexOf(l) !== -1) { etat = "Absente"; cl = "ko"; }
             }
             cellule(tr, etat || "—", cl);

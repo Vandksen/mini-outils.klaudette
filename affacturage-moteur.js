@@ -175,6 +175,8 @@
       });
     }
     r.precedent = precedent;
+    // Dernière ligne lue : les en-têtes répétés en haut de chaque page appartiennent au même relevé.
+    r.fin = fin >= 0 ? fin : L.length - 1;
     if (!r.lignes.length) return r;
     r.reconnu = true;
 
@@ -252,9 +254,18 @@
       var t = titreReleve(L, i);
       if (!t) continue;
       var code = codeReleve(t.titre, t.code);
+      var b = lireBloc(L, i, code === "ccv");
+      // Le titre et le numéro sont répétés en haut de chaque page : on reprend après la fin du relevé.
+      if (b.fin > i) i = b.fin;
       if (code === "ccv") continue;
-      var b = lireBloc(L, i, false);
       if (!b.reconnu && b.precedent === null) continue;
+      // Page récapitulative « Equivalent EUR de tous les comptes » : copie d'un relevé déjà lu.
+      var zoneNette = propre(String(b.zone || "").replace(/\s*[ée]quivalent\s+eur.*$/i, ""));
+      var double = r.some(function (x) {
+        return x.code === (code || "attente") && x.numero === b.numero && x.precedent === b.precedent && x.final === b.final && x.lignes.length === b.lignes.length;
+      });
+      if (double) continue;
+      b.zone = zoneNette;
       // Un même compte peut avoir plusieurs relevés du même numéro dans un document (un par pays
       // ou par zone) : le pays et la zone les distinguent.
       b.titre = t.titre; b.codeReleve = t.code; b.code = code || "attente"; b.pays = t.pays;
@@ -317,8 +328,20 @@
       a.forEach(function (z) { z.pris = true; paires.push({ releve: z.l, ccv: b[0].l, montant: z.m, parPiece: true }); });
       b.forEach(function (z) { z.pris = true; });
     });
+    // Lignes du relevé qui s'annulent entre elles (encaissement d'un acheteur puis virement au
+    // compte dédié, même montant, à trois jours au plus) : sans effet sur le solde, elles n'ont pas
+    // à paraître au compte courant.
+    var compensees = [];
+    rel.forEach(function (x) {
+      if (x.pris) return;
+      for (var k = 0; k < rel.length; k++) {
+        var y = rel[k];
+        if (y === x || y.pris || y.m !== -x.m || Math.abs(jour(y.l.date) - jour(x.l.date)) > 3) continue;
+        x.pris = y.pris = true; compensees.push(x.m > 0 ? { credit: x.l, debit: y.l, montant: x.m } : { credit: y.l, debit: x.l, montant: y.m }); break;
+      }
+    });
     var tCcv = cote.reduce(function (s, y) { return s + y.m; }, 0), tRel = rel.reduce(function (s, x) { return s + x.m; }, 0);
-    return { paires: paires, releveSeuls: rel.filter(function (x) { return !x.pris; }).map(function (x) { return x.l; }),
+    return { paires: paires, compensees: compensees, releveSeuls: rel.filter(function (x) { return !x.pris; }).map(function (x) { return x.l; }),
              ccvSeuls: cote.filter(function (y) { return !y.pris; }).map(function (y) { return y.l; }),
              totalCcv: tCcv, totalReleve: tRel, ecart: tRel - tCcv };
   }
@@ -615,10 +638,44 @@
     return s + String(e).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + "," + deux(ct);
   }
 
+  // ---------- Documents d'information du factor ----------
+  // Titre imprimé en haut de chaque document du factor, tel qu'il figure sur le PDF.
+  var TITRES_PDF = {
+    ccv: "RELEVES COMPTE COURANT", caf: "RELEVES COMPTE AFFACTURAGE", reu: "RESERVE U.",
+    sca: "SITUATION COMPTES ACHETEURS", foa: "FACTURE OPERATIONS AFFACTURAGE",
+    pso: "POSITIONS ET SYNTHESE OPERATIONS", od: "OPERATIONS DIVERSES"
+  };
+  // Facture des commissions (FOA), positions et synthèse (PSO), opérations diverses (OD) :
+  // reconnus et résumés, sans écriture ni contrôle. Rend { code, titre, date, resume } ou null.
+  function documentInformatif(lignesTexte) {
+    var L = (lignesTexte || []).map(function (l) { return String(l); }), tout = L.join("\n"), m;
+    function dateIn(re) { var x = re.exec(tout); return x ? { j: +x[1], m: +x[2], a: x[3].length === 2 ? 2000 + +x[3] : +x[3] } : null; }
+    function dd(x) { return x ? ("0" + x.j).slice(-2) + "/" + ("0" + x.m).slice(-2) + "/" + x.a : ""; }
+    if (/facture\s*op.rations\s*affacturage/i.test(tout)) {
+      var num = (m = /facture\s*n\.?\s*([A-Z0-9]{6,})/i.exec(tout)) ? m[1] : "";
+      var df = dateIn(/date\s*facture\s*(\d{2})\/(\d{2})\/(\d{4})/i);
+      var ttc = (m = /montant\s*total\s*ttc\s*:?\s*([\d.,]+\d{2})/i.exec(tout)) ? montantDe(m[1]) : null;
+      var prod = (m = /produit\s*:\s*(\S+)/i.exec(tout)) ? propre(m[1]) : "";
+      return { code: "foa", titre: TITRES_PDF.foa, date: df,
+        resume: "Facture" + (num ? " n° " + num : "") + (df ? " du " + dd(df) : "") + (prod ? " · " + prod : "") + (ttc !== null ? " · " + euros(ttc) + " € TTC" : "") };
+    }
+    if (/positions\s*et\s*synth.se\s*op.rations/i.test(tout)) {
+      var dp = dateIn(/\bau\s*(\d{2})\/(\d{2})\/(\d{2,4})/i);
+      return { code: "pso", titre: TITRES_PDF.pso, date: dp, resume: "Positions des comptes" + (dp ? " au " + dd(dp) : "") };
+    }
+    if (/op.rations\s*diverses/i.test(tout)) {
+      var dl = dateIn(/\ble\s*(\d{2})\/(\d{2})\/(\d{2,4})/i);
+      var n = L.filter(function (l) { return /(^|\s)\d{2}\/\d{2}\/\d{2}\s+\S+\s+\d{10,}/.test(l); }).length;
+      return { code: "od", titre: TITRES_PDF.od, date: dl, resume: "Opérations diverses" + (dl ? " du " + dd(dl) : "") + (n ? " · " + n + " ligne" + (n > 1 ? "s" : "") : "") };
+    }
+    return null;
+  }
+
   var api = { COMPTES: COMPTES, lire: lire, compteDe: compteDe, reconnait: reconnait, montants: montants, mouvements: mouvements,
               controles: controles, ecritures: ecritures, compteDefaut: compteDefaut, exportX3: exportX3, X3_DEFAUT: X3_DEFAUT,
               relevesComptes: relevesComptes, codeReleve: codeReleve, controlesCompte: controlesCompte, rapproche: rapproche,
-              lireSituation: lireSituation, syntheseSituation: syntheseSituation, nonGaranti: nonGaranti, euros: euros };
+              lireSituation: lireSituation, syntheseSituation: syntheseSituation, nonGaranti: nonGaranti, euros: euros,
+              documentInformatif: documentInformatif, TITRES_PDF: TITRES_PDF };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.MoteurAffacturage = api;
 })(typeof window !== "undefined" ? window : this);

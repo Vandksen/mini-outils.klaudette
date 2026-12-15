@@ -24,10 +24,15 @@
   .rm-objet { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0; padding: 10px 14px; border-radius: var(--rayon-m); background: var(--chip); }
   .rm-objet-lib { font: 12px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
   .rm-objet-texte { flex: 1 1 240px; font-weight: 600; }
-  .rm-courrier { white-space: pre-wrap; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--rayon-m); background: var(--surface-elevee);
+  /* Aperçu aux proportions du PDF A4 : marges de 62 pt sur 595, soit 10,4 % de chaque côté, et environ
+     45 caractères de corps par ligne de texte ; au-dessous de 760 px, marges réduites. */
+  .rm-courrier { white-space: pre-wrap; box-sizing: border-box; max-width: 800px; margin: 0 auto; padding: 56px 83px 64px;
+    border: 1px solid var(--line); border-radius: var(--rayon-m); background: var(--surface-elevee);
     font: 14px/1.6 var(--sans); color: var(--ink); }
-  /* Destinataire, date et signature dans la même colonne, alignés à gauche (comme le PDF, à 320 pt sur 595). */
-  .rm-courrier .rm-dest { display: block; margin-left: 54%; }
+  @media (max-width: 760px) { .rm-courrier { padding: 24px 22px; } }
+  /* Destinataire, date et signature dans la même colonne, alignés à gauche (comme le PDF, à 320 pt :
+     (320 − 62) / (595 − 124) = 55 % de la largeur du texte). */
+  .rm-courrier .rm-dest { display: block; margin-left: 55%; }
   .rm-envoi { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
   .rm-aide { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
   .champ.rm-large { grid-template-columns: minmax(0, 1fr); gap: 6px; }

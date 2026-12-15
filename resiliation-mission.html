@@ -26,8 +26,8 @@
   .rm-objet-texte { flex: 1 1 240px; font-weight: 600; }
   .rm-courrier { white-space: pre-wrap; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--rayon-m); background: var(--surface-elevee);
     font: 14px/1.6 var(--sans); color: var(--ink); }
-  .rm-courrier .rm-dest { display: block; margin-left: auto; width: max-content; max-width: 60%; }
-  .rm-courrier .rm-droite { display: block; text-align: right; }
+  /* Destinataire, date et signature dans la même colonne, alignés à gauche (comme le PDF, à 320 pt sur 595). */
+  .rm-courrier .rm-dest { display: block; margin-left: 54%; }
   .rm-envoi { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
   .rm-aide { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
   .champ.rm-large { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -433,7 +433,7 @@
     var saut = function () { cadre.appendChild(document.createTextNode("\n\n")); };
     ajoute(expediteur().join("\n"));
     if (destinataire().length) { saut(); ajoute(destinataire().join("\n"), "rm-dest"); }
-    saut(); ajoute(dateLieu(), "rm-droite");
+    saut(); ajoute(dateLieu(), "rm-dest");
     if ($("recommande").checked) { saut(); ajoute("Lettre recommandée avec accusé de réception", "", true); }
     saut(); ajoute("Objet : " + objet(), "", true);
     corps().forEach(function (x) {
@@ -455,7 +455,7 @@
     y = Math.max(y + 24, 150);
     if (dest.length) { bloc(320, dest, true); }
     y += 24;
-    doc.texte(595 - G, y, dateLieu(), { taille: T, align: "droite", couleur: "noir" });
+    doc.texte(320, y, dateLieu(), { taille: T, couleur: "noir" });          // même colonne que le destinataire
     y += PAS * 2;
     if ($("recommande").checked) { doc.texte(G, y, "Lettre recommandée avec accusé de réception", { taille: T, gras: true, couleur: "noir" }); y += PAS * 1.6; }
     y = doc.paragraphe(G, y, L, "Objet : " + objet(), { taille: T, gras: true, couleur: "noir", interligne: PAS });
@@ -478,7 +478,6 @@
     place(PAS * 6);
     y += PAS;
     bloc(320, signature(), true);
-    doc.texte(320, y + PAS * 0.6, "Signature", { taille: 9, couleur: "gris" });
     return doc;
   }
 

@@ -43,7 +43,7 @@
   .rm-mission .champ { margin: 0; }
   .rm-fin { padding-left: 14px; margin-top: 6px; border-left: 2px solid var(--line); }
   .rm-periode { display: flex; gap: 8px; }
-  .rm-periode select, .rm-periode input { flex: 1 1 0; min-width: 0; }
+  .rm-periode select { flex: 1 1 0; min-width: 0; }
 </style>
 </head>
 <body>
@@ -186,7 +186,7 @@
                     <option value="3">3e trimestre</option>
                     <option value="4">4e trimestre</option>
                   </select>
-                  <input id="tvaAnnee" type="text" inputmode="numeric" class="droite" aria-label="Année" maxlength="4">
+                  <select id="tvaAnnee" aria-label="Année"></select>
                 </div>
               </div>
             </div>
@@ -202,7 +202,7 @@
                 <label for="paieMois">Dernière paie<span class="aide">Mois de paie</span></label>
                 <div class="rm-periode">
                   <select id="paieMois" aria-label="Mois"></select>
-                  <input id="paieAnnee" type="text" inputmode="numeric" class="droite" aria-label="Année" maxlength="4">
+                  <select id="paieAnnee" aria-label="Année"></select>
                 </div>
               </div>
             </div>
@@ -229,7 +229,7 @@
             <div class="rm-fin" id="finIr">
               <div class="champ">
                 <label for="irAnnee">Dernière déclaration<span class="aide">Revenus de l'année</span></label>
-                <input id="irAnnee" type="text" inputmode="numeric" class="droite" maxlength="4">
+                <select id="irAnnee"></select>
               </div>
             </div>
           </div>
@@ -298,7 +298,6 @@
 
   // ---------- Valeurs de départ : l'année en cours ----------
   var auj = new Date(), an = auj.getFullYear();
-  function iso(d) { return d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate()); }
   ["tvaMois", "paieMois"].forEach(function (id) {
     MOIS.forEach(function (m, k) {
       var o = document.createElement("option");
@@ -309,9 +308,18 @@
     $(id).value = "12";
   });
   $("tvaTrim").value = "4";
-  if (!$("date").value) $("date").value = iso(auj);
-  ["comptaCloture", "juridiqueCloture", "autreFin"].forEach(function (id) { if (!$(id).value) $(id).value = an + "-12-31"; });
-  ["tvaAnnee", "paieAnnee", "irAnnee"].forEach(function (id) { if (!$(id).value) $(id).value = String(an); });
+  // Champs de date du site : déjà passés en JJ/MM/AAAA par commun.js, valeurs données sous cette forme.
+  if (!$("date").value) $("date").value = M.dateFr({ a: an, m: auj.getMonth() + 1, j: auj.getDate() });
+  ["comptaCloture", "juridiqueCloture", "autreFin"].forEach(function (id) { if (!$(id).value) $(id).value = "31/12/" + an; });
+  // Années proposées : de trois ans avant l'année en cours à deux ans après.
+  ["tvaAnnee", "paieAnnee", "irAnnee"].forEach(function (id) {
+    for (var a = an - 3; a <= an + 2; a++) {
+      var o = document.createElement("option");
+      o.value = o.textContent = String(a);
+      $(id).appendChild(o);
+    }
+    $(id).value = String(an);
+  });
 
   // ---------- Lecture ----------
   function val(id) { return $(id).value.trim(); }

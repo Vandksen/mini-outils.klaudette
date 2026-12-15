@@ -1570,8 +1570,7 @@ window.MiniOutils = (function () {
   // Le choix est gardé sur le poste (localStorage) et vaut pour tous les outils et pour la pile.
   var LOGICIELS = {
     acd: { nom: "ACDCompta", court: "ACDCompta" },
-    sage: { nom: "Sage Génération Experts", court: "Sage GE" },
-    cador: { nom: "CADOR", court: "CADOR" }
+    sage: { nom: "Sage Génération Experts", court: "Sage GE" }
   };
   var CLE_LOGICIEL = "mini-outils-logiciel", CLE_JOURNAL = "mini-outils-journaux";
   function logiciel() {
@@ -1657,16 +1656,11 @@ window.MiniOutils = (function () {
 
   function texteACopier() { return texteLignes(ecritures); }
   function texteLignes(liste) {
-    var l = logiciel(), sage = l === "sage", j = journal();
-    // CADOR : 8 colonnes (date, pièce, compte, libellé, vide, FAUX, débit, crédit), montants
-    // sans zéro inutile (« 15,2 ») et 0 plutôt qu'une case vide.
-    var cador = function (c) { return c ? brut(c).replace(/,?0+$/, "") : "0"; };
+    var sage = logiciel() === "sage", j = journal();
     return liste.map(function (e) {
       var debit = e.debit === null ? "" : brut(e.debit), credit = e.credit === null ? "" : brut(e.credit);
       var cols = sage
         ? [e.date, e.journal || j, e.compte, String(e.piece || "").replace(/[^0-9A-Za-z]/g, ""), e.libelle, debit, credit, "E"]
-        : l === "cador"
-        ? [e.date, e.piece, e.compte, e.libelle, "", "FAUX", cador(e.debit), cador(e.credit)]
         : [e.date, e.piece, e.compte, e.libelle, debit, credit];
       return cols.map(function (c) { return String(c).replace(/[\t\r\n]+/g, " "); }).join("\t");
     }).join("\r\n");

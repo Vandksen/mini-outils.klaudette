@@ -115,6 +115,18 @@ var mv = {}; A.mouvements(lu.lignes).forEach(function (m) { mv[m.code] = m; });
 verifie("517100 : financement de 40 000", mv.fin.debit === 4000000);
 verifie("467062 : contrepartie de toutes les lignes", mv.ccv.debit - mv.ccv.credit === lu.final - lu.precedent, mv.ccv);
 
+// Export Sage X3 (modèle GAS) : une ligne G par pièce, une ligne D par ligne d'écriture.
+var x3 = A.exportX3(ecr, { site: "SITE1", tiers: "FACTOR" }), lx = x3.texte.split("\r\n").filter(Boolean);
+verifie("X3 : trois pièces", x3.pieces === 3 && lx.filter(function (l) { return l.charAt(0) === "G"; }).length === 3, x3.pieces);
+verifie("X3 : une ligne D par ligne d'écriture", lx.filter(function (l) { return l.charAt(0) === "D"; }).length === ecr.length);
+verifie("X3 : en-tête G", lx[0] === "G;ODG;;SITE1;OD;030326;EUR;Relevé CCV du 03/03/2026;260303000001", lx[0]);
+var sx = 0; lx.forEach(function (l) { var f = l.split(";"); if (f[0] === "D") sx += Math.round(parseFloat(f[5]) * 100) * +f[4]; });
+verifie("X3 : sens et montants équilibrés", sx === 0 && !x3.erreurs.length, [sx, x3.erreurs]);
+verifie("X3 : code tiers sur les 467 seulement", lx.every(function (l) { var f = l.split(";"); return f[0] !== "D" || (f[3] === "FACTOR") === /^467/.test(f[2]); }));
+var x3b = A.exportX3(ecr, { site: "SITE1", decimal: ",", date: "AAAAMMJJ", champsD: "LIN;ACC;SNS;AMTCUR" });
+verifie("X3 : virgule décimale, date AAAAMMJJ, champs réglables", /^G;ODG;;SITE1;OD;20260303;/.test(x3b.texte) && /\r\nD;1;627820;1;40,00\r\n/.test(x3b.texte), x3b.texte.slice(0, 120));
+verifie("X3 : site manquant signalé", A.exportX3(ecr, {}).erreurs.length === 1);
+
 // Relevé absent.
 verifie("texte sans relevé CCV : non reconnu", !A.lire(["COMPTE COMPENSATION/AJUSTEMENT", "01/03/26 260301000009 Compte dédié viré 02/03/26 1.000,00 1.000,00"]).reconnu);
 verifie("libellés reconnus", A.compteDe("Ajustement Réserve BIS(Complément)") === "reb" && A.compteDe("Réajustement FDG (Retrait)") === "fdg" && A.compteDe("Minimum de commission") === "frais");

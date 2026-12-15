@@ -62,6 +62,13 @@
   .controles li.ctl-info .pastille { background: #007A2C; }
   .controles strong { display: block; }
   #mouvements tfoot td { font-weight: 600; }
+  /* Réglages de l'export Sage X3. */
+  details.x3 { margin: 16px 0 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+  details.x3 summary { cursor: pointer; font-weight: 600; color: var(--blue-texte); }
+  details.x3 .aide-x3 { font-size: 13px; color: var(--muted); margin: 8px 0 12px; }
+  details.x3 input, details.x3 select { font-family: inherit; }
+  .etat-x3 { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+  .etat-x3.erreur { color: var(--rouge); }
 </style>
 </head>
 <body class="espace-client">
@@ -116,6 +123,20 @@
             <input id="piece" type="text" placeholder="Référence de la remise principale">
           </div>
           <div id="comptes"></div>
+          <details class="x3" id="reglagesX3">
+            <summary>Sage X3 : modèle d'import GAS</summary>
+            <p class="aide-x3">Réglages gardés sur ce poste. Le fichier suit le modèle standard GAS : une ligne G par pièce, une ligne D par compte. Si votre modèle est une copie (ZGAS…), recopiez l'ordre de ses champs.</p>
+            <div class="champ"><label for="x3-site">Site (FCY)</label><input type="text" id="x3-site" data-x3="site" placeholder="Code du site"></div>
+            <div class="champ"><label for="x3-journal">Journal (JOU)</label><input type="text" id="x3-journal" data-x3="journal" placeholder="OD"></div>
+            <div class="champ"><label for="x3-type">Type de pièce (TYP)</label><input type="text" id="x3-type" data-x3="type" placeholder="ODG"></div>
+            <div class="champ"><label for="x3-tiers">Code tiers des comptes 467 (BPR)</label><input type="text" id="x3-tiers" data-x3="tiers" placeholder="Vide si non collectifs"></div>
+            <div class="champ"><label for="x3-decimal">Séparateur décimal</label><select id="x3-decimal" data-x3="decimal"><option value=".">Point</option><option value=",">Virgule</option></select></div>
+            <div class="champ"><label for="x3-date">Format de date</label><select id="x3-date" data-x3="date"><option value="JJMMAA">JJMMAA</option><option value="AAAAMMJJ">AAAAMMJJ</option><option value="JJ/MM/AAAA">JJ/MM/AAAA</option></select></div>
+            <div class="champ"><label for="x3-encodage">Encodage</label><select id="x3-encodage" data-x3="encodage"><option value="ansi">Windows</option><option value="utf8">UTF-8</option></select></div>
+            <div class="champ"><label for="x3-champsG">Champs de la ligne G</label><input type="text" id="x3-champsG" data-x3="champsG"></div>
+            <div class="champ"><label for="x3-champsD">Champs de la ligne D</label><input type="text" id="x3-champsD" data-x3="champsD"></div>
+            <p><button class="btn ghost" id="x3Defaut" type="button">Revenir au modèle GAS standard</button></p>
+          </details>
           <ul class="alertes" id="alertes"></ul>
         </section>
       </div>
@@ -152,6 +173,7 @@
             <div class="actions">
               <span class="etat" id="etat" role="status"></span>
               <button class="btn" id="copier" type="button">Copier pour ACDCompta</button>
+              <button class="btn ghost" id="telechargeX3" type="button">Télécharger pour Sage X3</button>
             </div>
           </div>
           <div class="cadre-table">
@@ -163,6 +185,7 @@
             </table>
           </div>
           <div class="vide" id="vide" hidden></div>
+          <p class="etat-x3" id="etatX3" role="status"></p>
         </section>
       </div>
 
@@ -234,6 +257,7 @@
   EXEMPLE.final = EXEMPLE.lignes.reduce(function (s, x) { return s + x.credit - x.debit; }, EXEMPLE.precedent);
   function copie(o) { return JSON.parse(JSON.stringify(o)); }
   var d = copie(EXEMPLE);
+  var derniere = []; // dernières écritures calculées, pour l'export Sage X3
 
   function ecritEtat() { $("donneesReleve").value = JSON.stringify(d); }
   function chargeEtat() {
@@ -371,7 +395,56 @@
     var blocage = d.lignes.length ? "" : "Déposez le relevé du factor, ou ajoutez ses lignes dans le tableau 03.";
     if (blocage) ecr = [];
     M.rendre(ecr, blocage, alertes);
+    derniere = blocage ? [] : ecr;
+    $("telechargeX3").disabled = !derniere.length;
   }
+
+  // ---------- Export Sage X3 (modèle GAS) ----------
+  // Réglages gardés sur le poste ; le fichier est produit dans le navigateur, rien n'est envoyé.
+  var CLE_X3 = "mini-outils-factor-x3";
+  function reglagesX3() { try { return JSON.parse(localStorage.getItem(CLE_X3)) || {}; } catch (e) { return {}; } }
+  function afficheX3() {
+    var r = reglagesX3();
+    [].forEach.call(document.querySelectorAll("[data-x3]"), function (el) {
+      var k = el.getAttribute("data-x3"), defaut = k === "encodage" ? "ansi" : A.X3_DEFAUT[k];
+      if (el.tagName === "SELECT") el.value = r[k] || defaut;
+      else if (/^champs/.test(k)) el.value = r[k] || defaut;
+      else el.value = r[k] || "";
+    });
+  }
+  [].forEach.call(document.querySelectorAll("[data-x3]"), function (el) {
+    el.addEventListener("change", function () {
+      var r = reglagesX3(); r[el.getAttribute("data-x3")] = el.value.trim();
+      try { localStorage.setItem(CLE_X3, JSON.stringify(r)); } catch (e) {}
+    });
+  });
+  $("x3Defaut").addEventListener("click", function () {
+    var r = reglagesX3(); delete r.champsG; delete r.champsD; delete r.decimal; delete r.date; delete r.encodage;
+    try { localStorage.setItem(CLE_X3, JSON.stringify(r)); } catch (e) {}
+    afficheX3();
+  });
+  afficheX3();
+  function etatX3(t, erreur) { $("etatX3").textContent = t; $("etatX3").classList.toggle("erreur", !!erreur); }
+  // Windows-1252 : les caractères latins gardent leur code ; « € » et les guillemets typographiques ont le leur.
+  var CP1252 = { 0x20ac: 0x80, 0x2018: 0x91, 0x2019: 0x92, 0x201c: 0x93, 0x201d: 0x94, 0x2013: 0x96, 0x2014: 0x97, 0x0153: 0x9c, 0x0152: 0x8c };
+  function ansi(t) {
+    var o = new Uint8Array(t.length);
+    for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); o[i] = c < 256 ? c : (CP1252[c] || 63); }
+    return o;
+  }
+  $("telechargeX3").addEventListener("click", function () {
+    var r = reglagesX3(), x = A.exportX3(derniere, r);
+    if (!x.lignes) { etatX3("Aucune écriture à exporter.", true); return; }
+    if (x.erreurs.length) { $("reglagesX3").open = true; etatX3(x.erreurs.join(" "), true); if (!r.site) $("x3-site").focus(); return; }
+    var corps = r.encodage === "utf8" ? x.texte : ansi(x.texte);
+    var blob = new Blob([corps], { type: "text/plain;charset=" + (r.encodage === "utf8" ? "utf-8" : "windows-1252") });
+    var d0 = derniere[0].date.split("/"), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "sage-x3-factor-" + d0[2] + "-" + d0[1] + ".txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    etatX3(x.pieces + " pièce" + (x.pieces > 1 ? "s" : "") + " exportée" + (x.pieces > 1 ? "s" : "") + " (" + x.lignes + " lignes, modèle " + (r.modele || "GAS") + "). À importer dans Sage X3 avec le modèle d'import des écritures.");
+  });
 
   // ---------- Lecture du relevé ----------
   function lisFichier(f) {

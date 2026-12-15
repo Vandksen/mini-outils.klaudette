@@ -254,6 +254,7 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
    quand une recherche n'y laisse aucun outil. */
 .sous-menu { margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(248, 243, 230, .16); }
 .sous-menu:not(:has(.entree:not([hidden]))) { display: none; }
+.sous-menu.sous-menu-reglages { display: block; }   /* l'apparence reste, même sans bouton d'installation */
 .sous-menu:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .sous-menu-titre { display: block; padding: 6px 12px 2px; font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--on-blue-muted); }
 .entree[aria-current="page"] { background: var(--cream); color: var(--blue-texte); font-weight: 500; box-shadow: 0 6px 18px color-mix(in srgb, var(--bleu-nuit) 25%, transparent); }

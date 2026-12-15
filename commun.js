@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.136.6";
+  var VERSION = "1.136.7";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -984,15 +984,20 @@ window.MiniOutils = (function () {
       // dans le bandeau, une liste comme les autres, sous une icône de maison.
       '<h2 class="titre-site"><button type="button" class="rubrique' + (/^(index|manifeste|connexion|dossiers|admin)\.html$/.test(page) ? ' ici' : '') +
       '" data-cle="site" aria-expanded="false" aria-controls="rubrique-site" aria-label="Accueil, compte et dossiers" title="Accueil, compte et dossiers">' + ICONE_ACCUEIL + '</button></h2>' +
+      // Trois sous-menus, comme dans les catégories d'outils : Site, Mon espace, Réglages.
       '<div class="groupe libres" id="rubrique-site" hidden>' +
+      '<div class="sous-menu" role="group" aria-label="Site"><span class="sous-menu-titre" aria-hidden="true">Site</span>' +
       '<a class="entree" href="index.html"' + (page === "index.html" ? ' aria-current="page"' : '') +
       ' title="Accueil"><span class="num">' + ICONE_ACCUEIL + '</span><span class="lib">Accueil</span></a>' +
       '<a class="entree" href="manifeste.html"' + (page === "manifeste.html" ? ' aria-current="page"' : '') +
-      ' title="Manifeste"><span class="num">' + ICONE_MANIFESTE + '</span><span class="lib">Manifeste</span></a>' +
+      ' title="Manifeste"><span class="num">' + ICONE_MANIFESTE + '</span><span class="lib">Manifeste</span></a></div>' +
+      '<div class="sous-menu" role="group" aria-label="Mon espace"><span class="sous-menu-titre" aria-hidden="true">Mon espace</span>' +
       '<a class="entree" id="entree-compte" href="connexion.html"' + (page === "connexion.html" ? ' aria-current="page"' : '') +
       '><span class="num">' + ICONE_COMPTE + '</span><span class="lib"></span></a>' +
       '<a class="entree" href="dossiers.html"' + (page === "dossiers.html" ? ' aria-current="page"' : '') +
-      ' title="Mes dossiers : enregistrements gardés sur ce poste"><span class="num">' + ICONE_DOSSIERS + '</span><span class="lib">Mes dossiers</span></a>' +
+      ' title="Mes dossiers : enregistrements gardés sur ce poste"><span class="num">' + ICONE_DOSSIERS + '</span><span class="lib">Mes dossiers</span></a></div>' +
+      // Réglages : toujours affiché, même sans le bouton d'installation (masqué dans l'application), pour l'apparence.
+      '<div class="sous-menu sous-menu-reglages" role="group" aria-label="Réglages"><span class="sous-menu-titre" aria-hidden="true">Réglages</span>' +
       // Installer l'application : même fonctionnement que le bouton du pied du menu (voir installation).
       '<button type="button" class="entree" id="entree-installer" title="Installer Mini-outils comme une application sur ce poste"><span class="num">' + icone("installer", 14) +
       '</span><span class="lib">Installer l’application</span></button>' +
@@ -1000,7 +1005,7 @@ window.MiniOutils = (function () {
       '<div class="choix-apparence" role="group" aria-label="Apparence"><span>Apparence</span><span class="apparence-boutons">' +
       '<button type="button" data-apparence="clair" aria-label="Clair" title="Clair">' + icone("soleil", 16) + '</button>' +
       '<button type="button" data-apparence="sombre" aria-label="Sombre" title="Sombre">' + icone("lune", 16) + '</button>' +
-      '<button type="button" data-apparence="" aria-label="Auto : comme l\u2019ordinateur" title="Auto : comme l\u2019ordinateur"><span class="mot-auto">AUTO</span></button></span></div></div>' +
+      '<button type="button" data-apparence="" aria-label="Auto : comme l\u2019ordinateur" title="Auto : comme l\u2019ordinateur"><span class="mot-auto">AUTO</span></button></span></div></div></div>' +
       rubrique("onboarding", "Onboarding", entreesOutils(ONBOARDING), "outil") +
       rubrique("production", '<span class="long">Outils de </span><span class="court">production</span>', entreesOutils(PRODUCTION), "outil") +
       rubrique("cloture", "Clôture", entreesOutils(CLOTURE), "outil") +

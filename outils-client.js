@@ -14,9 +14,10 @@ window.MiniPortail = {
   CLIENTS: [["tous", "Tous les clients"], ["client", "Client"], ["tarifold", "Tarifold"]],
   // Fournisseur qui signe l'outil (« Un service … ») : logo officiel, ni recoloré ni déformé.
   FOURNISSEURS: {
-    // base : position de la ligne de base de « ariane EXPERTS » dans le logo (233 px sur 400),
+    // Logo sur une ligne, sans la mention « Expertise comptable, audit, conseil » (depuis 1.129.1).
+    // base : position de la ligne de base de « ariane EXPERTS » dans le logo (231,5 px sur 234),
     // pour aligner le texte « Un service » sur elle plutôt que sur le centre de l'image.
-    ariane: { nom: "ARIANE EXPERTS", logo: "images/ariane-experts-logo.svg", hauteur: 32, ratio: 1696 / 400, base: 233 / 400 },
+    ariane: { nom: "ARIANE EXPERTS", logo: "images/ariane-experts-logo.svg", hauteur: 18, ratio: 1576 / 234, base: 231.5 / 234 },
     // Logo carré illisible en petit : icône suivie du nom, comme dans le pied de page du site.
     structurre: { nom: "STRUCTURRE", logo: "icones/structurre.svg", hauteur: 20, ratio: 1, nomVisible: true }
   },

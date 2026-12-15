@@ -555,6 +555,14 @@ button.entree { border: 0; background: none; font: inherit; font-size: 14px; tex
   body.menu-replie #menu .rubrique .court::first-letter { text-transform: uppercase; }
   body.menu-replie #menu .rubrique .chevron { transform: none; }
   body.menu-replie #menu .rubrique[aria-expanded="true"] { background: rgba(248, 243, 230, .16); }
+  /* Catégorie ouverte : son titre et sa liste ne font qu'un. Le liseré clair de la liste entoure aussi
+     le titre, comme un onglet ; un prolongement sous le titre rejoint la liste et masque son bord haut. */
+  body.menu-replie #menu .rubrique { position: relative; border: 1px solid transparent; }
+  body.menu-replie #menu .rubrique[aria-expanded="true"] { background: var(--blue); color: var(--on-blue); border-color: rgba(248, 243, 230, .22);
+    border-bottom-color: transparent; border-radius: var(--rayon-bouton) var(--rayon-bouton) 0 0; }
+  body.menu-replie #menu .rubrique[aria-expanded="true"]::after { content: ""; position: absolute; left: -1px; right: -1px; top: 100%; z-index: 2;
+    height: calc((var(--ligne) - 34px) / 2 + 2px); background: var(--blue); border: 1px solid rgba(248, 243, 230, .22); border-top: 0; border-bottom: 0; }
+  body.menu-replie #menu .groupe:not(#x) { border-top: 1px solid rgba(248, 243, 230, .22); }   /* :not(#x) : passe devant le « border-top: 0 » des listes ouvertes, plus bas */
   body.menu-replie #menu .rubrique.ici { background: var(--cream); color: var(--blue-texte); }
   body.menu-replie #menu .titre-site svg { display: block; width: 17px; height: 17px; }
   /* Listes ouvertes sous le bandeau : catégorie, résultats de la recherche, écritures empilées. */

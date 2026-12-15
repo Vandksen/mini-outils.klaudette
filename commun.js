@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.135.1";
+  var VERSION = "1.136.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -34,8 +34,8 @@ window.MiniOutils = (function () {
     { fichier: "reprise-dossier.html", nom: "Reprise de dossier", type: "calcul", nouveau: "2026-12-15", mots: "reprise dossier nouveau client confrere precedent expert comptable lettre de mission mail fec deontologie 163 relance ics" }
   ];
   // Pour ajouter un outil : une ligne ici, à sa place dans l'ordre d'affichage.
-  // « sous » : sous-menu de la catégorie (titre dans le menu et sur l'accueil : « Écritures
-  // courantes », « Dirigeant », « Banque ») ; les outils d'un même sous-menu se suivent.
+  // « sous » : sous-menu de la catégorie (titre dans le menu et sur l'accueil), dans toutes les
+  // catégories sauf Onboarding ; les outils d'un même sous-menu se suivent.
   var PRODUCTION = [
     { fichier: "extournes.html", nom: "Extournes", sous: "Écritures courantes", type: "detail", mots: "contre-passation ouverture inventaire reprise extourne 4081 4181 4686 4687" },
     { fichier: "abo-mensuel.html", nom: "Abonnement mensuel", sous: "Écritures courantes", type: "calcul", mots: "abonnement charges constatees avance cca 486 etalement loyer 613 pca 487" },
@@ -48,34 +48,34 @@ window.MiniOutils = (function () {
   ];
   // Catégorie « Clôture » du menu : calculs et écritures d'inventaire, révision des comptes.
   var CLOTURE = [
-    { fichier: "fnp.html", nom: "Calcul de FNP", type: "calcul", mots: "factures non parvenues 408 4081 charges a payer provision prorata" },
-    { fichier: "interets-courus.html", horsCabinet: true, nom: "Intérêts courus", type: "detail", mots: "icne emprunt 1688 interets courus 66116 echeancier" },
-    { fichier: "decomposition-immeuble.html", nom: "Décomposition immeuble", type: "calcul", mots: "composants terrain amortissement batiment immeuble 2131 2135" },
-    { fichier: "subventions.html", nom: "Reprise des subventions", type: "calcul", mots: "subvention investissement 131 139 777 reprise" },
-    { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", type: "detail", mots: "irl ilc ilat indice loyer bail" },
-    { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", type: "detail", mots: "lettrage somme montants rapprochement pointage" },
-    { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", type: "detail", mots: "401 411 lettrage fournisseurs clients balance agee" },
-    { fichier: "points-suspens.html", nom: "Points en suspens", type: "calcul", nouveau: "2026-12-13", mots: "lps points en suspens pieces manquantes liste client bilan tenue cycles relance pdf mail" }
+    { fichier: "fnp.html", nom: "Calcul de FNP", sous: "Écritures d'inventaire", type: "calcul", mots: "factures non parvenues 408 4081 charges a payer provision prorata" },
+    { fichier: "interets-courus.html", horsCabinet: true, nom: "Intérêts courus", sous: "Écritures d'inventaire", type: "detail", mots: "icne emprunt 1688 interets courus 66116 echeancier" },
+    { fichier: "decomposition-immeuble.html", nom: "Décomposition immeuble", sous: "Écritures d'inventaire", type: "calcul", mots: "composants terrain amortissement batiment immeuble 2131 2135" },
+    { fichier: "subventions.html", nom: "Reprise des subventions", sous: "Écritures d'inventaire", type: "calcul", mots: "subvention investissement 131 139 777 reprise" },
+    { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", sous: "Écritures d'inventaire", type: "detail", mots: "irl ilc ilat indice loyer bail" },
+    { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", sous: "Révision", type: "detail", mots: "lettrage somme montants rapprochement pointage" },
+    { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", sous: "Révision", type: "detail", mots: "401 411 lettrage fournisseurs clients balance agee" },
+    { fichier: "points-suspens.html", nom: "Points en suspens", sous: "Révision", type: "calcul", nouveau: "2026-12-13", mots: "lps points en suspens pieces manquantes liste client bilan tenue cycles relance pdf mail" }
   ];
   // Catégorie « Fiscalité » : TVA, avantages, véhicules et taxes annuelles (ancienne catégorie « Taxes » comprise).
   var FISCALITE = [
-    { fichier: "avantage-nature.html", nom: "Avantage en nature", type: "calcul", mots: "aen voiture vehicule logement" },
-    { fichier: "tva-avantages-nature.html", nom: "TVA avantages en nature", type: "calcul", mots: "aen tva collectee vehicule" },
-    { fichier: "tva-annee.html", nom: "TVA de l'année", type: "detail", mots: "tva 4457 4456 44571 44566 ca3 rapprochement controle" },
-    { fichier: "plafond-vehicule.html", horsCabinet: true, nom: "Plafond véhicule", type: "calcul", mots: "tvs amortissement non deductible vehicule voiture" },
-    { fichier: "medecins-secteur1.html", nom: "Médecins secteur 1", type: "calcul", mots: "medecin 2035 bnc csg" },
-    { fichier: "tvs.html", nom: "Taxes véhicules (ex-TVS)", type: "document", mots: "tvs taxe vehicules societes co2" },
-    { fichier: "cfe-plafonnement.html", horsCabinet: true, nom: "Plafonnement de la CFE", type: "document", mots: "cfe 1327 valeur ajoutee 63511 cotisation fonciere" },
-    { fichier: "marchand-de-biens.html", nom: "Marchand de biens", type: "calcul", pro: true, nouveau: "2026-12-12", mots: "mdb tva sur marge immobilier achat revente 268 1115 droits mutation lots immeuble neuf" },
-    { fichier: "recap-ca3.html", nom: "Récapitulatif des CA3", type: "document", mots: "ca3 tva declarations" },
-    { fichier: "taxes-marque.html", nom: "Taxes de dépôt de marque", type: "calcul", pro: true, mots: "inpi marque depot" }
+    { fichier: "tva-annee.html", nom: "TVA de l'année", sous: "TVA", type: "detail", mots: "tva 4457 4456 44571 44566 ca3 rapprochement controle" },
+    { fichier: "recap-ca3.html", nom: "Récapitulatif des CA3", sous: "TVA", type: "document", mots: "ca3 tva declarations" },
+    { fichier: "tva-avantages-nature.html", nom: "TVA avantages en nature", sous: "TVA", type: "calcul", mots: "aen tva collectee vehicule" },
+    { fichier: "marchand-de-biens.html", nom: "Marchand de biens", sous: "TVA", type: "calcul", pro: true, nouveau: "2026-12-12", mots: "mdb tva sur marge immobilier achat revente 268 1115 droits mutation lots immeuble neuf" },
+    { fichier: "avantage-nature.html", nom: "Avantage en nature", sous: "Véhicules et avantages", type: "calcul", mots: "aen voiture vehicule logement" },
+    { fichier: "plafond-vehicule.html", horsCabinet: true, nom: "Plafond véhicule", sous: "Véhicules et avantages", type: "calcul", mots: "tvs amortissement non deductible vehicule voiture" },
+    { fichier: "tvs.html", nom: "Taxes véhicules (ex-TVS)", sous: "Véhicules et avantages", type: "document", mots: "tvs taxe vehicules societes co2" },
+    { fichier: "cfe-plafonnement.html", horsCabinet: true, nom: "Plafonnement de la CFE", sous: "Impôts et taxes", type: "document", mots: "cfe 1327 valeur ajoutee 63511 cotisation fonciere" },
+    { fichier: "medecins-secteur1.html", nom: "Médecins secteur 1", sous: "Impôts et taxes", type: "calcul", mots: "medecin 2035 bnc csg" },
+    { fichier: "taxes-marque.html", nom: "Taxes de dépôt de marque", sous: "Impôts et taxes", type: "calcul", pro: true, mots: "inpi marque depot" }
   ];
   // Catégorie « Conseil » : aide à la décision du dirigeant et recouvrement.
   var CONSEIL = [
-    { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", type: "calcul", mots: "dividendes salaire tns sas sarl is ir", nouveau: "2026-12-09" },
-    { fichier: "recommandations.html", nom: "Recommandations", pro: true, mots: "recommandations conseil mail cartes cheques vacances cesu prefinance prevoyance dirigeant", nouveau: "2026-12-10" },
-    { fichier: "transmission.html", nom: "Valorisation et transmission", type: "calcul", pro: true, mots: "evaluation cession valorisation titres" },
-    { fichier: "penalites-retard.html", nom: "Pénalités de retard", type: "calcul", mots: "interets moratoires retard paiement 40 indemnite forfaitaire recouvrement" }
+    { fichier: "remuneration-dirigeant.html", nom: "Rémunération du dirigeant", sous: "Dirigeant", type: "calcul", mots: "dividendes salaire tns sas sarl is ir", nouveau: "2026-12-09" },
+    { fichier: "recommandations.html", nom: "Recommandations", sous: "Dirigeant", pro: true, mots: "recommandations conseil mail cartes cheques vacances cesu prefinance prevoyance dirigeant", nouveau: "2026-12-10" },
+    { fichier: "transmission.html", nom: "Valorisation et transmission", sous: "Dirigeant", type: "calcul", pro: true, mots: "evaluation cession valorisation titres" },
+    { fichier: "penalites-retard.html", nom: "Pénalités de retard", sous: "Recouvrement", type: "calcul", mots: "interets moratoires retard paiement 40 indemnite forfaitaire recouvrement" }
   ];
   var OUTILS = ONBOARDING.concat(PRODUCTION, CLOTURE, FISCALITE, CONSEIL);
   // Outils retirés du site mais gardés pour un usage en local : absents du menu et de l'accueil,
@@ -97,11 +97,11 @@ window.MiniOutils = (function () {
   // Catégorie « Analyse » du menu : contrôles et revues à partir de données collées.
   // Pour y ajouter une page : une ligne ici, de la même forme que dans OUTILS.
   var ANALYSE = [
-    { fichier: "lecteur-fec.html", nom: "Lecteur de FEC", type: "detail", mots: "fec fichier ecritures" },
-    { fichier: "controle-coherence.html", nom: "Contrôle de cohérence", type: "balance", mots: "balance controle anomalies" },
-    { fichier: "supervision-tenue.html", nom: "Supervision de la tenue", type: "detail", nouveau: "2026-12-14", mots: "supervision tenue fec provisoire doublons lettrage caisse attente 471 tva od paie numerotation factures cabinet" },
-    { fichier: "dates-week-end.html", nom: "Dates de week-end", type: "detail", mots: "dimanche ferie dates" },
-    { fichier: "analyse-achats.html", nom: "Analyse des achats et ventes", type: "detail", mots: "achats ventes fournisseurs clients" }
+    { fichier: "controle-coherence.html", nom: "Contrôle de cohérence", sous: "Contrôles", type: "balance", mots: "balance controle anomalies" },
+    { fichier: "supervision-tenue.html", nom: "Supervision de la tenue", sous: "Contrôles", type: "detail", nouveau: "2026-12-14", mots: "supervision tenue fec provisoire doublons lettrage caisse attente 471 tva od paie numerotation factures cabinet" },
+    { fichier: "dates-week-end.html", nom: "Dates de week-end", sous: "Contrôles", type: "detail", mots: "dimanche ferie dates" },
+    { fichier: "lecteur-fec.html", nom: "Lecteur de FEC", sous: "Lecture des données", type: "detail", mots: "fec fichier ecritures" },
+    { fichier: "analyse-achats.html", nom: "Analyse des achats et ventes", sous: "Lecture des données", type: "detail", mots: "achats ventes fournisseurs clients" }
   ];
   // Catégorie « Dashboard » du menu : outils qui s'appuient sur les comptes 4886 et 4887
   // tenus par cycle. Pour y ajouter une page :
@@ -946,6 +946,18 @@ window.MiniOutils = (function () {
     // restent comme la recherche les a mises, pour ne pas masquer ses résultats.
     // Menu réduit en bandeau (replieMenu) : les mêmes titres y sont côte à côte, et les entrées de
     // chacun s'ouvrent en liste dessous ; « ici » y marque la catégorie de la page affichée.
+    // Entrées d'une catégorie d'outils ; « sous » : un titre avant le premier outil du groupe,
+    // le groupe fermé après le dernier (les outils d'un même sous-menu se suivent).
+    var entreesOutils = function (liste) {
+      return liste.map(function (o, i) {
+        var entree = '<a class="entree outil' + (o.sous ? ' entree-sous' : '') + '" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
+               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + (o.sous ? ' ' + o.sous.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : '') + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
+        var avant = liste[i - 1], apres = liste[i + 1];
+        if (o.sous && (!avant || avant.sous !== o.sous)) entree = '<div class="sous-menu" role="group" aria-label="' + o.sous + '"><span class="sous-menu-titre" aria-hidden="true">' + o.sous + '</span>' + entree;
+        if (o.sous && (!apres || apres.sous !== o.sous)) entree += '</div>';
+        return entree;
+      }).join("");
+    };
     var rubrique = function (cle, titre, contenu, classe) {
       var ouverte = contenu.indexOf('aria-current="page"') !== -1;
       return '<h2' + (classe ? ' class="' + classe + '"' : '') + '><button type="button" class="rubrique' + (ouverte ? ' ici' : '') + '" data-cle="' + cle +
@@ -988,35 +1000,12 @@ window.MiniOutils = (function () {
       '<button type="button" data-apparence="clair" aria-label="Clair" title="Clair">' + icone("soleil", 16) + '</button>' +
       '<button type="button" data-apparence="sombre" aria-label="Sombre" title="Sombre">' + icone("lune", 16) + '</button>' +
       '<button type="button" data-apparence="" aria-label="Auto : comme l\u2019ordinateur" title="Auto : comme l\u2019ordinateur"><span class="mot-auto">AUTO</span></button></span></div></div>' +
-      rubrique("onboarding", "Onboarding", ONBOARDING.map(function (o, i) {
-        return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
-      }).join(""), "outil") +
-      rubrique("production", '<span class="long">Outils de </span><span class="court">production</span>', PRODUCTION.map(function (o, i) {
-        var entree = '<a class="entree outil' + (o.sous ? ' entree-sous' : '') + '" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + (o.sous ? ' ' + o.sous.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : '') + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
-        // Sous-menu : un titre avant le premier outil du groupe, le groupe fermé après le dernier.
-        var avant = PRODUCTION[i - 1], apres = PRODUCTION[i + 1];
-        if (o.sous && (!avant || avant.sous !== o.sous)) entree = '<div class="sous-menu" role="group" aria-label="' + o.sous + '"><span class="sous-menu-titre" aria-hidden="true">' + o.sous + '</span>' + entree;
-        if (o.sous && (!apres || apres.sous !== o.sous)) entree += '</div>';
-        return entree;
-      }).join(""), "outil") +
-      rubrique("cloture", "Clôture", CLOTURE.map(function (o, i) {
-        return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
-      }).join(""), "outil") +
-      rubrique("fiscalite", "Fiscalité", FISCALITE.map(function (o, i) {
-        return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
-      }).join(""), "outil") +
-      rubrique("conseil", "Conseil", CONSEIL.map(function (o, i) {
-        return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
-      }).join(""), "outil") +
-      rubrique("analyse", "Analyse", ANALYSE.map(function (o, i) {
-        return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
-      }).join(""), "outil") +
+      rubrique("onboarding", "Onboarding", entreesOutils(ONBOARDING), "outil") +
+      rubrique("production", '<span class="long">Outils de </span><span class="court">production</span>', entreesOutils(PRODUCTION), "outil") +
+      rubrique("cloture", "Clôture", entreesOutils(CLOTURE), "outil") +
+      rubrique("fiscalite", "Fiscalité", entreesOutils(FISCALITE), "outil") +
+      rubrique("conseil", "Conseil", entreesOutils(CONSEIL), "outil") +
+      rubrique("analyse", "Analyse", entreesOutils(ANALYSE), "outil") +
       (!DASHBOARD.length ? "" : rubrique("dashboard", "Dashboard", DASHBOARD.map(function (o, i) {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';

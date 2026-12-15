@@ -638,6 +638,87 @@
     return s + String(e).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + "," + deux(ct);
   }
 
+  // ---------- Facture des opérations d'affacturage (FOA) ----------
+  // Facture mensuelle du factor : une ligne par commission ou frais (date, identifiant, code
+  // d'opération, libellé, montant HT), puis les totaux HT, TVA et TTC. Elle se paie par
+  // prélèvement sur le compte courant : ses lignes doivent s'y retrouver une à une, et ses
+  // totaux égaler les frais (627820), la commission de financement (668100) et la TVA du mois.
+  var MOIS_FR = ["janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout", "septembre", "octobre", "novembre", "decembre"];
+  function lireFacture(lignesTexte) {
+    var L = (lignesTexte || []).map(function (l) { return String(l); }), tout = L.join("\n"), m;
+    if (!/facture\s*op.rations\s*affacturage/i.test(tout)) return null;
+    function total(re) { var x = re.exec(tout); return x ? montantDe(x[1].replace(/^-/, "")) * (/^-/.test(x[1]) ? -1 : 1) : null; }
+    var f = { reconnu: true, numero: (m = /facture\s*n\.?\s*([A-Z0-9]{6,})/i.exec(tout)) ? m[1] : "",
+      date: (m = /date\s*facture\s*(\d{2})\/(\d{2})\/(\d{4})/i.exec(tout)) ? { j: +m[1], m: +m[2], a: +m[3] } : null,
+      produit: (m = /produit\s*:\s*(\S+)/i.exec(tout)) ? propre(m[1]) : "",
+      totalHt: total(/montant\s*total\s*ht\s*:?\s*(-?[\d.,]+\d{2})/i), totalTva: total(/montant\s*total\s*tva\s*:?\s*(-?[\d.,]+\d{2})/i),
+      totalTtc: total(/montant\s*total\s*ttc\s*:?\s*(-?[\d.,]+\d{2})/i), lignes: [], alertes: [] };
+    // Période facturée : « Opérations pour la période de Octobre 2026 », sinon le mois de la facture.
+    var p = /p.riode\s*de\s*([A-Za-zéûÉÛ]+)\s*(\d{4})/i.exec(tout), k = p ? MOIS_FR.indexOf(p[1].toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")) : -1;
+    f.periode = k >= 0 ? { m: k + 1, a: +p[2] } : f.date ? { m: f.date.m, a: f.date.a } : null;
+    L.forEach(function (t) {
+      var x = /(\d{2})\/(\d{2})\/(\d{2})\s+(\d{12,})\s+([A-Z0-9]{2,4})\s+(.+?)\s+(-?\d{1,3}(?:\.\d{3})*,\d{2})(?:\s+(-?\d{1,3}(?:\.\d{3})*,\d{2}))?\s*$/.exec(t);
+      if (!x) return;
+      var mt = x[8] || x[7], v = montantDe(mt.replace(/^-/, "")) * (/^-/.test(mt) ? -1 : 1);
+      f.lignes.push({ date: { j: +x[1], m: +x[2], a: 2000 + +x[3] }, ident: x[4], ope: x[5], libelle: propre(x[6]), ht: v });
+    });
+    var somme = f.lignes.reduce(function (s, l) { return s + l.ht; }, 0);
+    if (f.totalHt !== null && somme !== f.totalHt) f.alertes.push("facture " + f.numero + " : les lignes lues font " + euros(somme) + " € HT, le total de la facture " + euros(f.totalHt) + " € HT ; une ligne est peut-être mal lue.");
+    return f;
+  }
+
+  // Contrôle des factures d'un mois avec les lignes du compte courant du même mois.
+  // Rend { periode, factures, controles (format de controles()), lignes: [{ facture, ccv }], ccvSeules }.
+  function controleFactures(factures, lignes, periode) {
+    var fs = (factures || []).filter(function (f) { return f.periode && periode && f.periode.m === periode.m && f.periode.a === periode.a; });
+    var r = { periode: periode, factures: fs, controles: [], lignes: [], ccvSeules: [] };
+    if (!fs.length) return r;
+    var duMois = (lignes || []).filter(function (l) { return l.date.m === periode.m && l.date.a === periode.a; });
+    var cote = duMois.filter(function (l) { return (l.code === "frais" || l.code === "cdf") && (l.debit || l.credit); })
+      .map(function (l) { return { l: l, m: (l.debit || 0) - (l.credit || 0), pris: false }; });
+    var fl = [];
+    fs.forEach(function (f) { f.lignes.forEach(function (l) { fl.push({ l: l, pris: null }); }); });
+    // Une ligne de facture se retrouve au compte courant au même montant, le même jour, puis à
+    // trois jours, puis dans le mois.
+    [0, 3, 31].forEach(function (tol) {
+      fl.forEach(function (x) {
+        if (x.pris) return;
+        for (var k = 0; k < cote.length; k++) {
+          var y = cote[k];
+          if (y.pris || y.m !== x.l.ht || Math.abs(jour(y.l.date) - jour(x.l.date)) > tol) continue;
+          y.pris = true; x.pris = y.l; break;
+        }
+      });
+    });
+    r.lignes = fl.map(function (x) { return { facture: x.l, ccv: x.pris }; });
+    r.ccvSeules = cote.filter(function (y) { return !y.pris; }).map(function (y) { return y.l; });
+    var htF = 0, tvaF = 0, ttcF = 0, htC = 0, tvaC = 0, sansTotal = false;
+    fs.forEach(function (f) {
+      if (f.totalHt === null || f.totalTva === null) sansTotal = true;
+      htF += f.totalHt !== null ? f.totalHt : f.lignes.reduce(function (s, l) { return s + l.ht; }, 0);
+      tvaF += f.totalTva || 0; ttcF += f.totalTtc !== null ? f.totalTtc : (f.totalHt || 0) + (f.totalTva || 0);
+    });
+    duMois.forEach(function (l) {
+      var v = (l.debit || 0) - (l.credit || 0);
+      if (l.code === "frais" || l.code === "cdf") htC += v;
+      if (l.code === "tva") tvaC += v;
+    });
+    var nom = fs.length > 1 ? "des factures " + fs.map(function (f) { return f.numero; }).join(", ") : "de la facture " + fs[0].numero;
+    var absentes = r.lignes.filter(function (x) { return !x.ccv; });
+    var liste = function (t, montant) { return t.slice(0, 5).map(function (l) { return l.libelle + " du " + jjmm(l.date) + " (" + euros(Math.abs(montant(l))) + " €)"; }).join(" ; ") + (t.length > 5 ? " ; et " + (t.length - 5) + " autres" : ""); };
+    var morceaux = [];
+    if (r.lignes.length - absentes.length) morceaux.push((r.lignes.length - absentes.length) + " ligne" + (r.lignes.length - absentes.length > 1 ? "s" : "") + " sur " + r.lignes.length + " retrouvée" + (r.lignes.length - absentes.length > 1 ? "s" : "") + " au compte courant.");
+    if (absentes.length) morceaux.push("Sur la facture, absentes du compte courant : " + liste(absentes.map(function (x) { return x.facture; }), function (l) { return l.ht; }) + ".");
+    if (r.ccvSeules.length) morceaux.push("Au compte courant (tableau 03), absentes de la facture : " + liste(r.ccvSeules, function (l) { return (l.debit || 0) - (l.credit || 0); }) + ".");
+    r.controles.push({ cle: "foa.ht", titre: "Frais HT " + nom, ok: htF === htC && !absentes.length && !r.ccvSeules.length,
+      texte: (htF === htC ? "Les frais et la commission de financement du compte courant égalent le total HT de la facture. " : "Écart de " + euros(Math.abs(htF - htC)) + " € entre le total HT de la facture et les frais du compte courant. ") + morceaux.join(" "),
+      piste: [["", "Total HT de la facture", htF], ["−", "Frais et commission de financement HT du compte courant", htC], ["=", "Écart", htF - htC]] });
+    if (!sansTotal) r.controles.push({ cle: "foa.tva", titre: "TVA " + nom, ok: tvaF === tvaC,
+      texte: tvaF === tvaC ? "La TVA du compte courant égale la TVA de la facture : " + euros(tvaF) + " €, à déduire en 445666 (TVA sur les débits)." : "Écart de " + euros(Math.abs(tvaF - tvaC)) + " € entre la TVA de la facture et celle du compte courant : la TVA déductible est celle de la facture.",
+      piste: [["", "Total TVA de la facture", tvaF], ["−", "TVA du compte courant", tvaC], ["=", "Écart", tvaF - tvaC]] });
+    return r;
+  }
+
   // ---------- Documents d'information du factor ----------
   // Titre imprimé en haut de chaque document du factor, tel qu'il figure sur le PDF.
   var TITRES_PDF = {
@@ -675,7 +756,8 @@
               controles: controles, ecritures: ecritures, compteDefaut: compteDefaut, exportX3: exportX3, X3_DEFAUT: X3_DEFAUT,
               relevesComptes: relevesComptes, codeReleve: codeReleve, controlesCompte: controlesCompte, rapproche: rapproche,
               lireSituation: lireSituation, syntheseSituation: syntheseSituation, nonGaranti: nonGaranti, euros: euros,
-              documentInformatif: documentInformatif, TITRES_PDF: TITRES_PDF };
+              documentInformatif: documentInformatif, TITRES_PDF: TITRES_PDF,
+              lireFacture: lireFacture, controleFactures: controleFactures };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.MoteurAffacturage = api;
 })(typeof window !== "undefined" ? window : this);

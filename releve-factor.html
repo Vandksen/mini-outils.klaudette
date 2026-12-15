@@ -73,7 +73,9 @@
   /* Documents lus (tableau 01), un encadré par type de document (depuis 1.131.3). */
   .documents-lus { margin: 12px 0 0; display: grid; gap: 10px; }
   .type-docs { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; }
-  .type-docs.depose { border-color: var(--trait-bleu); }
+  /* Document déposé : encadré sur fond vert pâle ; les étiquettes passent en blanc pour rester lisibles. */
+  .type-docs.depose { border-color: var(--trait-bleu); background: var(--voile-bleu); }
+  .type-docs.depose .type-doc, .type-docs.depose .titre-pdf-nom { background: #fff; }
   .type-docs.inconnus { border-color: rgba(200, 60, 40, .35); }
   .type-docs .tete-type { display: flex; align-items: center; gap: 8px; }
   .type-docs .tete-type strong { color: var(--ink); font-size: 14px; }
@@ -96,6 +98,12 @@
   .panel.large h3 .discret { font-weight: 400; color: var(--muted); font-size: 14px; }
   .vide-section { margin: 0; padding: 16px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 14px; }
   .panel.large .controles { margin: 12px 0; }
+  #detailFacture details { margin-top: 14px; }
+  #detailFacture summary { cursor: pointer; font-weight: 600; color: var(--blue-texte); }
+  #detailFacture .cadre-table { margin-top: 10px; }
+  #detailFacture td.etat-ko { color: #a3261b; font-weight: 600; }
+  #detailFacture td.etat-ok { color: #2f6b3a; }
+  #detailFacture th:last-child, #detailFacture td:last-child { padding-left: 24px; }
   .panel.large details { margin-top: 12px; }
   .panel.large details summary { cursor: pointer; font-weight: 600; color: var(--blue-texte); }
   .panel.large details .cadre-table { margin-top: 10px; }
@@ -210,6 +218,7 @@
         <section class="panel">
           <p class="eyebrow">04 — Contrôles et mouvements par compte</p>
           <ul class="controles" id="controles"></ul>
+          <div id="detailFacture"></div>
           <div class="cadre-table" style="margin-top:20px">
             <table id="mouvements">
               <thead><tr><th>Compte</th><th>Intitulé</th><th class="droite">Débit</th><th class="droite">Crédit</th><th class="droite">Solde du mois</th></tr></thead>
@@ -340,7 +349,7 @@
   ] };
   // Solde final de l'exemple : le précédent plus les lignes.
   EXEMPLE.final = EXEMPLE.lignes.reduce(function (s, x) { return s + x.credit - x.debit; }, EXEMPLE.precedent);
-  EXEMPLE.documents = []; EXEMPLE.releves = []; EXEMPLE.situations = []; EXEMPLE.informations = [];
+  EXEMPLE.documents = []; EXEMPLE.releves = []; EXEMPLE.situations = []; EXEMPLE.informations = []; EXEMPLE.factures = [];
   function copie(o) { return JSON.parse(JSON.stringify(o)); }
   var d = copie(EXEMPLE);
   var derniere = []; // dernières écritures calculées, pour l'export Sage X3
@@ -350,14 +359,14 @@
     var x;
     try { x = JSON.parse($("donneesReleve").value); } catch (err) { return; }
     if (!x || !x.lignes) return;
-    d = x; d.documents = d.documents || []; d.releves = d.releves || []; d.situations = d.situations || []; d.informations = d.informations || [];
+    d = x; d.documents = d.documents || []; d.releves = d.releves || []; d.situations = d.situations || []; d.informations = d.informations || []; d.factures = d.factures || [];
     dessineDocuments(); dessineLignes(); dessineAcheteurs(); calcule();
   }
   document.addEventListener("mini-outils-reinitialise", chargeEtat);
   $("donneesReleve").addEventListener("input", chargeEtat);
   document.addEventListener("click", function (ev) {
     if (!ev.target.closest || !ev.target.closest("#vider")) return;
-    d = { precedent: null, final: null, lignes: [], documents: [], releves: [], situations: [], informations: [], sourceCcv: null };
+    d = { precedent: null, final: null, lignes: [], documents: [], releves: [], situations: [], informations: [], factures: [], sourceCcv: null };
     dessineDocuments(); dessineLignes(); dessineAcheteurs(); calcule();
   });
 
@@ -442,6 +451,17 @@
     // Contrôles.
     var ctl = A.controles(d, d.lignes), ul = $("controles");
     ul.textContent = "";
+    // Facture des opérations (FOA) du mois : frais et TVA rapprochés ligne à ligne.
+    var pf = periodeCcv(), cf = A.controleFactures(d.factures, d.lignes, pf);
+    var avantCcv = ctl.filter(function (c) { return c.cle !== "ccv"; }), finCcv = ctl.filter(function (c) { return c.cle === "ccv"; });
+    ctl = avantCcv.concat(cf.controles);
+    var autresMois = (d.factures || []).filter(function (f) { return cf.factures.indexOf(f) === -1; });
+    if (autresMois.length && pf) ctl.push({ cle: "foa.mois", titre: "Facture des opérations (FOA)", ok: null,
+      texte: "Facture" + (autresMois.length > 1 ? "s" : "") + " " + autresMois.map(function (f) { return f.numero + (f.periode ? " (" + MOIS_NOMS[f.periode.m - 1] + " " + f.periode.a + ")" : ""); }).join(", ") +
+        " d'un autre mois que le relevé du compte courant (" + MOIS_NOMS[pf.m - 1] + " " + pf.a + ") : déposez la facture du même mois pour contrôler les frais." });
+    ctl = ctl.concat(finCcv);
+    (d.factures || []).forEach(function (f) { (f.alertes || []).forEach(function (t) { alertes.push(t); }); });
+    dessineDetailFacture(cf);
     ctl.forEach(function (c) {
       var li = document.createElement("li");
       li.className = c.ok === true ? "ctl-ok" : c.ok === false ? "ctl-ko" : "ctl-info";
@@ -584,6 +604,13 @@
   function dateFr(x) { return x ? jjmm(x) : "?"; }
   // Nom d'un relevé d'un autre compte, en clair, suivi du code du factor.
   var NOMS_RELEVES = { reu: "Réserve URSSAF", fdg: "Fonds de garantie", caf: "Compte d'affacturage", cca: "Compensation et ajustement", reb: "Réserve bis", res: "Réserve disponible" };
+  var MOIS_NOMS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  // Mois du relevé du compte courant : celui de la plupart de ses lignes.
+  function periodeCcv() {
+    var n = {}, best = null;
+    d.lignes.forEach(function (l) { var k = l.date.a * 100 + l.date.m; n[k] = (n[k] || 0) + 1; if (best === null || n[k] > n[best]) best = k; });
+    return best === null ? null : { a: Math.floor(best / 100), m: best % 100 };
+  }
   function nomReleve(b) { return (NOMS_RELEVES[b.code] || b.titre) + (b.codeReleve ? " (" + b.codeReleve + ")" : ""); }
   function lisUn(f, k, n) {
     var pre = n > 1 ? "Document " + (k + 1) + " sur " + n + " — " : "";
@@ -620,7 +647,16 @@
         vus.push("sca");
         type = type || "SCA";
       }
-      // Facture des commissions, positions et synthèse, opérations diverses : reconnus, sans calcul.
+      // Facture des opérations (FOA) : contrôle des frais et de la TVA du compte courant.
+      var fac = vus.length ? null : A.lireFacture(doc.lignes);
+      if (fac) {
+        fac.doc = id;
+        d.factures = d.factures.filter(function (x) { return x.numero !== fac.numero; });
+        d.factures.push(fac);
+        vus.push("foa");
+        type = "FOA";
+      }
+      // Positions et synthèse, opérations diverses : reconnus, sans calcul.
       var info = vus.length ? null : A.documentInformatif(doc.lignes);
       if (info) {
         info.doc = id;
@@ -639,7 +675,7 @@
   // Un document qui ne porte plus aucune donnée (relevé du compte courant remplacé…) quitte la liste.
   function rangeDocuments() {
     d.documents = (d.documents || []).filter(function (x) {
-      return !x.reconnu || x.id === d.docCcv || d.releves.some(function (b) { return b.doc === x.id; }) || d.situations.some(function (t) { return t.doc === x.id; }) || (d.informations || []).some(function (t) { return t.doc === x.id; });
+      return !x.reconnu || x.id === d.docCcv || d.releves.some(function (b) { return b.doc === x.id; }) || d.situations.some(function (t) { return t.doc === x.id; }) || (d.informations || []).some(function (t) { return t.doc === x.id; }) || (d.factures || []).some(function (t) { return t.doc === x.id; });
     });
     d.releves.sort(function (a, b) { return a.code < b.code ? -1 : a.code > b.code ? 1 : cleD(a.dateReleve) - cleD(b.dateReleve); });
     d.situations.sort(function (a, b) { return cleD(a.date) - cleD(b.date); });
@@ -649,7 +685,7 @@
     var fichiers = [].slice.call(liste || []);
     if (!fichiers.length) return;
     $("depot").classList.add("occupe");
-    d.documents = d.documents || []; d.releves = d.releves || []; d.situations = d.situations || []; d.informations = d.informations || [];
+    d.documents = d.documents || []; d.releves = d.releves || []; d.situations = d.situations || []; d.informations = d.informations || []; d.factures = d.factures || [];
     // Premier dépôt : l'exemple de départ du compte courant est retiré.
     if (!d.documents.length && !d.docCcv) { d.lignes = []; d.precedent = null; d.final = null; d.alertesLecture = []; }
     var bilan = [];
@@ -673,6 +709,7 @@
     d.releves = d.releves.filter(function (b) { return b.doc !== id; });
     d.situations = d.situations.filter(function (b) { return b.doc !== id; });
     d.informations = (d.informations || []).filter(function (b) { return b.doc !== id; });
+    d.factures = (d.factures || []).filter(function (b) { return b.doc !== id; });
     if (d.docCcv === id) { d.docCcv = null; d.sourceCcv = null; d.lignes = []; d.precedent = null; d.final = null; d.alertesLecture = []; }
     dessineDocuments(); dessineLignes(); dessineAcheteurs(); calcule();
   }
@@ -736,15 +773,49 @@
     // 3. Situation des comptes acheteurs.
     encadre(zone, "SCA", "Situation des comptes acheteurs", "Encours, garanties et retards des acheteurs (tableau 07). Déposez plusieurs mois pour suivre l'évolution.",
       (d.situations || []).map(function (x) { return elementDoc("Au " + dateFr(x.date) + " · " + x.acheteurs.length + " acheteurs", x.doc); }), "Non déposée.", [A.TITRES_PDF.sca]);
-    // 4. Documents d'information : reconnus, sans calcul.
-    encadre(zone, "FOA · PSO · OD", "Documents d'information", "Facultatifs : reconnus et listés pour mémoire, l'outil ne s'en sert pas pour l'écriture ni pour les contrôles.",
+    // 4. Facture des opérations : contrôle des frais et de la TVA du compte courant.
+    encadre(zone, "FOA", "Facture des opérations", "Contrôle les commissions, les frais et la TVA du compte courant du même mois, ligne par ligne (tableau 04).",
+      (d.factures || []).map(function (x) {
+        return elementDoc("N° " + x.numero + (x.periode ? " · " + MOIS_NOMS[x.periode.m - 1] + " " + x.periode.a : "") + " · " + x.lignes.length + " lignes" + (x.totalTtc !== null ? " · " + A.euros(x.totalTtc) + " € TTC" : ""), x.doc);
+      }), "Non déposée.", [A.TITRES_PDF.foa]);
+    // 5. Documents d'information : reconnus, sans calcul.
+    encadre(zone, "PSO · OD", "Documents d'information", "Facultatifs : reconnus et listés pour mémoire, l'outil ne s'en sert pas pour l'écriture ni pour les contrôles.",
       (d.informations || []).map(function (x) { return elementDoc(x.resume, x.doc); }), "Non déposés.",
-      [A.TITRES_PDF.foa, A.TITRES_PDF.pso, A.TITRES_PDF.od]);
-    // 5. Documents non reconnus.
+      [A.TITRES_PDF.pso, A.TITRES_PDF.od]);
+    // 6. Documents non reconnus.
     var inconnus = (d.documents || []).filter(function (x) { return !x.reconnu; });
     if (inconnus.length) encadre(zone, "?", "Documents non reconnus", "Ni relevé du factor, ni situation des comptes acheteurs : vérifiez le fichier.",
       inconnus.map(function (x) { return elementDoc(x.texte, x.id, x.nom); }), "");
     zone.lastChild.classList.toggle("inconnus", !!inconnus.length);
+  }
+
+  // ---------- Tableau 04 : détail de la facture des opérations ----------
+  function dessineDetailFacture(cf) {
+    var zone = $("detailFacture");
+    zone.textContent = "";
+    if (!cf.factures.length) return;
+    var det = document.createElement("details"), sm = document.createElement("summary");
+    sm.textContent = "Lignes de la facture des opérations (" + cf.lignes.length + ")" + (cf.ccvSeules.length ? " et frais du compte courant absents de la facture (" + cf.ccvSeules.length + ")" : "");
+    det.appendChild(sm);
+    var c2 = document.createElement("div"); c2.className = "cadre-table";
+    var t2 = document.createElement("table");
+    enTete(t2, [["Date"], ["Code"], ["Libellé"], ["Montant HT", 1], ["Compte courant"]]);
+    var b2 = document.createElement("tbody");
+    cf.lignes.forEach(function (x) {
+      var tr = document.createElement("tr"), l = x.facture;
+      cellule(tr, deux(l.date.j) + "/" + deux(l.date.m)); cellule(tr, l.ope, "compte"); cellule(tr, l.libelle);
+      cellule(tr, M.affiche(l.ht), "droite");
+      cellule(tr, x.ccv ? "Retrouvée le " + deux(x.ccv.date.j) + "/" + deux(x.ccv.date.m) : "Absente", x.ccv ? "etat-ok" : "etat-ko");
+      b2.appendChild(tr);
+    });
+    cf.ccvSeules.forEach(function (l) {
+      var tr = document.createElement("tr");
+      cellule(tr, deux(l.date.j) + "/" + deux(l.date.m)); cellule(tr, "—"); cellule(tr, l.libelle);
+      cellule(tr, M.affiche((l.debit || 0) - (l.credit || 0)), "droite");
+      cellule(tr, "Au compte courant, absente de la facture", "etat-ko");
+      b2.appendChild(tr);
+    });
+    t2.appendChild(b2); c2.appendChild(t2); det.appendChild(c2); zone.appendChild(det);
   }
 
   // ---------- Tableau 06 : réserves et fonds de garantie ----------

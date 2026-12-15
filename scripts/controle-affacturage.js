@@ -222,6 +222,25 @@ var od = A.documentInformatif(["Le 30/04/26", "OPERATIONS DIVERSES  Pays :  FRAN
   "02/04/26  *0000001A  2026040100000100  Compte dédié viré  1.000,00  C.A.F.  C.C.A.",
   "R  03/04/26  *0000001A  2026040200000100  Compte dédié viré  2.000,00  C.A.F.  C.C.A."]);
 verifie("opérations diverses reconnues, lignes comptées malgré la marge", od && od.code === "od" && /2 lignes/.test(od.resume), od);
+// Facture des opérations (FOA) : lecture et contrôle avec le compte courant du même mois.
+var FOA = ["FACTURE OPERATIONS AFFACTURAGE  Produit : Domestique  Devise :  EUR  FOA",
+  "Facture N.  FC260400000001  Date Facture  30/04/2026  Date d'échéance  30/04/2026",
+  "02/04/26  2026040280000001  FUN  Accès Internet transactionnel  40,00",
+  "R  10/04/26  2026041000000001  FQC  Commission d'affacturage  1.200,00",
+  "30/04/26  2026050280000001  IQ2  C.D.F. Débitrice France HT  60,00",
+  "Montant total HT :  1.300,00", "Montant total TVA :  260,00", "Montant total TTC :  1.560,00",
+  "Opérations pour la période de Avril 2026"];
+var fa = A.lireFacture(FOA);
+verifie("facture : trois lignes, totaux, période d'avril", fa && fa.lignes.length === 3 && fa.lignes[1].ht === 120000 && fa.totalHt === 130000 && fa.totalTva === 26000 && fa.periode.m === 4 && !fa.alertes.length, fa);
+function lf(j, libelle, code, debit) { return { date: { a: 2026, m: 4, j: j }, piece: "26040" + j, libelle: libelle, code: code, debit: debit, credit: 0 }; }
+var ccvAvril = [lf(2, "Accès Internet transactionnel", "frais", 4000), lf(2, "TVA sur Comm. Prestation de Service", "tva", 800),
+  lf(10, "Commission d'affacturage", "frais", 120000), lf(10, "TVA sur Achat", "tva", 24000), lf(30, "C.D.F. Débitrice France HT", "cdf", 6000), lf(30, "TVA sur C.D.F. Débitrice", "tva", 1200)];
+var cf = A.controleFactures([fa], ccvAvril, { m: 4, a: 2026 });
+verifie("facture conforme au compte courant : HT et TVA", cf.controles.length === 2 && cf.controles[0].ok === true && cf.controles[1].ok === true && cf.lignes.every(function (x) { return x.ccv; }), cf.controles);
+var cf2 = A.controleFactures([fa], ccvAvril.slice(0, 4).concat([lf(30, "Frais de dossier", "frais", 5000)]), { m: 4, a: 2026 });
+verifie("facture : ligne absente et frais hors facture signalés", cf2.controles[0].ok === false && cf2.lignes.filter(function (x) { return !x.ccv; }).length === 1 && cf2.ccvSeules.length === 1 && cf2.controles[1].ok === false, cf2.controles);
+verifie("facture d'un autre mois : pas de contrôle", !A.controleFactures([fa], ccvAvril, { m: 5, a: 2026 }).controles.length);
+verifie("relevé de compte : pas une facture", A.lireFacture(CAF) === null);
 verifie("relevé de compte : pas un document d'information", A.documentInformatif(CAF) === null);
 
 // ---------- Situation des comptes acheteurs, fictive ----------

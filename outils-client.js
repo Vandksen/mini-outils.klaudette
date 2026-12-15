@@ -14,7 +14,9 @@ window.MiniPortail = {
   CLIENTS: [["tous", "Tous les clients"], ["client", "Client"], ["tarifold", "Tarifold"]],
   // Fournisseur qui signe l'outil (« Un service … ») : logo officiel, ni recoloré ni déformé.
   FOURNISSEURS: {
-    ariane: { nom: "ARIANE EXPERTS", logo: "images/ariane-experts-logo.svg", hauteur: 32, ratio: 1696 / 400 },
+    // base : position de la ligne de base de « ariane EXPERTS » dans le logo (233 px sur 400),
+    // pour aligner le texte « Un service » sur elle plutôt que sur le centre de l'image.
+    ariane: { nom: "ARIANE EXPERTS", logo: "images/ariane-experts-logo.svg", hauteur: 32, ratio: 1696 / 400, base: 233 / 400 },
     // Logo carré illisible en petit : icône suivie du nom, comme dans le pied de page du site.
     structurre: { nom: "STRUCTURRE", logo: "icones/structurre.svg", hauteur: 20, ratio: 1, nomVisible: true }
   },
@@ -47,12 +49,13 @@ window.MiniPortail = {
     s.className = "signature";
     s.appendChild(document.createTextNode("Un service "));
     i.src = f.logo; i.alt = f.nom; i.height = f.hauteur; i.width = Math.round(f.hauteur * f.ratio);
+    i.style.cssText = "display:inline-block;margin-left:6px;vertical-align:" + (f.base ? (-(1 - f.base) * f.hauteur).toFixed(2) + "px" : "middle");
     s.appendChild(i);
     if (f.nomVisible) {
       i.alt = "";
       var n = document.createElement("span");
       n.textContent = f.nom;
-      n.style.cssText = "display:inline;margin:0 0 0 -2px;font-size:inherit;color:#1b2430;font-weight:600;letter-spacing:.02em";
+      n.style.cssText = "display:inline;margin:0 0 0 4px;vertical-align:baseline;font-size:inherit;color:#1b2430;font-weight:600;letter-spacing:.02em";
       s.appendChild(n);
     }
     return s;

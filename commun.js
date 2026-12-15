@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.136.3";
+  var VERSION = "1.136.4";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -114,15 +114,16 @@ window.MiniOutils = (function () {
   // Pour y ajouter une page : une ligne ici, de la même forme que dans OUTILS.
   // pro: true (dans n'importe quelle catégorie) : outil PRO, réservé aux comptes qui y ont accès
   // (compte.js) ; il porte une pastille « PRO » dans le menu, sur l'accueil et sur sa page.
+  // « sous » : sous-catégorie du menu ; les pages d'une même sous-catégorie se suivent dans la liste.
   var REFERENTIEL = [
-    { fichier: "pcg.html", nom: "Plan de comptes", mots: "pcg comptes plan" },
-    { fichier: "reglement-pcg.html", nom: "Règlement du PCG", mots: "anc 2014-03 pcg reglement" },
-    { fichier: "guide-bnc.html", nom: "Guide fiscal BNC", pro: true, nouveau: "2026-12-10", mots: "2035 bnc liberal guide fiscal declaration controlee" },
-    { fichier: "questions-clients.html", nom: "Questions aux clients", mots: "questionnaire client" },
-    { fichier: "taux-interets.html", nom: "Taux d'intérêts déductibles", mots: "cca taux maximal deductible 39-1 455 compte courant associe" },
-    { fichier: "taux-interet-legal.html", nom: "Taux de l'intérêt légal", mots: "taux legal" },
-    { fichier: "veille.html", nom: "Veille comptable et fiscale", mots: "actualite fiscale" },
-    { fichier: "ventes-immobilieres.html", nom: "Ventes immobilières", pro: true, mots: "dvf prix immobilier" }
+    { fichier: "pcg.html", nom: "Plan de comptes", sous: "Comptabilité", mots: "pcg comptes plan" },
+    { fichier: "reglement-pcg.html", nom: "Règlement du PCG", sous: "Comptabilité", mots: "anc 2014-03 pcg reglement" },
+    { fichier: "guide-bnc.html", nom: "Guide fiscal BNC", sous: "Fiscalité", pro: true, nouveau: "2026-12-10", mots: "2035 bnc liberal guide fiscal declaration controlee" },
+    { fichier: "taux-interets.html", nom: "Taux d'intérêts déductibles", sous: "Fiscalité", mots: "cca taux maximal deductible 39-1 455 compte courant associe" },
+    { fichier: "taux-interet-legal.html", nom: "Taux de l'intérêt légal", sous: "Fiscalité", mots: "taux legal" },
+    { fichier: "veille.html", nom: "Veille comptable et fiscale", sous: "Veille et données", mots: "actualite fiscale" },
+    { fichier: "ventes-immobilieres.html", nom: "Ventes immobilières", sous: "Veille et données", pro: true, mots: "dvf prix immobilier" },
+    { fichier: "questions-clients.html", nom: "Questions aux clients", sous: "Relation client", mots: "questionnaire client" }
   ];
   // Icône du site : le « M » du logo, agrandi deux fois, avec son ombre dure, sur une
   // grille de 24 × 24 cases. "1" = couleur principale, "3" = ombre, "." = vide.
@@ -1010,10 +1011,13 @@ window.MiniOutils = (function () {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil")) +
+      // Référentiel : les entrées sont rangées par sous-catégorie (champ « sous »), chacune sous son petit titre.
       rubrique("referentiel", "Référentiel", REFERENTIEL.map(function (o, i) {
-        return '<a class="entree" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
+        var avant = i ? REFERENTIEL[i - 1].sous : null, apres = REFERENTIEL[i + 1] ? REFERENTIEL[i + 1].sous : null;
+        return (o.sous !== avant ? '<div class="sous-groupe" role="group" aria-label="' + o.sous + '"><p class="sous-rubrique">' + o.sous + '</p>' : '') +
+               '<a class="entree" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span>' +
-               '</a>';
+               '</a>' + (o.sous !== apres ? '</div>' : '');
       }).join("")) +
       rubrique("a-propos", "À propos", [
         ["a-propos.html", "Qui sommes-nous", ICONE_APROPOS],

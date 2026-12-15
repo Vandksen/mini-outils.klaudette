@@ -238,6 +238,11 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 #recherche-menu::placeholder { color: var(--on-blue-muted); opacity: 1; font-family: var(--sans); font-size: 12px; text-align: center; }
 #recherche-menu:focus { outline: 2px solid var(--on-blue); outline-offset: 1px; background: rgba(248, 243, 230, .16); }
 #menu h2[hidden] { display: none; }
+/* Sous-catégories d'une catégorie du menu (Référentiel) : petit titre au-dessus de leurs entrées ;
+   pendant une recherche, une sous-catégorie sans entrée trouvée disparaît avec son titre. */
+#menu .sous-rubrique { margin: 10px 12px 2px; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--on-blue-muted); }
+#menu .sous-groupe:first-child .sous-rubrique { margin-top: 2px; }
+#menu .sous-groupe:not(:has(.entree:not([hidden]))) { display: none; }
 #menu .defile { flex: 1; overflow-y: auto; padding: 0 14px 12px; scrollbar-width: thin; scrollbar-color: rgba(248, 243, 230, .25) transparent; }
 #menu h2 {
   margin: 6px 12px 8px; color: var(--on-blue-muted);

@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.136.5";
+  var VERSION = "1.136.6";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -949,9 +949,9 @@ window.MiniOutils = (function () {
     // chacun s'ouvrent en liste dessous ; « ici » y marque la catégorie de la page affichée.
     // Entrées d'une catégorie d'outils ; « sous » : un titre avant le premier outil du groupe,
     // le groupe fermé après le dernier (les outils d'un même sous-menu se suivent).
-    var entreesOutils = function (liste) {
+    var entreesOutils = function (liste, classe) {
       return liste.map(function (o, i) {
-        var entree = '<a class="entree outil' + (o.sous ? ' entree-sous' : '') + '" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
+        var entree = '<a class="' + (classe || 'entree outil') + (o.sous ? ' entree-sous' : '') + '" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + (o.sous ? ' ' + o.sous.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : '') + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
         var avant = liste[i - 1], apres = liste[i + 1];
         if (o.sous && (!avant || avant.sous !== o.sous)) entree = '<div class="sous-menu" role="group" aria-label="' + o.sous + '"><span class="sous-menu-titre" aria-hidden="true">' + o.sous + '</span>' + entree;
@@ -1011,14 +1011,8 @@ window.MiniOutils = (function () {
         return '<a class="entree outil" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
                ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span></a>';
       }).join(""), "outil")) +
-      // Référentiel : les entrées sont rangées par sous-catégorie (champ « sous »), chacune sous son petit titre.
-      rubrique("referentiel", "Référentiel", REFERENTIEL.map(function (o, i) {
-        var avant = i ? REFERENTIEL[i - 1].sous : null, apres = REFERENTIEL[i + 1] ? REFERENTIEL[i + 1].sous : null;
-        return (o.sous !== avant ? '<div class="sous-groupe" role="group" aria-label="' + o.sous + '"><p class="sous-rubrique">' + o.sous + '</p>' : '') +
-               '<a class="entree" href="' + o.fichier + '"' + (o.fichier === page ? ' aria-current="page"' : '') +
-               ' title="' + o.nom + '"' + (o.mots ? ' data-mots="' + o.mots + '"' : '') + '><span class="lib">' + o.nom + '</span>' +
-               '</a>' + (o.sous !== apres ? '</div>' : '');
-      }).join("")) +
+      // Référentiel : entrées rangées par sous-catégorie (champ « sous »), comme les catégories d'outils.
+      rubrique("referentiel", "Référentiel", entreesOutils(REFERENTIEL, "entree")) +
       rubrique("a-propos", "À propos", [
         ["a-propos.html", "Qui sommes-nous", ICONE_APROPOS],
         ["logiciels-compatibles.html", "Logiciels compatibles", ICONE_LOGICIELS],

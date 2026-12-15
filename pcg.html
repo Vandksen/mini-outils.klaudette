@@ -40,13 +40,17 @@ html.fenetre-pcg #contenu { margin: 0 !important; box-shadow: none; --barre-page
 html.fenetre-pcg #copier-lien { display: none !important; }
 html.fenetre-pcg main { padding: 0 !important; }
 html.fenetre-pcg #page { max-width: none; padding: 0 16px 24px !important; }
-.fenetre-tete { position: sticky; top: calc(var(--bandeau, 0px) / var(--zoom, 1)); z-index: 30; display: flex; align-items: center; gap: 10px; margin: 0 -16px 12px; padding: 12px 16px; background: var(--cream); border-bottom: 1px solid var(--line); }
-.fenetre-tete strong { flex: none; font-size: 14px; color: var(--blue-texte); }
-.fenetre-tete input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
+.fenetre-tete { position: sticky; top: calc(var(--bandeau, 0px) / var(--zoom, 1)); z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 210px);
+  align-items: center; gap: 8px 10px; margin: 0 -16px 12px; padding: 12px 16px; background: var(--cream); border-bottom: 1px solid var(--line); }
+.fenetre-tete strong { grid-area: 1 / 1; font-size: 14px; color: var(--blue-texte); }
+.fenetre-tete .etat { grid-area: 1 / 2; justify-self: end; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.fenetre-tete #recherche { grid-area: 2 / 1; }
+.fenetre-tete :is(#recherche, .fenetre-categorie input) { width: 100%; height: 38px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
   background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: var(--rayon-bouton); }
-.fenetre-tete input:focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); }
-.fenetre-tete input::placeholder { color: var(--muted); opacity: 1; }
-.fenetre-tete .etat { flex: none; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.fenetre-tete .fenetre-categorie input { padding-right: 30px; }
+.fenetre-tete :is(#recherche, .fenetre-categorie input):focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); }
+.fenetre-tete #recherche::placeholder { color: var(--muted); opacity: 1; }
+.fenetre-tete .fenetre-categorie { grid-area: 2 / 2; min-width: 0; }
 /* Coche de la pastille « PCG 2025 » (commun.css, .pcg-reforme), à la taille du texte. */
 .pcg-reforme svg.icone { margin-right: 4px; vertical-align: -2px; }
 </style>
@@ -239,6 +243,7 @@ function demarre() {
 
   function choisit(rang) {
     categorie = rang;
+    if ($("categorieFenetre")) $("categorieFenetre").value = String(rang);
     Array.prototype.forEach.call($("categories").children, function (b) {
       b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-rang")) === rang));
     });
@@ -313,7 +318,18 @@ function demarre() {
     tete.className = "fenetre-tete";
     nom.textContent = "Plan de comptes";
     $("recherche").setAttribute("aria-label", "Rechercher un compte");
-    tete.append(nom, $("recherche"), $("compteur"));
+    // Liste déroulante des catégories : la même chose que les boutons de la colonne des filtres.
+    var liste = document.createElement("select"), cadreListe = document.createElement("div");
+    liste.id = "categorieFenetre";
+    liste.setAttribute("aria-label", "Catégorie");
+    var total = CATEGORIES.map(function () { return 0; });
+    COMPTES.forEach(function (c) { total[c[2]]++; });
+    liste.add(new Option("Toutes les catégories (" + COMPTES.length + ")", "-1"));
+    CATEGORIES.forEach(function (n, i) { liste.add(new Option(n + " (" + total[i] + ")", String(i))); });
+    liste.addEventListener("change", function () { choisit(Number(liste.value)); });
+    cadreListe.className = "fenetre-categorie";
+    cadreListe.appendChild(liste);
+    tete.append(nom, $("compteur"), $("recherche"), cadreListe);
     $("page").insertBefore(tete, $("page").firstChild);
     document.title = "Plan de comptes — Mini-outils";
     $("recherche").focus();

@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.137.6";
+  var VERSION = "1.137.7";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -65,7 +65,7 @@ window.MiniOutils = (function () {
     { fichier: "recap-ca3.html", nom: "Récapitulatif des CA3", sous: "TVA", type: "document", mots: "ca3 tva declarations" },
     { fichier: "tva-avantages-nature.html", nom: "TVA avantages en nature", sous: "TVA", type: "calcul", mots: "aen tva collectee vehicule" },
     { fichier: "marchand-de-biens.html", nom: "Marchand de biens", sous: "TVA", type: "calcul", pro: true, nouveau: "2026-12-12", mots: "mdb tva sur marge immobilier achat revente 268 1115 droits mutation lots immeuble neuf" },
-    { fichier: "avantage-nature.html", nom: "Avantage en nature", sous: "Véhicules et avantages", type: "calcul", mots: "aen voiture vehicule logement" },
+    { fichier: "avantage-nature.html", nom: "Avantage en nature véhicule", sous: "Véhicules et avantages", type: "calcul", mots: "aen voiture vehicule logement" },
     { fichier: "plafond-vehicule.html", horsCabinet: true, nom: "Plafond véhicule", sous: "Véhicules et avantages", type: "calcul", mots: "tvs amortissement non deductible vehicule voiture" },
     { fichier: "tvs.html", nom: "Taxes véhicules (ex-TVS)", sous: "Véhicules et avantages", type: "document", mots: "tvs taxe vehicules societes co2" },
     { fichier: "cfe-plafonnement.html", horsCabinet: true, nom: "Plafonnement de la CFE", sous: "Impôts et taxes", type: "document", mots: "cfe 1327 valeur ajoutee 63511 cotisation fonciere" },

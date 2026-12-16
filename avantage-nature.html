@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://mini-outils.fr/images/og/avantage-nature.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="« Avantage en nature », un outil Mini-outils, sur un navire dans la tempête, avec le slogan « Quand la période fiscale se déchaîne, gardez le cap. »">
+<meta property="og:image:alt" content="« Avantage en nature véhicule », un outil Mini-outils, sur un navire dans la tempête, avec le slogan « Quand la période fiscale se déchaîne, gardez le cap. »">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="commun.css">
 <!-- Polices de tout écran, demandées dès l'en-tête plutôt qu'après la lecture du style. -->
@@ -40,8 +40,8 @@
 <main>
   <div class="conteneur">
     <p class="eyebrow">Véhicule mis à disposition — évaluation forfaitaire</p>
-    <h1>Avantage en <em>nature.</em></h1>
-    <p class="lead">Cet outil évalue au forfait l'avantage annuel d'un véhicule mis à disposition d'un salarié ou d'un dirigeant. Il tient compte de la détention, de l'âge, du carburant et de l'abattement électrique, puis fournit la note de calcul et l'écriture.</p>
+    <h1>Avantage en nature <em>véhicule.</em></h1>
+    <p class="lead">Cet outil évalue au forfait l'avantage annuel d'un véhicule mis à disposition d'un salarié ou d'un dirigeant. Il tient compte de la date de mise à disposition (règles d'avant ou d'après le 1er février 2025), de la détention, de l'âge, du carburant et de l'abattement électrique, puis fournit la note de calcul et l'écriture.</p>
     <p class="lead">Renseignez le véhicule et son coût. Le résultat est calculé aussitôt.</p>
 
     <div class="grille">
@@ -70,6 +70,13 @@
             <input id="immat" type="text" value="AB-123-CD">
           </div>
           <div class="champ pleine">
+            <label for="regime">Véhicule mis à disposition<span class="aide">Avant le 1er février 2025 : anciennes règles maintenues</span></label>
+            <select id="regime" class="segments">
+              <option value="2025">Depuis le 1er février 2025</option>
+              <option value="ancien">Avant le 1er février 2025</option>
+            </select>
+          </div>
+          <div class="champ pleine">
             <label for="mode">Mode de détention</label>
             <select id="mode" class="segments">
               <option value="achat">Achat</option>
@@ -77,8 +84,8 @@
               <option value="cb" selected>Crédit-bail</option>
             </select>
           </div>
-          <div class="champ pleine achat">
-            <label for="age">Âge du véhicule</label>
+          <div class="champ pleine">
+            <label for="age">Âge du véhicule<span class="aide location">En location, sert au plafond</span></label>
             <select id="age" class="segments">
               <option value="recent">5 ans au plus</option>
               <option value="ancien">Plus de 5 ans</option>
@@ -89,7 +96,7 @@
             <input id="carburant" type="checkbox" class="bascule" role="switch">
           </div>
           <div class="champ">
-            <label for="electrique">Véhicule 100 % électrique<span class="aide">Abattement de 70 %, plafonné à 4 641,60 € en 2026</span></label>
+            <label for="electrique">Véhicule 100 % électrique<span class="aide" id="aideElectrique">Abattement de 70 %, plafonné à 4 641,60 € en 2026</span></label>
             <input id="electrique" type="checkbox" class="bascule" role="switch" checked>
           </div>
           <div class="champ achat">
@@ -99,6 +106,10 @@
           <div class="champ location">
             <label for="coutAnnuel">Coût annuel TTC<span class="aide">Coût de l'année en location ou crédit-bail</span></label>
             <input id="coutAnnuel" class="droite" type="text" inputmode="decimal" value="7200,00">
+          </div>
+          <div class="champ location">
+            <label for="prixLoueur">Prix d'achat TTC par le loueur<span class="aide">Facultatif : plafonne l'avantage à celui d'un achat (rabais limité à 30 % du prix conseillé)</span></label>
+            <input id="prixLoueur" class="droite" type="text" inputmode="decimal" placeholder="Non renseigné">
           </div>
           <div class="champ">
             <label for="cptDebit">Compte débité</label>
@@ -194,12 +205,18 @@
 (function () {
   "use strict";
   var M = window.MiniOutils, $ = M.$;
-  var ids = ["dossier", "annee", "beneficiaire", "vehicule", "immat", "mode", "age", "carburant", "electrique",
-             "coutAchat", "coutAnnuel", "cptDebit", "cptCredit", "piece"];
+  var ids = ["dossier", "annee", "beneficiaire", "vehicule", "immat", "regime", "mode", "age", "carburant", "electrique",
+             "coutAchat", "coutAnnuel", "prixLoueur", "cptDebit", "cptCredit", "piece"];
   var note = "";
   var dernier = null;   // dernier calcul valide, repris par le justificatif PDF
   // Abattement des véhicules 100 % électriques : 70 % de l'avantage, plafonné (en centimes).
   var ABATTEMENT = 70, PLAFOND = 464160;   // plafond 2026 de l'Urssaf : 4 641,60 €
+  // Véhicule mis à disposition avant le 1er février 2025 : anciennes règles maintenues.
+  // Achat 9 % (12 % avec carburant) jusqu'à 5 ans, 6 % (9 %) au-delà ; location 30 % (40 %) ;
+  // abattement électrique de 50 %, plafonné à 2 026,30 € en 2026 (page Urssaf « Avantages en nature »).
+  var ABATTEMENT_ANCIEN = 50, PLAFOND_ANCIEN = 202630;
+  var TAUX = { "2025": { neuf: [15, 20], vieux: [10, 15], location: [50, 67] },
+               ancien: { neuf: [9, 12], vieux: [6, 9], location: [30, 40] } };
   var MODES = { achat: "achat", lld: "location longue durée", cb: "crédit-bail" };
 
   function calcule() {
@@ -207,24 +224,33 @@
     ids.forEach(function (id) { v[id] = $(id).value.trim(); });
     v.cptDebit = v.cptDebit || "641700";
     v.cptCredit = v.cptCredit || "641150";
-    var achat = v.mode === "achat", recent = v.age !== "ancien";
+    var achat = v.mode === "achat", recent = v.age !== "ancien", ancien = v.regime === "ancien";
+    var abatTaux = ancien ? ABATTEMENT_ANCIEN : ABATTEMENT, abatPlafond = ancien ? PLAFOND_ANCIEN : PLAFOND;
+    $("aideElectrique").textContent = "Abattement de " + abatTaux + " %, plafonné à " + M.affiche(abatPlafond) +
+      " € en 2026";
     var carburant = $("carburant").checked, electrique = $("electrique").checked;
     var alertes = [], ecritures = [], blocage = "";
 
-    // Seuls les réglages utiles au mode de détention sont affichés : l'âge et le coût
-    // d'acquisition pour un achat, le coût annuel pour une location ou un crédit-bail.
+    // Seuls les réglages utiles au mode de détention sont affichés : le coût d'acquisition
+    // pour un achat ; le coût annuel et le prix d'achat du loueur (plafond) pour une location.
     Array.prototype.forEach.call(document.querySelectorAll(".champ.achat"), function (c) { c.hidden = !achat; });
-    Array.prototype.forEach.call(document.querySelectorAll(".champ.location"), function (c) { c.hidden = achat; });
+    Array.prototype.forEach.call(document.querySelectorAll(".champ.location, .aide.location"), function (c) { c.hidden = achat; });
 
     var annee = /^\d{4}$/.test(v.annee) ? parseInt(v.annee, 10) : NaN;
     var base = M.centimes(achat ? v.coutAchat : v.coutAnnuel);
     $("annee").classList.toggle("erreur", isNaN(annee));
     $("coutAchat").classList.toggle("erreur", achat && (isNaN(base) || base < 0));
     $("coutAnnuel").classList.toggle("erreur", !achat && (isNaN(base) || base < 0));
+    // Plafond en location : l'avantage ne dépasse pas celui calculé si l'employeur avait acheté
+    // le véhicule, sur le prix d'achat TTC par le loueur (taux de l'achat, selon l'âge et le carburant).
+    var prixLoueur = !achat && v.prixLoueur ? M.centimes(v.prixLoueur) : NaN;
+    var prixInvalide = !achat && v.prixLoueur !== "" && (isNaN(prixLoueur) || prixLoueur < 0);
+    $("prixLoueur").classList.toggle("erreur", prixInvalide);
+    if (prixInvalide) prixLoueur = NaN;
 
-    // Taux du forfait, en pour cent. Achat : 15 % (20 % avec carburant) jusqu'à 5 ans,
-    // 10 % (15 %) au-delà. Location ou crédit-bail : 50 % du coût annuel (67 % avec carburant).
-    var taux = achat ? (recent ? (carburant ? 20 : 15) : (carburant ? 15 : 10)) : (carburant ? 67 : 50);
+    // Taux du forfait, en pour cent, selon la date de mise à disposition (table TAUX).
+    var t = TAUX[ancien ? "ancien" : "2025"][achat ? (recent ? "neuf" : "vieux") : "location"];
+    var taux = t[carburant ? 1 : 0];
     var nomBase = achat ? "Coût d'acquisition TTC" : "Coût annuel TTC";
 
     if (isNaN(annee)) blocage = "Renseignez l'année sur quatre chiffres.";
@@ -236,10 +262,17 @@
     note = "";
     dernier = null;
     if (!blocage) {
-      var brut = Math.round(base * taux / 100);
-      var abattement = electrique ? Math.min(Math.round(brut * ABATTEMENT / 100), PLAFOND) : 0;
+      var forfait = Math.round(base * taux / 100), brut = forfait, plafond = null, tauxAchat = null;
+      if (!isNaN(prixLoueur) && prixLoueur > 0) {
+        tauxAchat = TAUX[ancien ? "ancien" : "2025"][recent ? "neuf" : "vieux"][carburant ? 1 : 0];
+        plafond = Math.round(prixLoueur * tauxAchat / 100);
+        if (plafond < forfait) brut = plafond; else plafond = null;
+      }
+      var abattement = electrique ? Math.min(Math.round(brut * abatTaux / 100), abatPlafond) : 0;
       var montant = brut - abattement;
-      var lignes = [[nomBase, M.affiche(base)], ["Taux applicable", taux + " %"], ["Avantage en nature annuel", M.affiche(brut)]];
+      var lignes = [[nomBase, M.affiche(base)], ["Taux applicable", taux + " %"]];
+      if (plafond !== null) lignes.push(["Forfait location", M.affiche(forfait)], ["Plafond achat : " + M.affiche(prixLoueur) + " × " + tauxAchat + " %", M.affiche(plafond)]);
+      lignes.push(["Avantage en nature annuel", M.affiche(brut)]);
       if (electrique) lignes.push(["Abattement véhicule électrique", "- " + M.affiche(abattement)]);
       lignes.push(["Total avantage " + annee, M.affiche(montant), true]);
       lignes.forEach(function (l) {
@@ -257,21 +290,24 @@
 
       var designation = [v.vehicule, v.immat].filter(Boolean).join(" ");
       note = "Avantage en nature véhicule " + annee + (v.beneficiaire ? " - " + v.beneficiaire : "") +
-             (designation ? " - " + designation : "") + " : véhicule " + (electrique ? "100 % électrique " : "") +
+             (designation ? " - " + designation : "") + " : véhicule mis à disposition " +
+             (ancien ? "avant le 1er février 2025 (anciennes règles maintenues)" : "depuis le 1er février 2025") + ", " + (electrique ? "100 % électrique " : "") +
              "détenu en " + MODES[v.mode] + (achat ? (recent ? ", de 5 ans au plus" : ", de plus de 5 ans") : "") +
              ", carburant " + (carburant ? "pris en charge" : "non pris en charge") + ". " + nomBase + " de " + M.affiche(base) +
-             " Euros x " + taux + " % = " + M.affiche(brut) + " Euros" +
-             (electrique ? ", moins l'abattement des véhicules électriques (" + ABATTEMENT + " % de l'avantage, plafonné à " +
-                           M.affiche(PLAFOND) + " Euros) de " + M.affiche(abattement) + " Euros, soit un avantage en nature de " +
+             " Euros x " + taux + " % = " + M.affiche(forfait) + " Euros" +
+             (plafond !== null ? ", plafonné à l'avantage d'un véhicule acheté : prix d'achat TTC par le loueur de " + M.affiche(prixLoueur) +
+                                 " Euros x " + tauxAchat + " % = " + M.affiche(plafond) + " Euros" : "") +
+             (electrique ? ", moins l'abattement des véhicules électriques (" + abatTaux + " % de l'avantage, plafonné à " +
+                           M.affiche(abatPlafond) + " Euros) de " + M.affiche(abattement) + " Euros, soit un avantage en nature de " +
                            M.affiche(montant) + " Euros" : "") +
              ", porté au débit du compte " + v.cptDebit + " par le crédit du compte " + v.cptCredit + ".";
 
-      dernier = { dossier: v.dossier, beneficiaire: v.beneficiaire, vehicule: v.vehicule, immat: v.immat, mode: v.mode, achat: achat,
+      dernier = { ancien: ancien, abatTaux: abatTaux, abatPlafond: abatPlafond, dossier: v.dossier, beneficiaire: v.beneficiaire, vehicule: v.vehicule, immat: v.immat, mode: v.mode, achat: achat,
                   recent: recent, carburant: carburant, electrique: electrique, annee: annee, nomBase: nomBase, base: base, taux: taux,
-                  brut: brut, abattement: abattement, montant: montant, ecritures: ecritures };
+                  forfait: forfait, plafond: plafond, prixLoueur: prixLoueur, tauxAchat: tauxAchat, brut: brut, abattement: abattement, montant: montant, ecritures: ecritures };
       if (montant === 0) blocage = "L'avantage en nature est nul : aucune écriture à passer.";
       else {
-        var piece = v.piece || M.code6(["avn", annee, v.mode, v.age, carburant, electrique, base, v.immat, v.cptDebit, v.cptCredit].join("|"));
+        var piece = v.piece || M.code6(["avn", annee, ancien ? "av2025" : "", v.mode, v.age, carburant, electrique, base, v.prixLoueur, v.immat, v.cptDebit, v.cptCredit].join("|"));
         var date = "31/12/" + annee;
         var libelle = "Avantage en nature véhicule " + annee + (v.immat ? " - " + v.immat : "");
         ecritures.push(
@@ -298,24 +334,32 @@
     } else $("etatNote").textContent = "Copie impossible dans ce navigateur";
   });
   // Justificatif PDF d'une page : identification, calcul, règle appliquée, écriture.
-  function nomPdf(d) { return ["Avantage en nature", d.annee, d.immat || d.beneficiaire].filter(Boolean).join(" "); }
+  function nomPdf(d) { return ["Avantage en nature véhicule", d.annee, d.immat || d.beneficiaire].filter(Boolean).join(" "); }
   function justificatif(d) {
     var f = window.MiniPdf.fiche("Avantage en nature véhicule " + d.annee);
     f.section("Identification");
     f.ligne("Dossier", d.dossier).ligne("Bénéficiaire", d.beneficiaire).ligne("Véhicule", d.vehicule).ligne("Immatriculation", d.immat);
+    f.ligne("Mise à disposition", d.ancien ? "Avant le 1er février 2025" : "Depuis le 1er février 2025");
     f.ligne("Mode de détention", MODES[d.mode].charAt(0).toUpperCase() + MODES[d.mode].slice(1));
-    if (d.achat) f.ligne("Âge du véhicule", d.recent ? "5 ans au plus" : "Plus de 5 ans");
+    f.ligne("Âge du véhicule", d.recent ? "5 ans au plus" : "Plus de 5 ans");
     f.ligne("Carburant pris en charge", d.carburant ? "Oui" : "Non");
     f.ligne("Véhicule 100 % électrique", d.electrique ? "Oui" : "Non");
     f.section("Calcul");
     f.ligne(d.nomBase, M.affiche(d.base) + " €").ligne("Taux applicable", d.taux + " %");
+    if (d.plafond !== null) {
+      f.ligne("Forfait location", M.affiche(d.forfait) + " €");
+      f.ligne("Plafond achat : " + M.affiche(d.prixLoueur) + " € × " + d.tauxAchat + " %", M.affiche(d.plafond) + " €");
+    }
     f.ligne("Avantage en nature annuel", M.affiche(d.brut) + " €");
     if (d.electrique) f.ligne("Abattement véhicule électrique", "- " + M.affiche(d.abattement) + " €");
     f.total("Avantage en nature " + d.annee, M.affiche(d.montant) + " €");
-    f.texte("Évaluation forfaitaire. Véhicule acheté : 15 % du coût d'acquisition TTC (20 % si le carburant est pris en charge) " +
-            "pour un véhicule de 5 ans au plus, 10 % (15 %) au-delà. Véhicule en location ou en crédit-bail : 50 % du coût annuel TTC " +
-            "(67 % si le carburant est pris en charge). Véhicule 100 % électrique : abattement de " + ABATTEMENT +
-            " % de l'avantage, plafonné à " + M.affiche(PLAFOND) + " €.");
+    var r = TAUX[d.ancien ? "ancien" : "2025"];
+    f.texte("Évaluation forfaitaire, règles " + (d.ancien ? "maintenues pour un véhicule mis à disposition avant le 1er février 2025" :
+            "applicables aux véhicules mis à disposition depuis le 1er février 2025") + ". Véhicule acheté : " + r.neuf[0] +
+            " % du coût d'acquisition TTC (" + r.neuf[1] + " % si le carburant est pris en charge) pour un véhicule de 5 ans au plus, " +
+            r.vieux[0] + " % (" + r.vieux[1] + " %) au-delà. Véhicule en location ou en crédit-bail : " + r.location[0] +
+            " % du coût annuel TTC (" + r.location[1] + " % si le carburant est pris en charge), plafonné à l'avantage qu'aurait donné l'achat du véhicule, sur son prix d'achat TTC par le loueur. Véhicule 100 % électrique : abattement de " +
+            d.abatTaux + " % de l'avantage, plafonné à " + M.affiche(d.abatPlafond) + " €.");
     return f.ecritures(d.ecritures, M.affiche);
   }
 

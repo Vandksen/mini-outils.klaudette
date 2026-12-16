@@ -95,13 +95,16 @@ window.MiniCompte = (function () {
         appel("GET", "/rest/v1/acces?select=outil&compte=eq." + s.id, null, j),
         // Catégorie du domaine de l'adresse (couleurs du site) ; table absente tant que
         // scripts/supabase.sql n'est pas relancé : le site garde alors le bleu d'origine.
-        appel("GET", "/rest/v1/domaines?select=categorie&domaine=eq." + encodeURIComponent(domaineDe(s.email)), null, j).catch(function () { return []; })
+        appel("GET", "/rest/v1/domaines?select=categorie&domaine=eq." + encodeURIComponent(domaineDe(s.email)), null, j).catch(function () { return []; }),
+        // Outils du portail affectés à ce compte (type d'accès et cabinet), depuis 1.138.0.
+        appel("GET", "/rest/v1/affectations?select=outil,type,cabinet&compte=eq." + s.id, null, j).catch(function () { return []; })
       ]).then(function (r) {
         var t = lit() || s;
         t.categorie = (r[2] && r[2][0] && r[2][0].categorie) || "";
         t.admin = !!(r[0] && r[0][0] && r[0][0].admin);
         t.bloque = !!(r[0] && r[0][0] && r[0][0].bloque);
         t.outils = (r[1] || []).map(function (l) { return l.outil; });
+        t.affectations = r[3] || [];
         ecrit(t);
         previent();   // entrée « Administration » du menu, selon le rôle relu
         return t;
@@ -304,6 +307,23 @@ window.MiniCompte = (function () {
                    { Prefer: "return=minimal,resolution=merge-duplicates" });
     });
   }
+  // Affectations du portail (table « affectations », 1.138.0) : une personne, un outil, un type
+  // d'accès (client, tarifold) et un cabinet (ariane, structurre). Un administrateur les lit toutes
+  // et les change ; affecte() crée ou remplace l'affectation de cet outil pour ce compte.
+  function affectations() {
+    return jeton().then(function (j) { return appel("GET", "/rest/v1/affectations?select=compte,outil,type,cabinet", null, j); });
+  }
+  function affecte(compte, outil, type, cabinet) {
+    return jeton().then(function (j) {
+      return appel("POST", "/rest/v1/affectations?on_conflict=compte,outil", { compte: compte, outil: outil, type: type, cabinet: cabinet, donne_le: new Date().toISOString() }, j,
+                   { Prefer: "return=minimal,resolution=merge-duplicates" });
+    });
+  }
+  function retireAffectation(compte, outil) {
+    return jeton().then(function (j) {
+      return appel("DELETE", "/rest/v1/affectations?compte=eq." + compte + "&outil=eq." + encodeURIComponent(outil), null, j, { Prefer: "return=minimal" });
+    });
+  }
   // Inscrit au journal une invitation qui vient de partir (le mail ne passe pas par la base).
   function noteInvitation(email) {
     return jeton().then(function (j) { return appel("POST", "/rest/v1/rpc/note_invitation", { adresse: email }, j); });
@@ -399,5 +419,6 @@ window.MiniCompte = (function () {
            profil: profil, deconnecte: deconnecte, comptes: comptes, donneAcces: donneAcces, retireAcces: retireAcces,
            invite: invite, bloqueCompte: bloqueCompte, definitAdmin: definitAdmin, supprimeCompte: supprimeCompte, journal: journal, rapportsRoutine: rapportsRoutine, rapportRoutine: rapportRoutine, supprimeRapportRoutine: supprimeRapportRoutine, noteInvitation: noteInvitation, noteAnnonce: noteAnnonce, annonces: annonces, noteActivite: noteActivite,
            fichierPrive: fichierPrive, verrouPro: verrouPro, domaineDe: domaineDe, categoriesDomaines: categoriesDomaines, definitCategorie: definitCategorie,
-           outilsPortail: outilsPortail, definitOutilPortail: definitOutilPortail };
+           outilsPortail: outilsPortail, definitOutilPortail: definitOutilPortail,
+           affectations: affectations, affecte: affecte, retireAffectation: retireAffectation };
 })();

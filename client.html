@@ -47,6 +47,12 @@ body.marque-tarifold a:not(.marque):not(.outil), body.marque-tarifold .lien { co
 body.marque-tarifold header.portail { border-bottom: 3px solid #009837; }
 body.marque-tarifold .badge, body.marque-tarifold .apercu { color: #007A2C; }
 body.marque-tarifold .bouton:hover { background: #007A2C; }
+/* Compte ERA@C3 connecté : rouge du logo (#9B0D2C), depuis 1.139.0. */
+body.marque-era { --fond: #F8F4F5; --filet: #E8D9DC; --accent: #9B0D2C; --accent-clair: #F5E4E8; }
+body.marque-era a:not(.marque):not(.outil), body.marque-era .lien { color: #8A0B27; }
+body.marque-era header.portail { border-bottom: 3px solid #9B0D2C; }
+body.marque-era .badge, body.marque-era .apercu { color: #8A0B27; }
+body.marque-era .bouton:hover { background: #7E0A23; }
 .compte { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--discret); }
 .compte[hidden] { display: none; }
 main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1040px; margin: 0 auto; padding: 48px 28px 64px; }
@@ -256,15 +262,17 @@ body.mode-connexion main { max-width: none; padding: 0; }
 
   // Espaces affichés, dans l'ordre : l'espace commun, puis l'espace propre au type d'accès.
   var ESPACES = [
-    { cle: "client", titre: "Vos outils", pour: ["client", "tarifold", "externe", "cabinet", ""] },
-    { cle: "tarifold", titre: "Espace Tarifold", pour: ["tarifold"] }
+    { cle: "client", titre: "Vos outils", pour: ["client", "tarifold", "era", "externe", "cabinet", ""] },
+    { cle: "tarifold", titre: "Espace Tarifold", pour: ["tarifold"] },
+    { cle: "era", titre: "Espace ERA@C3", pour: ["era"] }
   ];
-  var LIBELLES = { cabinet: "Cabinet", externe: "Externe", client: "Client", tarifold: "Tarifold" };
+  var MARQUES = window.MiniPortail.MARQUES;
+  var LIBELLES = { cabinet: "Cabinet", externe: "Externe", client: "Client", tarifold: "Tarifold", era: "ERA@C3" };
 
   function vue(nom) {
     ["chargement", "connexion", "espace", "bloque"].forEach(function (id) { $(id).hidden = id !== nom; });
     document.body.classList.toggle("mode-connexion", nom === "connexion");
-    if (nom !== "espace") document.body.classList.remove("marque-tarifold");
+    if (nom !== "espace") Object.keys(MARQUES).forEach(function (m) { document.body.classList.remove("marque-" + m); });
   }
   function etat(texte, genre) {
     var p = $("etatConnexion");
@@ -282,16 +290,24 @@ body.mode-connexion main { max-width: none; padding: 0; }
     $("compte").hidden = false;
     $("email").textContent = s.email;
     if (s.bloque) { vue("bloque"); return; }
-    var cat = s.categorie || "", admin = !!s.admin;
-    var tout = window.MiniPortail.voitTout(cat, admin);
+    var admin = !!s.admin, tout = window.MiniPortail.voitTout(s.categorie || "", admin);
+    // Outils ouverts au compte (1.138.0) : tous pour un administrateur ou un compte Cabinet, sinon ses
+    // affectations, chacune avec son type d'accès et son cabinet. L'espace du compte suit ses
+    // affectations : celui d'un client qui a son espace (Tarifold, ERA@C3) dès qu'un outil lui est
+    // affecté avec ce type d'accès.
+    var ouverts = window.MiniPortail.outilsDu(s);
+    var aType = function (t) { return ouverts.some(function (o) { return o.acces.indexOf(t) !== -1; }); };
+    var marque = tout ? "" : Object.keys(MARQUES).filter(function (m) { return aType(m) || s.categorie === m; })[0] || "";
+    var cat = tout ? s.categorie || "" : marque || (ouverts.length ? "client" : s.categorie || "");
     $("apercu").textContent = admin ? "Aperçu administrateur : vous voyez tous les espaces du portail." : "Accès cabinet : vous voyez tous les espaces du portail, pour suivre les dossiers.";
     $("apercu").hidden = !tout;
     $("lienAdmin").hidden = !admin;
-    $("titreEspace").textContent = cat === "tarifold" ? "Espace Tarifold" : "Votre espace";
-    // Co-marquage : un compte Tarifold voit le logo Tarifold dans l'en-tête.
-    $("logoClient").hidden = cat !== "tarifold";
-    $("entete").classList.toggle("co-marque", cat === "tarifold");
-    document.body.classList.toggle("marque-tarifold", cat === "tarifold");
+    $("titreEspace").textContent = marque ? "Espace " + MARQUES[marque].nom : "Votre espace";
+    // Co-marquage : un compte d'un client qui a son espace voit son logo dans l'en-tête, et ses couleurs.
+    if (marque) { $("logoClient").src = MARQUES[marque].logo; $("logoClient").alt = MARQUES[marque].nom; $("logoClient").width = MARQUES[marque].largeur; }
+    $("logoClient").hidden = !marque;
+    $("entete").classList.toggle("co-marque", !!marque);
+    Object.keys(MARQUES).forEach(function (m) { document.body.classList.toggle("marque-" + m, m === marque); });
     $("sousTitre").innerHTML = "";
     $("sousTitre").appendChild(document.createTextNode("Connecté avec " + s.email + " "));
     if (LIBELLES[cat]) {
@@ -302,18 +318,18 @@ body.mode-connexion main { max-width: none; padding: 0; }
     var zone = $("sections"), vus = {};
     zone.textContent = "";
     ESPACES.forEach(function (esp) {
-      if (!tout && esp.pour.indexOf(cat) === -1) return;
-      // Pas de double titre : pour un compte Tarifold, l'espace commun s'appelle « Outils communs ».
-      var titre = esp.cle === "client" && (cat === "tarifold" || tout) ? "Outils communs" : esp.titre;
-      var outils = OUTILS.filter(function (o) {
+      if (!tout && esp.pour.indexOf(cat) === -1 && !(MARQUES[esp.cle] && aType(esp.cle))) return;
+      // Pas de double titre : pour un compte d'un client qui a son espace, l'espace commun s'appelle « Outils communs ».
+      var titre = esp.cle === "client" && (marque || tout) ? "Outils communs" : esp.titre;
+      var outils = ouverts.filter(function (o) {
         return esp.cle === "client" ? o.acces.indexOf("tous") !== -1 || o.acces.indexOf("client") !== -1 : o.acces.indexOf(esp.cle) !== -1;
       });
       var sec = document.createElement("section"), h = document.createElement("h2");
       sec.className = "espace";
-      if (esp.cle === "tarifold") {
-        // Section Tarifold : le logo du client sert de titre.
+      if (MARQUES[esp.cle]) {
+        // Section d'un client qui a son espace : son logo sert de titre.
         var img = document.createElement("img");
-        img.className = "logo-section"; img.src = "images/tarifold-logo.png"; img.alt = titre;
+        img.className = "logo-section"; img.src = MARQUES[esp.cle].logo; img.alt = titre;
         h.appendChild(img);
       } else h.textContent = titre;
       sec.appendChild(h);

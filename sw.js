@@ -22,7 +22,7 @@
    fichier du site demandé.
 
    Quand un outil est ajouté, ajouter sa page à FICHIERS et augmenter VERSION. */
-const VERSION = "mini-outils-v406";
+const VERSION = "mini-outils-v407";
 const FICHIERS = [
   "./",
   "index.html",
@@ -88,6 +88,8 @@ const FICHIERS = [
   "documentation-client.html",
   "aides-portail/releve-factor.html",
   "affacturage-moteur.js",
+  "lettrage-encaissements.html",
+  "lettrage-encaissements-moteur.js",
   "client-admin.html",
   "images/ariane-experts-logo.svg",
   "outils-client.js",
@@ -137,6 +139,7 @@ const FICHIERS = [
   "images/fond-tempete.webp",
   "images/fond-tempete-cabinet.webp",
   "images/tarifold-logo.png",
+  "images/era-c3-logo.png",
   "polices/instrument-serif-italique-latin.woff2",
   "polices/instrument-serif-latin.woff2",
   "polices/inter-tight-latin.woff2",

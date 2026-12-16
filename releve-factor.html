@@ -283,18 +283,18 @@
 <script src="compte.js"></script>
 <script src="outils-client.js"></script>
 <script>
-// Accès : comptes du client choisi pour l'outil dans l'administration du portail (Tarifold par défaut)
-// et administrateurs. La page reste masquée tant que le compte n'est pas vérifié.
+// Accès : comptes à qui l'outil est affecté dans l'administration du portail (1.138.0), comptes
+// Cabinet et administrateurs. La signature est celle du cabinet de l'affectation. La page reste masquée tant que le compte n'est pas vérifié.
 // Le pied de page porte la signature du fournisseur de l'outil.
 (function () {
   var C = window.MiniCompte, P = window.MiniPortail;
   function refuse(texte) { if (texte) document.getElementById("texteReserve").textContent = texte; document.getElementById("reserve").hidden = false; }
   if (!C || !C.session()) { refuse(); return; }
   Promise.all([C.profil(), P.charge(C)]).then(function (r) {
-    var p = r[0], o = P.outil("releve-factor");
+    var p = r[0], vu = p && P.outilPour(p, "releve-factor"), o = vu || P.outil("releve-factor");
     var pied = document.getElementById("signatureOutil");
     pied.textContent = ""; pied.appendChild(P.signature(o.fournisseur));
-    if (p && !p.bloque && P.outilsDe(p.categorie, p.admin).indexOf(o) !== -1) document.getElementById("contenu").hidden = false;
+    if (p && !p.bloque && vu) document.getElementById("contenu").hidden = false;
     else refuse("Cet outil est réservé à un espace client. Votre compte n'y a pas accès.");
   }, function () { refuse("Vérification du compte impossible. Réessayez depuis l'espace client."); });
 })();

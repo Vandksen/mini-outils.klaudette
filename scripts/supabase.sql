@@ -486,13 +486,13 @@ grant execute on function public.depose_rapport_routine(text, text, text, text) 
 -- ---------------------------------------------------------------------------------------------
 create table if not exists public.domaines (
   domaine text primary key check (domaine = lower(domaine) and domaine <> ''),
-  categorie text not null check (categorie in ('cabinet', 'externe', 'client', 'tarifold')),
+  categorie text not null check (categorie in ('cabinet', 'externe', 'client', 'tarifold', 'era')),
   modifie_le timestamptz not null default now()
 );
 -- Types d'accès « client » et « tarifold » (1.120.0) : espace dans le portail client (client.html).
 -- La table existait déjà : on remplace sa contrainte.
 alter table public.domaines drop constraint if exists domaines_categorie_check;
-alter table public.domaines add constraint domaines_categorie_check check (categorie in ('cabinet', 'externe', 'client', 'tarifold'));
+alter table public.domaines add constraint domaines_categorie_check check (categorie in ('cabinet', 'externe', 'client', 'tarifold', 'era'));
 alter table public.domaines enable row level security;
 
 drop policy if exists "domaines : lire le sien, ou tous pour un admin" on public.domaines;
@@ -528,7 +528,7 @@ grant select, insert, update, delete on public.domaines to authenticated;
 -- ---------------------------------------------------------------------------------------------
 create table if not exists public.outils_portail (
   outil text primary key check (outil <> ''),
-  client text not null check (client in ('tous', 'client', 'tarifold')),
+  client text not null check (client in ('tous', 'client', 'tarifold', 'era')),
   fournisseur text not null check (fournisseur in ('ariane', 'structurre')),
   modifie_le timestamptz not null default now()
 );
@@ -559,12 +559,89 @@ create policy "outils_portail : retirer, admin seulement" on public.outils_porta
   for delete to authenticated
   using ((select public.est_admin()));
 
--- Réglage par défaut du Relevé du factor, le même que dans outils-client.js.
+-- Type d'accès « era » (1.139.0) : espace ERA@C3 du portail. Les tables existaient déjà : on remplace la contrainte.
+alter table public.outils_portail drop constraint if exists outils_portail_client_check;
+alter table public.outils_portail add constraint outils_portail_client_check check (client in ('tous', 'client', 'tarifold', 'era'));
+
+-- Réglages par défaut des outils, les mêmes que dans outils-client.js.
 insert into public.outils_portail (outil, client, fournisseur) values ('releve-factor', 'tarifold', 'ariane')
+  on conflict (outil) do nothing;
+insert into public.outils_portail (outil, client, fournisseur) values ('lettrage-encaissements', 'era', 'ariane')
   on conflict (outil) do nothing;
 
 revoke all on public.outils_portail from anon, authenticated;
 grant select, insert, update, delete on public.outils_portail to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
+-- Affectations du portail client (1.138.0) : une ligne = une personne, un outil, un type d'accès
+-- (« client » ou « tarifold » : l'espace du portail où l'outil apparaît) et le cabinet qui le
+-- fournit (« ariane » ou « structurre » : la signature « Un service … »). Elles remplacent
+-- l'ouverture par domaine : un compte Client ou Tarifold ne voit que les outils qui lui sont
+-- affectés. Un administrateur et un compte Cabinet (domaine du cabinet) voient toujours tout.
+-- La table « outils_portail » ne sert plus qu'aux valeurs proposées par défaut à l'affectation.
+-- Un compte lit ses propres affectations ; seul un administrateur les change. Le journal les suit.
+-- ---------------------------------------------------------------------------------------------
+create table if not exists public.affectations (
+  compte uuid not null references public.comptes(id) on delete cascade,
+  outil text not null check (outil <> ''),
+  type text not null check (type in ('client', 'tarifold', 'era')),
+  cabinet text not null check (cabinet in ('ariane', 'structurre')),
+  donne_le timestamptz not null default now(),
+  primary key (compte, outil)
+);
+alter table public.affectations drop constraint if exists affectations_type_check;
+alter table public.affectations add constraint affectations_type_check check (type in ('client', 'tarifold', 'era'));
+alter table public.affectations enable row level security;
+
+drop policy if exists "affectations : lire les siennes, ou toutes pour un admin" on public.affectations;
+create policy "affectations : lire les siennes, ou toutes pour un admin" on public.affectations
+  for select to authenticated
+  using (compte = (select auth.uid()) or (select public.est_admin()));
+
+drop policy if exists "affectations : donner, admin seulement" on public.affectations;
+create policy "affectations : donner, admin seulement" on public.affectations
+  for insert to authenticated
+  with check ((select public.est_admin()));
+
+drop policy if exists "affectations : changer, admin seulement" on public.affectations;
+create policy "affectations : changer, admin seulement" on public.affectations
+  for update to authenticated
+  using ((select public.est_admin())) with check ((select public.est_admin()));
+
+drop policy if exists "affectations : retirer, admin seulement" on public.affectations;
+create policy "affectations : retirer, admin seulement" on public.affectations
+  for delete to authenticated
+  using ((select public.est_admin()));
+
+revoke all on public.affectations from anon, authenticated;
+grant select, insert, update, delete on public.affectations to authenticated;
+
+-- Journal : affectation ouverte, modifiée ou fermée ; l'outil est noté avec son type et son cabinet
+-- (« releve-factor (tarifold, ariane) »). Rien n'est noté quand la suppression d'un compte les efface.
+create or replace function public.journal_affectations()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  ligne record;
+  adresse text;
+begin
+  if tg_op = 'DELETE' then ligne := old; else ligne := new; end if;
+  select email into adresse from public.comptes where id = ligne.compte;
+  if adresse is null then return null; end if;
+  perform public.note_journal(
+    case tg_op when 'INSERT' then 'affectation_ouverte' when 'UPDATE' then 'affectation_modifiee' else 'affectation_fermee' end,
+    adresse, ligne.outil || ' (' || ligne.type || ', ' || ligne.cabinet || ')');
+  return null;
+end;
+$$;
+revoke execute on function public.journal_affectations() from public, anon, authenticated;
+
+drop trigger if exists journal_affectations on public.affectations;
+create trigger journal_affectations after insert or update or delete on public.affectations
+  for each row execute function public.journal_affectations();
 
 -- ---------------------------------------------------------------------------------------------
 -- Documents protégés des outils PRO (1.105.0) : seau privé « guides » du stockage Supabase.

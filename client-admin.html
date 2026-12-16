@@ -78,6 +78,8 @@ tr.nouveau td { background: #eef6ee; }
 .badge.aujourdhui { margin-left: 0; background: #e8f3ea; color: #24552d; }
 .oui { color: var(--ok); font-weight: 600; }
 .non { color: #b6bcc4; }
+td.affectation select { height: 32px; padding: 0 8px; font-size: 13px; color: var(--discret); }
+td.affectation select.ouvert { color: var(--ok); font-weight: 600; border-color: var(--ok); }
 .outils-type { color: var(--discret); font-size: 13px; }
 .signature { display: inline-block; white-space: nowrap; color: var(--discret); font-size: 13px; line-height: 1; }
 .signature img { width: auto; }
@@ -118,7 +120,7 @@ footer a { color: var(--discret); }
 
 <main>
   <h1>Administration du portail</h1>
-  <p class="sous-titre">Comptes et accès du portail client : ajout de comptes, outils clients, type d'accès de chaque domaine, comptes, blocages et suppressions. Un compte ouvre les outils du portail selon le type d'accès de son domaine (Client ou Tarifold). Le journal en bas de page garde la trace des actions.</p>
+  <p class="sous-titre">Comptes et accès du portail client : ajout de comptes, outils clients, domaines, comptes, blocages et suppressions. Chaque outil s'affecte personne par personne, avec un type d'accès (Client ou Tarifold) et le cabinet qui le fournit ; un compte ne voit que les outils qui lui sont affectés. Le journal en bas de page garde la trace des actions.</p>
   <p class="sous-titre">Le rôle d'administrateur se règle dans l'<a href="admin.html">administration du site</a>.</p>
   <p class="message" id="message" role="status"></p>
 
@@ -127,37 +129,36 @@ footer a { color: var(--discret); }
       <div class="tete"><h2 id="titreInvitation">Ajouter un compte</h2></div>
       <form class="invitation" id="formInvitation" novalidate>
         <input id="invite" type="email" autocomplete="off" spellcheck="false" inputmode="email" placeholder="prenom.nom@entreprise.fr" required aria-label="Adresse mail du compte à ajouter">
-        <select id="typeInvite" aria-label="Type d'accès du domaine">
-          <option value="">Type d'accès du domaine…</option>
-          <option value="client">Client</option>
-          <option value="tarifold">Tarifold</option>
+        <select id="outilInvite" aria-label="Outil à affecter">
+          <option value="">Sans outil pour l'instant</option>
         </select>
+        <select id="accesInvite" aria-label="Type d'accès et cabinet de l'outil" disabled></select>
         <button class="bouton" id="inviter" type="submit">Ajouter le compte</button>
       </form>
       <p class="etat-ajout" id="etatAjout" role="status"></p>
-      <p class="aide">Le compte est créé aussitôt et la personne reçoit le mail de connexion du portail (code à usage unique, valable une heure). Le type d'accès s'applique à tout le domaine de l'adresse : il est réglé en même temps s'il ne l'est pas encore. Pour une adresse de messagerie grand public (gmail.com, orange.fr…), le type ne peut pas être réglé : il ouvrirait le portail à tous ses utilisateurs.</p>
+      <p class="aide">Le compte est créé aussitôt et la personne reçoit le mail de connexion du portail (code à usage unique, valable une heure). Si un outil est choisi, il lui est affecté aussitôt avec le type d'accès et le cabinet indiqués (proposés d'après les valeurs par défaut de l'outil). D'autres outils s'affectent ensuite dans le tableau des comptes.</p>
     </section>
 
     <section class="carte" aria-labelledby="titreOutils">
       <div class="tete"><h2 id="titreOutils">Outils clients</h2><span class="compteur" id="compteurOutils" role="status"></span></div>
       <div class="cadre-table">
         <table>
-          <thead><tr><th>Outil</th><th>Client</th><th>Fournisseur</th><th>Signature affichée</th></tr></thead>
+          <thead><tr><th>Outil</th><th>Type d'accès par défaut</th><th>Cabinet par défaut</th><th>Signature affichée</th></tr></thead>
           <tbody id="outils"></tbody>
         </table>
       </div>
-      <p class="aide">Client : les comptes qui voient l'outil dans le portail (selon le type d'accès de leur domaine). Fournisseur : la société qui signe l'outil (« Un service … ») sur sa carte, sur sa page et en pied de page de l'espace du client. Le choix est enregistré aussitôt.</p>
+      <p class="aide">Valeurs proposées quand l'outil est affecté à une personne ; elles ne changent pas les affectations déjà faites. Le cabinet signe l'outil (« Un service … ») sur sa carte, sur sa page et en pied de page de l'espace du client. Le choix est enregistré aussitôt.</p>
     </section>
 
     <section class="carte" aria-labelledby="titreDomaines">
       <div class="tete"><h2 id="titreDomaines">Domaines</h2><span class="compteur" id="compteurDomaines" role="status"></span></div>
       <div class="cadre-table">
         <table>
-          <thead><tr><th>Domaine</th><th>Comptes</th><th>Type d'accès</th><th>Outils du portail ouverts</th></tr></thead>
+          <thead><tr><th>Domaine</th><th>Comptes</th><th>Type d'accès</th><th>Outils du portail</th></tr></thead>
           <tbody id="domaines"></tbody>
         </table>
       </div>
-      <p class="aide">Client et Tarifold ouvrent l'espace correspondant du portail. Cabinet ouvre tous les espaces du portail, pour suivre les dossiers ; Externe, les outils communs. Aucun accès renvoie au site public. Le choix est enregistré aussitôt.</p>
+      <p class="aide">Cabinet ouvre tous les outils et tous les espaces du portail, pour suivre les dossiers. Pour les autres types, le domaine ne donne plus aucun outil : chaque outil s'affecte à la personne, dans le tableau des comptes. Le choix est enregistré aussitôt.</p>
     </section>
 
     <section class="carte" aria-labelledby="titreComptes">
@@ -178,7 +179,7 @@ footer a { color: var(--discret); }
         </table>
       </div>
       <p class="vide" id="comptesVide" hidden></p>
-      <p class="aide">Un compte bloqué peut se connecter, mais n'ouvre plus aucun outil. Un compte supprimé perd ses réglages ; la même adresse pourra se réinscrire.</p>
+      <p class="aide">Dans la colonne de chaque outil, choisissez le type d'accès et le cabinet pour l'affecter à la personne, ou « — » pour le retirer ; le choix est enregistré aussitôt. Un administrateur et un compte Cabinet ont tous les outils. Un compte bloqué peut se connecter, mais n'ouvre plus aucun outil. Un compte supprimé perd ses réglages ; la même adresse pourra se réinscrire.</p>
     </section>
 
     <section class="carte" aria-labelledby="titreJournal">
@@ -227,12 +228,28 @@ footer a { color: var(--discret); }
   var C = window.MiniCompte, P = window.MiniPortail;
   function $(id) { return document.getElementById(id); }
   var liste = [], categories = {}, tableCategories = false, nouveau = "";
+  // Affectations par compte : { idCompte: { outil: { type, cabinet } } } (1.138.0).
+  var affectations = {}, tableAffectations = false;
   var LIBELLES = {};
   P.TYPES.forEach(function (t) { LIBELLES[t[0]] = t[1]; });
 
   function message(texte, erreur) { $("message").textContent = texte || ""; $("message").className = "message" + (erreur ? " erreur" : ""); }
   function domaine(email) { return C.domaineDe(email); }
-  function duPortail(email) { return P.PORTAIL.indexOf(categories[domaine(email)] || "") !== -1; }
+  // Compte du portail : domaine Client, Tarifold ou Cabinet, ou au moins un outil affecté.
+  function idDe(email) { var e = String(email || "").toLowerCase(), c = liste.filter(function (x) { return x.email.toLowerCase() === e; })[0]; return c ? c.id : ""; }
+  function duPortail(email) {
+    var id = idDe(email);
+    return P.PORTAIL.indexOf(categories[domaine(email)] || "") !== -1 || (!!id && !!affectations[id] && Object.keys(affectations[id]).length > 0);
+  }
+  // Choix d'une affectation : « — », puis chaque type d'accès avec chaque cabinet (valeur « type|cabinet »).
+  function optionsAcces(avecAucun) {
+    var l = avecAucun ? [["", "—"]] : [];
+    P.TYPES_AFFECTATION.forEach(function (t) {
+      Object.keys(P.FOURNISSEURS).forEach(function (f) { l.push([t[0] + "|" + f, t[1] + " · " + P.FOURNISSEURS[f].nom]); });
+    });
+    return l;
+  }
+  function libelleAcces(v) { return (optionsAcces(false).filter(function (o) { return o[0] === v; })[0] || ["", v])[1]; }
   function deux(n) { return (n < 10 ? "0" : "") + n; }
   function dateFr(iso) { var t = String(iso || ""); if (!t) return ""; var d = new Date(t.length > 10 ? t : t + "T12:00:00"); return isNaN(d) ? "" : deux(d.getDate()) + "/" + deux(d.getMonth() + 1) + "/" + d.getFullYear(); }
   function heureFr(iso) { var d = new Date(iso); return isNaN(d) ? "" : dateFr(iso) + " " + deux(d.getHours()) + ":" + deux(d.getMinutes()); }
@@ -270,8 +287,7 @@ footer a { color: var(--discret); }
     return sel;
   }
   function nomsOutils(cat) {
-    var l = P.outilsDe(cat, false).map(function (o) { return o.nom; });
-    return l.length ? l.join(", ") : (P.PORTAIL.indexOf(cat) !== -1 ? "Espace ouvert, aucun outil pour le moment" : "—");
+    return cat === "cabinet" ? "Tous les outils" : cat ? "Selon les affectations de chaque personne" : "—";
   }
   function afficheDomaines() {
     var parDomaine = {};
@@ -318,19 +334,20 @@ footer a { color: var(--discret); }
         C.definitOutilPortail(o.cle, client, fournisseur).then(function () {
           o.acces = [client]; o.fournisseur = fournisseur;
           afficheOutils(); afficheTout();
-          message(o.nom + " : " + P.CLIENTS.filter(function (c) { return c[0] === client; })[0][1].toLowerCase() + ", fourni par " + P.FOURNISSEURS[fournisseur].nom + ".");
+          message(o.nom + " : par défaut " + P.CLIENTS.filter(function (c) { return c[0] === client; })[0][1].toLowerCase() + ", fourni par " + P.FOURNISSEURS[fournisseur].nom + ".");
         }, function (err) {
           sel.value = ancien; sel.disabled = false;
           message("Le réglage n'a pas été enregistré (" + err.message + ").", true);
         });
       };
       var client = o.acces[0] || "tous";
-      td = el("td"); td.appendChild(choix(P.CLIENTS, client, "Client de l'outil " + o.nom, function (sel) { enregistre(sel, sel.value, o.fournisseur, client); })); tr.appendChild(td);
-      td = el("td"); td.appendChild(choix(fournisseurs, o.fournisseur, "Fournisseur de l'outil " + o.nom, function (sel) { enregistre(sel, client, sel.value, o.fournisseur); })); tr.appendChild(td);
+      td = el("td"); td.appendChild(choix(P.CLIENTS, client, "Type d'accès par défaut de l'outil " + o.nom, function (sel) { enregistre(sel, sel.value, o.fournisseur, client); })); tr.appendChild(td);
+      td = el("td"); td.appendChild(choix(fournisseurs, o.fournisseur, "Cabinet par défaut de l'outil " + o.nom, function (sel) { enregistre(sel, client, sel.value, o.fournisseur); })); tr.appendChild(td);
       td = el("td"); td.appendChild(P.signature(o.fournisseur)); tr.appendChild(td);
       corps.appendChild(tr);
     });
     $("compteurOutils").textContent = P.OUTILS.length + (P.OUTILS.length > 1 ? " outils" : " outil");
+    remplitInvitation();
   }
 
   // ---------- Comptes ----------
@@ -340,6 +357,32 @@ footer a { color: var(--discret); }
     ["Adresse mail", "Inscrit le", "Dernière activité"].forEach(function (t) { tr.appendChild(el("th", "", t)); });
     P.OUTILS.forEach(function (o) { tr.appendChild(el("th", "centre", o.nom)); });
     ["Bloqué", ""].forEach(function (t) { tr.appendChild(el("th", "centre", t)); });
+  }
+  // Affectation d'un outil à un compte : type d'accès et cabinet, ou « — » pour la retirer.
+  function celluleAffectation(c, o) {
+    var td = el("td", "centre affectation"), a = (affectations[c.id] || {})[o.cle];
+    var actuel = a ? a.type + "|" + a.cabinet : "";
+    var sel = el("select", "acces" + (actuel ? " ouvert" : ""));
+    sel.setAttribute("aria-label", "Accès de " + c.email + " à " + o.nom);
+    optionsAcces(true).forEach(function (t) { var op = el("option", "", t[1]); op.value = t[0]; sel.appendChild(op); });
+    sel.value = actuel;
+    sel.disabled = !tableAffectations;
+    sel.title = !tableAffectations ? "Relancez scripts/supabase.sql pour affecter les outils" : c.bloque && actuel ? "Affecté, mais le compte est bloqué" : "";
+    sel.addEventListener("change", function () {
+      var v = sel.value, parts = v.split("|");
+      sel.disabled = true;
+      (v ? C.affecte(c.id, o.cle, parts[0], parts[1]) : C.retireAffectation(c.id, o.cle)).then(function () {
+        affectations[c.id] = affectations[c.id] || {};
+        if (v) affectations[c.id][o.cle] = { type: parts[0], cabinet: parts[1] }; else delete affectations[c.id][o.cle];
+        afficheComptes(); chargeJournal();
+        message(c.email + " : " + o.nom + (v ? ", " + libelleAcces(v) + "." : " retiré."));
+      }, function (err) {
+        sel.value = actuel; sel.disabled = false;
+        message("L'affectation n'a pas été enregistrée (" + err.message + ").", true);
+      });
+    });
+    td.appendChild(sel);
+    return td;
   }
   function afficheComptes() {
     var q = $("filtre").value.trim().toLowerCase(), tous = $("perimetre").value === "tous", corps = $("comptes");
@@ -355,7 +398,7 @@ footer a { color: var(--discret); }
         var trg = el("tr", "domaine"), th = el("th", "", d);
         th.colSpan = colonnes; th.scope = "colgroup";
         th.appendChild(el("span", "nombre", parDomaine[d] + (parDomaine[d] > 1 ? " comptes" : " compte")));
-        th.appendChild(el("span", "badge", LIBELLES[cat]));
+        if (cat) th.appendChild(el("span", "badge", LIBELLES[cat]));
         trg.appendChild(th); corps.appendChild(trg);
       }
       var tr = el("tr", (c.bloque ? "bloque" : "") + (c.email.toLowerCase() === nouveau ? " nouveau" : ""));
@@ -367,12 +410,14 @@ footer a { color: var(--discret); }
       td = el("td", "date");
       if (c.vuLe && aujourdhui(c.vuLe)) td.appendChild(el("span", "badge aujourdhui", "Aujourd'hui")); else td.textContent = c.vuLe ? dateFr(c.vuLe) : "—";
       tr.appendChild(td);
-      var ouverts = P.outilsDe(cat, c.admin);
+      var tout = P.voitTout(cat, c.admin);
       P.OUTILS.forEach(function (o) {
-        var oui = !c.bloque && ouverts.indexOf(o) !== -1;
-        var cell = el("td", "centre " + (oui ? "oui" : "non"), oui ? "✓" : "—");
-        cell.title = oui ? (c.admin ? "Administrateur : tous les outils" : cat === "cabinet" ? "Cabinet : tous les outils" : "Ouvert par le type d'accès " + LIBELLES[cat]) : c.bloque ? "Compte bloqué" : "Non ouvert pour ce type d'accès";
-        tr.appendChild(cell);
+        if (tout) {
+          var cell = el("td", "centre " + (c.bloque ? "non" : "oui"), c.bloque ? "—" : "✓");
+          cell.title = c.bloque ? "Compte bloqué" : c.admin ? "Administrateur : tous les outils" : "Cabinet : tous les outils";
+          tr.appendChild(cell); return;
+        }
+        tr.appendChild(celluleAffectation(c, o));
       });
       // Blocage
       var cb = el("td", "centre"), bb = document.createElement("input");
@@ -411,7 +456,7 @@ footer a { color: var(--discret); }
     var n = visibles.length;
     $("cadreComptes").hidden = !n;
     $("comptesVide").hidden = !!n;
-    $("comptesVide").textContent = q ? "Aucun compte ne correspond à cette recherche." : "Aucun compte du portail pour le moment. Invitez une personne, ou donnez le type Client ou Tarifold à un domaine.";
+    $("comptesVide").textContent = q ? "Aucun compte ne correspond à cette recherche." : "Aucun compte du portail pour le moment. Ajoutez une personne et affectez-lui un outil.";
     $("compteur").textContent = n + (n > 1 ? " comptes" : " compte");
   }
   function afficheTout() { afficheDomaines(); afficheComptes(); }
@@ -420,7 +465,8 @@ footer a { color: var(--discret); }
   var ACTIONS = {
     compte_cree: "Compte créé", compte_supprime: "Compte supprimé", compte_bloque: "Compte bloqué", compte_debloque: "Compte débloqué",
     acces_ouvert: "Accès ouvert", acces_ferme: "Accès fermé", invitation: "Invitation envoyée", annonce: "Outil annoncé", connexion: "Connexion",
-    admin_nomme: "Administrateur nommé", admin_retire: "Administrateur retiré"
+    admin_nomme: "Administrateur nommé", admin_retire: "Administrateur retiré",
+    affectation_ouverte: "Outil affecté", affectation_modifiee: "Affectation modifiée", affectation_fermee: "Affectation retirée"
   };
   var LIMITE = 200;
   function chargeJournal() {
@@ -431,7 +477,7 @@ footer a { color: var(--discret); }
       lignes.forEach(function (l) {
         var tr = el("tr");
         tr.appendChild(el("td", "date", heureFr(l.faitLe)));
-        tr.appendChild(el("td", "action" + (/supprime|bloque$|admin_nomme/.test(l.action) && l.action !== "compte_debloque" ? " alerte" : ""), ACTIONS[l.action] || l.action));
+        tr.appendChild(el("td", "action" + (/supprime|bloque$|admin_nomme|affectation_fermee/.test(l.action) && l.action !== "compte_debloque" ? " alerte" : ""), ACTIONS[l.action] || l.action));
         tr.appendChild(el("td", "", l.cible));
         tr.appendChild(el("td", "", l.outil));
         tr.appendChild(el("td", "", l.par || "—"));
@@ -456,62 +502,69 @@ footer a { color: var(--discret); }
     C.profil().then(function (p) {
       if (!p.admin) { message("Cette page est réservée aux administrateurs."); $("zoneAdmin").hidden = true; return; }
       $("compte").hidden = false; $("email").textContent = p.email;
-      return Promise.all([C.comptes(), C.categoriesDomaines().catch(function () { return null; }), P.charge(C)]).then(function (r) {
+      return Promise.all([C.comptes(), C.categoriesDomaines().catch(function () { return null; }), P.charge(C), C.affectations().catch(function () { return null; })]).then(function (r) {
         liste = r[0]; categories = r[1] || {}; tableCategories = !!r[1]; tableOutils = r[2];
+        tableAffectations = !!r[3]; affectations = {};
+        (r[3] || []).forEach(function (a) { (affectations[a.compte] = affectations[a.compte] || {})[a.outil] = { type: a.type, cabinet: a.cabinet }; });
         entetes(); afficheOutils(); afficheTout();
         $("zoneAdmin").hidden = false;
-        message(!tableCategories ? "La table des domaines n'est pas installée : relancez scripts/supabase.sql dans l'éditeur SQL de Supabase."
+        message(!tableAffectations ? "La table des affectations n'est pas installée : relancez scripts/supabase.sql dans l'éditeur SQL de Supabase." : !tableCategories ? "La table des domaines n'est pas installée : relancez scripts/supabase.sql dans l'éditeur SQL de Supabase."
               : !tableOutils ? "Les réglages des outils clients ne sont pas encore installés : relancez scripts/supabase.sql dans l'éditeur SQL de Supabase. En attendant, les valeurs par défaut s'appliquent." : "",
-                !tableCategories || !tableOutils);
+                !tableAffectations || !tableCategories || !tableOutils);
         chargeJournal();
       });
     }).catch(function (err) { message("Les comptes n'ont pas pu être lus (" + err.message + ").", true); });
   }
 
-  // Ajout d'un compte au portail : le type d'accès du domaine est réglé d'abord (s'il est choisi et
-  // différent), puis le mail part ; le lien ramène sur client.html (mail du portail). Le compte est
-  // créé par Supabase à l'envoi du mail.
-  var MESSAGERIES = ["gmail.com", "googlemail.com", "outlook.com", "outlook.fr", "hotmail.com", "hotmail.fr", "live.com", "live.fr", "msn.com",
-    "yahoo.com", "yahoo.fr", "icloud.com", "me.com", "orange.fr", "wanadoo.fr", "free.fr", "sfr.fr", "neuf.fr", "laposte.net", "bbox.fr",
-    "gmx.fr", "gmx.com", "proton.me", "protonmail.com", "aol.com"];
+  // Ajout d'un compte au portail : le mail part (le lien ramène sur client.html, mail du portail) ;
+  // Supabase crée le compte à l'envoi. Si un outil est choisi, il est affecté aussitôt (1.138.0).
+  function remplitInvitation() {
+    var so = $("outilInvite"), garde = so.value;
+    while (so.options.length > 1) so.remove(1);
+    P.OUTILS.forEach(function (o) { var op = el("option", "", o.nom); op.value = o.cle; so.appendChild(op); });
+    so.value = garde;
+    var sa = $("accesInvite");
+    sa.textContent = "";
+    optionsAcces(false).forEach(function (t) { var op = el("option", "", t[1]); op.value = t[0]; sa.appendChild(op); });
+    choixInvitation();
+  }
+  function choixInvitation() {
+    var cle = $("outilInvite").value, sa = $("accesInvite");
+    sa.disabled = !cle;
+    if (cle) { var d = P.defautAffectation(cle); sa.value = d.type + "|" + d.cabinet; }
+  }
+  $("outilInvite").addEventListener("change", choixInvitation);
   function etatAjout(texte, erreur) { $("etatAjout").textContent = texte || ""; $("etatAjout").className = "etat-ajout" + (erreur ? " erreur" : ""); }
   $("formInvitation").addEventListener("submit", function (e) {
     e.preventDefault();
-    var email = $("invite").value.trim().toLowerCase(), type = $("typeInvite").value, dom = domaine(email);
+    var email = $("invite").value.trim().toLowerCase(), cle = $("outilInvite").value, acces = $("accesInvite").value, o = P.outil(cle);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { etatAjout("Saisissez une adresse mail valide.", true); return; }
-    var actuel = categories[dom] || "", grandPublic = MESSAGERIES.indexOf(dom) !== -1;
-    if (type && grandPublic) { etatAjout(dom + " est une messagerie grand public : son type d'accès ne peut pas être réglé. Ajoutez la personne avec l'adresse de son entreprise.", true); return; }
-    if (!type && P.PORTAIL.indexOf(actuel) === -1 && !grandPublic) { etatAjout("Choisissez le type d'accès du domaine " + dom + " (Client ou Tarifold).", true); return; }
+    if (cle && !tableAffectations) { etatAjout("La table des affectations n'est pas installée : relancez scripts/supabase.sql, ou ajoutez le compte sans outil.", true); return; }
     var connu = liste.some(function (c) { return c.email.toLowerCase() === email; });
-    var reglage = function () { return type && type !== actuel ? C.definitCategorie(dom, type).then(function () { categories[dom] = type; }) : Promise.resolve(); };
-    var change = type && type !== actuel && actuel;
-    var suite = function () {
-      $("inviter").disabled = true;
-      etatAjout("Ajout du compte…");
-      reglage().then(function () {
-        return C.invite(email, "client.html").then(function () {
-          return C.noteInvitation(email).catch(function () {}).then(function () { chargeJournal(); return C.comptes(); }).then(function (l) {
-            liste = l; nouveau = email; $("invite").value = ""; $("typeInvite").value = ""; $("filtre").value = "";
-            $("perimetre").value = duPortail(email) ? "portail" : "tous";
-            afficheTout();
-            var ligne = document.querySelector("#comptes tr.nouveau");
-            if (ligne) ligne.scrollIntoView({ block: "nearest", behavior: "smooth" });
-          }, function () {}).then(function () {
-            var cat = categories[dom] || "";
-            etatAjout((connu ? "Ce compte existait déjà : un nouveau code a été envoyé à " : "Compte ajouté : " + email + ". Le mail de connexion lui a été envoyé") +
-              (connu ? email + "." : ".") + (P.PORTAIL.indexOf(cat) !== -1 ? " Domaine " + dom + " : accès " + LIBELLES[cat] + "." :
-              " Son domaine n'ouvre aucun outil du portail pour le moment."));
-          });
-        }, function (err) {
-          etatAjout(err.statut === 429 ? "Trop d'envois : patientez une minute avant d'ajouter un autre compte (30 mails par heure au plus)." : "Le mail n'a pas pu être envoyé (" + err.message + ").", true);
-        });
-      }, function (err) {
-        etatAjout("Le type d'accès n'a pas été enregistré, le compte n'a pas été ajouté (" + err.message + ").", true);
-      }).then(function () { $("inviter").disabled = false; });
-    };
-    // Changer le type d'un domaine déjà réglé touche tous ses comptes : confirmation.
-    if (change) confirmer("Changer le type d'accès de " + dom + " ?", "Ce domaine a aujourd'hui l'accès " + LIBELLES[actuel] + ". Tous ses comptes passeront à l'accès " + LIBELLES[type] + ".", "Changer et ajouter", suite);
-    else suite();
+    $("inviter").disabled = true;
+    etatAjout("Ajout du compte…");
+    C.invite(email, "client.html").then(function () {
+      return C.noteInvitation(email).catch(function () {}).then(function () { return C.comptes(); }).then(function (l) {
+        liste = l;
+        var id = idDe(email), parts = acces.split("|");
+        if (!o) return "";
+        if (!id) return " L'outil n'a pas pu être affecté : compte introuvable, affectez-le dans le tableau.";
+        return C.affecte(id, cle, parts[0], parts[1]).then(function () {
+          (affectations[id] = affectations[id] || {})[cle] = { type: parts[0], cabinet: parts[1] };
+          return " Outil affecté : " + o.nom + ", " + libelleAcces(acces) + ".";
+        }, function (err) { return " L'outil n'a pas été affecté (" + err.message + ")."; });
+      }).then(function (suite) {
+        nouveau = email; $("invite").value = ""; $("outilInvite").value = ""; choixInvitation(); $("filtre").value = "";
+        $("perimetre").value = duPortail(email) ? "portail" : "tous";
+        afficheTout(); chargeJournal();
+        var ligne = document.querySelector("#comptes tr.nouveau");
+        if (ligne) ligne.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        etatAjout((connu ? "Ce compte existait déjà : un nouveau code a été envoyé à " + email + "." : "Compte ajouté : " + email + ". Le mail de connexion lui a été envoyé.") +
+          (suite || (o ? "" : " Aucun outil ne lui est encore affecté.")));
+      });
+    }, function (err) {
+      etatAjout(err.statut === 429 ? "Trop d'envois : patientez une minute avant d'ajouter un autre compte (30 mails par heure au plus)." : "Le mail n'a pas pu être envoyé (" + err.message + ").", true);
+    }).then(function () { $("inviter").disabled = false; });
   });
 
   $("filtre").addEventListener("input", afficheComptes);

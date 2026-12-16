@@ -102,6 +102,10 @@
   .suite { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
   .legende { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; color: var(--muted); max-width: 900px; }
   .legende li { display: grid; grid-template-columns: 140px 1fr; gap: 10px; align-items: start; }
+  /* Pastilles de la légende : un clic filtre le tableau sur la catégorie. */
+  .legende button.methode-tag { border: 0; font: inherit; font-size: 11px; cursor: pointer; justify-self: start; }
+  .legende button.methode-tag:hover, .legende button.methode-tag.choisie { box-shadow: inset 0 0 0 1px currentColor; }
+  .legende button.methode-tag:disabled { cursor: default; opacity: .45; box-shadow: none; }
   .comparaison { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 14px; }
   .comparaison[hidden] { display: none; }
 </style>
@@ -164,6 +168,9 @@
             <option value="lettre">Lettrées</option>
             <option value="non">Non lettrées</option>
           </select>
+          <select id="filtreMethode" aria-label="Catégorie de lettrage">
+            <option value="">Toutes les catégories</option>
+          </select>
           <input type="search" id="recherche" placeholder="Chercher un libellé, un numéro, un montant" aria-label="Chercher dans le compte">
           <span class="filtre-code" id="filtreCode" hidden><span id="filtreCodeTexte"></span><button class="btn ghost" id="toutVoir" type="button">Tout voir</button></span>
         </div>
@@ -182,12 +189,12 @@
       <p class="suite" id="suite" hidden></p>
       <p class="vide-section" id="vide">Collez le compte, puis cliquez sur « Proposer le lettrage ».</p>
       <ul class="legende" id="legende" hidden>
-        <li><span class="methode-tag">référence</span><span>Le libellé de l'encaissement cite le numéro de la facture (ou de l'avoir), et les lignes se soldent.</span></li>
-        <li><span class="methode-tag">réf. tronquée</span><span>Libellé coupé : le début du numéro et le montant correspondent à une seule facture.</span></li>
-        <li><span class="methode-tag m-montant">montant et date</span><span>Sans numéro : une seule facture du même jour et du même montant.</span></li>
-        <li><span class="methode-tag m-montant">montants du jour</span><span>Plusieurs encaissements et autant de factures du même jour et du même montant : lettrés ensemble.</span></li>
-        <li><span class="methode-tag m-montant">somme du jour</span><span>Un encaissement égal à la somme de deux à quatre factures du même jour, une seule combinaison possible.</span></li>
-        <li><span class="methode-tag m-journee">journée</span><span>Le reste d'une journée qui se solde (remises LCR ou de chèques) : à vérifier sur le bordereau.</span></li>
+        <li><button type="button" class="methode-tag" data-methode="référence" title="Voir les lignes lettrées ainsi">référence</button><span>Le libellé de l'encaissement cite le numéro de la facture (ou de l'avoir), et les lignes se soldent.</span></li>
+        <li><button type="button" class="methode-tag" data-methode="réf. tronquée" title="Voir les lignes lettrées ainsi">réf. tronquée</button><span>Libellé coupé : le début du numéro et le montant correspondent à une seule facture.</span></li>
+        <li><button type="button" class="methode-tag m-montant" data-methode="montant et date" title="Voir les lignes lettrées ainsi">montant et date</button><span>Sans numéro : une seule facture du même jour et du même montant.</span></li>
+        <li><button type="button" class="methode-tag m-montant" data-methode="montants du jour" title="Voir les lignes lettrées ainsi">montants du jour</button><span>Plusieurs encaissements et autant de factures du même jour et du même montant : lettrés ensemble.</span></li>
+        <li><button type="button" class="methode-tag m-montant" data-methode="somme du jour" title="Voir les lignes lettrées ainsi">somme du jour</button><span>Un encaissement égal à la somme de deux à quatre factures du même jour, une seule combinaison possible.</span></li>
+        <li><button type="button" class="methode-tag m-journee" data-methode="journée" title="Voir les lignes lettrées ainsi">journée</button><span>Le reste d'une journée qui se solde (remises LCR ou de chèques) : à vérifier sur le bordereau.</span></li>
       </ul>
     </section>
   </div>
@@ -268,6 +275,7 @@
     var duree = Date.now() - t0;
     etat(lu.lignes.length + " lignes lues" + (lu.titres ? " (ligne de titres reconnue)" : "") + (lu.ignorees ? ", " + lu.ignorees + " ignorées (sans montant)" : "") + ", calcul en " + (duree < 1000 ? duree + " ms" : (duree / 1000).toFixed(1).replace(".", ",") + " s") + ".");
     codeFiltre = "";
+    remplitMethodes();
     rend();
   }
 
@@ -291,14 +299,30 @@
     $("chiffres").innerHTML = html;
   }
   function visibles() {
-    var f = $("filtre").value, q = $("recherche").value.trim().toLowerCase();
+    var f = $("filtre").value, m = $("filtreMethode").value, q = $("recherche").value.trim().toLowerCase();
     return resultat.lignes.filter(function (l) {
       if (codeFiltre) return l.code === codeFiltre;
       if (f === "lettre" && !l.code) return false;
       if (f === "non" && l.code) return false;
+      if (m && l.methode !== m) return false;
       if (!q) return true;
       return (l.libelle + " " + l.piece + " " + (l.facture ? l.facture.numero : "") + " " + l.code + " " + M.affiche(Math.abs(l.net))).toLowerCase().indexOf(q) !== -1;
     });
+  }
+  // Catégories de lettrage (méthodes), dans l'ordre de sûreté, avec leur nombre de lignes ; seules celles
+  // présentes dans le résultat sont proposées. Choisir une catégorie montre les lignes lettrées ainsi.
+  var METHODES = ["existant", "référence", "réf. tronquée", "montant et date", "montants du jour", "somme du jour", "journée"];
+  function remplitMethodes() {
+    var sel = $("filtreMethode"), garde = sel.value, n = {};
+    (resultat ? resultat.lignes : []).forEach(function (l) { if (l.code) n[l.methode] = (n[l.methode] || 0) + 1; });
+    while (sel.options.length > 1) sel.remove(1);
+    METHODES.forEach(function (k) {
+      if (!n[k]) return;
+      var o = document.createElement("option");
+      o.value = k; o.textContent = (k === "existant" ? "déjà lettrées" : k) + " (" + n[k] + ")";
+      sel.appendChild(o);
+    });
+    sel.value = n[garde] ? garde : "";   // le menu à recherche de commun.js relit les options et suit la valeur
   }
   function rend() {
     var ok = !!resultat;
@@ -314,6 +338,14 @@
         c.lignesConformes + " lignes sur " + n + " sont ainsi retrouvées. " + (c.contraires ? "Filtrez sur un code pour voir un écart : la colonne « Lettrage proposé » montre alors aussi le code d'origine." : "");
       $("comparaison").hidden = false;
     }
+    var presentes = {};
+    resultat.lignes.forEach(function (l) { if (l.code) presentes[l.methode] = true; });
+    Array.prototype.forEach.call($("legende").querySelectorAll("button[data-methode]"), function (b) {
+      var m = b.getAttribute("data-methode");
+      b.disabled = !presentes[m];
+      b.classList.toggle("choisie", $("filtreMethode").value === m);
+      b.setAttribute("aria-pressed", String($("filtreMethode").value === m));
+    });
     $("filtreCode").hidden = !codeFiltre;
     $("filtreCodeTexte").textContent = codeFiltre ? "Groupe " + codeFiltre : "";
     var v = visibles(), corps = $("corps"), lignes = [], dernier = "", pair = false;
@@ -337,7 +369,25 @@
     codeFiltre = b.getAttribute("data-code"); rend();
   });
   $("toutVoir").addEventListener("click", function () { codeFiltre = ""; rend(); });
-  $("filtre").addEventListener("change", function () { codeFiltre = ""; rend(); });
+  $("legende").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-methode]");
+    if (!b || b.disabled) return;
+    var m = b.getAttribute("data-methode");
+    $("filtreMethode").value = $("filtreMethode").value === m ? "" : m;   // second clic : toutes les catégories
+    if ($("filtre").value === "non") $("filtre").value = "tout";
+    codeFiltre = ""; rend();
+    $("barreResultat").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+  $("filtre").addEventListener("change", function () {
+    // Les lignes non lettrées n'ont pas de catégorie : le filtre par catégorie revient à « Toutes ».
+    if ($("filtre").value === "non") $("filtreMethode").value = "";
+    codeFiltre = ""; rend();
+  });
+  $("filtreMethode").addEventListener("change", function () {
+    // Une catégorie ne contient que des lignes lettrées : le filtre « Non lettrées » ne lui laisserait rien.
+    if ($("filtreMethode").value && $("filtre").value === "non") { $("filtre").value = "tout"; $("filtre").dispatchEvent(new Event("change")); }
+    codeFiltre = ""; rend();
+  });
   var minuterie = null;
   $("recherche").addEventListener("input", function () { clearTimeout(minuterie); minuterie = setTimeout(function () { codeFiltre = ""; rend(); }, 150); });
 

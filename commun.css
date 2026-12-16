@@ -455,6 +455,12 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .confirmation-texte { margin: 0 0 20px; font-size: 14px; color: var(--muted); }
 .confirmation-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .confirmation-actions .btn.ghost { height: 40px; padding: 0 18px; font-size: 14px; }
+/* Fenêtre « Calcul en local » (repère « Local » des outils) : texte en deux paragraphes, le test en encadré. */
+.fenetre-local { width: min(440px, calc(100vw - 32px)); }
+.fenetre-local .confirmation-texte p { margin: 0 0 10px; }
+.fenetre-local .local-test { padding: 10px 12px; border-radius: 8px; background: var(--voile-bleu); color: var(--blue-texte); text-align: left; }
+.fenetre-local .confirmation-actions .btn.ghost { display: inline-flex; align-items: center; text-decoration: none; }
+.eyebrow .repere-local { cursor: pointer; }
 /* Bouton « Empiler les écritures » des outils, avec l'icône de la pile. */
 /* Même réglage pour tout bouton qui porte une icône devant son libellé (Ouvrir, Enregistrer, Réinitialiser). */
 .bouton-empiler svg, .btn-icone svg { vertical-align: -3px; margin-right: 7px; }

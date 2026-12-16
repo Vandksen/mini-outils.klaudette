@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.139.3";
+  var VERSION = "1.139.4";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -2349,6 +2349,7 @@ window.MiniOutils = (function () {
       l.title = "Calcul sur votre poste : vos saisies et vos fichiers ne sont jamais envoyés. Règles fixes, sans intelligence artificielle.";
       l.innerHTML = icone("securite", 12) + "<span>Local</span>";
       surtitre.appendChild(l);
+      brancheLocal(l, true);   // le lien reste pour une ouverture dans un nouvel onglet
     }
     Array.prototype.forEach.call(document.querySelectorAll("a.carte[href]"), function (carte) {
       var o = tous.filter(function (x) { return x.fichier === carte.getAttribute("href"); })[0];
@@ -3395,6 +3396,51 @@ window.MiniOutils = (function () {
   etapeSuivante();
   reinitialisation();
   menusRecherche();
+  // Fenêtre « Calcul en local », ouverte par le repère « Local » d'un outil. Même style que les
+  // fenêtres de confirmation (et que « pensez aux indésirables » de la connexion) : elle explique
+  // que le calcul se fait sur le poste et invite à le vérifier en coupant internet. Elle reste
+  // ouverte jusqu'au bouton, à Échap ou à un clic sur le fond. avecLien : renvoi vers la page
+  // Sécurité (false dans le portail client, qui reste à part du site public).
+  var fenetreLocalEl = null;
+  function fenetreLocal(avecLien) {
+    if (!fenetreLocalEl) {
+      fenetreLocalEl = document.createElement("dialog");
+      fenetreLocalEl.className = "confirmation fenetre-local";
+      fenetreLocalEl.setAttribute("aria-labelledby", "local-titre");
+      fenetreLocalEl.setAttribute("aria-describedby", "local-texte");
+      fenetreLocalEl.innerHTML =
+        '<span class="confirmation-icone" aria-hidden="true">' + icone("securite", 24) + '</span>' +
+        '<p class="confirmation-titre" id="local-titre">Calcul en local, sur votre poste</p>' +
+        '<div class="confirmation-texte" id="local-texte">' +
+          '<p>Le calcul se fait dans votre navigateur. Vos saisies et vos fichiers ne sont envoyés à aucun serveur. ' +
+          'Les règles sont fixes, sans intelligence artificielle : la même saisie donne toujours le même résultat.</p>' +
+          '<p class="local-test"><strong>Faites le test :</strong> coupez internet (wifi ou câble), puis continuez à saisir. ' +
+          'Le calcul continue, car il ne dépend d\'aucun serveur.</p>' +
+        '</div>' +
+        '<div class="confirmation-actions"><button class="btn" type="button">J\'ai compris</button>' +
+          '<a class="btn ghost" href="securite.html#verifier">En savoir plus</a></div>';
+      document.body.appendChild(fenetreLocalEl);
+      fenetreLocalEl.addEventListener("click", function (e) {
+        if (e.target === fenetreLocalEl || e.target.closest("button")) fenetreLocalEl.close();
+      });
+    }
+    fenetreLocalEl.querySelector("a.btn").hidden = avecLien === false;
+    if (!fenetreLocalEl.open) fenetreLocalEl.showModal();
+    fenetreLocalEl.querySelector("button").focus();
+  }
+  // Repère « Local » : clic, Entrée ou Espace ouvrent la fenêtre (avecLien : voir fenetreLocal).
+  function brancheLocal(el, avecLien) {
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-haspopup", "dialog");
+    el.addEventListener("click", function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;   // ouverture du lien dans un nouvel onglet
+      e.preventDefault(); fenetreLocal(avecLien);
+    });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fenetreLocal(avecLien); }
+    });
+  }
+
   croixRecherche();
   etiquettesType();
   messagesErreur();
@@ -3405,7 +3451,7 @@ window.MiniOutils = (function () {
 
   return { VERSION: VERSION, $: $, centimes: centimes, refusMontants: refusMontants, refusDate: refusDate, refusColonnes: refusColonnes, deux: deux, code6: code6, affiche: affiche, lireDate: lireDate,
            decale: decale, dateFr: dateFr, copierTexte: copierTexte, pressePapiers: pressePapiers, fete: fete, tempsGagne: tempsGagne, verifieVersion: verifieVersion, rendre: rendre, texteACopier: texteACopier, brancher: brancher,
-           envoieScanner: envoieScanner, aLaLigne: aLaLigne, afficheNote: afficheNote, calculs: calculs,
+           envoieScanner: envoieScanner, fenetreLocal: fenetreLocal, brancheLocal: brancheLocal, aLaLigne: aLaLigne, afficheNote: afficheNote, calculs: calculs,
            TRACE_COMPTE: TRACE_COMPTE, icone: icone, TRACES: TRACES, boutonInfo: boutonInfo, pisteCalcul: pisteCalcul, navigationFleches: navigationFleches, detailPistes: detailPistes, annexePistes: annexePistes, bulleSur: bulleSur, cacheBulleInfo: cacheBulleInfo, confirmer: confirmer, outilPage: outilPage, compteConnecte: compteConnecte, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
            // Outils PRO : { cle (nom de la page sans « .html », utilisé dans la table « acces »), nom, fichier }.
            outilsPro: OUTILS.concat(ANALYSE, DASHBOARD, REFERENTIEL).filter(function (o) { return o.pro; }).map(function (o) {

@@ -322,6 +322,7 @@
   local.title = "Calcul sur votre poste : le relevé et vos saisies ne sont jamais envoyés. Règles fixes, sans intelligence artificielle.";
   local.innerHTML = M.icone("securite", 12) + "<span>Local</span>";
   $("surtitre").appendChild(local);
+  M.brancheLocal(local, false);   // fenêtre « Calcul en local », sans renvoi au site public
   var rappel = document.createElement("p");
   rappel.className = "fichier-local";
   rappel.innerHTML = M.icone("securite", 16) + "<span>Ce fichier est lu sur votre poste. Il n'est envoyé nulle part.</span>";

@@ -241,6 +241,7 @@
   local.title = "Calcul sur votre poste : le compte collé n'est jamais envoyé. Règles fixes, sans intelligence artificielle.";
   local.innerHTML = M.icone("securite", 12) + "<span>Local</span>";
   $("surtitre").appendChild(local);
+  M.brancheLocal(local, false);   // fenêtre « Calcul en local », sans renvoi au site public
 
   // ---------- Règles ----------
   function reglesLues() {

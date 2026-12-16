@@ -291,7 +291,7 @@ body.mode-connexion main { max-width: none; padding: 0; }
     $("email").textContent = s.email;
     if (s.bloque) { vue("bloque"); return; }
     var admin = !!s.admin, tout = window.MiniPortail.voitTout(s.categorie || "", admin);
-    // Outils ouverts au compte (1.138.0) : tous pour un administrateur ou un compte Cabinet, sinon ses
+    // Outils ouverts au compte (1.138.0) : tous pour un administrateur, sinon ses
     // affectations, chacune avec son type d'accès et son cabinet. L'espace du compte suit ses
     // affectations : celui d'un client qui a son espace (Tarifold, ERA@C3) dès qu'un outil lui est
     // affecté avec ce type d'accès.

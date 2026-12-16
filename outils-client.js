@@ -15,7 +15,7 @@ window.MiniPortail = {
     era: { nom: "ERA@C3", logo: "images/era-c3-logo.png", largeur: 101, hauteur: 30 }
   },
   // Types d'accès d'un domaine, dans l'ordre de la liste déroulante. Client et Tarifold ouvrent leur
-  // espace du portail ; Cabinet les ouvre tous (depuis 1.130.0).
+  // espace du portail. Depuis 1.139.1, aucun type n'ouvre d'outil : seules les affectations comptent.
   TYPES: [["", "Aucun accès"], ["cabinet", "Cabinet"], ["externe", "Externe"], ["client", "Client"], ["tarifold", "Tarifold"], ["era", "ERA@C3"]],
   PORTAIL: ["client", "tarifold", "cabinet"],
   // Client qui voit un outil : tous les comptes du portail, ou un type d'accès.
@@ -33,7 +33,7 @@ window.MiniPortail = {
   TYPES_AFFECTATION: [["client", "Client"], ["tarifold", "Tarifold"], ["era", "ERA@C3"]],
   // Outils ouverts à un compte ({ categorie, admin, affectations }), chacun avec le type d'accès et le
   // cabinet de son affectation : copies { …outil, acces: [type], fournisseur: cabinet }.
-  // Un administrateur et un compte Cabinet (qui suit les dossiers) les ont tous, aux valeurs par
+  // Un administrateur les a tous, aux valeurs par
   // défaut de l'outil ; les autres comptes n'ont que les outils qui leur sont affectés (1.138.0).
   outilsDu: function (compte) {
     var P = this, c = compte || {};
@@ -55,7 +55,9 @@ window.MiniPortail = {
     var o = this.outil(cle) || {}, t = (o.acces || [])[0];
     return { type: this.MARQUES[t] ? t : "client", cabinet: this.FOURNISSEURS[o.fournisseur] ? o.fournisseur : "ariane" };
   },
-  voitTout: function (categorie, admin) { return !!admin || categorie === "cabinet"; },
+  // Tous les outils : administrateurs seulement. Un compte Cabinet n'a plus que ses affectations,
+  // comme les autres (depuis 1.139.1), pour donner chaque outil à la personne qui en a besoin.
+  voitTout: function (categorie, admin) { return !!admin; },
   outil: function (cle) { return this.OUTILS.filter(function (o) { return o.cle === cle; })[0]; },
   // Relit les réglages de l'administration ; sans la table (script SQL pas relancé), garde les valeurs par défaut.
   // Rend true si les réglages ont pu être lus.

@@ -158,7 +158,7 @@ footer a { color: var(--discret); }
           <tbody id="domaines"></tbody>
         </table>
       </div>
-      <p class="aide">Cabinet ouvre tous les outils et tous les espaces du portail, pour suivre les dossiers. Pour les autres types, le domaine ne donne plus aucun outil : chaque outil s'affecte à la personne, dans le tableau des comptes. Le choix est enregistré aussitôt.</p>
+      <p class="aide">Le type d'un domaine ne donne aucun outil, même Cabinet : chaque outil s'affecte à la personne, dans le tableau des comptes. Il règle seulement les couleurs du site (orange pour le cabinet). Le choix est enregistré aussitôt.</p>
     </section>
 
     <section class="carte" aria-labelledby="titreComptes">
@@ -179,7 +179,7 @@ footer a { color: var(--discret); }
         </table>
       </div>
       <p class="vide" id="comptesVide" hidden></p>
-      <p class="aide">Dans la colonne de chaque outil, choisissez le type d'accès et le cabinet pour l'affecter à la personne, ou « — » pour le retirer ; le choix est enregistré aussitôt. Un administrateur et un compte Cabinet ont tous les outils. Un compte bloqué peut se connecter, mais n'ouvre plus aucun outil. Un compte supprimé perd ses réglages ; la même adresse pourra se réinscrire.</p>
+      <p class="aide">Dans la colonne de chaque outil, choisissez le type d'accès et le cabinet pour l'affecter à la personne, ou « — » pour le retirer ; le choix est enregistré aussitôt. Seul un administrateur a tous les outils ; un compte du cabinet n'a que ceux qui lui sont affectés. Un compte bloqué peut se connecter, mais n'ouvre plus aucun outil. Un compte supprimé perd ses réglages ; la même adresse pourra se réinscrire.</p>
     </section>
 
     <section class="carte" aria-labelledby="titreJournal">
@@ -287,7 +287,7 @@ footer a { color: var(--discret); }
     return sel;
   }
   function nomsOutils(cat) {
-    return cat === "cabinet" ? "Tous les outils" : cat ? "Selon les affectations de chaque personne" : "—";
+    return cat ? "Selon les affectations de chaque personne" : "—";
   }
   function afficheDomaines() {
     var parDomaine = {};
@@ -414,7 +414,7 @@ footer a { color: var(--discret); }
       P.OUTILS.forEach(function (o) {
         if (tout) {
           var cell = el("td", "centre " + (c.bloque ? "non" : "oui"), c.bloque ? "—" : "✓");
-          cell.title = c.bloque ? "Compte bloqué" : c.admin ? "Administrateur : tous les outils" : "Cabinet : tous les outils";
+          cell.title = c.bloque ? "Compte bloqué" : "Administrateur : tous les outils";
           tr.appendChild(cell); return;
         }
         tr.appendChild(celluleAffectation(c, o));

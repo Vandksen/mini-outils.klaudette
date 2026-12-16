@@ -66,8 +66,17 @@
   .chiffres-cles .alerte strong { color: #a3261b; }
   .barre-resultat { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 0 0 12px; }
   .barre-resultat .filtres { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .barre-resultat select, .barre-resultat input[type="search"] { height: 36px; padding: 0 10px; font: inherit; font-size: 14px; border: 1px solid var(--trait-champ); border-radius: 6px; background: #fff; }
-  .barre-resultat input[type="search"] { width: 240px; }
+  /* Liste et recherche du résultat : même dessin que les champs du site (bordure, arrondi, anneau au
+     focus). commun.js remplace la liste par son menu à recherche (.menu-liste) : c'est son champ que
+     l'on habille, et son chevron prend le rouge d'ERA@C3. */
+  .barre-resultat .menu-liste input, .barre-resultat input[type="search"] { height: 38px; padding: 0 12px; font-family: var(--mono); font-size: 13px; color: var(--ink);
+    background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: 8px; transition: border-color .15s, box-shadow .15s; }
+  .barre-resultat .menu-liste { min-width: 200px; }
+  .barre-resultat .menu-liste input { padding-right: 34px; }
+  .barre-resultat .menu-liste::after { border-color: var(--blue-texte); }
+  .barre-resultat .menu-liste input:hover, .barre-resultat input[type="search"]:hover { border-color: var(--trait-bleu); }
+  .barre-resultat .menu-liste input:focus, .barre-resultat input[type="search"]:focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); box-shadow: 0 0 0 4px var(--voile-bleu); }
+  .barre-resultat input[type="search"] { width: 280px; }
   .barre-resultat .copies { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .etat-copie { font-size: 13px; color: var(--succes); }
   #tableau { font-size: 13px; }

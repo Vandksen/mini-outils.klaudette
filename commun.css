@@ -461,6 +461,15 @@ body { --menu: 276px; display: grid; grid-template-columns: var(--menu) minmax(0
 .fenetre-local .local-test { padding: 10px 12px; border-radius: 8px; background: var(--voile-bleu); color: var(--blue-texte); text-align: left; }
 .fenetre-local .confirmation-actions .btn.ghost { display: inline-flex; align-items: center; text-decoration: none; }
 .eyebrow .repere-local { cursor: pointer; }
+/* Bouclier du repère « Local » : il grossit vite puis se rétracte lentement, pour attirer l'œil.
+   Trois battements à l'ouverture de la page, puis il reste au repos. Rien si l'on a demandé moins d'animations. */
+.repere-local svg { transform-origin: 50% 55%; animation: bouclier-local 1.6s 0.6s 3 both; }
+@keyframes bouclier-local {
+  0%   { transform: scale(1);    animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  14%  { transform: scale(1.4);  animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .repere-local svg { animation: none; } }
 /* Bouton « Empiler les écritures » des outils, avec l'icône de la pile. */
 /* Même réglage pour tout bouton qui porte une icône devant son libellé (Ouvrir, Enregistrer, Réinitialiser). */
 .bouton-empiler svg, .btn-icone svg { vertical-align: -3px; margin-right: 7px; }

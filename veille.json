@@ -1,6 +1,26 @@
 {
-  "maj": "2026-12-15T06:47:13+01:00",
+  "maj": "2026-12-16T06:47:49+01:00",
   "jours": [
+    {
+      "date": "2026-12-16",
+      "fiches": [
+        {
+          "id": "2026-12-16-plf-indemnites-rupture",
+          "theme": "Rémunération",
+          "etiquette": "Dirigeant",
+          "impact": "suivre",
+          "titre": "Indemnités de rupture : le texte du 49.3 limite l'exonération d'impôt à 1 PASS, mandataires révoqués compris",
+          "lignes": [
+            "Ce qui change : la part exonérée d'impôt sur le revenu d'une indemnité de rupture, salarié ou mandataire social révoqué, serait limitée à un plafond annuel de la sécurité sociale (48 060 € en 2026).",
+            "Qui est concerné : les dirigeants révoqués et les salariés qui perçoivent une indemnité de départ négociée, y compris les sommes fixées par le juge ou versées dans un plan social.",
+            "À partir de quand : le texte vise les indemnités versées dès 2026, sans report à 2027 ; il n'est pas encore adopté et son application rétroactive pourrait être contestée.",
+            "À faire au cabinet : repérer les départs de dirigeants négociés en fin d'année, chiffrer l'impôt dans les deux hypothèses et suivre le vote définitif de la loi de finances."
+          ],
+          "source": { "nom": "Légifiscal", "url": "https://www.legifiscal.fr/actualites-fiscales/4789-indemnites-rupture-texte-493-impose-2026-fraction-48060.html" },
+          "officiel": { "nom": "Assemblée nationale, PLF 2027, première partie (texte du 49.3)", "url": "https://www.assemblee-nationale.fr/dyn/17/textes/l17b3609-n0_rapport-fond" }
+        }
+      ]
+    },
     {
       "date": "2026-12-15",
       "fiches": [

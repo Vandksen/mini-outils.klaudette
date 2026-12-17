@@ -275,7 +275,7 @@
 <footer class="site-footer">
   <div class="conteneur">
     <span>Courrier type, à adapter à la lettre de mission</span>
-    <span>Composé dans votre navigateur : rien n'est envoyé.</span>
+    <span>Composé dans votre navigateur : rien n'est envoyé, sauf le SIREN si vous demandez à remplir depuis l'annuaire.</span>
   </div>
 </footer>
 </div>
@@ -522,6 +522,32 @@
     c.addEventListener("change", maj);
   });
   document.addEventListener("mini-outils-reinitialise", function () { setTimeout(maj, 0); });
+
+  // ---------- Annuaire des entreprises (« Remplir depuis le SIREN », commun.js) ----------
+  // Reprend la dénomination, l'adresse du siège, le dirigeant signataire et la ville du siège (lieu de signature).
+  function capitale(t) {
+    return String(t).toLowerCase().replace(/(^|[\s\-'’])([a-zà-ÿ])/g, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+  M.annuaire({
+    siren: $("siren"),
+    remplit: function (e) {
+      var verifier = [];
+      if (e.nom) $("societe").value = e.nom;
+      if (e.voie || e.commune) $("adresse").value = [e.voie, (e.codePostal + " " + e.commune).trim()].filter(Boolean).join("\n");
+      if (e.commune) $("lieu").value = capitale(e.commune);
+      // Signataire : le président ou le gérant d'abord, sinon le premier dirigeant déclaré.
+      var d = e.dirigeants.filter(function (x) { return /présid|gérant/i.test(x.qualite); })[0] || e.dirigeants[0];
+      if (d) {
+        $("gerant").value = (capitale(d.prenom) + " " + d.nom.toUpperCase()).trim();
+        $("qualite").value = /présid/i.test(d.qualite) ? "Président" : /gérant/i.test(d.qualite) ? "Gérant" : "Dirigeant";
+        $("qualite").dispatchEvent(new Event("change", { bubbles: true }));
+        verifier.push("qualité au féminin le cas échéant (Présidente, Gérante)");
+        if (e.dirigeants.length > 1) verifier.push("signataire, parmi " + e.dirigeants.length + " dirigeants déclarés");
+      } else verifier.push("nom du dirigeant signataire (aucune personne physique déclarée)");
+      if (e.cessee) verifier.push("l'entreprise est déclarée cessée");
+      return verifier;
+    }
+  });
 
   // ---------- Boutons ----------
   function signale(bouton, message) { $("etat").textContent = message; M.fete(bouton); }

@@ -1745,3 +1745,13 @@ html.categorie-cabinet body .logo-barre svg.logo-cabinet.court { display: block;
   html.categorie-cabinet body.menu-replie .logo svg.logo-cabinet:not(.court) { display: none; }
   html.categorie-cabinet body.menu-replie .logo svg.logo-cabinet.court { display: block; width: auto; height: 18px; }
 }
+
+/* Annuaire des entreprises (« Remplir depuis le SIREN ») : bouton sous le SIREN, mention de ce qui est envoyé,
+   puis fiche lue et points à vérifier. Construit par commun.js (MiniOutils.annuaire). */
+.annuaire-siren { margin: -4px 0 14px; }
+.annuaire-siren .btn { height: 34px; padding: 0 14px; font-size: 13px; }
+.annuaire-mention { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.annuaire-fiche { margin: 8px 0 0; padding: 10px 12px; border-radius: var(--rayon-m); background: var(--chip); font-size: 13px; line-height: 1.5; color: var(--ink); }
+.annuaire-fiche[hidden] { display: none; }
+.annuaire-fiche .annuaire-verifier { display: block; margin-top: 4px; color: var(--orange-texte, #8a5200); }
+.annuaire-fiche.erreur { background: #fdecea; color: #9b1c1c; }

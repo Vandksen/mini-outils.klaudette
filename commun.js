@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.140.0";
+  var VERSION = "1.140.1";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -3487,6 +3487,92 @@ window.MiniOutils = (function () {
   croixRecherche();
   etiquettesType();
   messagesErreur();
+  // ---------- Annuaire des entreprises (depuis 1.140.0, mis en commun en 1.140.1) ----------
+  // Bouton « Remplir depuis le SIREN » sous un champ SIREN : au clic, et seulement au clic, le SIREN est
+  // envoyé à l'API Recherche d'entreprises de l'État (données publiques Insee et INPI) ; rien d'autre ne part.
+  // options : { siren: champ SIREN, apres: élément après lequel placer le bloc (le champ par défaut),
+  //   remplit: function (entreprise) { remplit les champs de l'outil ; renvoie la liste de ce qui reste à vérifier } }
+  // entreprise : { siren, nom, nomComplet, natureJuridique, naf, creation, adresse, voie, codePostal, commune,
+  //   employeur, cessee, dirigeants: [{ prenom, nom, qualite }] (personnes physiques), brut }.
+  function sirenLuhn(s) {
+    if (!/^\d{9}$/.test(s)) return false;
+    var t = 0;
+    for (var i = 0; i < 9; i++) { var c = +s[8 - i]; if (i % 2) { c *= 2; if (c > 9) c -= 9; } t += c; }
+    return t % 10 === 0;
+  }
+  function entrepriseDe(e) {
+    var si = e.siege || {}, cp = si.code_postal || "", commune = si.libelle_commune || "";
+    var adresse = si.adresse || "", fin = (cp + " " + commune).trim();
+    var voie = fin && adresse.slice(-fin.length) === fin ? adresse.slice(0, -fin.length).trim() : adresse;
+    var employeur = e.caractere_employeur === "O" || si.caractere_employeur === "O" || (!!e.tranche_effectif_salarie && !/^(NN|00)$/.test(e.tranche_effectif_salarie));
+    return {
+      siren: e.siren, nom: e.nom_raison_sociale || e.nom_complet || "", nomComplet: e.nom_complet || e.nom_raison_sociale || "",
+      natureJuridique: String(e.nature_juridique || ""), naf: e.activite_principale || "",
+      creation: e.date_creation ? e.date_creation.split("-").reverse().join("/") : "",
+      adresse: adresse, voie: voie, codePostal: cp, commune: commune, employeur: employeur, cessee: e.etat_administratif === "C",
+      dirigeants: (e.dirigeants || []).filter(function (x) { return x.type_dirigeant === "personne physique"; }).map(function (x) {
+        return { prenom: (x.prenoms || "").split(" ")[0], nom: x.nom || "", qualite: x.qualite || "" };
+      }),
+      brut: e
+    };
+  }
+  function annuaire(options) {
+    var champ = options.siren, apres = options.apres || champ.closest(".champ") || champ;
+    var bloc = document.createElement("div");
+    bloc.className = "annuaire-siren";
+    bloc.innerHTML = '<button class="btn ghost" type="button" disabled>Remplir depuis le SIREN</button>' +
+      '<p class="annuaire-mention">Seul le SIREN est envoyé à l’annuaire public des entreprises (État, données Insee et INPI) ; le reste de vos saisies reste sur votre poste.</p>' +
+      '<p class="annuaire-fiche" role="status" hidden></p>';
+    apres.insertAdjacentElement("afterend", bloc);
+    var bouton = bloc.querySelector("button"), fiche = bloc.querySelector(".annuaire-fiche"), enCours = false;
+    var chiffres = function () { return champ.value.replace(/\s/g, ""); };
+    var etat = function () {
+      bouton.disabled = enCours || !sirenLuhn(chiffres());
+      bouton.title = sirenLuhn(chiffres()) ? "" : "Saisissez un SIREN valide (9 chiffres)";
+    };
+    var montre = function (html, erreur) { fiche.innerHTML = html; fiche.classList.toggle("erreur", !!erreur); fiche.hidden = false; };
+    var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+    champ.addEventListener("input", etat);
+    champ.addEventListener("change", etat);
+    document.addEventListener("mini-outils-reinitialise", function () { fiche.hidden = true; setTimeout(etat, 0); });
+    bouton.addEventListener("click", function () {
+      var s = chiffres();
+      if (!sirenLuhn(s) || enCours) return;
+      enCours = true; etat(); bouton.textContent = "Recherche…";
+      fetch("https://recherche-entreprises.api.gouv.fr/search?q=" + s + "&page=1&per_page=1", { headers: { Accept: "application/json" } })
+        .then(function (r) {
+          if (r.status === 429) throw new Error("L’annuaire limite le nombre de demandes : réessayez dans quelques secondes.");
+          if (!r.ok) throw new Error("L’annuaire ne répond pas pour l’instant (erreur " + r.status + ").");
+          return r.json();
+        })
+        .then(function (d) {
+          var e = (d.results || []).filter(function (x) { return x.siren === s; })[0];
+          if (!e) throw new Error("SIREN introuvable dans l’annuaire des entreprises (entreprise non diffusible ou numéro erroné).");
+          var ent = entrepriseDe(e), verifier = (options.remplit && options.remplit(ent)) || [];
+          var l = ["<strong>" + esc(ent.nomComplet) + "</strong>" + (ent.cessee ? " — <strong>entreprise cessée</strong>" : "")];
+          if (ent.adresse) l.push(esc(ent.adresse));
+          var infos = [];
+          if (ent.naf) infos.push("NAF " + esc(ent.naf));
+          if (ent.creation) infos.push("créée le " + esc(ent.creation));
+          infos.push(ent.employeur ? "employeur" : "sans salarié déclaré");
+          l.push(infos.join(" · "));
+          if (ent.dirigeants.length) l.push("Dirigeant" + (ent.dirigeants.length > 1 ? "s" : "") + " : " + ent.dirigeants.slice(0, 3).map(function (x) {
+            return esc((x.prenom + " " + x.nom).trim()) + (x.qualite ? " (" + esc(x.qualite) + ")" : "");
+          }).join(", ") + (ent.dirigeants.length > 3 ? "…" : ""));
+          montre(l.join("<br>") + (verifier.length ? '<span class="annuaire-verifier">À vérifier : ' + esc(verifier.join(" ; ")) + ".</span>" : ""));
+          champ.dispatchEvent(new Event("change", { bubbles: true }));   // l'outil recalcule
+        })
+        .catch(function (err) {
+          var m = err && err.message && !/fetch|network|Load failed/i.test(err.message) ? err.message
+            : "Annuaire injoignable : vérifiez la connexion internet. La saisie manuelle reste possible.";
+          montre(esc(m), true);
+        })
+        .then(function () { enCours = false; bouton.textContent = "Remplir depuis le SIREN"; etat(); });
+    });
+    etat();
+    return bloc;
+  }
+
   lienPage();
   // Après la réinitialisation (qui relève les données de départ au même moment).
   document.addEventListener("DOMContentLoaded", recoitScanner);
@@ -3494,6 +3580,7 @@ window.MiniOutils = (function () {
 
   return { VERSION: VERSION, $: $, centimes: centimes, refusMontants: refusMontants, refusDate: refusDate, refusColonnes: refusColonnes, deux: deux, code6: code6, affiche: affiche, lireDate: lireDate,
            decale: decale, dateFr: dateFr, copierTexte: copierTexte, pressePapiers: pressePapiers, fete: fete, tempsGagne: tempsGagne, verifieVersion: verifieVersion, rendre: rendre, texteACopier: texteACopier, brancher: brancher,
+           annuaire: annuaire, sirenValide: sirenLuhn,
            envoieScanner: envoieScanner, fenetreLocal: fenetreLocal, brancheLocal: brancheLocal, aLaLigne: aLaLigne, afficheNote: afficheNote, calculs: calculs,
            TRACE_COMPTE: TRACE_COMPTE, icone: icone, TRACES: TRACES, boutonInfo: boutonInfo, pisteCalcul: pisteCalcul, navigationFleches: navigationFleches, detailPistes: detailPistes, annexePistes: annexePistes, bulleSur: bulleSur, cacheBulleInfo: cacheBulleInfo, confirmer: confirmer, outilPage: outilPage, compteConnecte: compteConnecte, etatDossier: etatDossier, etatPage: function () { return etatDeLaPage; },
            // Outils PRO : { cle (nom de la page sans « .html », utilisé dans la table « acces »), nom, fichier }.

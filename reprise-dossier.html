@@ -28,15 +28,6 @@
     font: 14px/1.6 var(--sans); color: var(--ink); }
   .rd-envoi { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
   .rd-aide { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
-  /* Annuaire des entreprises : bouton sous le SIREN, mention de ce qui est envoyé, puis ce qui a été lu. */
-  .rd-annuaire { margin: -4px 0 14px; }
-  .rd-annuaire .btn { height: 34px; padding: 0 14px; font-size: 13px; }
-  .rd-annuaire .rd-aide { margin-top: 6px; font-size: 12px; }
-  .rd-fiche { margin: 8px 0 0; padding: 10px 12px; border-radius: var(--rayon-m); background: var(--chip); font-size: 13px; line-height: 1.5; }
-  .rd-fiche[hidden] { display: none; }
-  .rd-fiche strong { color: var(--ink); }
-  .rd-fiche .rd-verifier { display: block; margin-top: 4px; color: #8a5200; }
-  .rd-fiche.erreur { background: #fdecea; color: #9b1c1c; }
   .champ.rd-large { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .rd-large textarea { width: 100%; min-height: 72px; padding: 8px 12px; font: 13px/1.5 var(--sans); color: var(--ink);
     background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: 8px; resize: vertical; }
@@ -72,11 +63,6 @@
           <div class="champ">
             <label for="siren">SIREN<span class="aide">Facultatif, en objet du mail</span></label>
             <input id="siren" type="text" inputmode="numeric" autocomplete="off" placeholder="123 456 789">
-          </div>
-          <div class="rd-annuaire">
-            <button class="btn ghost" id="annuaire" type="button" disabled>Remplir depuis le SIREN</button>
-            <p class="rd-aide">Seul le SIREN est envoyé à l'annuaire public des entreprises (État, données Insee et INPI) ; le reste de vos saisies reste sur votre poste.</p>
-            <p class="rd-fiche" id="fiche" role="status" hidden></p>
           </div>
           <div class="champ">
             <label for="forme">Forme juridique</label>
@@ -335,8 +321,6 @@
     $("objet").textContent = objet();
     $("siren").classList.toggle("erreur", !!chiffresSiren() && !sirenValide(chiffresSiren()));
     $("siren").title = chiffresSiren() && !sirenValide(chiffresSiren()) ? "SIREN non valide : 9 chiffres attendus, avec une clé de contrôle" : "";
-    $("annuaire").disabled = !sirenValide(chiffresSiren()) || enCours;
-    $("annuaire").title = sirenValide(chiffresSiren()) ? "" : "Saisissez un SIREN valide (9 chiffres)";
     dessineMail();
     $("rappel").disabled = !j;
     $("rappel").title = j ? "" : "Renseignez la date de relance";
@@ -346,15 +330,12 @@
     $(id).addEventListener("input", maj);
     $(id).addEventListener("change", maj);
   });
-  document.addEventListener("mini-outils-reinitialise", function () { $("fiche").hidden = true; setTimeout(maj, 0); });
+  document.addEventListener("mini-outils-reinitialise", function () { setTimeout(maj, 0); });
 
-  // ---------- Annuaire des entreprises (API Recherche d'entreprises, État) ----------
-  // Seul le SIREN est envoyé, au clic. Réponse : données publiques Sirene (Insee) et RNE (INPI).
-  // L'imposition, le régime de TVA et la date de clôture n'y figurent pas : ils restent à saisir.
-  var enCours = false;
+  // ---------- Annuaire des entreprises (« Remplir depuis le SIREN », commun.js) ----------
+  // L'imposition, le régime de TVA et la date de clôture ne figurent pas dans l'annuaire : ils restent à saisir.
   // Forme juridique d'après la catégorie juridique Insee (4 chiffres).
   function formeDe(nj, naf) {
-    nj = String(nj || "");
     if (/^57/.test(nj)) return { v: "sas" };
     if (/^54/.test(nj)) return { v: "sarl" };
     if (nj === "6540") return { v: "sci" };
@@ -366,54 +347,22 @@
       var bnc = ["62", "63", "69", "70", "71", "72", "73", "74", "75", "85", "86", "90"].indexOf(division) !== -1;
       return { v: bnc ? "bnc" : "ei", verifier: "BIC ou BNC, déduit de l'activité" };
     }
-    if (/^55|^56/.test(nj)) return { v: "", verifier: "forme non proposée (SA ou SCA)" };
+    if (/^5[56]/.test(nj)) return { v: "", verifier: "forme non proposée (SA ou SCA)" };
     return { v: "", verifier: "forme à choisir" };
   }
-  function fiche(html, erreur) { var f = $("fiche"); f.innerHTML = html; f.classList.toggle("erreur", !!erreur); f.hidden = false; }
-  $("annuaire").addEventListener("click", function () {
-    var s = chiffresSiren();
-    if (!sirenValide(s) || enCours) return;
-    enCours = true; maj();
-    $("annuaire").textContent = "Recherche…";
-    fetch("https://recherche-entreprises.api.gouv.fr/search?q=" + s + "&page=1&per_page=1", { headers: { Accept: "application/json" } })
-      .then(function (r) {
-        if (r.status === 429) throw new Error("L'annuaire limite le nombre de demandes : réessayez dans quelques secondes.");
-        if (!r.ok) throw new Error("L'annuaire ne répond pas pour l'instant (erreur " + r.status + ").");
-        return r.json();
-      })
-      .then(function (d) {
-        var e = (d.results || []).filter(function (x) { return x.siren === s; })[0];
-        if (!e) throw new Error("SIREN " + siren() + " introuvable dans l'annuaire des entreprises (entreprise non diffusible ou numéro erroné).");
-        var verifier = [], f = formeDe(e.nature_juridique, e.activite_principale);
-        $("client").value = e.nom_raison_sociale || e.nom_complet || $("client").value;
-        if (f.v) choisit("forme", f.v);
-        if (f.verifier) verifier.push(f.verifier);
-        // Statut du dirigeant : président de SAS assimilé salarié ; gérant de SARL TNS s'il est majoritaire.
-        var dirs = (e.dirigeants || []).filter(function (x) { return x.type_dirigeant === "personne physique"; });
-        if (f.v === "sarl") verifier.push("statut du gérant : TNS s'il est majoritaire, assimilé salarié sinon");
-        var employeur = (e.caractere_employeur === "O") || (e.tranche_effectif_salarie && !/^(NN|00)$/.test(e.tranche_effectif_salarie));
-        if ($("salaries").checked !== !!employeur) { $("salaries").checked = !!employeur; $("salaries").dispatchEvent(new Event("change", { bubbles: true })); }
-        verifier.push("imposition, régime de TVA et date de clôture (absents de l'annuaire)");
-        var lignes = [];
-        lignes.push("<strong>" + echappe(e.nom_complet || e.nom_raison_sociale || "") + "</strong>" + (e.etat_administratif === "C" ? " — <strong>entreprise cessée</strong>" : ""));
-        if (e.siege && e.siege.adresse) lignes.push(echappe(e.siege.adresse));
-        var infos = [];
-        if (e.activite_principale) infos.push("NAF " + echappe(e.activite_principale));
-        if (e.date_creation) infos.push("créée le " + echappe(e.date_creation.split("-").reverse().join("/")));
-        infos.push(employeur ? "employeur" : "sans salarié déclaré");
-        lignes.push(infos.join(" · "));
-        if (dirs.length) lignes.push("Dirigeant" + (dirs.length > 1 ? "s" : "") + " : " + dirs.slice(0, 3).map(function (x) {
-          return echappe(((x.prenoms || "").split(" ")[0] + " " + (x.nom || "")).trim()) + (x.qualite ? " (" + echappe(x.qualite) + ")" : "");
-        }).join(", ") + (dirs.length > 3 ? "…" : ""));
-        fiche(lignes.join("<br>") + '<span class="rd-verifier">À vérifier : ' + echappe(verifier.join(" ; ")) + ".</span>");
-        maj();
-        $("etat").textContent = "Dossier rempli depuis l'annuaire";
-      })
-      .catch(function (err) {
-        var m = err && err.message && !/fetch|network|Load failed/i.test(err.message) ? err.message : "Annuaire injoignable : vérifiez la connexion internet. La saisie manuelle reste possible.";
-        fiche(echappe(m), true);
-      })
-      .then(function () { enCours = false; $("annuaire").textContent = "Remplir depuis le SIREN"; $("annuaire").disabled = !sirenValide(chiffresSiren()); });
+  M.annuaire({
+    siren: $("siren"),
+    remplit: function (e) {
+      var verifier = [], f = formeDe(e.natureJuridique, e.naf);
+      if (e.nom) $("client").value = e.nom;
+      if (f.v) choisit("forme", f.v);
+      if (f.verifier) verifier.push(f.verifier);
+      // Statut du dirigeant : président de SAS assimilé salarié ; gérant de SARL TNS s'il est majoritaire.
+      if (f.v === "sarl") verifier.push("statut du gérant : TNS s'il est majoritaire, assimilé salarié sinon");
+      if ($("salaries").checked !== e.employeur) { $("salaries").checked = e.employeur; $("salaries").dispatchEvent(new Event("change", { bubbles: true })); }
+      verifier.push("imposition, régime de TVA et date de clôture (absents de l'annuaire)");
+      return verifier;
+    }
   });
 
   // ---------- Boutons ----------

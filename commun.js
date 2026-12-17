@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.139.19";
+  var VERSION = "1.139.20";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -2822,11 +2822,11 @@ window.MiniOutils = (function () {
     if (enApplication()) return;
     var b = document.createElement("button");
     b.type = "button"; b.className = "installer-client"; b.title = "Installer l'application Espace client sur ce poste";
-    b.innerHTML = ICONE_INSTALLER + '<span>Installer l\u2019application</span>';
+    // Même icône que sur l'accueil de l'espace client : flèche vers un plateau.
+    b.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg><span>Installer l\u2019application</span>';
     var info = document.createElement("span");
     info.className = "installer-client-info"; info.setAttribute("role", "status"); info.hidden = true;
     actions.insertBefore(info, retour); actions.insertBefore(b, info);
-    b.style.color = getComputedStyle(retour).color; // couleur de la marque de la page (ERA@C3, Tarifold)
     b.addEventListener("click", function () {
       if (invite) { info.hidden = true; invite.prompt(); Promise.resolve(invite.userChoice).then(function () { invite = null; }); return; }
       var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

@@ -492,9 +492,9 @@ button.entree { border: 0; background: none; font: inherit; font-size: 14px; tex
 .pied-commun .version-pied:hover { text-decoration: underline; text-underline-offset: 3px; }
 .version-entete, .version-portail-entete { align-self: center; margin-left: 0; padding: 1px 7px; border-radius: 9999px; border: 1px solid currentColor; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 11px; font-weight: 400; color: var(--muted, #6b7076); text-decoration: none; opacity: .85; white-space: nowrap; }
 .version-entete:hover, .version-portail-entete:hover { opacity: 1; }
-/* Espace client, pages d'outils : « Installer l'application » à gauche du retour, à la couleur du lien de retour. */
+/* Espace client, pages d'outils : « Installer l'application » à gauche du retour, en couleur neutre. */
 .actions-client { position: relative; display: flex; align-items: center; gap: 14px; }
-.installer-client { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid currentColor; border-radius: 9999px; background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.installer-client { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid #d0d4da; border-radius: 9999px; background: transparent; color: #1f2328; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .entete-client .actions-client { color: inherit; }
 .installer-client svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
 .installer-client:hover { background: rgba(0, 0, 0, .04); }

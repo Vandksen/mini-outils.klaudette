@@ -915,6 +915,8 @@ div.segments button:focus-visible { outline: 2px solid var(--blue-texte); outlin
 
 .barre { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
 .barre .eyebrow { margin: 0; }
+/* « Remettre l'exemple » rejoint « Vider » à droite, au lieu de flotter au centre de la barre. */
+.barre #reinit { margin-left: auto; }
 .barre .actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .btn {
   font-family: var(--sans); font-size: 14px; font-weight: 500;

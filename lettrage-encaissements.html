@@ -51,6 +51,19 @@
   .actions-colle { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
   .etat-lecture { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
   .etat-lecture.erreur { color: var(--rouge); }
+  /* Bordereaux de remise LCR déposés : un par ligne, avec ce que le lettrage en a fait. */
+  .bordereaux { margin-top: 18px; }
+  .bordereaux h3 { margin: 0 0 8px; font-family: var(--mono); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
+  .bordereaux .lecteur-depot { padding: 16px; }
+  .liste-bordereaux { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+  .liste-bordereaux li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  .liste-bordereaux .nom { font-weight: 500; color: var(--ink); }
+  .liste-bordereaux .detail { color: var(--muted); }
+  .liste-bordereaux .etat { padding: 1px 8px; border-radius: 9999px; font-size: 11px; background: #fdecea; color: #9b1c1c; }
+  .liste-bordereaux .etat.ok { background: #e7f5ec; color: #1d6b3a; }
+  .liste-bordereaux .etat.attente { background: var(--chip); color: var(--muted); }
+  .liste-bordereaux button { margin-left: auto; }
+  .methode-tag.m-remise { background: #e7f5ec; color: #1d6b3a; }
   details.regles { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
   details.regles summary { cursor: pointer; font-weight: 600; color: var(--blue-texte); }
   details.regles .aide { font-size: 13px; color: var(--muted); margin: 8px 0 12px; max-width: 820px; }
@@ -134,7 +147,7 @@
 
     <section class="panel">
       <p class="eyebrow">01 — Compte collé</p>
-      <textarea id="colle" spellcheck="false" placeholder="Collez ici les lignes du compte (Date, Jnl, Pièce, Libellé, Débit, Lettrage, Crédit…), avec ou sans la ligne de titres." aria-label="Lignes du compte client"></textarea>
+      <textarea id="colle" data-sans-selection spellcheck="false" placeholder="Collez ici les lignes du compte (Date, Jnl, Pièce, Libellé, Débit, Lettrage, Crédit…), avec ou sans la ligne de titres." aria-label="Lignes du compte client"></textarea>
       <div class="options">
         <label>Premier code proposé <input type="text" id="premierCode" value="A" maxlength="4" spellcheck="false"></label>
         <label><input type="checkbox" id="garder" checked> Garder le lettrage déjà présent dans le compte</label>
@@ -146,6 +159,15 @@
         <button class="btn ghost" id="effacer" type="button">Effacer</button>
       </div>
       <p class="etat-lecture" id="etatLecture" role="status"></p>
+      <div class="bordereaux">
+        <h3>Bordereaux de remise LCR (facultatif)</h3>
+        <label class="lecteur-depot" id="depotLcr">
+          <input id="fichierLcr" class="lecteur-fichier" type="file" accept=".csv,text/csv,.txt,text/plain" multiple>
+          <span class="lecteur-titre">Glisser les détails de remise LCR ici</span>
+          <span class="lecteur-sous">ou cliquer pour choisir (CSV : date, montant, client, n° de facture ; plusieurs à la fois)</span>
+        </label>
+        <ul class="liste-bordereaux" id="listeBordereaux"></ul>
+      </div>
       <details class="regles" id="regles">
         <summary>Règles de lecture des numéros</summary>
         <p class="aide">Une ligne du débit qui commence par l'un de ces libellés est un règlement attendu ; le numéro qui suit est celui de la facture (ou de l'avoir). Dans les libellés de la banque, l'outil cherche ces numéros entiers, coupés par des espaces, avec ou sans FACT, RG, F, FA ou FC devant, et plusieurs à la suite. Réglages gardés sur ce poste.</p>
@@ -189,6 +211,7 @@
       <p class="suite" id="suite" hidden></p>
       <p class="vide-section" id="vide">Collez le compte, puis cliquez sur « Proposer le lettrage ».</p>
       <ul class="legende" id="legende" hidden>
+        <li><button type="button" class="methode-tag m-remise" data-methode="remise LCR" title="Voir les lignes lettrées ainsi">remise LCR</button><span>La remise et les factures du bordereau de remise LCR déposé, qui se soldent.</span></li>
         <li><button type="button" class="methode-tag" data-methode="référence" title="Voir les lignes lettrées ainsi">référence</button><span>Le libellé de l'encaissement cite le numéro de la facture (ou de l'avoir), et les lignes se soldent.</span></li>
         <li><button type="button" class="methode-tag" data-methode="réf. tronquée" title="Voir les lignes lettrées ainsi">réf. tronquée</button><span>Libellé coupé : le début du numéro et le montant correspondent à une seule facture.</span></li>
         <li><button type="button" class="methode-tag m-montant" data-methode="montant et date" title="Voir les lignes lettrées ainsi">montant et date</button><span>Sans numéro : une seule facture du même jour et du même montant.</span></li>
@@ -272,17 +295,67 @@
     if (!lu.lignes.length) { etat("Aucune ligne avec un montant au débit ou au crédit n'a été lue. Copiez les lignes du compte depuis ACDCompta (colonnes séparées par des tabulations).", true); resultat = null; rend(); return; }
     var comparer = $("comparer").checked;
     var t0 = Date.now();
-    resultat = E.rapproche(lu.lignes, { regles: reglesLues(), premierCode: $("premierCode").value, garderExistant: comparer ? false : $("garder").checked });
+    resultat = E.rapproche(lu.lignes, { regles: reglesLues(), premierCode: $("premierCode").value, garderExistant: comparer ? false : $("garder").checked,
+                              bordereaux: bordereaux.map(function (b) { return b.lu; }) });
     var duree = Date.now() - t0;
     etat(lu.lignes.length + " lignes lues" + (lu.titres ? " (ligne de titres reconnue)" : "") + (lu.ignorees ? ", " + lu.ignorees + " ignorées (sans montant)" : "") + ", calcul en " + (duree < 1000 ? duree + " ms" : (duree / 1000).toFixed(1).replace(".", ",") + " s") + ".");
     codeFiltre = "";
     remplitMethodes();
+    rendBordereaux();
     rend();
   }
 
+  // ---------- Bordereaux de remise LCR ----------
+  // Chaque fichier déposé est lu sur le poste ; le lettrage est relancé avec les bordereaux.
+  var bordereaux = [];   // { lu (litBordereau), nom }
+  function montant(c) { return M.affiche(c) + " €"; }
+  function rendBordereaux() {
+    var ul = $("listeBordereaux"), suivi = resultat && resultat.bordereaux ? resultat.bordereaux : [];
+    ul.textContent = "";
+    bordereaux.forEach(function (b, k) {
+      var li = document.createElement("li"), s = suivi[k], lu = b.lu;
+      var nom = document.createElement("span"); nom.className = "nom"; nom.textContent = b.nom; li.appendChild(nom);
+      var d = document.createElement("span"); d.className = "detail";
+      d.textContent = lu.lignes.length + (lu.lignes.length > 1 ? " factures" : " facture") + ", " + montant(lu.total) + (lu.erreurs.length ? " — " + lu.erreurs.join(" ") : "");
+      li.appendChild(d);
+      var e = document.createElement("span");
+      e.className = "etat" + (!s ? " attente" : s.etat === "lettré" ? " ok" : "");
+      e.textContent = !s ? "à lettrer" : s.etat === "lettré" ? "lettré " + s.code : s.etat;
+      li.appendChild(e);
+      if (s && s.detail) { var x = document.createElement("span"); x.className = "detail"; x.textContent = s.detail; li.appendChild(x); }
+      var r = document.createElement("button"); r.type = "button"; r.className = "btn ghost"; r.textContent = "Retirer";
+      r.setAttribute("aria-label", "Retirer le bordereau " + b.nom);
+      r.addEventListener("click", function () { bordereaux.splice(k, 1); relance(); });
+      li.appendChild(r);
+      ul.appendChild(li);
+    });
+  }
+  function relance() { if ($("colle").value.trim()) calcule(); else { resultat = null; rendBordereaux(); rend(); } }
+  function lisBordereaux(fichiers) {
+    var refus = [];
+    Promise.all(Array.prototype.map.call(fichiers || [], function (f) {
+      return f.text().then(function (t) {
+        var lu = E.litBordereau(t, f.name);
+        if (!lu) { refus.push(f.name); return; }
+        bordereaux = bordereaux.filter(function (b) { return b.nom !== f.name; });
+        bordereaux.push({ nom: f.name, lu: lu });
+      });
+    })).then(function () {
+      bordereaux.sort(function (a, b) { return (a.lu.dateRemise || a.nom) < (b.lu.dateRemise || b.nom) ? -1 : 1; });
+      relance();
+      if (refus.length) etat("Pas un détail de remise LCR (colonnes montant et n° de facture attendues) : " + refus.join(", ") + ".", true);
+    });
+  }
+  $("fichierLcr").addEventListener("change", function () { lisBordereaux(this.files); this.value = ""; });
+  ["dragenter", "dragover"].forEach(function (t) { $("depotLcr").addEventListener(t, function (e) { e.preventDefault(); $("depotLcr").classList.add("survol"); }); });
+  ["dragleave", "drop"].forEach(function (t) { $("depotLcr").addEventListener(t, function () { $("depotLcr").classList.remove("survol"); }); });
+  $("depotLcr").addEventListener("drop", function (e) { e.preventDefault(); lisBordereaux(e.dataTransfer.files); });
+  // « Vider » et « Remettre l'exemple » (commun.js) retirent aussi les bordereaux déposés.
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#vider, #reinit")) { bordereaux = []; rendBordereaux(); } }, true);
+
   // ---------- Affichage ----------
   function tag(methode) {
-    var cls = /montant|somme/.test(methode) ? " m-montant" : methode === "journée" ? " m-journee" : methode === "existant" ? " m-existant" : "";
+    var cls = methode === "remise LCR" ? " m-remise" : /montant|somme/.test(methode) ? " m-montant" : methode === "journée" ? " m-journee" : methode === "existant" ? " m-existant" : "";
     return '<span class="methode-tag' + cls + '">' + methode + "</span>";
   }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -312,7 +385,7 @@
   }
   // Catégories de lettrage (méthodes), dans l'ordre de sûreté, avec leur nombre de lignes ; seules celles
   // présentes dans le résultat sont proposées. Choisir une catégorie montre les lignes lettrées ainsi.
-  var METHODES = ["existant", "référence", "réf. tronquée", "montant et date", "montants du jour", "somme du jour", "journée"];
+  var METHODES = ["existant", "remise LCR", "référence", "réf. tronquée", "montant et date", "montants du jour", "somme du jour", "journée"];
   function remplitMethodes() {
     var sel = $("filtreMethode"), garde = sel.value, n = {};
     (resultat ? resultat.lignes : []).forEach(function (l) { if (l.code) n[l.methode] = (n[l.methode] || 0) + 1; });
@@ -411,7 +484,7 @@
 
   // ---------- Saisie ----------
   $("lettrer").addEventListener("click", calcule);
-  $("effacer").addEventListener("click", function () { $("colle").value = ""; resultat = null; etat(""); rend(); $("colle").focus(); });
+  $("effacer").addEventListener("click", function () { $("colle").value = ""; resultat = null; bordereaux = []; rendBordereaux(); etat(""); rend(); $("colle").focus(); });
   ["garder", "comparer", "premierCode"].forEach(function (id) { $(id).addEventListener("change", function () { if (resultat) calcule(); }); });
   $("colle").addEventListener("paste", function () { setTimeout(calcule, 0); });
 

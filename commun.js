@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.139.6";
+  var VERSION = "1.139.7";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -3214,9 +3214,10 @@ window.MiniOutils = (function () {
 
   // Zones de collage (balance, grand livre, relevé) : à l'entrée dans la zone, tout son
   // contenu est sélectionné, pour qu'un nouveau collage remplace l'ancien. Un second clic
-  // place le curseur comme d'habitude.
+  // place le curseur comme d'habitude. data-sans-selection : zone que l'on consulte et fait
+  // défiler (compte collé du Lettrage des encaissements), laissée au comportement du navigateur.
   function selectionCollage() {
-    Array.prototype.forEach.call(document.querySelectorAll("textarea.saisie"), function (zone) {
+    Array.prototype.forEach.call(document.querySelectorAll("textarea.saisie:not([data-sans-selection])"), function (zone) {
       var entree = false;
       zone.addEventListener("focus", function () {
         if (!zone.value) return;

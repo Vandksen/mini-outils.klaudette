@@ -7,6 +7,8 @@
 // libellé reprend souvent le numéro de facture (entier, coupé par des espaces, avec ou sans FACT/RG).
 //
 // Le moteur propose un lettrage, en passes successives, de la plus sûre à la moins sûre :
+//   0. « remise LCR » : bordereau de remise déposé (détail des LCR : factures et montants), la
+//      remise au crédit et les factures du bordereau, quand le tout se solde ;
 //   1. « référence » : lignes qui citent le même numéro de facture ou d'avoir, et qui se soldent ;
 //   2. « réf. tronquée » : libellé coupé en fin de ligne, début de numéro et montant identiques ;
 //   3. « montant et date » : une seule facture du même jour et du même montant ;
@@ -175,10 +177,49 @@
     return "A" + t.join("");
   }
 
+  // ---------- Bordereaux de remise LCR ----------
+
+  // Lit un bordereau de remise (CSV ou texte collé : « Buchungsdatum;Buchungsbetrag;Kundenname;
+  // Rechnungsnummer », ou Date, Montant, Client, Facture), séparateur ; , ou tabulation. La ligne de
+  // total (sans numéro de facture) sert de contrôle. nom : nom du fichier, d'où la date de remise
+  // (« … 08-09-REMISE … »). Rend { nom, dateRemise, dateValeur, lignes: [{ facture, cle, montant }],
+  // total, totalLu, erreurs } ou null si le texte n'est pas un bordereau.
+  function litBordereau(texte, nom) {
+    var brutes = String(texte || "").replace(/^\uFEFF/, "").replace(/\r/g, "").split("\n").filter(function (b) { return b.trim(); });
+    if (!brutes.length) return null;
+    var sep = brutes[0].indexOf(";") !== -1 ? ";" : brutes[0].indexOf("\t") !== -1 ? "\t" : ",";
+    var titres = brutes[0].split(sep).map(simplifie), col = { date: -1, montant: -1, facture: -1 };
+    titres.forEach(function (t, k) {
+      if (col.date === -1 && /(buchungsdatum|^date)/.test(t)) col.date = k;
+      else if (col.montant === -1 && /(betrag|montant)/.test(t)) col.montant = k;
+      else if (col.facture === -1 && /(rechnung|facture)/.test(t)) col.facture = k;
+    });
+    if (col.montant === -1 || col.facture === -1) return null;
+    var b = { nom: nom || "", dateRemise: "", dateValeur: "", lignes: [], total: 0, totalLu: null, erreurs: [] };
+    brutes.slice(1).forEach(function (l) {
+      var c = l.split(sep), num = String(c[col.facture] || "").replace(/\D/g, ""), m = centimes(c[col.montant]);
+      if (isNaN(m)) { b.erreurs.push("Ligne illisible : " + l); return; }
+      if (!num) { if (m) b.totalLu = m; return; }
+      if (!b.dateValeur && col.date !== -1) b.dateValeur = normDate(String(c[col.date] || "").trim());
+      b.lignes.push({ facture: num, cle: "F" + sansZeros(num), montant: m });
+      b.total += m;
+    });
+    if (!b.lignes.length) return null;
+    var d = /(\d{1,2})[-.](\d{1,2})[- ._]*REMISE/i.exec(b.nom) || /REMISE[- ._]*(\d{1,2})[-.](\d{1,2})/i.exec(b.nom);
+    if (d) b.dateRemise = (b.dateValeur ? b.dateValeur.slice(0, 4) : "") + "-" + ("0" + d[2]).slice(-2) + "-" + ("0" + d[1]).slice(-2);
+    if (b.totalLu !== null && b.totalLu !== b.total) b.erreurs.push("Le total du bordereau ne correspond pas à la somme de ses lignes.");
+    return b;
+  }
+
+  // Centimes en « 1 636,20 € » pour les messages.
+  function euros(c) { return (c / 100).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+,)/g, " ") + " €"; }
+
   // ---------- Rapprochement ----------
 
   // o : { regles, premierCode, garderExistant (true : les lignes déjà lettrées le restent),
-  //       passes : { tronquee, montantDate, journee } (toutes par défaut) }.
+  //       passes : { tronquee, montantDate, journee } (toutes par défaut),
+  //       bordereaux : bordereaux de remise LCR lus par litBordereau }.
+  // Rend aussi .bordereaux : pour chacun, { etat (« lettré », « remise introuvable »…), code, detail }.
   // Rend { lignes (avec .facture, .refs, .code, .methode), groupes, stats }.
   function rapproche(lignesLues, o) {
     o = o || {};
@@ -222,6 +263,43 @@
       var refs = references(l.libelle, connus, r);
       l.refs = refs.forts.filter(function (k) { return !l.facture || k !== l.facture.cle; });
       l.tronques = l.facture ? [] : refs.tronques;
+    });
+
+    // 0. Remise LCR : chaque bordereau déposé désigne ses factures ; la remise est l'encaissement libre
+    //    du montant total, de préférence au libellé « REMISE », daté le jour de valeur ou le plus près
+    //    après la date de remise. Lettré seulement si toutes les factures sont trouvées et que tout se solde.
+    var suiviBordereaux = (o.bordereaux || []).map(function (bd) {
+      var res = { nom: bd.nom, dateRemise: bd.dateRemise, factures: bd.lignes.length, total: bd.total, etat: "", code: "", detail: "" };
+      var factures = [], manquantes = [], dejaLettrees = [], ecarts = [];
+      bd.lignes.forEach(function (x) {
+        var cand = (connus[x.cle] || []).filter(function (f) { return libre(f) && factures.indexOf(f) === -1; });
+        var exact = cand.filter(function (f) { return f.net === x.montant; });
+        var f = exact[0] || cand[0];
+        if (!f) { ((connus[x.cle] || []).length ? dejaLettrees : manquantes).push(x.facture); return; }
+        if (f.net !== x.montant) ecarts.push(x.facture);
+        factures.push(f);
+      });
+      if (manquantes.length) { res.etat = "factures absentes"; res.detail = manquantes.join(", "); return res; }
+      if (dejaLettrees.length) { res.etat = "factures déjà lettrées"; res.detail = dejaLettrees.join(", "); return res; }
+      var somme = factures.reduce(function (t, f) { return t + f.net; }, 0);
+      var remises = L.filter(function (l) { return libre(l) && !l.facture && l.net === -somme; });
+      if (remises.length > 1) {
+        var note = function (l) {
+          var n = 0, jm = bd.dateRemise ? bd.dateRemise.slice(8, 10) + "." + bd.dateRemise.slice(5, 7) : "";
+          if (/remise|lcr/i.test(l.libelle)) n += 4;
+          if (jm && l.libelle.replace(/\s/g, "").indexOf(jm) !== -1) n += 8;
+          if (bd.dateValeur && l.date === bd.dateValeur) n += 2;
+          if (bd.dateRemise && l.date >= bd.dateRemise) n += 1;
+          return n;
+        };
+        remises.sort(function (a, c) { return note(c) - note(a) || (a.date < c.date ? -1 : 1); });
+        if (note(remises[0]) === note(remises[1]) && remises[0].date === remises[1].date) { res.etat = "remise ambiguë"; res.detail = remises.length + " encaissements de " + euros(somme); return res; }
+      }
+      if (!remises.length) { res.etat = "remise introuvable"; res.detail = "aucun encaissement libre de " + euros(somme); return res; }
+      lettre([remises[0]].concat(factures), "remise LCR");
+      res.etat = "lettré"; res.code = remises[0].code;
+      if (ecarts.length) res.detail = "montant différent du bordereau : " + ecarts.join(", ");
+      return res;
     });
 
     // 1. Référence : composantes reliées par un même numéro, qui se soldent.
@@ -331,7 +409,7 @@
       if (l.code) stats.lettrees++;
       if (l.code && l.methode !== "existant") { stats.nouvelles++; stats.parMethode[l.methode] = (stats.parMethode[l.methode] || 0) + 1; }
     });
-    return { lignes: L, groupes: groupes, stats: stats };
+    return { lignes: L, groupes: groupes, stats: stats, bordereaux: suiviBordereaux };
   }
 
   // Compare un lettrage proposé à l'historique (lettrage existant ignoré pendant le calcul) : un
@@ -347,7 +425,7 @@
     return { groupes: resultat.groupes.length, conformes: conformes, contraires: contraires, lignesConformes: lignesConformes, erreurs: erreurs };
   }
 
-  var api = { lit: lit, centimes: centimes, cleFacture: cleFacture, references: references, decoupe: decoupe,
+  var api = { lit: lit, litBordereau: litBordereau, centimes: centimes, cleFacture: cleFacture, references: references, decoupe: decoupe,
               rapproche: rapproche, compare: compare, suivant: suivant, REGLES: REGLES };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.MoteurLettrageEncaissements = api;

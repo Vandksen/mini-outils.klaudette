@@ -94,6 +94,7 @@ dialog h3 { margin: 0 0 8px; color: var(--encre); font-size: 18px; }
 dialog p { margin: 0 0 20px; font-size: 14px; }
 dialog .actions { display: flex; justify-content: flex-end; gap: 10px; }
 footer.portail { border-top: 1px solid var(--filet); background: var(--carte); }
+.version-portail { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; text-decoration: none; }
 footer .barre { height: auto; padding-top: 18px; padding-bottom: 18px; font-size: 12px; color: var(--discret); flex-wrap: wrap; }
 footer a { color: var(--discret); }
 @media (max-width: 600px) {
@@ -203,9 +204,17 @@ footer a { color: var(--discret); }
 <footer class="portail">
   <div class="barre">
     <span>Administration réservée. Les adresses mail et les dates de connexion et de dernière activité sont enregistrées.</span>
-    <span><a href="mentions-legales.html">Mentions légales</a> · <a href="securite.html">Sécurité</a></span>
+    <span><a href="mentions-legales.html">Mentions légales</a> · <a href="securite.html">Sécurité</a><a class="version-portail" id="versionPortail" href="versions.html" hidden></a></span>
   </div>
 </footer>
+<script>
+// Numéro de version du site, comme en bas du menu de Mini-outils (cette page ne charge pas commun.js).
+fetch("version.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {
+  var a = document.getElementById("versionPortail");
+  if (!v || !v.version) return;
+  a.textContent = " · v" + v.version; a.title = "Version " + v.version + " : nouveautés"; a.hidden = false;
+}).catch(function () {});
+</script>
 
 <script src="compte.js"></script>
 <script src="outils-client.js"></script>

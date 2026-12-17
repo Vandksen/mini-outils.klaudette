@@ -57,14 +57,16 @@
   .bordereaux { margin-top: 18px; }
   .bordereaux h3 { margin: 0 0 8px; font-family: var(--mono); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
   .bordereaux .lecteur-depot { padding: 16px; }
-  .liste-bordereaux { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
-  .liste-bordereaux li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; }
-  .liste-bordereaux .nom { font-weight: 500; color: var(--ink); }
+  /* Une carte par bordereau, en grille ; une carte dont le détail est ouvert prend toute la largeur. */
+  .liste-bordereaux { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; font-size: 13px; }
+  .liste-bordereaux li { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 6px 10px; padding: 12px 14px; border: 1px solid var(--trait-champ); border-radius: 10px; background: #fff; }
+  .liste-bordereaux li:has(details[open]) { grid-column: 1 / -1; }
+  .liste-bordereaux .nom { flex-basis: 100%; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
   .liste-bordereaux .detail { color: var(--muted); }
   .liste-bordereaux .etat { padding: 1px 8px; border-radius: 9999px; font-size: 11px; background: #fdecea; color: #9b1c1c; }
   .liste-bordereaux .etat.ok { background: #e7f5ec; color: #1d6b3a; }
   .liste-bordereaux .etat.attente { background: var(--chip); color: var(--muted); }
-  .liste-bordereaux button { margin-left: auto; }
+  .liste-bordereaux li > button { margin-left: auto; height: 30px; padding: 0 12px; font-size: 12px; }
   .detail-bordereau { flex-basis: 100%; font-size: 13px; }
   .detail-bordereau summary { cursor: pointer; color: var(--blue-texte); }
   .detail-bordereau .cadre-detail { margin-top: 8px; max-height: 320px; overflow: auto; }
@@ -102,6 +104,9 @@
   .barre-resultat .menu-liste input:focus, .barre-resultat input[type="search"]:focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); box-shadow: 0 0 0 4px var(--voile-bleu); }
   .barre-resultat input[type="search"] { width: 280px; }
   .barre-resultat .copies { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  /* Les deux copies : même hauteur, même taille de texte. */
+  .barre-resultat .copies .btn { height: 40px; padding: 0 18px; font-size: 14px; }
+  .vider-bordereaux { margin-top: 10px; }
   .etat-copie { font-size: 13px; color: var(--succes); }
   #tableau { font-size: 13px; }
   #tableau td { vertical-align: top; }
@@ -170,8 +175,8 @@
       <textarea id="colle" data-sans-selection spellcheck="false" placeholder="Collez ici les lignes du compte (Date, Jnl, Pièce, Libellé, Débit, Lettrage, Crédit…), avec ou sans la ligne de titres." aria-label="Lignes du compte client"></textarea>
       <div class="options">
         <label>Premier code proposé <input type="text" id="premierCode" value="A" maxlength="4" spellcheck="false"></label>
-        <label><input type="checkbox" id="garder" checked> Garder le lettrage déjà présent dans le compte</label>
-        <label><input type="checkbox" id="comparer"> Contrôler sur un historique déjà lettré</label>
+        <label><input type="checkbox" class="bascule" id="garder" checked> Garder le lettrage déjà présent dans le compte</label>
+        <label><input type="checkbox" class="bascule" id="comparer"> Contrôler sur un historique déjà lettré</label>
       </div>
       <div class="actions-colle">
         <button class="btn" id="lettrer" type="button">Proposer le lettrage</button>
@@ -187,6 +192,7 @@
           <span class="lecteur-sous">ou cliquer pour choisir (CSV : date, montant, client, n° de facture ; plusieurs à la fois)</span>
         </label>
         <ul class="liste-bordereaux" id="listeBordereaux"></ul>
+        <p class="vider-bordereaux" id="viderBordereauxBloc" hidden><button class="btn ghost" id="viderBordereaux" type="button">Vider la liste des bordereaux</button></p>
       </div>
       <details class="regles" id="regles">
         <summary>Règles de lecture des numéros</summary>
@@ -332,9 +338,12 @@
   function rendBordereaux() {
     var ul = $("listeBordereaux"), suivi = resultat && resultat.bordereaux ? resultat.bordereaux : [];
     ul.textContent = "";
+    $("viderBordereauxBloc").hidden = !bordereaux.length;
     bordereaux.forEach(function (b, k) {
       var li = document.createElement("li"), s = suivi[k], lu = b.lu;
-      var nom = document.createElement("span"); nom.className = "nom"; nom.textContent = b.nom; li.appendChild(nom);
+      var nom = document.createElement("span"); nom.className = "nom"; nom.title = b.nom;
+      nom.textContent = b.nom.replace(/\.(csv|txt)$/i, "").replace(/^ERA@C3\s*-\s*/i, "").replace(/\s*-\s*OK IMPORT$/i, "");
+      li.appendChild(nom);
       var d = document.createElement("span"); d.className = "detail";
       d.textContent = lu.lignes.length + (lu.lignes.length > 1 ? " factures" : " facture") + ", " + montant(lu.total) + (lu.erreurs.length ? " — " + lu.erreurs.join(" ") : "");
       li.appendChild(d);
@@ -392,6 +401,7 @@
       if (msg.length) etat(msg.join(" "), true);
     });
   }
+  $("viderBordereaux").addEventListener("click", function () { bordereaux = []; relance(); });
   $("fichierLcr").addEventListener("change", function () { lisBordereaux(this.files); this.value = ""; });
   // Dépôt sur tout le bloc des bordereaux ; ailleurs dans la page, un fichier lâché n'est pas ouvert
   // par le navigateur (on quitterait l'outil et le compte collé).

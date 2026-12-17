@@ -114,6 +114,7 @@ a.outil .carte-signature img { max-height: 32px; }
 .vide strong { display: block; margin-bottom: 4px; color: var(--encre); font-weight: 500; }
 .apercu { margin: 0 0 24px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--accent-clair); color: var(--accent); font-size: 13px; }
 footer.portail { border-top: 1px solid var(--filet); background: var(--carte); }
+.version-portail { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; text-decoration: none; }
 footer .barre { height: auto; padding-top: 18px; padding-bottom: 18px; font-size: 12px; color: var(--discret); flex-wrap: wrap; }
 footer a { color: var(--discret); }
 /* Connexion en deux volets : formulaire à gauche, tempête à droite (depuis 1.122.0).
@@ -244,9 +245,17 @@ body.mode-connexion main { max-width: none; padding: 0; }
 <footer class="portail">
   <div class="barre">
     <span id="signaturePied"><span class="signature">Un service <img src="images/ariane-experts-logo.svg" alt="ARIANE EXPERTS" width="121" height="18" style="display:inline-block;margin-left:6px;vertical-align:-0.19px"></span></span>
-    <span><a href="mentions-legales.html">Mentions légales</a> · <a href="securite.html">Sécurité</a></span>
+    <span><a href="mentions-legales.html">Mentions légales</a> · <a href="securite.html">Sécurité</a><a class="version-portail" id="versionPortail" href="versions.html" hidden></a></span>
   </div>
 </footer>
+<script>
+// Numéro de version du site, comme en bas du menu de Mini-outils (cette page ne charge pas commun.js).
+fetch("version.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (v) {
+  var a = document.getElementById("versionPortail");
+  if (!v || !v.version) return;
+  a.textContent = " · v" + v.version; a.title = "Version " + v.version + " : nouveautés"; a.hidden = false;
+}).catch(function () {});
+</script>
 
 <script src="compte.js"></script>
 <script src="outils-client.js"></script>

@@ -206,7 +206,16 @@
     });
     if (!b.lignes.length) return null;
     var d = /(\d{1,2})[-.](\d{1,2})[- ._]*REMISE/i.exec(b.nom) || /REMISE[- ._]*(\d{1,2})[-.](\d{1,2})/i.exec(b.nom);
-    if (d) b.dateRemise = (b.dateValeur ? b.dateValeur.slice(0, 4) : "") + "-" + ("0" + d[2]).slice(-2) + "-" + ("0" + d[1]).slice(-2);
+    // Date de remise du nom de fichier : jour-mois (« 08-09 », 8 septembre) ou mois-jour (« 08-10 »,
+    // 10 août) selon les envois ; on retient la lecture la plus proche de la date des lignes.
+    if (d) {
+      var an = b.dateValeur ? b.dateValeur.slice(0, 4) : String(new Date().getFullYear());
+      var essais = [[d[1], d[2]], [d[2], d[1]]].filter(function (jm) { return +jm[0] >= 1 && +jm[0] <= 31 && +jm[1] >= 1 && +jm[1] <= 12; })
+        .map(function (jm) { return an + "-" + ("0" + jm[1]).slice(-2) + "-" + ("0" + jm[0]).slice(-2); });
+      var ecart = function (x) { return b.dateValeur ? Math.abs(Date.parse(x) - Date.parse(b.dateValeur)) : 0; };
+      essais.sort(function (x, y) { return ecart(x) - ecart(y); });
+      b.dateRemise = essais[0] || "";
+    }
     if (b.totalLu !== null && b.totalLu !== b.total) b.erreurs.push("Le total du bordereau ne correspond pas à la somme de ses lignes.");
     return b;
   }

@@ -65,6 +65,15 @@
   .liste-bordereaux .etat.ok { background: #e7f5ec; color: #1d6b3a; }
   .liste-bordereaux .etat.attente { background: var(--chip); color: var(--muted); }
   .liste-bordereaux button { margin-left: auto; }
+  .detail-bordereau { flex-basis: 100%; font-size: 13px; }
+  .detail-bordereau summary { cursor: pointer; color: var(--blue-texte); }
+  .detail-bordereau .cadre-detail { margin-top: 8px; max-height: 320px; overflow: auto; }
+  .detail-bordereau table { width: 100%; border-collapse: collapse; }
+  .detail-bordereau th, .detail-bordereau td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .detail-bordereau th { font-family: var(--mono); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .detail-bordereau td:first-child { font-family: var(--mono); white-space: nowrap; }
+  .detail-bordereau .montant { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .detail-bordereau tr.remise td { font-weight: 500; }
   .methode-tag.m-remise { background: #e7f5ec; color: #1d6b3a; }
   details.regles { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
   details.regles summary { cursor: pointer; font-weight: 600; color: var(--blue-texte); }
@@ -124,7 +133,7 @@
   .filtre-code[hidden] { display: none; }
   .vide-section { margin: 0; padding: 16px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 14px; }
   .suite { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
-  .legende { margin: 16px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; color: var(--muted); max-width: 900px; }
+  .legende { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; color: var(--muted); max-width: 900px; }
   .legende li { display: grid; grid-template-columns: 140px 1fr; gap: 10px; align-items: start; }
   /* Pastilles de la légende : un clic filtre le tableau sur la catégorie. */
   .legende button.methode-tag { border: 0; font: inherit; font-size: 11px; cursor: pointer; justify-self: start; }
@@ -192,6 +201,15 @@
 
     <section class="panel" id="panneauResultat" style="margin-top:32px">
       <p class="eyebrow">02 — Lettrage proposé</p>
+      <ul class="legende" id="legende" hidden>
+        <li><button type="button" class="methode-tag m-remise" data-methode="remise LCR" title="Voir les lignes lettrées ainsi">remise LCR</button><span>La remise et les factures du bordereau de remise LCR déposé, qui se soldent.</span></li>
+        <li><button type="button" class="methode-tag" data-methode="référence" title="Voir les lignes lettrées ainsi">référence</button><span>Le libellé de l'encaissement cite le numéro de la facture (ou de l'avoir), et les lignes se soldent.</span></li>
+        <li><button type="button" class="methode-tag" data-methode="réf. tronquée" title="Voir les lignes lettrées ainsi">réf. tronquée</button><span>Libellé coupé : le début du numéro et le montant correspondent à une seule facture.</span></li>
+        <li><button type="button" class="methode-tag m-montant" data-methode="montant et date" title="Voir les lignes lettrées ainsi">montant et date</button><span>Sans numéro : une seule facture du même jour et du même montant.</span></li>
+        <li><button type="button" class="methode-tag m-montant" data-methode="montants du jour" title="Voir les lignes lettrées ainsi">montants du jour</button><span>Plusieurs encaissements et autant de factures du même jour et du même montant : lettrés ensemble.</span></li>
+        <li><button type="button" class="methode-tag m-montant" data-methode="somme du jour" title="Voir les lignes lettrées ainsi">somme du jour</button><span>Un encaissement égal à la somme de deux à quatre factures du même jour, une seule combinaison possible.</span></li>
+        <li><button type="button" class="methode-tag m-journee" data-methode="journée" title="Voir les lignes lettrées ainsi">journée</button><span>Le reste d'une journée qui se solde (remises LCR ou de chèques) : à vérifier sur le bordereau.</span></li>
+      </ul>
       <div class="comparaison" id="comparaison" hidden></div>
       <div class="chiffres-cles" id="chiffres"></div>
       <div class="barre-resultat" id="barreResultat" hidden>
@@ -221,15 +239,6 @@
       </div>
       <p class="suite" id="suite" hidden></p>
       <p class="vide-section" id="vide">Collez le compte, puis cliquez sur « Proposer le lettrage ».</p>
-      <ul class="legende" id="legende" hidden>
-        <li><button type="button" class="methode-tag m-remise" data-methode="remise LCR" title="Voir les lignes lettrées ainsi">remise LCR</button><span>La remise et les factures du bordereau de remise LCR déposé, qui se soldent.</span></li>
-        <li><button type="button" class="methode-tag" data-methode="référence" title="Voir les lignes lettrées ainsi">référence</button><span>Le libellé de l'encaissement cite le numéro de la facture (ou de l'avoir), et les lignes se soldent.</span></li>
-        <li><button type="button" class="methode-tag" data-methode="réf. tronquée" title="Voir les lignes lettrées ainsi">réf. tronquée</button><span>Libellé coupé : le début du numéro et le montant correspondent à une seule facture.</span></li>
-        <li><button type="button" class="methode-tag m-montant" data-methode="montant et date" title="Voir les lignes lettrées ainsi">montant et date</button><span>Sans numéro : une seule facture du même jour et du même montant.</span></li>
-        <li><button type="button" class="methode-tag m-montant" data-methode="montants du jour" title="Voir les lignes lettrées ainsi">montants du jour</button><span>Plusieurs encaissements et autant de factures du même jour et du même montant : lettrés ensemble.</span></li>
-        <li><button type="button" class="methode-tag m-montant" data-methode="somme du jour" title="Voir les lignes lettrées ainsi">somme du jour</button><span>Un encaissement égal à la somme de deux à quatre factures du même jour, une seule combinaison possible.</span></li>
-        <li><button type="button" class="methode-tag m-journee" data-methode="journée" title="Voir les lignes lettrées ainsi">journée</button><span>Le reste d'une journée qui se solde (remises LCR ou de chèques) : à vérifier sur le bordereau.</span></li>
-      </ul>
     </section>
   </div>
 </main>
@@ -333,13 +342,34 @@
       e.className = "etat" + (!s ? " attente" : s.etat === "lettré" ? " ok" : "");
       e.textContent = !s ? "à lettrer" : s.etat === "lettré" ? "lettré " + s.code : s.etat;
       li.appendChild(e);
-      if (s && s.detail) { var x = document.createElement("span"); x.className = "detail"; x.textContent = s.detail; li.appendChild(x); }
+      if (s && s.detail && !/^factures /.test(s.etat)) { var x = document.createElement("span"); x.className = "detail"; x.textContent = s.detail; li.appendChild(x); }
+      if (s && s.lignes && s.lignes.length) li.appendChild(detailBordereau(s));
       var r = document.createElement("button"); r.type = "button"; r.className = "btn ghost"; r.textContent = "Retirer";
       r.setAttribute("aria-label", "Retirer le bordereau " + b.nom);
       r.addEventListener("click", function () { bordereaux.splice(k, 1); relance(); });
       li.appendChild(r);
       ul.appendChild(li);
     });
+  }
+  // Détail d'un bordereau, facture par facture : ce que l'outil a trouvé dans le compte.
+  function detailBordereau(s) {
+    var L = resultat.lignes, nb = {};
+    s.lignes.forEach(function (x) { nb[x.etat] = (nb[x.etat] || 0) + 1; });
+    var d = document.createElement("details"); d.className = "detail-bordereau";
+    var resume = Object.keys(nb).map(function (k) { return nb[k] + " " + k; }).join(", ");
+    d.innerHTML = "<summary>Détail : " + esc(resume) + "</summary>";
+    var rangs = s.lignes.map(function (x) {
+      var l = x.n >= 0 ? L[x.n] : null;
+      var compte = l ? esc(l.date.split("-").reverse().join("/")) + " · " + esc(l.libelle) + " · " + M.affiche(Math.abs(l.net)) + " €" : "—";
+      var cls = x.etat === "trouvée" ? "ok" : x.etat === "déjà lettrée" ? "attente" : "";
+      return "<tr><td>" + esc(x.facture) + '</td><td class="montant">' + M.affiche(x.montant) + " €</td><td>" + compte + '</td><td><span class="etat ' + cls + '">' + esc(x.etat) + "</span></td><td>" + (l && l.code ? esc(l.code) : "") + "</td></tr>";
+    });
+    if (s.remise >= 0) {
+      var r = L[s.remise];
+      rangs.push('<tr class="remise"><td>Remise</td><td class="montant">' + M.affiche(s.total) + " €</td><td>" + esc(r.date.split("-").reverse().join("/")) + " · " + esc(r.libelle) + " · " + M.affiche(Math.abs(r.net)) + ' €</td><td><span class="etat ok">trouvée</span></td><td>' + esc(r.code) + "</td></tr>");
+    }
+    d.insertAdjacentHTML("beforeend", '<div class="cadre-detail"><table><thead><tr><th>N° facture</th><th class="montant">Bordereau</th><th>Ligne du compte</th><th>État</th><th>Lettrage</th></tr></thead><tbody>' + rangs.join("") + "</tbody></table></div>");
+    return d;
   }
   function relance() { if ($("colle").value.trim()) calcule(); else { resultat = null; rendBordereaux(); rend(); } }
   function lisBordereaux(fichiers) {

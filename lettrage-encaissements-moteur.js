@@ -269,14 +269,21 @@
     //    du montant total, de préférence au libellé « REMISE », daté le jour de valeur ou le plus près
     //    après la date de remise. Lettré seulement si toutes les factures sont trouvées et que tout se solde.
     var suiviBordereaux = (o.bordereaux || []).map(function (bd) {
-      var res = { nom: bd.nom, dateRemise: bd.dateRemise, factures: bd.lignes.length, total: bd.total, etat: "", code: "", detail: "" };
+      // lignes : pour chaque facture du bordereau, son état et la ligne du compte trouvée (n), ou -1.
+      var res = { nom: bd.nom, dateRemise: bd.dateRemise, factures: bd.lignes.length, total: bd.total, etat: "", code: "", detail: "", lignes: [], remise: -1 };
       var factures = [], manquantes = [], dejaLettrees = [], ecarts = [];
       bd.lignes.forEach(function (x) {
         var cand = (connus[x.cle] || []).filter(function (f) { return libre(f) && factures.indexOf(f) === -1; });
         var exact = cand.filter(function (f) { return f.net === x.montant; });
         var f = exact[0] || cand[0];
-        if (!f) { ((connus[x.cle] || []).length ? dejaLettrees : manquantes).push(x.facture); return; }
+        if (!f) {
+          var toutes = connus[x.cle] || [];
+          (toutes.length ? dejaLettrees : manquantes).push(x.facture);
+          res.lignes.push({ facture: x.facture, montant: x.montant, etat: toutes.length ? "déjà lettrée" : "absente du compte", n: toutes.length ? toutes[0].n : -1 });
+          return;
+        }
         if (f.net !== x.montant) ecarts.push(x.facture);
+        res.lignes.push({ facture: x.facture, montant: x.montant, etat: f.net !== x.montant ? "montant différent" : "trouvée", n: f.n });
         factures.push(f);
       });
       if (manquantes.length) { res.etat = "factures absentes"; res.detail = manquantes.join(", "); return res; }
@@ -297,7 +304,7 @@
       }
       if (!remises.length) { res.etat = "remise introuvable"; res.detail = "aucun encaissement libre de " + euros(somme); return res; }
       lettre([remises[0]].concat(factures), "remise LCR");
-      res.etat = "lettré"; res.code = remises[0].code;
+      res.etat = "lettré"; res.code = remises[0].code; res.remise = remises[0].n;
       if (ecarts.length) res.detail = "montant différent du bordereau : " + ecarts.join(", ");
       return res;
     });

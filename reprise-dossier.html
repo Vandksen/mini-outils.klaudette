@@ -107,6 +107,10 @@
             <label for="cloture">Dernière clôture<span class="aide">Facultatif</span></label>
             <input id="cloture" type="date" value="2025-12-31">
           </div>
+          <div class="champ">
+            <label for="reprise">Date de reprise<span class="aide">1er jour de l'exercice repris</span></label>
+            <input id="reprise" type="date" value="2026-01-01">
+          </div>
         </section>
 
         <section class="panel">
@@ -200,6 +204,19 @@
     maj();
   });
 
+  // Date de reprise : le lendemain de la dernière clôture, tant qu'elle n'a pas été saisie à la main.
+  var repriseManuelle = false;
+  function lendemain(d) { var x = new Date(d.a, d.m - 1, d.j + 1); return { a: x.getFullYear(), m: x.getMonth() + 1, j: x.getDate() }; }
+  $("reprise").addEventListener("input", function () { repriseManuelle = !!this.value.trim(); });
+  $("cloture").addEventListener("change", suitCloture);
+  $("cloture").addEventListener("input", suitCloture);
+  function suitCloture() {
+    if (repriseManuelle) return;
+    var c = M.lireDate($("cloture").value);
+    $("reprise").value = c ? M.dateFr(lendemain(c)) : "";
+  }
+  document.addEventListener("mini-outils-reinitialise", function () { repriseManuelle = false; });
+
   // Date de relance par défaut : dans quinze jours.
   function iso(d) { return d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate()); }
   if (!$("relance").value) { var r = new Date(); r.setDate(r.getDate() + 15); $("relance").value = iso(r); }
@@ -250,10 +267,21 @@
   // Le mail en blocs : { t: texte } paragraphe, { liste: [...] } liste à puces, { gras: texte }.
   function blocs() {
     var b = [{ t: appel() }];
-    if ($("deonto").checked) b.push({ t: clientSiren() + " nous a confié la mission de tenue et de présentation de ses comptes. Conformément à l'article 163 du code de déontologie des experts-comptables, nous vous informons de cette reprise." });
-    else b.push({ t: "Nous vous contactons au sujet de la comptabilité du dossier cité en référence." });
-    b.push({ t: "Afin de réaliser une reprise du dossier dans les meilleures conditions, et dans la mesure du possible, pourriez-vous s'il vous plaît nous transmettre par retour de mail les éléments suivants :" });
-    b.push({ liste: elements() });
+    var rep = M.lireDate($("reprise").value), aCompter = rep ? " à compter de l'exercice ouvert le " + dateLongue(rep) : "";
+    if ($("deonto").checked) b.push({ t: clientSiren() + " nous a confié la mission de tenue et de présentation de ses comptes" + aCompter + ". Conformément à l'article 163 du code de déontologie des experts-comptables, nous vous informons de cette reprise." });
+    else b.push({ t: "Nous vous contactons au sujet de la comptabilité du dossier cité en référence" + (rep ? ", que nous reprenons à compter de l'exercice ouvert le " + dateLongue(rep) : "") + "." });
+    // Reprise à venir (date de reprise après aujourd'hui) : le confrère peut déjà envoyer ce qui est disponible,
+    // le reste suivra la clôture de l'exercice en cours (veille de la reprise).
+    var auj = new Date(), aVenir = rep && new Date(rep.a, rep.m - 1, rep.j) > new Date(auj.getFullYear(), auj.getMonth(), auj.getDate());
+    if (aVenir) {
+      var veille = new Date(rep.a, rep.m - 1, rep.j - 1);
+      b.push({ t: "Afin de préparer la reprise du dossier dans les meilleures conditions, et dans la mesure du possible, pourriez-vous s'il vous plaît nous transmettre les éléments suivants :" });
+      b.push({ liste: elements() });
+      b.push({ t: "Vous pouvez dès à présent nous adresser par retour de mail les premiers éléments déjà disponibles ; les autres pourront nous parvenir après la clôture de l'exercice au " + dateLongue({ a: veille.getFullYear(), m: veille.getMonth() + 1, j: veille.getDate() }) + "." });
+    } else {
+      b.push({ t: "Afin de réaliser une reprise du dossier dans les meilleures conditions, et dans la mesure du possible, pourriez-vous s'il vous plaît nous transmettre par retour de mail les éléments suivants :" });
+      b.push({ liste: elements() });
+    }
     b.push({ gras: CADOR });
     b.push({ t: "Nous vous remercions par avance pour votre retour." });
     b.push({ t: salutation() + ($("signature").value.trim() ? "\n\n" + $("signature").value.trim() : "") });
@@ -303,6 +331,7 @@
     var t = new Date(), stamp = t.getUTCFullYear() + deux(t.getUTCMonth() + 1) + deux(t.getUTCDate()) + "T" + deux(t.getUTCHours()) + deux(t.getUTCMinutes()) + deux(t.getUTCSeconds()) + "Z";
     var mail = $("email").value.trim();
     var description = "Relancer le précédent expert-comptable de " + client() + (mail ? " (" + mail + ")" : "") + " si les éléments de reprise ne sont pas arrivés." +
+      (M.lireDate($("reprise").value) ? "\n\nReprise à compter de l'exercice ouvert le " + dateLongue(M.lireDate($("reprise").value)) + "." : "") +
       "\n\nObjet du mail : " + objet() + "\n\nÉléments demandés :\n" + elements().map(function (e) { return "- " + e; }).join("\n");
     var l = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mini-outils//Reprise de dossier//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
              "BEGIN:VEVENT", "UID:" + stamp + "-" + Math.random().toString(36).slice(2, 10) + "@mini-outils.fr", "DTSTAMP:" + stamp,
@@ -326,7 +355,7 @@
     $("rappel").title = j ? "" : "Renseignez la date de relance";
     $("etat").textContent = "";
   }
-  ["client", "siren", "forme", "impot", "tva", "dirigeant", "salaries", "cloture", "civilite", "email", "deonto", "signature", "relance"].forEach(function (id) {
+  ["client", "siren", "forme", "impot", "tva", "dirigeant", "salaries", "cloture", "reprise", "civilite", "email", "deonto", "signature", "relance"].forEach(function (id) {
     $(id).addEventListener("input", maj);
     $(id).addEventListener("change", maj);
   });

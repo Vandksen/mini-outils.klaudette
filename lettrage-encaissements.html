@@ -139,6 +139,8 @@
   .methode-tag.m-existant { background: #eef0f2; color: #5b6168; }
   .filtre-code { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
   .filtre-code[hidden] { display: none; }
+  .filtre-code .nav-groupe { width: 34px; padding: 0; font-size: 18px; line-height: 1; justify-content: center; }
+  .filtre-code #filtreCodeTexte { min-width: 120px; text-align: center; font-variant-numeric: tabular-nums; }
   .vide-section { margin: 0; padding: 16px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 14px; }
   .suite { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
   .legende { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; color: var(--muted); max-width: 900px; }
@@ -232,7 +234,7 @@
             <option value="">Toutes les catégories</option>
           </select>
           <input type="search" id="recherche" placeholder="Chercher un libellé, un numéro, un montant" aria-label="Chercher dans le compte">
-          <span class="filtre-code" id="filtreCode" hidden><span id="filtreCodeTexte"></span><button class="btn ghost" id="toutVoir" type="button">Tout voir</button></span>
+          <span class="filtre-code" id="filtreCode" hidden><button class="btn ghost nav-groupe" id="groupePrecedent" type="button" aria-label="Lettrage précédent" title="Lettrage précédent (flèche gauche)">‹</button><span id="filtreCodeTexte"></span><button class="btn ghost nav-groupe" id="groupeSuivant" type="button" aria-label="Lettrage suivant" title="Lettrage suivant (flèche droite)">›</button><button class="btn ghost" id="toutVoir" type="button">Tout voir</button></span>
         </div>
         <div class="copies">
           <span class="etat-copie" id="etatCopie" role="status"></span>
@@ -521,7 +523,10 @@
       b.setAttribute("aria-pressed", String($("filtreMethode").value === m));
     });
     $("filtreCode").hidden = !codeFiltre;
-    $("filtreCodeTexte").textContent = codeFiltre ? "Groupe " + codeFiltre : "";
+    var codes = codesNavigables(), rang = codes.indexOf(codeFiltre);
+    $("filtreCodeTexte").textContent = codeFiltre ? "Groupe " + codeFiltre + (rang !== -1 ? " (" + (rang + 1) + " / " + codes.length + ")" : "") : "";
+    $("groupePrecedent").disabled = rang <= 0;
+    $("groupeSuivant").disabled = rang === -1 || rang >= codes.length - 1;
     var v = trie(visibles()), corps = $("corps"), lignes = [], dernier = "", pair = false;
     v.slice(0, LIMITE).forEach(function (l) {
       if (l.code !== dernier) { pair = !pair; dernier = l.code; }
@@ -543,6 +548,28 @@
     codeFiltre = b.getAttribute("data-code"); rend();
   });
   $("toutVoir").addEventListener("click", function () { codeFiltre = ""; rend(); });
+  // Groupes parcourus en mode filtre : les lettrages proposés (de la catégorie choisie, le cas échéant),
+  // dans l'ordre des codes (A … Z, AA …).
+  function codesNavigables() {
+    if (!resultat) return [];
+    var m = $("filtreMethode").value;
+    return resultat.groupes.filter(function (g) { return !m || g.methode === m; }).map(function (g) { return g.code; })
+      .sort(function (a, b) { return a.length - b.length || (a < b ? -1 : a > b ? 1 : 0); });
+  }
+  function changeGroupe(pas) {
+    var codes = codesNavigables(), i = codes.indexOf(codeFiltre) + pas;
+    if (!codeFiltre || i < 0 || i >= codes.length) return;
+    codeFiltre = codes[i]; rend();
+  }
+  $("groupePrecedent").addEventListener("click", function () { changeGroupe(-1); });
+  $("groupeSuivant").addEventListener("click", function () { changeGroupe(1); });
+  // Flèches gauche et droite du clavier, hors des champs de saisie.
+  document.addEventListener("keydown", function (e) {
+    if (!codeFiltre || e.altKey || e.ctrlKey || e.metaKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable) || (t && t.closest && t.closest("#tableau"))) return;
+    e.preventDefault(); changeGroupe(e.key === "ArrowLeft" ? -1 : 1);
+  });
   $("legende").addEventListener("click", function (e) {
     var b = e.target.closest("button[data-methode]");
     if (!b || b.disabled) return;

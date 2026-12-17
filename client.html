@@ -57,6 +57,9 @@ body.marque-era .badge, body.marque-era .apercu { color: #8A0B27; }
 body.marque-era .bouton:hover { background: #7E0A23; }
 .compte { display: flex; align-items: center; gap: 16px; font-size: 13px; color: var(--discret); }
 .compte[hidden] { display: none; }
+.compte button.installer-haut { display: inline-flex; text-decoration: none; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid #F3971A; border-radius: 9999px; color: #965000; font-weight: 600; }
+.compte button.installer-haut:hover { background: #fdf3e1; }
+.compte button.installer-haut[hidden] { display: none; }
 main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 1040px; margin: 0 auto; padding: 48px 28px 64px; }
 h1 { margin: 0 0 6px; color: var(--encre); font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
 h2 { margin: 0 0 16px; color: var(--encre); font-size: 13px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
@@ -149,6 +152,7 @@ body.mode-connexion main { max-width: none; padding: 0; }
   .barre, main { padding-left: 18px; padding-right: 18px; }
   .marque span { display: none; }
   .compte #email { display: none; }
+  .installer-haut span { display: none; }
   main { padding-top: 32px; }
   .carte { padding: 24px 20px; }
 }
@@ -162,6 +166,8 @@ body.mode-connexion main { max-width: none; padding: 0; }
       <img class="logo-client" id="logoClient" src="images/tarifold-logo.png" alt="Tarifold" width="120" height="30" hidden>
     </div>
     <div class="compte" id="compte" hidden>
+      <!-- Installation de l'application « Espace client », proposée dans la barre du haut (depuis 1.139.15). -->
+      <button type="button" class="lien installer-haut" id="installer" hidden title="Installer l'application Espace client sur ce poste"><svg width="15" height="15" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg><span>Installer l'application</span></button>
       <span id="email"></span>
       <a href="client-admin.html" id="lienAdmin" hidden>Administration</a>
       <button type="button" class="lien" id="deconnexion">Se déconnecter</button>
@@ -231,8 +237,7 @@ body.mode-connexion main { max-width: none; padding: 0; }
         <strong>Vos fichiers restent sur votre poste</strong>
         <span>Les documents que vous déposez dans un outil sont lus et calculés dans votre navigateur. Ils ne sont envoyés ni au cabinet ni à un serveur. Seuls votre adresse mail et vos dates de connexion sont enregistrées, pour l'accès à votre espace.</span>
       </div>
-      <div class="local-action" id="zoneInstaller" hidden>
-        <button type="button" class="bouton second" id="installer">Installer l'application</button>
+      <div class="local-action" id="zoneInstaller">
         <span class="local-info" id="installerInfo" role="status" hidden></span>
       </div>
     </div>
@@ -486,7 +491,7 @@ fetch("version.json", { cache: "no-store" }).then(function (r) { return r.json()
   // proposent l'installation (beforeinstallprompt) ; Safari passe par « Sur l'écran d'accueil ».
   var invite = null;
   function enApplication() { return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
-  function majInstaller() { $("zoneInstaller").hidden = enApplication(); }
+  function majInstaller() { $("installer").hidden = enApplication(); }
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); invite = e; majInstaller(); });
   window.addEventListener("appinstalled", function () {
     invite = null;

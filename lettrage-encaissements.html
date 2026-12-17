@@ -144,7 +144,9 @@
   .filtre-code[hidden] { display: none; }
   /* Filtres en boutons à bascule (sélecteurs à segments du site) : lignes, et catégories avec leur nombre. */
   .barre-resultat div.segments { display: inline-flex; }
-  div.segments-categories { display: inline-flex; flex-wrap: wrap; margin: 0 0 12px; }
+  div.segments-categories { display: flex; flex-wrap: wrap; margin: 0 0 12px; }
+  /* Chaque bouton prend au moins la place de son libellé, puis la rangée s'étire sur la largeur disponible. */
+  .barre-resultat div.segments button, div.segments-categories button { flex: 1 0 auto; min-width: max-content; padding: 4px 14px; }
   div.segments-categories[hidden] { display: none; }
   .barre-resultat div.segments button, div.segments-categories button { white-space: nowrap; }
   div.segments-categories button .nb { margin-left: 5px; font-variant-numeric: tabular-nums; opacity: .7; }

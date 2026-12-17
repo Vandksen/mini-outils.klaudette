@@ -23,6 +23,8 @@
     --ombre-cadre: 0 30px 60px -30px rgba(29, 35, 39, .25), 0 2px 6px rgba(29, 35, 39, .08); --ombre-bulle: 0 10px 28px rgba(29, 35, 39, .18); }
   body.espace-client::before { display: none; }
   body.espace-client h1 em { font-family: inherit; font-style: normal; }
+  /* Pastille « Exemple » : teinte claire, comme dans le Relevé du factor (le fond sombre du site jurait avec le rouge). */
+  body.espace-client .pastille-exemple { background: #fdf3e1; color: #8a5200; border-color: #f0d29a; }
   #contenu { margin: 0 !important; }
   #signatureOutil .signature { display: inline-block; white-space: nowrap; line-height: 1; }
   #signatureOutil .signature img { width: auto; }
@@ -341,24 +343,34 @@
   }
   function relance() { if ($("colle").value.trim()) calcule(); else { resultat = null; rendBordereaux(); rend(); } }
   function lisBordereaux(fichiers) {
-    var refus = [];
-    Promise.all(Array.prototype.map.call(fichiers || [], function (f) {
+    var refus = [], illisibles = [];
+    if (!fichiers || !fichiers.length) { etat("Aucun fichier reçu : glissez les fichiers CSV depuis l'Explorateur, ou cliquez sur la zone pour les choisir.", true); return; }
+    Promise.all(Array.prototype.map.call(fichiers, function (f) {
+      // Un fichier ouvert dans Excel est verrouillé par Windows : sa lecture échoue.
       return f.text().then(function (t) {
         var lu = E.litBordereau(t, f.name);
         if (!lu) { refus.push(f.name); return; }
         bordereaux = bordereaux.filter(function (b) { return b.nom !== f.name; });
         bordereaux.push({ nom: f.name, lu: lu });
-      });
+      }, function () { illisibles.push(f.name); });
     })).then(function () {
       bordereaux.sort(function (a, b) { return (a.lu.dateRemise || a.nom) < (b.lu.dateRemise || b.nom) ? -1 : 1; });
       relance();
-      if (refus.length) etat("Pas un détail de remise LCR (colonnes montant et n° de facture attendues) : " + refus.join(", ") + ".", true);
+      var msg = [];
+      if (illisibles.length) msg.push("Fichier illisible (encore ouvert dans Excel ? Fermez-le puis déposez-le à nouveau) : " + illisibles.join(", ") + ".");
+      if (refus.length) msg.push("Pas un détail de remise LCR (colonnes montant et n° de facture attendues) : " + refus.join(", ") + ".");
+      if (msg.length) etat(msg.join(" "), true);
     });
   }
   $("fichierLcr").addEventListener("change", function () { lisBordereaux(this.files); this.value = ""; });
-  ["dragenter", "dragover"].forEach(function (t) { $("depotLcr").addEventListener(t, function (e) { e.preventDefault(); $("depotLcr").classList.add("survol"); }); });
-  ["dragleave", "drop"].forEach(function (t) { $("depotLcr").addEventListener(t, function () { $("depotLcr").classList.remove("survol"); }); });
-  $("depotLcr").addEventListener("drop", function (e) { e.preventDefault(); lisBordereaux(e.dataTransfer.files); });
+  // Dépôt sur tout le bloc des bordereaux ; ailleurs dans la page, un fichier lâché n'est pas ouvert
+  // par le navigateur (on quitterait l'outil et le compte collé).
+  var blocLcr = $("depotLcr").closest(".bordereaux");
+  ["dragenter", "dragover"].forEach(function (t) { blocLcr.addEventListener(t, function (e) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; $("depotLcr").classList.add("survol"); }); });
+  blocLcr.addEventListener("dragleave", function (e) { if (!blocLcr.contains(e.relatedTarget)) $("depotLcr").classList.remove("survol"); });
+  blocLcr.addEventListener("drop", function (e) { e.preventDefault(); e.stopPropagation(); $("depotLcr").classList.remove("survol"); lisBordereaux(e.dataTransfer && e.dataTransfer.files); });
+  window.addEventListener("dragover", function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") !== -1) e.preventDefault(); });
+  window.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) e.preventDefault(); });
   // « Vider » et « Remettre l'exemple » (commun.js) retirent aussi les bordereaux déposés.
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#vider, #reinit")) { bordereaux = []; rendBordereaux(); } }, true);
 

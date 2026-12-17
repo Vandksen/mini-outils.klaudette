@@ -21,7 +21,9 @@
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  .rd-objet { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0; padding: 10px 14px; border-radius: var(--rayon-m); background: var(--chip); }
+  /* Objet : même cadre que le mail en dessous. */
+  .rd-objet { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0; padding: 10px 14px;
+    border: 1px solid var(--line); border-radius: var(--rayon-m); background: var(--chip); }
   .rd-objet-lib { font: 12px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
   .rd-objet-texte { flex: 1 1 240px; font-weight: 600; }
   .rd-mail { white-space: pre-wrap; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--rayon-m); background: var(--surface-elevee);

@@ -111,7 +111,10 @@
   #tableau { font-size: 13px; }
   #tableau td { vertical-align: top; }
   /* Tri par colonne : un clic trie, un second inverse, un troisième revient à l'ordre du compte. */
-  #tableau th { padding-right: 18px; }
+  /* Colonnes espacées : un blanc de chaque côté, plus large avant les colonnes de texte qui suivent un montant. */
+  #tableau th, #tableau td { padding-left: 14px; padding-right: 14px; }
+  #tableau th:first-child, #tableau td:first-child { padding-left: 4px; }
+  #tableau td.facture, #tableau th[data-tri="facture"] { padding-left: 28px; }
   #tableau th.droite { text-align: right; }
   #tableau th button.tri { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; }
   #tableau th button.tri::after { content: "↕"; opacity: .35; font-size: 11px; }
@@ -239,7 +242,7 @@
       </div>
       <div class="cadre-table" id="cadreTableau" hidden>
         <table id="tableau">
-          <thead><tr><th data-tri="date" aria-sort="none"><button type="button" class="tri">Date</button></th><th data-tri="journal" aria-sort="none"><button type="button" class="tri">Jnl</button></th><th data-tri="piece" aria-sort="none"><button type="button" class="tri">Pièce</button></th><th data-tri="libelle" aria-sort="none"><button type="button" class="tri">Libellé</button></th><th class="droite" data-tri="debit" aria-sort="none"><button type="button" class="tri">Débit</button></th><th class="droite" data-tri="credit" aria-sort="none"><button type="button" class="tri">Crédit</button></th><th data-tri="facture" aria-sort="none"><button type="button" class="tri">N° facture</button></th><th data-tri="code" aria-sort="none"><button type="button" class="tri">Lettrage proposé</button></th><th data-tri="methode" aria-sort="none"><button type="button" class="tri">Méthode</button></th></tr></thead>
+          <thead><tr><th data-tri="date" aria-sort="none"><button type="button" class="tri">Date</button></th><th data-tri="journal" aria-sort="none"><button type="button" class="tri">Jnl</button></th><th data-tri="libelle" aria-sort="none"><button type="button" class="tri">Libellé</button></th><th class="droite" data-tri="debit" aria-sort="none"><button type="button" class="tri">Débit</button></th><th class="droite" data-tri="credit" aria-sort="none"><button type="button" class="tri">Crédit</button></th><th data-tri="facture" aria-sort="none"><button type="button" class="tri">N° facture</button></th><th data-tri="code" aria-sort="ascending"><button type="button" class="tri">Lettrage proposé</button></th><th data-tri="methode" aria-sort="none"><button type="button" class="tri">Méthode</button></th></tr></thead>
           <tbody id="corps"></tbody>
         </table>
       </div>
@@ -446,7 +449,8 @@
   }
   // Tri par colonne (affichage seulement : la copie garde l'ordre du compte). À valeur égale, l'ordre
   // du compte. Codes de lettrage : A … Z, puis AA… (par longueur, puis alphabet) ; lignes sans code à la fin.
-  var tri = { cle: "", sens: 1 };
+  // Par défaut : trié sur le lettrage proposé (groupes ensemble, A, B, C…), non lettrées en bas.
+  var tri = { cle: "code", sens: 1 };
   function valeurTri(l, cle) {
     switch (cle) {
       case "debit": return l.debit;
@@ -525,7 +529,7 @@
       var fac = l.facture ? esc(l.facture.numero) : l.refs.length ? '<span class="cite">' + l.refs.map(function (k) { return (k.charAt(0) === "A" ? "AV " : "") + k.slice(1); }).join(", ") + "</span>" : "";
       var code = l.code ? (l.methode === "existant" ? '<span class="existant">' + esc(l.code) + "</span>" : '<button type="button" data-code="' + esc(l.code) + '" title="Voir les lignes de ce groupe">' + esc(l.code) + "</button>") : "";
       if ($("comparer").checked && codeFiltre && l.lettrageExistant) code += ' <span class="existant" title="Code dans l\'historique">(' + esc(l.lettrageExistant) + ")</span>";
-      lignes.push('<tr class="' + cls + '"><td class="date">' + esc(l.date.split("-").reverse().join("/")) + "</td><td>" + esc(l.journal) + "</td><td>" + esc(l.piece) + '</td><td class="libelle">' + esc(l.libelle) +
+      lignes.push('<tr class="' + cls + '"><td class="date">' + esc(l.date.split("-").reverse().join("/")) + "</td><td>" + esc(l.journal) + '</td><td class="libelle">' + esc(l.libelle) +
         '</td><td class="montant">' + montant(l.debit) + '</td><td class="montant">' + montant(l.credit) + '</td><td class="facture">' + fac + '</td><td class="code">' + code + '</td><td class="methode">' + (l.code ? tag(l.methode) : "") + "</td></tr>");
     });
     corps.innerHTML = lignes.join("");

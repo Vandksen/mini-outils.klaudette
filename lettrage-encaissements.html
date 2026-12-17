@@ -6,8 +6,11 @@
 <meta name="theme-color" content="#9B0D2C">
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Espace client ERA@C3 : rapproche les encaissements des factures d'un compte client par le numéro de facture du libellé et propose un code de lettrage.">
-<link rel="apple-touch-icon" href="icones/icone-m-180.png">
-<link rel="icon" href="icones/icone-m-192.png">
+<!-- Application « Espace client » (portail ARIANE EXPERTS) : M orange en clair, M orange sur anthracite en sombre. -->
+<link rel="apple-touch-icon" href="icones/client-180.png">
+<link rel="icon" href="icones/client-192.png" media="(prefers-color-scheme: light)">
+<link rel="icon" href="icones/client-sombre-192.png" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="client.webmanifest">
 <title>Lettrage des encaissements — Espace client</title>
 <link rel="stylesheet" href="commun.css">
 <link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -139,6 +142,12 @@
   .methode-tag.m-existant { background: #eef0f2; color: #5b6168; }
   .filtre-code { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
   .filtre-code[hidden] { display: none; }
+  /* Filtres en boutons à bascule (sélecteurs à segments du site) : lignes, et catégories avec leur nombre. */
+  .barre-resultat div.segments { display: inline-flex; }
+  div.segments-categories { display: inline-flex; flex-wrap: wrap; margin: 0 0 12px; }
+  div.segments-categories[hidden] { display: none; }
+  .barre-resultat div.segments button, div.segments-categories button { white-space: nowrap; }
+  div.segments-categories button .nb { margin-left: 5px; font-variant-numeric: tabular-nums; opacity: .7; }
   .filtre-code .nav-groupe { width: 34px; padding: 0; font-size: 18px; line-height: 1; justify-content: center; }
   .filtre-code #filtreCodeTexte { min-width: 120px; text-align: center; font-variant-numeric: tabular-nums; }
   .vide-section { margin: 0; padding: 16px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); font-size: 14px; }
@@ -223,14 +232,15 @@
       </ul>
       <div class="comparaison" id="comparaison" hidden></div>
       <div class="chiffres-cles" id="chiffres"></div>
+      <div class="segments segments-categories" id="bascCategories" role="group" aria-label="Catégorie de lettrage" hidden></div>
       <div class="barre-resultat" id="barreResultat" hidden>
         <div class="filtres">
-          <select id="filtre" aria-label="Lignes affichées">
+          <select id="filtre" class="segments" aria-label="Lignes affichées">
             <option value="tout">Toutes les lignes</option>
             <option value="lettre">Lettrées</option>
             <option value="non">Non lettrées</option>
           </select>
-          <select id="filtreMethode" aria-label="Catégorie de lettrage">
+          <select id="filtreMethode" aria-label="Catégorie de lettrage" hidden aria-hidden="true">
             <option value="">Toutes les catégories</option>
           </select>
           <input type="search" id="recherche" placeholder="Chercher un libellé, un numéro, un montant" aria-label="Chercher dans le compte">
@@ -498,11 +508,26 @@
       o.value = k; o.textContent = (k === "existant" ? "déjà lettrées" : k) + " (" + n[k] + ")";
       sel.appendChild(o);
     });
-    sel.value = n[garde] ? garde : "";   // le menu à recherche de commun.js relit les options et suit la valeur
+    sel.value = n[garde] ? garde : "";
+    // Boutons à bascule, un par catégorie présente ; un second clic sur la catégorie choisie revient à « Toutes ».
+    var bloc = $("bascCategories");
+    bloc.textContent = "";
+    Array.prototype.forEach.call(sel.options, function (o) {
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("data-valeur", o.value);
+      var m = /^(.*) \((\d+)\)$/.exec(o.textContent);
+      b.textContent = m ? m[1] : o.textContent;
+      if (m) { var nb = document.createElement("span"); nb.className = "nb"; nb.textContent = m[2]; b.appendChild(nb); }
+      b.addEventListener("click", function () {
+        sel.value = sel.value === o.value ? "" : o.value;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      bloc.appendChild(b);
+    });
   }
   function rend() {
     var ok = !!resultat;
-    $("barreResultat").hidden = !ok; $("cadreTableau").hidden = !ok; $("legende").hidden = !ok; $("vide").hidden = ok;
+    $("barreResultat").hidden = !ok; $("cadreTableau").hidden = !ok; $("legende").hidden = !ok; $("bascCategories").hidden = !ok; $("vide").hidden = ok;
     $("chiffres").innerHTML = ""; $("comparaison").hidden = true; $("suite").hidden = true;
     if (!ok) { $("corps").textContent = ""; return; }
     chiffres();
@@ -522,6 +547,10 @@
       b.classList.toggle("choisie", $("filtreMethode").value === m);
       b.setAttribute("aria-pressed", String($("filtreMethode").value === m));
     });
+    $("bascCategories").hidden = $("barreResultat").hidden;
+    Array.prototype.forEach.call($("bascCategories").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-valeur") === $("filtreMethode").value)); });
+    var segLignes = $("filtre").nextElementSibling;
+    if (segLignes && segLignes.classList.contains("segments")) Array.prototype.forEach.call(segLignes.querySelectorAll("button"), function (b, i) { b.setAttribute("aria-pressed", String(i === $("filtre").selectedIndex)); });
     $("filtreCode").hidden = !codeFiltre;
     var codes = codesNavigables(), rang = codes.indexOf(codeFiltre);
     $("filtreCodeTexte").textContent = codeFiltre ? "Groupe " + codeFiltre + (rang !== -1 ? " (" + (rang + 1) + " / " + codes.length + ")" : "") : "";

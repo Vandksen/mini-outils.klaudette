@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.139.13";
+  var VERSION = "1.139.14";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -2217,6 +2217,8 @@ window.MiniOutils = (function () {
   var ICONE_CABINET = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="48" fill="#3D3E40"/>' +
     '<path fill="#F3971A" transform="translate(57 -32) scale(1.15)" d="M100.2 159.7H66.9C38.7 159.7 37.1 174.9 37.1 180.4C37.1 186.2 38.7 202.4 66.9 202.4C77.9 202.4 89.8 200.8 100.2 198.2V159.7ZM133.5 205C133.5 214 127.6 221.8 119.2 224.7C103.4 230.2 85 233.1 66.9 233.1C47.2 233.1 31.6 228.2 20.6 218.9C9.6 209.5 3.8 196.2 3.8 180.4C3.8 164.6 9.6 152.3 20.6 143.2C31.6 133.8 47.2 129 66.9 129H100.2V117.7C100.2 104.1 90.1 93.4 73.3 93.4C58.1 93.4 49.7 95.4 38.4 102.2C35.8 103.8 32.3 105.1 29.4 105.1C20.6 105.1 13.5 98.6 13.5 90.5C13.5 84.7 16.1 78.9 21.6 75.7C39.1 65.6 54.3 62.7 77.5 62.7C113.7 62.7 133.5 88.9 133.5 117.7V205Z"/></svg>';
   function favicon() {
+    // Espace client : l'icône de l'application « Espace client » (pages), pas le M bleu du site.
+    if (document.body && document.body.classList.contains("espace-client")) return;
     var lien = document.getElementById("icone-onglet");
     if (!lien) {
       lien = document.createElement("link");
@@ -2851,6 +2853,13 @@ window.MiniOutils = (function () {
       '<span class="projet">Un projet <a href="https://structurre.fr" target="_blank" rel="noopener">' +
       '<img src="icones/structurre.svg" alt="" width="20" height="20">STRUCTURRE</a></span>');
     c.appendChild(bloc);
+    // Espace client : le numéro de version aussi dans l'en-tête, à côté de « Mini-outils ».
+    var nomSite = document.body.classList.contains("espace-client") && document.querySelector(".entete-client .marques strong");
+    if (nomSite && !document.querySelector(".version-entete")) {
+      var v = document.createElement("a");
+      v.className = "version-entete"; v.href = "versions.html"; v.title = "Version " + VERSION + " : nouveautés"; v.textContent = "v" + VERSION;
+      nomSite.insertAdjacentElement("afterend", v);
+    }
   }
 
   // Bandeau de consentement à la mesure d'audience : consentement.css et consentement.js,

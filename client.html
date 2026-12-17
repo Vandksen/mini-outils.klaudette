@@ -6,8 +6,10 @@
 <title>Espace client — Mini-outils</title>
 <meta name="description" content="Espace client de Mini-outils : connexion sécurisée par code à usage unique et accès aux outils ouverts pour votre entreprise.">
 <meta name="robots" content="noindex">
-<link rel="apple-touch-icon" href="icones/icone-m-180.png">
-<link rel="icon" href="icones/icone-m-192.png">
+<!-- Application « Espace client » (portail ARIANE EXPERTS) : M orange en clair, M orange sur anthracite en sombre. -->
+<link rel="apple-touch-icon" href="icones/client-180.png">
+<link rel="icon" href="icones/client-192.png" media="(prefers-color-scheme: light)">
+<link rel="icon" href="icones/client-sombre-192.png" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="client.webmanifest">
 <meta name="theme-color" content="#1f3a5f">
 <link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -115,6 +117,7 @@ a.outil .carte-signature img { max-height: 32px; }
 .apercu { margin: 0 0 24px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--accent-clair); color: var(--accent); font-size: 13px; }
 footer.portail { border-top: 1px solid var(--filet); background: var(--carte); }
 .version-portail { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; text-decoration: none; }
+.version-portail-entete { display: inline-block; margin: 0 8px; padding: 1px 7px; border-radius: 9999px; border: 1px solid currentColor; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; font-weight: 400; opacity: .7; white-space: nowrap; }
 footer .barre { height: auto; padding-top: 18px; padding-bottom: 18px; font-size: 12px; color: var(--discret); flex-wrap: wrap; }
 footer a { color: var(--discret); }
 /* Connexion en deux volets : formulaire à gauche, tempête à droite (depuis 1.122.0).
@@ -254,6 +257,12 @@ fetch("version.json", { cache: "no-store" }).then(function (r) { return r.json()
   var a = document.getElementById("versionPortail");
   if (!v || !v.version) return;
   a.textContent = " · v" + v.version; a.title = "Version " + v.version + " : nouveautés"; a.hidden = false;
+  // Aussi dans l'en-tête, à côté de « Mini-outils ».
+  Array.prototype.forEach.call(document.querySelectorAll(".marque strong"), function (s) {
+    var e = document.createElement("span");
+    e.className = "version-portail-entete"; e.textContent = "v" + v.version; e.title = "Version " + v.version;
+    s.insertAdjacentElement("afterend", e);
+  });
 }).catch(function () {});
 </script>
 

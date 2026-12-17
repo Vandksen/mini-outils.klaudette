@@ -308,7 +308,7 @@ window.MiniCompte = (function () {
     });
   }
   // Affectations du portail (table « affectations », 1.138.0) : une personne, un outil, un type
-  // d'accès (client, tarifold) et un cabinet (ariane, structurre). Un administrateur les lit toutes
+  // d'accès (client, tarifold) et un cabinet (ariane). Un administrateur les lit toutes
   // et les change ; affecte() crée ou remplace l'affectation de cet outil pour ce compte.
   function affectations() {
     return jeton().then(function (j) { return appel("GET", "/rest/v1/affectations?select=compte,outil,type,cabinet", null, j); });

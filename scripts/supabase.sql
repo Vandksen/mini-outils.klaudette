@@ -520,8 +520,8 @@ grant select, insert, update, delete on public.domaines to authenticated;
 
 -- ---------------------------------------------------------------------------------------------
 -- Outils du portail client (1.126.0) : pour chaque outil (clé « releve-factor »…), le client qui le
--- voit (« tous », « client » ou « tarifold ») et le fournisseur qui le signe (« ariane » ou
--- « structurre »). Sans ligne, l'outil garde les valeurs par défaut de outils-client.js.
+-- voit (« tous », « client » ou « tarifold ») et le fournisseur qui le signe (« ariane », seul
+-- cabinet depuis 1.139.6). Sans ligne, l'outil garde les valeurs par défaut de outils-client.js.
 -- Un compte lit les lignes de son client (ou « tous ») ; un compte Cabinet et un administrateur
 -- lisent tout (depuis 1.130.0), un compte Externe lit aussi les lignes du type Client ;
 -- seul un administrateur change.
@@ -529,7 +529,7 @@ grant select, insert, update, delete on public.domaines to authenticated;
 create table if not exists public.outils_portail (
   outil text primary key check (outil <> ''),
   client text not null check (client in ('tous', 'client', 'tarifold', 'era')),
-  fournisseur text not null check (fournisseur in ('ariane', 'structurre')),
+  fournisseur text not null check (fournisseur in ('ariane')),
   modifie_le timestamptz not null default now()
 );
 alter table public.outils_portail enable row level security;
@@ -575,7 +575,7 @@ grant select, insert, update, delete on public.outils_portail to authenticated;
 -- ---------------------------------------------------------------------------------------------
 -- Affectations du portail client (1.138.0) : une ligne = une personne, un outil, un type d'accès
 -- (« client » ou « tarifold » : l'espace du portail où l'outil apparaît) et le cabinet qui le
--- fournit (« ariane » ou « structurre » : la signature « Un service … »). Elles remplacent
+-- fournit (« ariane » : la signature « Un service … »). Elles remplacent
 -- l'ouverture par domaine : un compte Client ou Tarifold ne voit que les outils qui lui sont
 -- affectés. Un administrateur et un compte Cabinet (domaine du cabinet) voient toujours tout.
 -- La table « outils_portail » ne sert plus qu'aux valeurs proposées par défaut à l'affectation.
@@ -585,7 +585,7 @@ create table if not exists public.affectations (
   compte uuid not null references public.comptes(id) on delete cascade,
   outil text not null check (outil <> ''),
   type text not null check (type in ('client', 'tarifold', 'era')),
-  cabinet text not null check (cabinet in ('ariane', 'structurre')),
+  cabinet text not null check (cabinet in ('ariane')),
   donne_le timestamptz not null default now(),
   primary key (compte, outil)
 );
@@ -690,3 +690,9 @@ create policy "guides : retirer, admin seulement" on storage.objects
 -- Les administrateurs suivants se nomment depuis admin.html (colonne « Admin »).
 -- ---------------------------------------------------------------------------------------------
 -- update public.comptes set admin = true where email = 'adresse@exemple.fr';
+
+-- 1.139.6 : STRUCTURRE n'est plus un cabinet du portail (bases déjà créées).
+alter table public.outils_portail drop constraint if exists outils_portail_fournisseur_check;
+alter table public.outils_portail add constraint outils_portail_fournisseur_check check (fournisseur in ('ariane'));
+alter table public.affectations drop constraint if exists affectations_cabinet_check;
+alter table public.affectations add constraint affectations_cabinet_check check (cabinet in ('ariane'));

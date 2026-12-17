@@ -25,9 +25,8 @@ window.MiniPortail = {
     // Logo sur une ligne, sans la mention « Expertise comptable, audit, conseil » (depuis 1.129.1).
     // base : position de la ligne de base de « ariane EXPERTS » dans le logo (231,5 px sur 234),
     // pour aligner le texte « Un service » sur elle plutôt que sur le centre de l'image.
-    ariane: { nom: "ARIANE EXPERTS", logo: "images/ariane-experts-logo.svg", hauteur: 18, ratio: 1576 / 234, base: 231.5 / 234 },
-    // Logo carré illisible en petit : icône suivie du nom, comme dans le pied de page du site.
-    structurre: { nom: "STRUCTURRE", logo: "icones/structurre.svg", hauteur: 20, ratio: 1, nomVisible: true }
+    // Seul cabinet du portail depuis 1.139.6 (STRUCTURRE retiré).
+    ariane: { nom: "ARIANE EXPERTS", logo: "images/ariane-experts-logo.svg", hauteur: 18, ratio: 1576 / 234, base: 231.5 / 234 }
   },
   // Types d'accès et cabinets d'une affectation (personne, outil, type, cabinet), depuis 1.138.0.
   TYPES_AFFECTATION: [["client", "Client"], ["tarifold", "Tarifold"], ["era", "ERA@C3"]],

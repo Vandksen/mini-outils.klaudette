@@ -191,7 +191,7 @@
           <div id="comptes"></div>
           <details class="x3" id="reglagesX3">
             <summary>Sage X3 : modèle d'import GAS</summary>
-            <p class="aide-x3">Réglages gardés sur ce poste. Le fichier suit le modèle standard GAS : une ligne G par pièce, une ligne D par compte. Si votre modèle est une copie (ZGAS…), recopiez l'ordre de ses champs.</p>
+            <p class="aide-x3">Réglages gardés sur ce poste. Le fichier suit le modèle d'import des écritures du cabinet (GAS) : une ligne G par pièce, une ligne D par compte, et une ligne A par ventilation analytique s'il y en a. Si votre modèle est une autre copie (ZGAS…), recopiez l'ordre de ses champs.</p>
             <div class="champ"><label for="x3-site">Site (FCY)</label><input type="text" id="x3-site" data-x3="site" placeholder="Code du site"></div>
             <div class="champ"><label for="x3-journal">Journal (JOU)</label><input type="text" id="x3-journal" data-x3="journal" placeholder="OD"></div>
             <div class="champ"><label for="x3-type">Type de pièce (TYP)</label><input type="text" id="x3-type" data-x3="type" placeholder="ODG"></div>
@@ -201,7 +201,8 @@
             <div class="champ"><label for="x3-encodage">Encodage</label><select id="x3-encodage" data-x3="encodage"><option value="ansi">Windows</option><option value="utf8">UTF-8</option></select></div>
             <div class="champ"><label for="x3-champsG">Champs de la ligne G</label><input type="text" id="x3-champsG" data-x3="champsG"></div>
             <div class="champ"><label for="x3-champsD">Champs de la ligne D</label><input type="text" id="x3-champsD" data-x3="champsD"></div>
-            <p><button class="btn ghost" id="x3Defaut" type="button">Revenir au modèle GAS standard</button></p>
+            <div class="champ"><label for="x3-champsA">Champs de la ligne A</label><input type="text" id="x3-champsA" data-x3="champsA"></div>
+            <p><button class="btn ghost" id="x3Defaut" type="button">Revenir au modèle du cabinet</button></p>
           </details>
           <ul class="alertes" id="alertes"></ul>
         </section>
@@ -576,7 +577,7 @@
     });
   });
   $("x3Defaut").addEventListener("click", function () {
-    var r = reglagesX3(); delete r.champsG; delete r.champsD; delete r.decimal; delete r.date; delete r.encodage;
+    var r = reglagesX3(); delete r.champsG; delete r.champsD; delete r.champsA; delete r.decimal; delete r.date; delete r.encodage;
     try { localStorage.setItem(CLE_X3, JSON.stringify(r)); } catch (e) {}
     afficheX3();
   });
@@ -600,7 +601,7 @@
     a.download = "sage-x3-factor-" + d0[2] + "-" + d0[1] + ".txt";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    etatX3(x.pieces + " pièce" + (x.pieces > 1 ? "s" : "") + " exportée" + (x.pieces > 1 ? "s" : "") + " (" + x.lignes + " lignes, modèle " + (r.modele || "GAS") + "). À importer dans Sage X3 avec le modèle d'import des écritures.");
+    etatX3(x.pieces + " pièce" + (x.pieces > 1 ? "s" : "") + " exportée" + (x.pieces > 1 ? "s" : "") + " (" + x.lignes + " lignes" + (x.lignesA ? ", dont " + x.lignesA + " analytique" + (x.lignesA > 1 ? "s" : "") : "") + ", modèle " + (r.modele || "GAS") + "). À importer dans Sage X3 avec le modèle d'import des écritures.");
   });
 
   // ---------- Lecture des documents ----------

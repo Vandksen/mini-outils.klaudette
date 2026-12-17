@@ -121,13 +121,21 @@ verifie("467062 : contrepartie de toutes les lignes", mv.ccv.debit - mv.ccv.cred
 var x3 = A.exportX3(ecr, { site: "SITE1", tiers: "FACTOR" }), lx = x3.texte.split("\r\n").filter(Boolean);
 verifie("X3 : trois pièces", x3.pieces === 3 && lx.filter(function (l) { return l.charAt(0) === "G"; }).length === 3, x3.pieces);
 verifie("X3 : une ligne D par ligne d'écriture", lx.filter(function (l) { return l.charAt(0) === "D"; }).length === ecr.length);
-verifie("X3 : en-tête G", lx[0] === "G;ODG;;SITE1;OD;030326;EUR;Relevé CCV du 03/03/2026;260303000001", lx[0]);
-var sx = 0; lx.forEach(function (l) { var f = l.split(";"); if (f[0] === "D") sx += Math.round(parseFloat(f[5]) * 100) * +f[4]; });
+verifie("X3 : en-tête G (TYP;NUM;FCY;JOU;ACCDAT;REF;CUR;DACDIA)", lx[0] === "G;ODG;;SITE1;OD;030326;260303000001;EUR;", lx[0]);
+verifie("X3 : ligne D (LIN;LEDTYP;IDTLIN;FCYLIN;SAC;ACC;BPR;DES;SNS;AMTCUR;CUR;CSLBPR;CSLFLO)", lx[1] === "D;1;1;1;SITE1;;627820;;Accès Internet transactionnel;1;40.00;EUR;;", lx[1]);
+verifie("X3 : pas de ligne A sans analytique", !lx.some(function (l) { return l.charAt(0) === "A"; }) && x3.lignesA === 0);
+var sx = 0; lx.forEach(function (l) { var f = l.split(";"); if (f[0] === "D") sx += Math.round(parseFloat(f[10]) * 100) * +f[9]; });
 verifie("X3 : sens et montants équilibrés", sx === 0 && !x3.erreurs.length, [sx, x3.erreurs]);
-verifie("X3 : code tiers sur les 467 seulement", lx.every(function (l) { var f = l.split(";"); return f[0] !== "D" || (f[3] === "FACTOR") === /^467/.test(f[2]); }));
+verifie("X3 : code tiers sur les 467 seulement", lx.every(function (l) { var f = l.split(";"); return f[0] !== "D" || (f[7] === "FACTOR") === /^467/.test(f[6]); }));
 var x3b = A.exportX3(ecr, { site: "SITE1", decimal: ",", date: "AAAAMMJJ", champsD: "LIN;ACC;SNS;AMTCUR" });
 verifie("X3 : virgule décimale, date AAAAMMJJ, champs réglables", /^G;ODG;;SITE1;OD;20260303;/.test(x3b.texte) && /\r\nD;1;627820;1;40,00\r\n/.test(x3b.texte), x3b.texte.slice(0, 120));
 verifie("X3 : site manquant signalé", A.exportX3(ecr, {}).erreurs.length === 1);
+// Analytique : une ligne A par ventilation, juste après sa ligne D, axes et sections dans l'ordre DIE(0)/CCE(0)…
+var ecrA = ecr.map(function (e) { var c = {}; for (var k in e) c[k] = e[k]; return c; });
+ecrA[0].analytique = [{ axes: [["CC", "ADM"], ["PRJ", "P01"]], montant: 3000 }, { axes: [["CC", "COM"]], montant: 1000, qte: 2 }];
+var x3a = A.exportX3(ecrA, { site: "SITE1" }), la = x3a.texte.split("\r\n").filter(Boolean);
+verifie("X3 : lignes A après leur ligne D", x3a.lignesA === 2 && la[2] === "A;1;CC;ADM;PRJ;P01;;;;;;;;;;;;;;;;30.00" && la[3] === "A;2;CC;COM;;;;;;;;;;;;;;;;;2;10.00" && la[4].charAt(0) === "D", la.slice(1, 5));
+verifie("X3 : ligne A de 21 champs après l'indicateur", la[2].split(";").length === 22);
 
 // Relevé absent.
 verifie("texte sans relevé CCV : non reconnu", !A.lire(["COMPTE COMPENSATION/AJUSTEMENT", "01/03/26 260301000009 Compte dédié viré 02/03/26 1.000,00 1.000,00"]).reconnu);

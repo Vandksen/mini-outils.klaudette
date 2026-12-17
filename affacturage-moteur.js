@@ -20,7 +20,7 @@
      mouvements(lignes, comptes) → débits et crédits par compte, avec la piste de calcul
      controles(lu, lignes)       → contrôles du relevé (solde, balance, TVA)
      ecritures(lignes, options)  → lignes d'écriture (une écriture par remise ou une pour le mois)
-     exportX3(ecritures, options) → fichier d'import Sage X3 au modèle GAS (lignes G et D)
+     exportX3(ecritures, options) → fichier d'import Sage X3 au modèle GAS (lignes G, D et A)
      relevesComptes(lignes)      → relevés des autres comptes (réserve URSSAF, fonds de garantie…)
      controlesCompte(b, avant)   → contrôles d'un de ces relevés (solde, suite des relevés)
      rapproche(lignesCcv, b)     → rapprochement d'un de ces relevés avec le compte courant
@@ -577,11 +577,21 @@
 
   // ---------- Export Sage X3 (modèle d'import GAS) ----------
   // Une pièce par écriture : une ligne G (en-tête GACCENTRY), puis une ligne D par compte
-  // (GACCENTRYD). Les champs de chaque ligne suivent l'ordre du modèle, réglable pour suivre une
-  // copie du modèle standard (ZGAS…). Un champ inconnu reste vide. Le sens se donne par SNS
-  // (1 débit, -1 crédit) et le montant AMTCUR est toujours positif.
-  var X3_DEFAUT = { modele: "GAS", site: "", journal: "OD", type: "ODG", devise: "EUR", tiers: "",
-                    champsG: "TYP;NUM;FCY;JOU;ACCDAT;CUR;DESVCR;REF", champsD: "LIN;ACC;BPR;SNS;AMTCUR;DES",
+  // (GACCENTRYD), suivie de ses lignes A (analytique GACCENTRYA) s'il y en a. Les champs de chaque
+  // ligne suivent l'ordre du modèle d'import du cabinet (fichier « Modèles import_export », 1.142.0),
+  // réglable pour suivre une autre copie du modèle (ZGAS…). Un champ inconnu reste vide. Le sens se
+  // donne par SNS (1 débit, -1 crédit) et le montant AMTCUR est toujours positif.
+  // Analytique : une écriture porte e.analytique = [{ axes: [[axe, section], …], qte, montant }]
+  // (montant en centimes, celui de la ligne par défaut). Sans analytique, pas de ligne A : c'est le
+  // cas des écritures du relevé du factor.
+  var X3_CHAMPS_A = ["ANALIN"];
+  for (var ax = 0; ax <= 8; ax++) X3_CHAMPS_A.push("DIE(" + ax + ")", "CCE(" + ax + ")");
+  X3_CHAMPS_A.push("QTY", "AMTCUR");
+  var X3_DEFAUT = { modele: "GAS", site: "", journal: "OD", type: "ODG", devise: "EUR", tiers: "", collectif: "",
+                    referentiel: "1", transaction: "",
+                    champsG: "TYP;NUM;FCY;JOU;ACCDAT;REF;CUR;DACDIA",
+                    champsD: "LIN;LEDTYP;IDTLIN;FCYLIN;SAC;ACC;BPR;DES;SNS;AMTCUR;CUR;CSLBPR;CSLFLO",
+                    champsA: X3_CHAMPS_A.join(";"),
                     separateur: ";", decimal: ".", date: "JJMMAA" };
   function dateX3(t, format) {
     var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t || "");
@@ -596,7 +606,7 @@
     for (k in (options || {})) if (options[k] !== undefined && options[k] !== null && String(options[k]).trim() !== "") o[k] = String(options[k]).trim();
     var sep = o.separateur === "tab" ? "\t" : o.separateur;
     function champs(t) { return String(t).toUpperCase().split(/[;,\s]+/).filter(Boolean); }
-    var cg = champs(o.champsG), cd = champs(o.champsD);
+    var cg = champs(o.champsG), cd = champs(o.champsD), ca = champs(o.champsA);
     // Le séparateur de champs ne doit pas apparaître dans un texte.
     function txt(v) { return String(v === undefined || v === null ? "" : v).split(sep).join(" ").replace(/[\r\n]+/g, " "); }
     function mnt(c) { var e = Math.floor(c / 100), ct = c % 100; return e + o.decimal + (ct < 10 ? "0" : "") + ct; }
@@ -607,23 +617,33 @@
       pieces[pieces.length - 1].push(e);
     });
     var sortie = [], erreurs = [];
-    if (!o.site && (cg.indexOf("FCY") !== -1 || cd.indexOf("FCY") !== -1)) erreurs.push("Indiquez le code du site Sage X3.");
+    if (!o.site && ["FCY", "FCYLIN"].some(function (f) { return cg.indexOf(f) !== -1 || cd.indexOf(f) !== -1; })) erreurs.push("Indiquez le code du site Sage X3.");
+    var lignesA = 0;
     pieces.forEach(function (p) {
       var d = 0, c = 0;
       p.forEach(function (e) { d += e.debit || 0; c += e.credit || 0; });
       if (d !== c) erreurs.push("Pièce " + p[0].piece + " du " + p[0].date + " déséquilibrée.");
       var bilan = p.filter(function (e) { return /^(Remise|Relevé)/.test(e.libelle); })[0] || p[p.length - 1];
       var date = dateX3(p[0].date, o.date);
-      var vg = { TYP: o.type, NUM: "", FCY: o.site, JOU: o.journal, ACCDAT: date, CUR: o.devise, DESVCR: bilan.libelle, REF: p[0].piece };
+      var vg = { TYP: o.type, NUM: "", FCY: o.site, JOU: o.journal, ACCDAT: date, CUR: o.devise, DESVCR: bilan.libelle, REF: p[0].piece,
+                 DACDIA: o.transaction };
       sortie.push(["G"].concat(cg.map(function (f) { return txt(vg[f]); })).join(sep));
       p.forEach(function (e, i) {
-        var tiers = /^467/.test(e.compte) ? o.tiers : "";
-        var vd = { LIN: i + 1, ACC: e.compte, BPR: tiers, SNS: e.debit ? 1 : -1, AMTCUR: mnt(e.debit || e.credit), DES: e.libelle,
-                   CUR: o.devise, FCY: o.site, ACCDAT: date, TYP: o.type, JOU: o.journal };
+        var tiers = /^467/.test(e.compte) ? o.tiers : "", montant = e.debit || e.credit;
+        var vd = { LIN: i + 1, LEDTYP: o.referentiel, IDTLIN: i + 1, FCYLIN: o.site, SAC: tiers ? o.collectif : "",
+                   ACC: e.compte, BPR: tiers, SNS: e.debit ? 1 : -1, AMTCUR: mnt(montant), DES: e.libelle,
+                   CUR: o.devise, CSLBPR: "", CSLFLO: "", FCY: o.site, ACCDAT: date, TYP: o.type, JOU: o.journal };
         sortie.push(["D"].concat(cd.map(function (f) { return f === "AMTCUR" ? vd[f] : txt(vd[f]); })).join(sep));
+        (e.analytique || []).forEach(function (a, n) {
+          var va = { ANALIN: n + 1, QTY: a.qte === undefined || a.qte === null ? "" : a.qte,
+                     AMTCUR: mnt(a.montant === undefined || a.montant === null ? montant : a.montant) };
+          (a.axes || []).forEach(function (x, k) { va["DIE(" + k + ")"] = x[0]; va["CCE(" + k + ")"] = x[1]; });
+          sortie.push(["A"].concat(ca.map(function (f) { return f === "AMTCUR" ? va[f] : txt(va[f]); })).join(sep));
+          lignesA++;
+        });
       });
     });
-    return { texte: sortie.length ? sortie.join("\r\n") + "\r\n" : "", pieces: pieces.length, lignes: sortie.length, erreurs: erreurs, options: o };
+    return { texte: sortie.length ? sortie.join("\r\n") + "\r\n" : "", pieces: pieces.length, lignes: sortie.length, lignesA: lignesA, erreurs: erreurs, options: o };
   }
 
   function compteDefaut(code) { for (var i = 0; i < COMPTES.length; i++) if (COMPTES[i].code === code) return COMPTES[i].compte; return "471000"; }

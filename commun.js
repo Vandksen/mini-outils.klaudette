@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.140.7";
+  var VERSION = "1.140.8";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -29,11 +29,11 @@ window.MiniOutils = (function () {
   };
 
   // Catégorie « Outils de production » du menu : écritures courantes de la tenue.
-  // Catégorie « Onboarding » : arrivée d'un nouveau client (reprise du dossier auprès du confrère,
-  // courrier de résiliation de la mission du confrère).
+  // Catégorie « Onboarding » : arrivée d'un nouveau client (courrier de résiliation de la mission du
+  // confrère, puis reprise du dossier auprès de lui), dans l'ordre où le cabinet les envoie.
   var ONBOARDING = [
-    { fichier: "reprise-dossier.html", nom: "Reprise de dossier", type: "calcul", nouveau: "2026-12-15", mots: "reprise dossier nouveau client confrere precedent expert comptable lettre de mission mail fec deontologie 163 relance ics" },
-    { fichier: "resiliation-mission.html", nom: "Résiliation de mission", type: "calcul", nouveau: "2026-12-15", mots: "resiliation resilier mission lettre de mission expert comptable courrier recommande preavis fin tva paie dsn changement cabinet" }
+    { fichier: "resiliation-mission.html", nom: "Résiliation de mission", type: "calcul", nouveau: "2026-12-15", mots: "resiliation resilier mission lettre de mission expert comptable courrier recommande preavis fin tva paie dsn changement cabinet" },
+    { fichier: "reprise-dossier.html", nom: "Reprise de dossier", type: "calcul", nouveau: "2026-12-15", mots: "reprise dossier nouveau client confrere precedent expert comptable lettre de mission mail fec deontologie 163 relance ics" }
   ];
   // Pour ajouter un outil : une ligne ici, à sa place dans l'ordre d'affichage.
   // « sous » : sous-menu de la catégorie (titre dans le menu et sur l'accueil), dans toutes les

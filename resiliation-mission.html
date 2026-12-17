@@ -137,6 +137,10 @@
             <label for="successeur">Nouvel expert-comptable<span class="aide">Facultatif : il reprendra contact (art. 163)</span></label>
             <input id="successeur" type="text" autocomplete="off" placeholder="Cabinet repreneur">
           </div>
+          <div class="champ">
+            <label for="reprise">Date de reprise<span class="aide">1er jour de l'exercice repris, facultatif</span></label>
+            <input id="reprise" type="date">
+          </div>
         </section>
       </div>
 
@@ -307,6 +311,20 @@
   // Champs de date du site : déjà passés en JJ/MM/AAAA par commun.js, valeurs données sous cette forme.
   if (!$("date").value) $("date").value = M.dateFr({ a: an, m: auj.getMonth() + 1, j: auj.getDate() });
   ["comptaCloture", "juridiqueCloture", "autreFin"].forEach(function (id) { if (!$(id).value) $(id).value = "31/12/" + an; });
+  // Date de reprise : le lendemain du dernier exercice traité (comptes annuels), tant qu'elle n'a pas été saisie à la main.
+  var repriseManuelle = false;
+  function suitCloture() {
+    if (repriseManuelle) return;
+    var c = M.lireDate($("comptaCloture").value);
+    if (!c) { $("reprise").value = ""; return; }
+    var x = new Date(c.a, c.m - 1, c.j + 1);
+    $("reprise").value = M.dateFr({ a: x.getFullYear(), m: x.getMonth() + 1, j: x.getDate() });
+  }
+  $("reprise").addEventListener("input", function () { repriseManuelle = !!this.value.trim(); });
+  $("comptaCloture").addEventListener("input", suitCloture);
+  $("comptaCloture").addEventListener("change", suitCloture);
+  document.addEventListener("mini-outils-reinitialise", function () { repriseManuelle = false; setTimeout(suitCloture, 0); });
+  suitCloture();
   // Années proposées : de trois ans avant l'année en cours à deux ans après.
   ["tvaAnnee", "paieAnnee", "irAnnee"].forEach(function (id) {
     for (var a = an - 3; a <= an + 2; a++) {
@@ -403,8 +421,9 @@
                ". Chaque mission prendra fin à la date indiquée :" });
     b.push({ liste: mi.lignes.length ? mi.lignes : ["(aucune mission sélectionnée)"] });
     if ($("preavis").checked) b.push({ t: "Ces dates tiennent compte du délai de préavis prévu par la lettre de mission. Jusqu'à ces dates, je continuerai à vous transmettre les pièces nécessaires à vos travaux." });
-    var succ = val("successeur");
-    if (succ) b.push({ t: "La suite du dossier sera assurée par " + succ + ", qui prendra contact avec vous conformément à l'article 163 du code de déontologie des experts-comptables. Je vous remercie de lui transmettre les éléments nécessaires à la reprise du dossier." });
+    var succ = val("successeur"), rep = M.lireDate(val("reprise")), aCompter = rep ? " à compter de l'exercice ouvert le " + dateLongue(rep) : "";
+    if (succ) b.push({ t: "La suite du dossier sera assurée par " + succ + aCompter + ". Ce cabinet prendra contact avec vous conformément à l'article 163 du code de déontologie des experts-comptables. Je vous remercie de lui transmettre les éléments nécessaires à la reprise du dossier." });
+    else if (rep) b.push({ t: "Le dossier sera repris par un nouvel expert-comptable" + aCompter + "." });
     b.push({ t: "Je vous remercie de bien vouloir me restituer, à l'issue de ces missions, les documents et pièces qui vous ont été confiés, ainsi que les fichiers des écritures comptables (FEC), et de m'adresser la facture des travaux réalisés jusqu'à ces dates." });
     b.push({ t: "Je vous remercie pour le travail accompli et vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées." });
     return b;

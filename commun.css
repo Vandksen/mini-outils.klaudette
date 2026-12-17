@@ -1748,9 +1748,17 @@ html.categorie-cabinet body .logo-barre svg.logo-cabinet.court { display: block;
 
 /* Annuaire des entreprises (« Remplir depuis le SIREN ») : bouton sous le SIREN, mention de ce qui est envoyé,
    puis fiche lue et points à vérifier. Construit par commun.js (MiniOutils.annuaire). */
-.annuaire-siren { margin: -4px 0 14px; }
-.annuaire-siren .btn { height: 34px; padding: 0 14px; font-size: 13px; }
-.annuaire-mention { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.annuaire-siren { margin: -6px 0 14px; }
+.annuaire-mention { margin: 0; font-size: 12px; color: var(--muted); }
+/* Loupe dans le champ SIREN, à droite. */
+.siren-cadre { position: relative; display: block; min-width: 0; }
+.siren-cadre input { width: 100%; box-sizing: border-box; padding-right: 40px; }
+.siren-loupe { position: absolute; top: 50%; right: 5px; transform: translateY(-50%); display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--blue-texte, var(--blue)); cursor: pointer; }
+.siren-loupe svg { width: 18px; height: 18px; fill: currentColor; }
+.siren-loupe:hover:not(:disabled) { background: var(--chip); }
+.siren-loupe:disabled { color: var(--muted); opacity: .55; cursor: default; }
+.siren-loupe.en-cours svg { animation: siren-pulse 0.9s ease-in-out infinite; }
+@keyframes siren-pulse { 50% { opacity: .3; } }
 .annuaire-fiche { margin: 8px 0 0; padding: 10px 12px; border-radius: var(--rayon-m); background: var(--chip); font-size: 13px; line-height: 1.5; color: var(--ink); }
 .annuaire-fiche[hidden] { display: none; }
 .annuaire-fiche .annuaire-verifier { display: block; margin-top: 4px; color: var(--orange-texte, #8a5200); }

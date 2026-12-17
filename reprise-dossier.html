@@ -264,7 +264,8 @@
   function clientSiren() { return client() + (siren() ? " (SIREN " + siren() + ")" : ""); }
   function objet() { return clientSiren() + " - Éléments nécessaires à la reprise du dossier"; }
   function appel() { var c = $("civilite").value; return c === "confrere" ? "Cher Confrère," : c === "consoeur" ? "Chère Consœur," : "Bonjour Madame, Bonjour Monsieur,"; }
-  function salutation() { return $("civilite").value === "mm" ? "Bien cordialement," : "Bien confraternellement,"; }
+  // Formule finale entre confrères seulement ; « Madame, Monsieur » : pas de formule, la signature suit.
+  function salutation() { return $("civilite").value === "mm" ? "" : "Bien confraternellement,"; }
   // Le mail en blocs : { t: texte } paragraphe, { liste: [...] } liste à puces, { gras: texte }.
   function blocs() {
     var b = [{ t: appel() }];
@@ -284,7 +285,8 @@
       b.push({ liste: elements() });
     }
     b.push({ t: "Nous vous remercions par avance pour votre retour." });
-    b.push({ t: salutation() + ($("signature").value.trim() ? "\n\n" + $("signature").value.trim() : "") });
+    var fin = [salutation(), $("signature").value.trim()].filter(Boolean).join("\n\n");
+    if (fin) b.push({ t: fin });
     return b;
   }
   function texte() {

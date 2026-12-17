@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.140.6";
+  var VERSION = "1.140.7";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -3520,15 +3520,25 @@ window.MiniOutils = (function () {
     var champ = options.siren, apres = options.apres || champ.closest(".champ") || champ;
     var bloc = document.createElement("div");
     bloc.className = "annuaire-siren";
-    bloc.innerHTML = '<button class="btn ghost" type="button" disabled>Remplir depuis le SIREN</button>' +
-      '<p class="annuaire-mention">Seul le SIREN est envoyé à l’annuaire public des entreprises (État, données Insee et INPI) ; le reste de vos saisies reste sur votre poste.</p>' +
+    bloc.innerHTML = '<p class="annuaire-mention">La loupe remplit le dossier depuis l’annuaire : seul le SIREN est envoyé à l’annuaire public des entreprises (État, données Insee et INPI) ; le reste de vos saisies reste sur votre poste.</p>' +
       '<p class="annuaire-fiche" role="status" hidden></p>';
     apres.insertAdjacentElement("afterend", bloc);
-    var bouton = bloc.querySelector("button"), fiche = bloc.querySelector(".annuaire-fiche"), enCours = false;
+    // Loupe à droite, dans le champ SIREN ; Entrée dans le champ fait de même.
+    var cadre = document.createElement("span");
+    cadre.className = "siren-cadre";
+    champ.parentNode.insertBefore(cadre, champ);
+    cadre.appendChild(champ);
+    var bouton = document.createElement("button");
+    bouton.type = "button"; bouton.className = "siren-loupe"; bouton.setAttribute("aria-label", "Remplir depuis le SIREN (annuaire des entreprises)");
+    bouton.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>';
+    cadre.appendChild(bouton);
+    champ.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); bouton.click(); } });
+    var fiche = bloc.querySelector(".annuaire-fiche"), enCours = false;
     var chiffres = function () { return champ.value.replace(/\s/g, ""); };
     var etat = function () {
       bouton.disabled = enCours || !sirenLuhn(chiffres());
-      bouton.title = sirenLuhn(chiffres()) ? "" : "Saisissez un SIREN valide (9 chiffres)";
+      bouton.title = enCours ? "Recherche…" : sirenLuhn(chiffres()) ? "Remplir depuis le SIREN (annuaire des entreprises)" : "Saisissez un SIREN valide (9 chiffres) pour remplir depuis l’annuaire";
+      bouton.classList.toggle("en-cours", enCours);
     };
     var montre = function (html, erreur) { fiche.innerHTML = html; fiche.classList.toggle("erreur", !!erreur); fiche.hidden = false; };
     var esc = function (t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
@@ -3538,7 +3548,7 @@ window.MiniOutils = (function () {
     bouton.addEventListener("click", function () {
       var s = chiffres();
       if (!sirenLuhn(s) || enCours) return;
-      enCours = true; etat(); bouton.textContent = "Recherche…";
+      enCours = true; etat();
       fetch("https://recherche-entreprises.api.gouv.fr/search?q=" + s + "&page=1&per_page=1", { headers: { Accept: "application/json" } })
         .then(function (r) {
           if (r.status === 429) throw new Error("L’annuaire limite le nombre de demandes : réessayez dans quelques secondes.");
@@ -3567,7 +3577,7 @@ window.MiniOutils = (function () {
             : "Annuaire injoignable : vérifiez la connexion internet. La saisie manuelle reste possible.";
           montre(esc(m), true);
         })
-        .then(function () { enCours = false; bouton.textContent = "Remplir depuis le SIREN"; etat(); });
+        .then(function () { enCours = false; etat(); });
     });
     etat();
     return bloc;

@@ -1,6 +1,71 @@
 {
-  "maj": "2026-12-16T06:47:49+01:00",
+  "maj": "2026-12-17T06:47:36+01:00",
   "jours": [
+    {
+      "date": "2026-12-17",
+      "fiches": [
+        {
+          "id": "2026-12-17-plf-adoption-definitive",
+          "theme": "Fiscalité",
+          "etiquette": "Loi de finances",
+          "impact": "suivre",
+          "titre": "Budget 2027 : censures rejetées, adoption définitive du PLF et du PLFSS attendue le vendredi 18 décembre",
+          "lignes": [
+            "Ce qui change : les motions de censure ont échoué, la partie recettes du PLF est considérée comme adoptée depuis le 14 décembre et le texte fiscal est désormais presque figé.",
+            "Qui est concerné : toutes les entreprises et tous les dirigeants touchés par les mesures fiscales de la loi de finances pour 2027.",
+            "À partir de quand : lecture définitive à l'Assemblée avec un nouveau 49.3, adoption attendue le 18 décembre, puis saisine du Conseil constitutionnel et promulgation avant le 31 décembre.",
+            "À faire au cabinet : attendre la décision du Conseil constitutionnel et la publication au Journal officiel avant d'appliquer les mesures nouvelles aux opérations de fin d'exercice."
+          ],
+          "source": { "nom": "Légifiscal", "url": "https://www.legifiscal.fr/actualites-fiscales/4790-budget-2027-censures-rejetees-plf-plfss-adoptes-nouvelle-lecture.html" },
+          "officiel": null
+        },
+        {
+          "id": "2026-12-17-code-ape-naf-2025",
+          "theme": "Juridique",
+          "etiquette": "Formalités",
+          "impact": "fort",
+          "titre": "Nouvelle nomenclature NAF 2025 : vérifier le code APE de chaque client sur sirene.gouv.fr avant le 31 décembre",
+          "lignes": [
+            "Ce qui change : l'INSEE attribue d'office un nouveau code APE à chaque entreprise au 1er janvier 2027 ; un code erroné se rectifie gratuitement en ligne, sans formalité au guichet unique.",
+            "Qui est concerné : toutes les entreprises, en priorité dans le commerce, où le classement dépend désormais de la nature des biens vendus.",
+            "À partir de quand : la demande de modification simplifiée est ouverte jusqu'au 31 décembre 2026 ; le nouveau code s'applique au 1er janvier 2027.",
+            "À faire au cabinet : consulter le futur code de chaque client par son SIREN sur sirene.gouv.fr et demander la correction des écarts, le code figurant notamment sur les bulletins de paie."
+          ],
+          "source": { "nom": "Légifiscal", "url": "https://www.legifiscal.fr/actualites-fiscales/4779-source-nouveau-code-ape-entreprises-verifiez-1er-janvier-economiegouvfr.html" },
+          "officiel": { "nom": "economie.gouv.fr, Nouveau code APE : vérifiez-le avant le 1er janvier", "url": "https://www.economie.gouv.fr/actualites/nouveau-code-ape-entreprises-verifiez-le-avant-le-1er-janvier" }
+        },
+        {
+          "id": "2026-12-17-pacte-papin-suramortissement",
+          "theme": "Fiscalité",
+          "etiquette": "IS / BIC",
+          "impact": "suivre",
+          "titre": "Pacte Papin : une déduction exceptionnelle sur les investissements neufs d'une entreprise après sa reprise",
+          "lignes": [
+            "Ce qui change : l'entreprise cédée pourrait déduire en plus de l'amortissement une part de ses investissements neufs, jusqu'à 60 % pour une microentreprise (futur article 39 decies J du CGI).",
+            "Qui est concerné : les TPE et PME à l'IS ou au réel à l'IR, en activité depuis au moins 5 ans à la date de leur cession ; c'est l'entreprise reprise qui déduit, pas le cédant ni le repreneur.",
+            "À partir de quand : cessions intervenues du 1er janvier 2027 au 31 décembre 2029, sous réserve de l'adoption définitive de la loi de finances pour 2027.",
+            "À faire au cabinet : signaler le dispositif aux clients qui préparent une transmission et planifier les investissements de l'entreprise reprise après la cession."
+          ],
+          "source": { "nom": "Légifiscal", "url": "https://www.legifiscal.fr/actualites-fiscales/4791-pacte-papin-suramortissement-60-30-reserve-entreprises-reprises.html" },
+          "officiel": { "nom": "Assemblée nationale, PLF 2027, première partie (texte du 49.3)", "url": "https://www.assemblee-nationale.fr/dyn/17/textes/l17b3609-n0_rapport-fond" }
+        },
+        {
+          "id": "2026-12-17-bofip-cfe-base-minimum-2027",
+          "theme": "Fiscalité",
+          "etiquette": "Impôts locaux",
+          "impact": "info",
+          "titre": "CFE 2027 : le barème de la base minimum est revalorisé de 1,7 %",
+          "lignes": [
+            "Ce qui change : les montants du barème de la base minimum de CFE augmentent de 1,7 % pour 2027, taux prévisionnel d'inflation hors tabac associé au projet de loi de finances.",
+            "Qui est concerné : les entreprises imposées à la cotisation minimum de CFE, notamment les petites structures, indépendants et sociétés domiciliées à faible valeur locative.",
+            "À partir de quand : CFE due au titre de 2027, avis d'imposition de la fin d'année 2027.",
+            "À faire au cabinet : mettre à jour les montants dans les prévisionnels et budgets 2027 des petits clients et en tenir compte lors du contrôle des avis de CFE."
+          ],
+          "source": { "nom": "BOFiP-Impôts", "url": "https://bofip.impots.gouv.fr/bofip/15206-PGP.html/ACTU-2026-00160" },
+          "officiel": null
+        }
+      ]
+    },
     {
       "date": "2026-12-16",
       "fiches": [

@@ -270,7 +270,7 @@
   function blocs() {
     var b = [{ t: appel() }];
     var rep = M.lireDate($("reprise").value), aCompter = rep ? " à compter de l'exercice ouvert le " + dateLongue(rep) : "";
-    if ($("deonto").checked) b.push({ t: clientSiren() + " nous a confié la mission de tenue et de présentation de ses comptes" + aCompter + ". Conformément à l'article 163 du code de déontologie des experts-comptables, nous vous informons de cette reprise." });
+    if ($("deonto").checked) b.push({ t: clientSiren() + " nous a confié la mission de tenue et de présentation de ses comptes" + aCompter + ". Conformément à l'article 163 du code de déontologie des experts-comptables, nous vous avons informé de cette reprise par courrier." });
     else b.push({ t: "Nous vous contactons au sujet de la comptabilité du dossier cité en référence" + (rep ? ", que nous reprenons à compter de l'exercice ouvert le " + dateLongue(rep) : "") + "." });
     // Reprise à venir (date de reprise après aujourd'hui) : le confrère peut déjà envoyer ce qui est disponible,
     // le reste suivra la clôture de l'exercice en cours (veille de la reprise).

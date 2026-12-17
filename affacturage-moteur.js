@@ -587,7 +587,8 @@
   var X3_CHAMPS_A = ["ANALIN"];
   for (var ax = 0; ax <= 8; ax++) X3_CHAMPS_A.push("DIE(" + ax + ")", "CCE(" + ax + ")");
   X3_CHAMPS_A.push("QTY", "AMTCUR");
-  var X3_DEFAUT = { modele: "GAS", site: "", journal: "OD", type: "ODG", devise: "EUR", tiers: "", collectif: "",
+  // Site TO par défaut (site du dossier Tarifold), modifiable dans les paramètres.
+  var X3_DEFAUT = { modele: "GAS", site: "TO", journal: "OD", type: "ODG", devise: "EUR", tiers: "", collectif: "",
                     referentiel: "1", transaction: "",
                     champsG: "TYP;NUM;FCY;JOU;ACCDAT;REF;CUR;DACDIA",
                     champsD: "LIN;LEDTYP;IDTLIN;FCYLIN;SAC;ACC;BPR;DES;SNS;AMTCUR;CUR;CSLBPR;CSLFLO",

@@ -189,10 +189,10 @@
             <input id="piece" type="text" placeholder="Référence de la remise principale">
           </div>
           <div id="comptes"></div>
+          <div class="champ"><label for="x3-site">Site Sage X3 (FCY)</label><input type="text" id="x3-site" data-x3="site" placeholder="TO"></div>
           <details class="x3" id="reglagesX3">
             <summary>Sage X3 : modèle d'import GAS</summary>
             <p class="aide-x3">Réglages gardés sur ce poste. Le fichier suit le modèle d'import des écritures du cabinet (GAS) : une ligne G par pièce, une ligne D par compte, et une ligne A par ventilation analytique s'il y en a. Si votre modèle est une autre copie (ZGAS…), recopiez l'ordre de ses champs.</p>
-            <div class="champ"><label for="x3-site">Site (FCY)</label><input type="text" id="x3-site" data-x3="site" placeholder="Code du site"></div>
             <div class="champ"><label for="x3-journal">Journal (JOU)</label><input type="text" id="x3-journal" data-x3="journal" placeholder="OD"></div>
             <div class="champ"><label for="x3-type">Type de pièce (TYP)</label><input type="text" id="x3-type" data-x3="type" placeholder="ODG"></div>
             <div class="champ"><label for="x3-tiers">Code tiers des comptes 467 (BPR)</label><input type="text" id="x3-tiers" data-x3="tiers" placeholder="Vide si non collectifs"></div>
@@ -567,7 +567,7 @@
       var k = el.getAttribute("data-x3"), defaut = k === "encodage" ? "ansi" : A.X3_DEFAUT[k];
       if (el.tagName === "SELECT") el.value = r[k] || defaut;
       else if (/^champs/.test(k)) el.value = r[k] || defaut;
-      else el.value = r[k] || "";
+      else el.value = r[k] || (k === "site" ? A.X3_DEFAUT.site : "");
     });
   }
   [].forEach.call(document.querySelectorAll("[data-x3]"), function (el) {

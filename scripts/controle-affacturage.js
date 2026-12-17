@@ -129,7 +129,8 @@ verifie("X3 : sens et montants équilibrés", sx === 0 && !x3.erreurs.length, [s
 verifie("X3 : code tiers sur les 467 seulement", lx.every(function (l) { var f = l.split(";"); return f[0] !== "D" || (f[7] === "FACTOR") === /^467/.test(f[6]); }));
 var x3b = A.exportX3(ecr, { site: "SITE1", decimal: ",", date: "AAAAMMJJ", champsD: "LIN;ACC;SNS;AMTCUR" });
 verifie("X3 : virgule décimale, date AAAAMMJJ, champs réglables", /^G;ODG;;SITE1;OD;20260303;/.test(x3b.texte) && /\r\nD;1;627820;1;40,00\r\n/.test(x3b.texte), x3b.texte.slice(0, 120));
-verifie("X3 : site manquant signalé", A.exportX3(ecr, {}).erreurs.length === 1);
+var x3d = A.exportX3(ecr, {});
+verifie("X3 : site TO par défaut", !x3d.erreurs.length && x3d.texte.split("\r\n")[0].split(";")[3] === "TO", x3d.texte.split("\r\n")[0]);
 // Analytique : une ligne A par ventilation, juste après sa ligne D, axes et sections dans l'ordre DIE(0)/CCE(0)…
 var ecrA = ecr.map(function (e) { var c = {}; for (var k in e) c[k] = e[k]; return c; });
 ecrA[0].analytique = [{ axes: [["CC", "ADM"], ["PRJ", "P01"]], montant: 3000 }, { axes: [["CC", "COM"]], montant: 1000, qte: 2 }];

@@ -487,6 +487,9 @@ button.entree { border: 0; background: none; font: inherit; font-size: 14px; tex
 #menu .pied #installer-info { white-space: normal; line-height: 1.5; margin: -4px 0 12px; color: var(--on-blue); }
 #installer:hover { background: var(--cream); color: var(--blue-texte); border-color: var(--cream); }
 #menu .pied .version { color: var(--on-blue); text-decoration: none; }
+/* Numéro de version des pages de l'espace client, en pied de page (elles n'ont pas de menu). */
+.pied-commun .version-pied { font-family: var(--mono); font-size: 12px; color: var(--muted); text-decoration: none; }
+.pied-commun .version-pied:hover { text-decoration: underline; text-underline-offset: 3px; }
 #menu .pied .version:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Taille du contenu (hors menu) : --zoom, 95 % sur ordinateur et 85,5 % sur téléphone (cibles et texte déjà
    agrandis pour le doigt). Toute compensation du zoom (élément fixe, hauteur de fenêtre) divise par var(--zoom). */

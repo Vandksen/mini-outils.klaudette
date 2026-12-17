@@ -94,6 +94,15 @@
   .etat-copie { font-size: 13px; color: var(--succes); }
   #tableau { font-size: 13px; }
   #tableau td { vertical-align: top; }
+  /* Tri par colonne : un clic trie, un second inverse, un troisième revient à l'ordre du compte. */
+  #tableau th { padding-right: 18px; }
+  #tableau th.droite { text-align: right; }
+  #tableau th button.tri { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; }
+  #tableau th button.tri::after { content: "↕"; opacity: .35; font-size: 11px; }
+  #tableau th[aria-sort="ascending"] button.tri::after { content: "↑"; opacity: 1; }
+  #tableau th[aria-sort="descending"] button.tri::after { content: "↓"; opacity: 1; }
+  #tableau th button.tri:hover { color: var(--blue-texte); }
+  #tableau th button.tri:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; border-radius: 3px; }
   #tableau td.date, #tableau td.montant { white-space: nowrap; font-variant-numeric: tabular-nums; }
   #tableau td.montant { text-align: right; }
   #tableau td.libelle { min-width: 220px; }
@@ -204,7 +213,7 @@
       </div>
       <div class="cadre-table" id="cadreTableau" hidden>
         <table id="tableau">
-          <thead><tr><th>Date</th><th>Jnl</th><th>Pièce</th><th>Libellé</th><th class="droite">Débit</th><th class="droite">Crédit</th><th>N° facture</th><th>Lettrage proposé</th><th>Méthode</th></tr></thead>
+          <thead><tr><th data-tri="date" aria-sort="none"><button type="button" class="tri">Date</button></th><th data-tri="journal" aria-sort="none"><button type="button" class="tri">Jnl</button></th><th data-tri="piece" aria-sort="none"><button type="button" class="tri">Pièce</button></th><th data-tri="libelle" aria-sort="none"><button type="button" class="tri">Libellé</button></th><th class="droite" data-tri="debit" aria-sort="none"><button type="button" class="tri">Débit</button></th><th class="droite" data-tri="credit" aria-sort="none"><button type="button" class="tri">Crédit</button></th><th data-tri="facture" aria-sort="none"><button type="button" class="tri">N° facture</button></th><th data-tri="code" aria-sort="none"><button type="button" class="tri">Lettrage proposé</button></th><th data-tri="methode" aria-sort="none"><button type="button" class="tri">Méthode</button></th></tr></thead>
           <tbody id="corps"></tbody>
         </table>
       </div>
@@ -383,6 +392,41 @@
       return (l.libelle + " " + l.piece + " " + (l.facture ? l.facture.numero : "") + " " + l.code + " " + M.affiche(Math.abs(l.net))).toLowerCase().indexOf(q) !== -1;
     });
   }
+  // Tri par colonne (affichage seulement : la copie garde l'ordre du compte). À valeur égale, l'ordre
+  // du compte. Codes de lettrage : A … Z, puis AA… (par longueur, puis alphabet) ; lignes sans code à la fin.
+  var tri = { cle: "", sens: 1 };
+  function valeurTri(l, cle) {
+    switch (cle) {
+      case "debit": return l.debit;
+      case "credit": return l.credit;
+      case "facture": return l.facture ? l.facture.numero : l.refs.length ? l.refs[0].slice(1) : "";
+      case "code": return l.code ? ("000" + l.code.length).slice(-3) + l.code : "";
+      case "methode": return l.code ? l.methode : "";
+      default: return String(l[cle] || "");
+    }
+  }
+  function trie(v) {
+    if (!tri.cle) return v;
+    var vide = function (x) { return x === "" || x === 0; };
+    return v.slice().sort(function (a, b) {
+      var x = valeurTri(a, tri.cle), y = valeurTri(b, tri.cle);
+      if (vide(x) !== vide(y)) return vide(x) ? 1 : -1;   // cases vides toujours en bas
+      var c = typeof x === "number" ? x - y : String(x).localeCompare(String(y), "fr", { numeric: true, sensitivity: "base" });
+      return c * tri.sens || a.n - b.n;
+    });
+  }
+  document.querySelector("#tableau thead").addEventListener("click", function (e) {
+    var th = e.target.closest("th[data-tri]");
+    if (!th) return;
+    var cle = th.getAttribute("data-tri");
+    if (tri.cle !== cle) tri = { cle: cle, sens: 1 };
+    else if (tri.sens === 1) tri.sens = -1;
+    else tri = { cle: "", sens: 1 };
+    Array.prototype.forEach.call(this.querySelectorAll("th[data-tri]"), function (t) {
+      t.setAttribute("aria-sort", t.getAttribute("data-tri") !== tri.cle ? "none" : tri.sens === 1 ? "ascending" : "descending");
+    });
+    if (resultat) rend();
+  });
   // Catégories de lettrage (méthodes), dans l'ordre de sûreté, avec leur nombre de lignes ; seules celles
   // présentes dans le résultat sont proposées. Choisir une catégorie montre les lignes lettrées ainsi.
   var METHODES = ["existant", "remise LCR", "référence", "réf. tronquée", "montant et date", "montants du jour", "somme du jour", "journée"];
@@ -422,7 +466,7 @@
     });
     $("filtreCode").hidden = !codeFiltre;
     $("filtreCodeTexte").textContent = codeFiltre ? "Groupe " + codeFiltre : "";
-    var v = visibles(), corps = $("corps"), lignes = [], dernier = "", pair = false;
+    var v = trie(visibles()), corps = $("corps"), lignes = [], dernier = "", pair = false;
     v.slice(0, LIMITE).forEach(function (l) {
       if (l.code !== dernier) { pair = !pair; dernier = l.code; }
       var cls = !l.code ? "non-lettre" : (pair && codeFiltre ? "groupe-pair" : "");

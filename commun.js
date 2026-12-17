@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.139.7";
+  var VERSION = "1.139.8";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -2846,7 +2846,8 @@ window.MiniOutils = (function () {
       '<a href="versions.html">Nouveautés</a></nav>' +
       // Pages de l'espace client : pas de mention « Un projet STRUCTURRE » ; l'outil porte la
       // signature de son fournisseur (outils-client.js), depuis 1.126.1.
-      (document.body.classList.contains("espace-client") ? "" :
+      // Elles n'ont pas de menu : le numéro de version, affiché en bas du menu sur le site, vient ici.
+      (document.body.classList.contains("espace-client") ? '<a class="version-pied" href="versions.html" title="Version ' + VERSION + ' : nouveautés">v' + VERSION + '</a>' :
       '<span class="projet">Un projet <a href="https://structurre.fr" target="_blank" rel="noopener">' +
       '<img src="icones/structurre.svg" alt="" width="20" height="20">STRUCTURRE</a></span>');
     c.appendChild(bloc);

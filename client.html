@@ -37,6 +37,9 @@ header.portail { background: var(--carte); border-bottom: 1px solid var(--filet)
 .logo-client { height: 30px; width: auto; padding-left: 12px; border-left: 1px solid var(--filet); box-sizing: content-box; }
 header.co-marque .marque span { display: none; }
 h2 .logo-section { display: block; height: 36px; width: auto; }
+/* Logo ERA@C3 : l'image a des marges blanches (76 px sur 1130 × 335) ; on les compense pour que le dessin
+   s'aligne à gauche sur les cartes et repose sur la même ligne que le logo Tarifold. */
+h2 .logo-section.logo-era { height: 41px; margin: 1px 0 -6px -9px; }
 /* Signature du cabinet en pied de page (depuis 1.126.0) : logo officiel, ni recoloré ni déformé. */
 .signature { display: inline-block; white-space: nowrap; color: var(--discret); font-size: 13px; line-height: 1; }
 .signature img { width: auto; }
@@ -120,7 +123,7 @@ a.outil .carte-signature img { max-height: 32px; }
 .apercu { margin: 0 0 24px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--accent-clair); color: var(--accent); font-size: 13px; }
 footer.portail { border-top: 1px solid var(--filet); background: var(--carte); }
 .version-portail { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; text-decoration: none; }
-.version-portail-entete { display: inline-block; margin: 0 8px; padding: 1px 7px; border-radius: 9999px; border: 1px solid currentColor; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; font-weight: 400; opacity: .7; white-space: nowrap; }
+.version-portail-entete { display: inline-block; margin: 0; padding: 1px 7px; border-radius: 9999px; border: 1px solid currentColor; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; font-weight: 400; opacity: .7; white-space: nowrap; }
 footer .barre { height: auto; padding-top: 18px; padding-bottom: 18px; font-size: 12px; color: var(--discret); flex-wrap: wrap; }
 footer a { color: var(--discret); }
 /* Connexion en deux volets : formulaire à gauche, tempête à droite (depuis 1.122.0).
@@ -262,12 +265,13 @@ fetch("version.json", { cache: "no-store" }).then(function (r) { return r.json()
   var a = document.getElementById("versionPortail");
   if (!v || !v.version) return;
   a.textContent = " · v" + v.version; a.title = "Version " + v.version + " : nouveautés"; a.hidden = false;
-  // Aussi dans l'en-tête, à côté de « Mini-outils ».
-  Array.prototype.forEach.call(document.querySelectorAll(".marque strong"), function (s) {
+  // Aussi à droite de la barre du haut, après les liens du compte.
+  var compte = document.getElementById("compte");
+  if (compte) {
     var e = document.createElement("span");
     e.className = "version-portail-entete"; e.textContent = "v" + v.version; e.title = "Version " + v.version;
-    s.insertAdjacentElement("afterend", e);
-  });
+    compte.appendChild(e);
+  }
 }).catch(function () {});
 </script>
 
@@ -352,7 +356,7 @@ fetch("version.json", { cache: "no-store" }).then(function (r) { return r.json()
       if (MARQUES[esp.cle]) {
         // Section d'un client qui a son espace : son logo sert de titre.
         var img = document.createElement("img");
-        img.className = "logo-section"; img.src = MARQUES[esp.cle].logo; img.alt = titre;
+        img.className = "logo-section logo-" + esp.cle; img.src = MARQUES[esp.cle].logo; img.alt = titre;
         h.appendChild(img);
       } else h.textContent = titre;
       sec.appendChild(h);

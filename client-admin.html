@@ -98,7 +98,7 @@ dialog p { margin: 0 0 20px; font-size: 14px; }
 dialog .actions { display: flex; justify-content: flex-end; gap: 10px; }
 footer.portail { border-top: 1px solid var(--filet); background: var(--carte); }
 .version-portail { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; text-decoration: none; }
-.version-portail-entete { display: inline-block; margin: 0 8px; padding: 1px 7px; border-radius: 9999px; border: 1px solid currentColor; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; font-weight: 400; opacity: .7; white-space: nowrap; }
+.version-portail-entete { display: inline-block; margin: 0; padding: 1px 7px; border-radius: 9999px; border: 1px solid currentColor; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; font-weight: 400; opacity: .7; white-space: nowrap; }
 footer .barre { height: auto; padding-top: 18px; padding-bottom: 18px; font-size: 12px; color: var(--discret); flex-wrap: wrap; }
 footer a { color: var(--discret); }
 @media (max-width: 600px) {
@@ -217,12 +217,13 @@ fetch("version.json", { cache: "no-store" }).then(function (r) { return r.json()
   var a = document.getElementById("versionPortail");
   if (!v || !v.version) return;
   a.textContent = " · v" + v.version; a.title = "Version " + v.version + " : nouveautés"; a.hidden = false;
-  // Aussi dans l'en-tête, à côté de « Mini-outils ».
-  Array.prototype.forEach.call(document.querySelectorAll(".marque strong"), function (s) {
+  // Aussi à droite de la barre du haut, après les liens du compte.
+  var compte = document.getElementById("compte");
+  if (compte) {
     var e = document.createElement("span");
     e.className = "version-portail-entete"; e.textContent = "v" + v.version; e.title = "Version " + v.version;
-    s.insertAdjacentElement("afterend", e);
-  });
+    compte.appendChild(e);
+  }
 }).catch(function () {});
 </script>
 

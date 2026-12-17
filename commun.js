@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.139.17";
+  var VERSION = "1.139.18";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -2812,16 +2812,20 @@ window.MiniOutils = (function () {
   function installationClient() {
     var barre = document.querySelector("body.espace-client .entete-client .barre-client");
     var retour = barre && barre.querySelector("a.retour");
-    if (!retour || enApplication()) return;
+    if (!retour || document.querySelector(".actions-client")) return;
     var actions = document.createElement("div");
     actions.className = "actions-client";
+    barre.insertBefore(actions, retour);
+    actions.appendChild(retour);
+    var version = document.querySelector(".version-entete");
+    if (version) actions.appendChild(version);   // numéro de version à droite, après le retour
+    if (enApplication()) return;
     var b = document.createElement("button");
     b.type = "button"; b.className = "installer-client"; b.title = "Installer l'application Espace client sur ce poste";
     b.innerHTML = ICONE_INSTALLER + '<span>Installer l\u2019application</span>';
     var info = document.createElement("span");
     info.className = "installer-client-info"; info.setAttribute("role", "status"); info.hidden = true;
-    barre.insertBefore(actions, retour);
-    actions.appendChild(b); actions.appendChild(info); actions.appendChild(retour);
+    actions.insertBefore(info, retour); actions.insertBefore(b, info);
     b.style.color = getComputedStyle(retour).color; // couleur de la marque de la page (ERA@C3, Tarifold)
     b.addEventListener("click", function () {
       if (invite) { info.hidden = true; invite.prompt(); Promise.resolve(invite.userChoice).then(function () { invite = null; }); return; }
@@ -2880,12 +2884,13 @@ window.MiniOutils = (function () {
       '<span class="projet">Un projet <a href="https://structurre.fr" target="_blank" rel="noopener">' +
       '<img src="icones/structurre.svg" alt="" width="20" height="20">STRUCTURRE</a></span>');
     c.appendChild(bloc);
-    // Espace client : le numéro de version aussi dans l'en-tête, à côté de « Mini-outils ».
+    // Espace client : le numéro de version aussi dans l'en-tête, à droite (après le retour).
     var nomSite = document.body.classList.contains("espace-client") && document.querySelector(".entete-client .marques strong");
     if (nomSite && !document.querySelector(".version-entete")) {
       var v = document.createElement("a");
       v.className = "version-entete"; v.href = "versions.html"; v.title = "Version " + VERSION + " : nouveautés"; v.textContent = "v" + VERSION;
-      nomSite.insertAdjacentElement("afterend", v);
+      var droite = document.querySelector(".entete-client .actions-client");
+      if (droite) droite.appendChild(v); else nomSite.insertAdjacentElement("afterend", v);
     }
   }
 

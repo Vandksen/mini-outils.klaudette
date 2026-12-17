@@ -164,7 +164,7 @@
           <button class="btn ghost btn-icone" id="messagerie" type="button">Ouvrir dans la messagerie</button>
           <button class="btn ghost btn-icone" id="rappel" type="button">Rappel de relance (.ics)</button>
         </div>
-        <p class="rd-aide">« Copier le mail » garde la phrase en gras pour Outlook ou Gmail. « Ouvrir dans la messagerie » crée un brouillon adressé au confrère, en texte simple. Le rappel s'ouvre dans l'agenda à la date de relance, avec la liste demandée.</p>
+        <p class="rd-aide">« Copier le mail » garde la liste à puces pour Outlook ou Gmail. « Ouvrir dans la messagerie » crée un brouillon adressé au confrère, en texte simple. Le rappel s'ouvre dans l'agenda à la date de relance, avec la liste demandée.</p>
       </section>
 
     </div>
@@ -251,7 +251,6 @@
   }
 
   // ---------- Mail ----------
-  var CADOR = "En remplacement des FEC, vous pouvez si vous le souhaitez nous transmettre la dernière sauvegarde du dossier si votre logiciel de production comptable est Comptabilité Expert d'ACD Groupe (Cador).";
   function client() { return $("client").value.trim() || "DÉNOMINATION"; }
   // SIREN facultatif : 9 chiffres et clé de Luhn ; affiché par groupes de trois.
   function chiffresSiren() { return $("siren").value.replace(/\s/g, ""); }
@@ -284,7 +283,6 @@
       b.push({ t: "Afin de réaliser une reprise du dossier dans les meilleures conditions, et dans la mesure du possible, pourriez-vous s'il vous plaît nous transmettre par retour de mail les éléments suivants :" });
       b.push({ liste: elements() });
     }
-    b.push({ gras: CADOR });
     b.push({ t: "Nous vous remercions par avance pour votre retour." });
     b.push({ t: salutation() + ($("signature").value.trim() ? "\n\n" + $("signature").value.trim() : "") });
     return b;
@@ -402,7 +400,7 @@
   $("copier").innerHTML = M.icone("copier", 16) + "Copier le mail";
   $("copier").addEventListener("click", function () {
     var bouton = this, t = texte();
-    // Texte mis en forme (phrase en gras, liste à puces) quand le navigateur le permet, texte simple sinon.
+    // Texte mis en forme (liste à puces) quand le navigateur le permet, texte simple sinon.
     if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
       navigator.clipboard.write([new ClipboardItem({
         "text/html": new Blob([html()], { type: "text/html" }),

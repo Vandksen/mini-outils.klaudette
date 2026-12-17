@@ -44,6 +44,13 @@
   .rm-mission:first-of-type { border-top: 0; }
   .rm-mission .champ { margin: 0; }
   .rm-fin { padding-left: 14px; margin-top: 6px; border-left: 2px solid var(--line); }
+  /* Mission à une seule date : la date de fin à droite de l'interrupteur. */
+  .rm-ligne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; align-items: center; }
+  .rm-ligne .rm-fin { margin-top: 0; }
+  .rm-ligne .champ { border-bottom: 0; }
+  .rm-ligne .rm-fin[hidden] { display: none; }
+  .rm-ligne .rm-fin .champ { grid-template-columns: minmax(0, 1fr) 140px; gap: 10px; }
+  @media (max-width: 560px) { .rm-ligne { grid-template-columns: 1fr; gap: 6px; } }
   .rm-periode { display: flex; gap: 8px; }
   .rm-periode select { flex: 1 1 0; min-width: 0; }
 </style>
@@ -149,7 +156,7 @@
           <p class="eyebrow">03 — Les missions résiliées</p>
           <p class="aide-bloc">Cochez les missions qui prennent fin : le courrier ne cite que celles-ci, chacune avec sa date de fin.</p>
 
-          <div class="rm-mission">
+          <div class="rm-mission rm-ligne">
             <div class="champ">
               <label for="mCompta">Comptes annuels et liasse fiscale</label>
               <input id="mCompta" type="checkbox" class="bascule" role="switch" checked>

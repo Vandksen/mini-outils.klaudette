@@ -1748,8 +1748,8 @@ html.categorie-cabinet body .logo-barre svg.logo-cabinet.court { display: block;
 
 /* Annuaire des entreprises (« Remplir depuis le SIREN ») : bouton sous le SIREN, mention de ce qui est envoyé,
    puis fiche lue et points à vérifier. Construit par commun.js (MiniOutils.annuaire). */
-.annuaire-siren { margin: -6px 0 14px; }
-.annuaire-mention { margin: 0; font-size: 12px; color: var(--muted); }
+.annuaire-siren { margin: 6px 0 16px; }
+.annuaire-mention { margin: 0; font-size: 12px; line-height: 1.7; color: var(--muted); }
 /* Loupe dans le champ SIREN, à droite. */
 .siren-cadre { position: relative; display: block; min-width: 0; }
 .siren-cadre input { width: 100%; box-sizing: border-box; padding-right: 40px; }

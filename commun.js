@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.139.16";
+  var VERSION = "1.139.17";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -2806,8 +2806,35 @@ window.MiniOutils = (function () {
       info.hidden = false;
     });
   }
+  // Pages d'outils de l'espace client : « Installer l'application » (Espace client, client.webmanifest)
+  // dans la barre du haut, à gauche du retour. Masqué dans l'application installée ; sans invite du
+  // navigateur, le clic explique la marche à suivre dans une bulle sous le bouton.
+  function installationClient() {
+    var barre = document.querySelector("body.espace-client .entete-client .barre-client");
+    var retour = barre && barre.querySelector("a.retour");
+    if (!retour || enApplication()) return;
+    var actions = document.createElement("div");
+    actions.className = "actions-client";
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "installer-client"; b.title = "Installer l'application Espace client sur ce poste";
+    b.innerHTML = ICONE_INSTALLER + '<span>Installer l\u2019application</span>';
+    var info = document.createElement("span");
+    info.className = "installer-client-info"; info.setAttribute("role", "status"); info.hidden = true;
+    barre.insertBefore(actions, retour);
+    actions.appendChild(b); actions.appendChild(info); actions.appendChild(retour);
+    b.style.color = getComputedStyle(retour).color; // couleur de la marque de la page (ERA@C3, Tarifold)
+    b.addEventListener("click", function () {
+      if (invite) { info.hidden = true; invite.prompt(); Promise.resolve(invite.userChoice).then(function () { invite = null; }); return; }
+      var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      info.textContent = ios ? "Sur iPhone ou iPad : bouton Partager de Safari, puis « Sur l\u2019écran d\u2019accueil »."
+        : "Déjà installée, ou installation non proposée par ce navigateur : menu du navigateur, puis « Installer » ou « Ajouter à l\u2019écran d\u2019accueil ».";
+      info.hidden = !info.hidden;
+    });
+    window.addEventListener("appinstalled", function () { actions.removeChild(b); info.hidden = true; });
+  }
   // Le bouton du menu, et tout bouton de page portant data-installer="id de sa zone de message".
   function installation() {
+    installationClient();
     brancheInstaller($("installer"), $("installer-info"));
     if ($("installer")) $("installer").insertAdjacentHTML("afterbegin", ICONE_INSTALLER);
     brancheInstaller($("entree-installer"), $("entree-installer-info"));

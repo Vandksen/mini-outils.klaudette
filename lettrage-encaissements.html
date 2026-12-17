@@ -61,15 +61,18 @@
   .bordereaux h3 { margin: 0 0 8px; font-family: var(--mono); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--ink); }
   .bordereaux .lecteur-depot { padding: 16px; }
   /* Une carte par bordereau, en grille ; une carte dont le détail est ouvert prend toute la largeur. */
-  .liste-bordereaux { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; font-size: 13px; }
-  .liste-bordereaux li { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 6px 10px; padding: 12px 14px; border: 1px solid var(--trait-champ); border-radius: 10px; background: #fff; }
+  /* Cartes compactes : nom court (« ANNEXE1 08-03 »), montant, état, détail ; Retirer en petite croix. */
+  .liste-bordereaux { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; font-size: 12px; }
+  .liste-bordereaux li { position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; gap: 4px 8px; padding: 8px 10px; border: 1px solid var(--trait-champ); border-radius: 8px; background: #fff; line-height: 1.35; }
+  .liste-bordereaux li details summary { font-size: 12px; }
   .liste-bordereaux li:has(details[open]) { grid-column: 1 / -1; }
-  .liste-bordereaux .nom { flex-basis: 100%; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+  .liste-bordereaux .nom { flex-basis: 100%; padding-right: 22px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
   .liste-bordereaux .detail { color: var(--muted); }
   .liste-bordereaux .etat { padding: 1px 8px; border-radius: 9999px; font-size: 11px; background: #fdecea; color: #9b1c1c; }
   .liste-bordereaux .etat.ok { background: #e7f5ec; color: #1d6b3a; }
   .liste-bordereaux .etat.attente { background: var(--chip); color: var(--muted); }
-  .liste-bordereaux li > button { margin-left: auto; height: 30px; padding: 0 12px; font-size: 12px; }
+  .liste-bordereaux li > button { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; }
+  .liste-bordereaux li > button:hover { background: #fdecea; color: #9b1c1c; }
   .detail-bordereau { flex-basis: 100%; font-size: 13px; }
   .detail-bordereau summary { cursor: pointer; color: var(--blue-texte); }
   .detail-bordereau .cadre-detail { margin-top: 8px; max-height: 320px; overflow: auto; }
@@ -359,7 +362,7 @@
     bordereaux.forEach(function (b, k) {
       var li = document.createElement("li"), s = suivi[k], lu = b.lu;
       var nom = document.createElement("span"); nom.className = "nom"; nom.title = b.nom;
-      nom.textContent = b.nom.replace(/\.(csv|txt)$/i, "").replace(/^ERA@C3\s*-\s*/i, "").replace(/\s*-\s*OK IMPORT$/i, "");
+      nom.textContent = b.nom.replace(/\.(csv|txt)$/i, "").replace(/^ERA@C3\s*-\s*/i, "").replace(/\s*-\s*OK IMPORT.*$/i, "").replace(/[-\s]*(LCR[-\s]*)?REMISE$/i, "");
       li.appendChild(nom);
       var d = document.createElement("span"); d.className = "detail";
       d.textContent = lu.lignes.length + (lu.lignes.length > 1 ? " factures" : " facture") + ", " + montant(lu.total) + (lu.erreurs.length ? " — " + lu.erreurs.join(" ") : "");
@@ -370,7 +373,7 @@
       li.appendChild(e);
       if (s && s.detail && !/^factures /.test(s.etat)) { var x = document.createElement("span"); x.className = "detail"; x.textContent = s.detail; li.appendChild(x); }
       if (s && s.lignes && s.lignes.length) li.appendChild(detailBordereau(s));
-      var r = document.createElement("button"); r.type = "button"; r.className = "btn ghost"; r.textContent = "Retirer";
+      var r = document.createElement("button"); r.type = "button"; r.className = "retirer"; r.textContent = "×"; r.title = "Retirer ce bordereau";
       r.setAttribute("aria-label", "Retirer le bordereau " + b.nom);
       r.addEventListener("click", function () { bordereaux.splice(k, 1); relance(); });
       li.appendChild(r);

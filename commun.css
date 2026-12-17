@@ -492,6 +492,15 @@ button.entree { border: 0; background: none; font: inherit; font-size: 14px; tex
 .pied-commun .version-pied:hover { text-decoration: underline; text-underline-offset: 3px; }
 .version-entete, .version-portail-entete { align-self: center; margin-left: 8px; padding: 1px 7px; border-radius: 9999px; border: 1px solid currentColor; font-family: var(--mono, ui-monospace, Consolas, monospace); font-size: 11px; font-weight: 400; color: var(--muted, #6b7076); text-decoration: none; opacity: .85; white-space: nowrap; }
 .version-entete:hover, .version-portail-entete:hover { opacity: 1; }
+/* Espace client, pages d'outils : « Installer l'application » à gauche du retour, à la couleur du lien de retour. */
+.actions-client { position: relative; display: flex; align-items: center; gap: 14px; }
+.installer-client { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid currentColor; border-radius: 9999px; background: transparent; color: inherit; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.entete-client .actions-client { color: inherit; }
+.installer-client svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+.installer-client:hover { background: rgba(0, 0, 0, .04); }
+.installer-client-info { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; width: 300px; padding: 10px 12px; border: 1px solid var(--line, #ddd); border-radius: 8px; background: #fff; color: var(--ink, #222); font-size: 12px; line-height: 1.4; box-shadow: 0 6px 18px rgba(0, 0, 0, .12); }
+.installer-client-info[hidden] { display: none; }
+@media (max-width: 640px) { .installer-client span { display: none; } .installer-client { padding: 5px 8px; } }
 #menu .pied .version:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Taille du contenu (hors menu) : --zoom, 95 % sur ordinateur et 85,5 % sur téléphone (cibles et texte déjà
    agrandis pour le doigt). Toute compensation du zoom (élément fixe, hauteur de fenêtre) divise par var(--zoom). */

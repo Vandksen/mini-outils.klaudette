@@ -21,7 +21,9 @@
 <link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  .rm-objet { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0; padding: 10px 14px; border-radius: var(--rayon-m); background: var(--chip); }
+  /* Objet : même largeur et même cadre que le courrier en dessous. */
+  .rm-objet { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; box-sizing: border-box; max-width: 800px; margin: 12px auto; padding: 10px 14px;
+    border: 1px solid var(--line); border-radius: var(--rayon-m); background: var(--chip); }
   .rm-objet-lib { font: 12px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
   .rm-objet-texte { flex: 1 1 240px; font-weight: 600; }
   /* Aperçu aux proportions du PDF A4 : marges de 62 pt sur 595, soit 10,4 % de chaque côté, et environ
@@ -275,9 +277,10 @@
         <div class="rm-courrier" id="courrier"></div>
         <div class="rm-envoi">
           <button class="btn" id="pdf" type="button">Télécharger le courrier PDF</button>
+          <button class="btn ghost" id="word" type="button">Télécharger en Word</button>
           <button class="btn ghost btn-icone" id="copier" type="button">Copier le courrier</button>
         </div>
-        <p class="rm-aide">Le PDF porte le nom du client et ne comporte aucune mention de Mini-outils : il est prêt à être signé par le dirigeant. « Copier le courrier » le colle dans Word pour l'adapter ou le mettre sur papier à en-tête.</p>
+        <p class="rm-aide">Le PDF porte le nom du client et ne comporte aucune mention de Mini-outils : il est prêt à être signé par le dirigeant. Le fichier Word reprend la même mise en page, pour adapter le texte ou le passer sur papier à en-tête ; « Copier le courrier » donne le texte seul.</p>
       </section>
       </div>
 
@@ -295,6 +298,7 @@
 
 <script src="commun.js"></script>
 <script src="pdf.js"></script>
+<script src="docx.js"></script>
 <script>
 (function () {
   "use strict";
@@ -477,6 +481,31 @@
     saut(); ajoute(signature().join("\n"), "rm-dest");
   }
 
+  // ---------- Word : même lettre que le PDF, en noir, Arial 11, destinataire et date en retrait ----------
+  // Document destiné au client : aucune mention de Mini-outils, pas de pied de page.
+  function courrierWord() {
+    var d = window.MiniDocx.creer({ marges: 2.2, charte: { encre: "000000", gris: "000000", justifie: true } });
+    var T = 11, RETRAIT = 9, gauche = { align: "gauche", taille: T, apres: 0 };
+    var bloc = function (lignesTxt, o) {
+      if (!lignesTxt.length) return;
+      var m = [[lignesTxt[0], { gras: true, taille: T }]];
+      if (lignesTxt.length > 1) m.push(["\n" + lignesTxt.slice(1).join("\n"), { taille: T }]);
+      d.morceaux(m, o);
+    };
+    bloc(expediteur(), { align: "gauche", apres: 480 });
+    bloc(destinataire(), { align: "gauche", retrait: RETRAIT, apres: 360 });
+    d.paragraphe(dateLieu(), { align: "gauche", retrait: RETRAIT, taille: T, apres: 480 });
+    if ($("recommande").checked) d.paragraphe("Lettre recommandée avec accusé de réception", { align: "gauche", gras: true, taille: T, apres: 200 });
+    d.paragraphe("Objet : " + objet(), { align: "gauche", gras: true, taille: T, apres: 360 });
+    corps().forEach(function (x) {
+      if (x.liste) x.liste.forEach(function (e, k) { d.puce(e, { taille: T, apres: k === x.liste.length - 1 ? 200 : 80 }); });
+      else d.paragraphe(x.t, { taille: T, apres: 200 });
+    });
+    var sig = signature();
+    d.morceaux([[sig[0], { gras: true, taille: T }], ["\n" + sig.slice(1).join("\n"), { taille: T }]], { align: "gauche", retrait: RETRAIT, avant: 400, apres: 0 });
+    return d;
+  }
+
   // ---------- PDF : lettre A4 sans en-tête du site (document destiné au client, sans pièce jointe) ----------
   function courrierPdf() {
     var doc = window.MiniPdf.creer(), G = 62, L = 595 - 2 * G, T = 10.5, PAS = 15, BAS = 790, y = 64;
@@ -542,6 +571,7 @@
     dessine();
     var pret = n > 0 && !mi.erreurs.length;
     $("pdf").disabled = !pret;
+    $("word").disabled = !pret;
     $("copier").disabled = !pret;
     $("etat").textContent = "";
   }
@@ -591,7 +621,15 @@
     courrierPdf().telecharger(nom + ".pdf");
     signale(this, "Courrier téléchargé");
   });
+  $("word").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
+  $("word").addEventListener("click", function () {
+    if (this.disabled) return;
+    var nom = window.MiniPdf.nomFichier("Resiliation mission expertise comptable " + societe());
+    courrierWord().telecharger(nom + ".docx");
+    signale(this, "Courrier Word téléchargé");
+  });
   window.courrierPdf = courrierPdf;   // pour les contrôles
+  window.courrierWord = courrierWord;
 
   maj();
 })();

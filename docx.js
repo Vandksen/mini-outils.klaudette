@@ -93,13 +93,15 @@
         para(couples.map(function (c, k) { return (k ? run("     ") : "") + run(c[0].toUpperCase() + "  ", { taille: 7.5, gras: true, couleur: GRIS }) + run(c[1], { gras: true, taille: 10 }); }).join(""), espace(0, 200));
         return d;
       },
-      // o.align : "droite", "centre" ou "justifie" (justifié par défaut avec une charte).
+      // o.align : "gauche", "droite", "centre" ou "justifie" (justifié par défaut avec une charte) ;
+      // o.retrait : retrait à gauche en cm ; o.avant / o.apres : espace en vingtièmes de point ; o.garde : avec le suivant.
       paragraphe: function (texte, o) { d.morceaux([[texte, o]], o); return d; },
       // Paragraphe fait de morceaux de mises en forme différentes : [["Strasbourg, le "], ["13/12/2026", { gras: true }]].
       morceaux: function (liste, o) {
         o = o || {};
-        var jc = { droite: '<w:jc w:val="right"/>', centre: '<w:jc w:val="center"/>', justifie: '<w:jc w:val="both"/>' }[o.align] || JC;
-        para(liste.map(function (m) { return run(m[0], m[1]); }).join(""), jc + espace(0, o.apres === undefined ? 120 : o.apres));
+        var jc = { gauche: '<w:jc w:val="left"/>', droite: '<w:jc w:val="right"/>', centre: '<w:jc w:val="center"/>', justifie: '<w:jc w:val="both"/>' }[o.align] || JC;
+        var ind = o.retrait ? '<w:ind w:left="' + Math.round(o.retrait * 567) + '"/>' : "";   // retrait à gauche, en cm
+        para(liste.map(function (m) { return run(m[0], m[1]); }).join(""), (o.garde ? "<w:keepNext/>" : "") + ind + jc + espace(o.avant || 0, o.apres === undefined ? 120 : o.apres));
         return d;
       },
       // Bandeau de couples libellé / valeur côte à côte, entre deux filets : libellés en petites
@@ -124,9 +126,11 @@
              '<w:tabs><w:tab w:val="left" w:pos="425"/></w:tabs><w:ind w:left="425" w:hanging="425"/>' + JC + espace(120, 40));
         return d;
       },
-      puce: function (texte) {
-        para(run("–", { couleur: GR }) + "<w:r><w:tab/></w:r>" + run(texte),
-             '<w:tabs><w:tab w:val="left" w:pos="709"/></w:tabs><w:ind w:left="709" w:hanging="284"/>' + JC + espace(0, 30));
+      // o (facultatif) : { taille, apres }.
+      puce: function (texte, o) {
+        o = o || {};
+        para(run("–", { couleur: GR, taille: o.taille }) + "<w:r><w:tab/></w:r>" + run(texte, { taille: o.taille }),
+             '<w:tabs><w:tab w:val="left" w:pos="709"/></w:tabs><w:ind w:left="709" w:hanging="284"/>' + JC + espace(0, o.apres === undefined ? 30 : o.apres));
         return d;
       },
       // Paragraphe terminé par un lien cliquable, souligné, dans la couleur donnée.

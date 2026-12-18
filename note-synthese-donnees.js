@@ -1,7 +1,8 @@
 /* Mini-outils — Note de synthèse : bibliothèque des sujets.
    La note ne répète pas les comptes annuels : un sujet n'y entre que s'il est important,
    difficilement lisible dans les comptes (jugement, estimation, risque, information hors bilan)
-   ou primordial pour la suite du dossier. Chaque sujet porte donc un enjeu et une suite à donner.
+   ou primordial pour la suite du dossier. Chaque sujet porte une suite à donner ; son enjeu
+   (champ « enjeu ») sert de mémo de rédaction et n'est plus affiché dans l'outil.
    Catégories dans l'ordre de la note. Un sujet :
      cle      : identifiant stable (gardé dans « Mes dossiers ») ;
      cat      : clé de la catégorie ;

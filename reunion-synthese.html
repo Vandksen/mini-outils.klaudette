@@ -42,7 +42,7 @@
 .rubrique-actions .tete .btn { margin-left: auto; white-space: nowrap; }
 .rubrique-actions.sans-action .lignes { display: none; }
 .lignes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
-.ligne-action { display: grid; grid-template-columns: 18px 22px minmax(0, 1fr) 140px 150px 34px 32px; gap: 6px; align-items: center;
+.ligne-action { display: grid; grid-template-columns: 18px 22px minmax(0, 1fr) 140px 150px 34px 32px 32px; gap: 6px; align-items: center;
   padding: 4px 6px; border-radius: var(--rayon-l); background: var(--surface-elevee); }
 .ligne-action.glisse { opacity: .45; }
 .ligne-action .poignee { cursor: grab; color: var(--muted); font-size: 14px; line-height: 1; text-align: center; user-select: none; }
@@ -51,6 +51,10 @@
 .ligne-action.faite .libelle { text-decoration: line-through; color: var(--muted); }
 .ligne-action .urgent { width: 34px; height: 32px; padding: 0; border-radius: var(--rayon-bouton); border: 1px solid var(--line); background: transparent;
   color: var(--muted); font-weight: 700; cursor: pointer; }
+/* Dupliquer : copie la ligne juste en dessous (libellé, responsable, échéance, urgence), non cochée. */
+.ligne-action .dupliquer { width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--rayon-bouton); background: transparent; color: var(--muted);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.ligne-action .dupliquer:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
 .ligne-action .urgent[aria-pressed="true"] { background: var(--attention); border-color: var(--attention); color: #fff; }
 .btn-retirer { width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--rayon-bouton); background: transparent; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; }
 .btn-retirer:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
@@ -95,10 +99,11 @@
   .participant { grid-template-columns: 60px minmax(0, 1fr) 32px; }
   .participant > .menu-liste { grid-column: 2; grid-row: 2; }
   .participant > .btn-retirer { grid-column: 3; grid-row: 1; }
-  .ligne-action { grid-template-columns: 18px 22px minmax(0, 1fr) minmax(0, 1fr) 34px 32px; }
+  .ligne-action { grid-template-columns: 18px 22px minmax(0, 1fr) minmax(0, 1fr) 34px 32px 32px; }
   .ligne-action > .libelle { grid-column: 3 / 5; grid-row: 1; }
   .ligne-action > .urgent { grid-column: 5; grid-row: 1; }
-  .ligne-action > .btn-retirer { grid-column: 6; grid-row: 1; }
+  .ligne-action > .dupliquer { grid-column: 6; grid-row: 1; }
+  .ligne-action > .btn-retirer { grid-column: 7; grid-row: 1; }
   .ligne-action > .menu-liste { grid-column: 3; grid-row: 2; }
   .ligne-action > .echeance { grid-column: 4 / -1; grid-row: 2; }
   .ligne-feedback { grid-template-columns: 1fr 1fr; }
@@ -106,7 +111,7 @@
   .ligne-feedback > .btn-retirer { justify-self: end; }
 }
 @media print {
-  .rubrique-actions.sans-action, .ajout-participant, .btn-retirer, .poignee, .encart-reprise, #zoneRecap .actions, .tete .btn { display: none !important; }
+  .rubrique-actions.sans-action, .ajout-participant, .btn-retirer, .dupliquer, .poignee, .encart-reprise, #zoneRecap .actions, .tete .btn { display: none !important; }
 }
 </style>
 </head>
@@ -159,7 +164,7 @@
       <section class="panel">
         <p class="eyebrow">02 — Actions à réaliser</p>
         <div class="encart-reprise" id="reprise" hidden></div>
-        <p class="aide-bloc">Entrée : nouvelle ligne dans la même rubrique. Retour arrière sur une ligne vide : suppression. La poignée ⋮⋮ (ou Alt + flèches) déplace une ligne. « ! » marque une action urgente, remontée en tête du récapitulatif.</p>
+        <p class="aide-bloc">Entrée : nouvelle ligne dans la même rubrique. Retour arrière sur une ligne vide : suppression. La poignée ⋮⋮ (ou Alt + flèches) déplace une ligne. « ! » marque une action urgente, remontée en tête du récapitulatif. Le bouton de copie (ou Ctrl + D) duplique une action juste en dessous.</p>
         <div id="rubriques"></div>
       </section>
 
@@ -386,6 +391,13 @@
     rendRubriques(); majRecap();
     var c = $("rubriques").querySelector('[data-focus="' + a.id + '"]'); if (c) c.focus();
   }
+  function duplique(cle, k) {
+    var o = etat.actions[cle][k];
+    var a = { id: nouvelId(), libelle: o.libelle, resp: o.resp, echeance: o.echeance, fait: false, urgent: !!o.urgent };
+    etat.actions[cle].splice(k + 1, 0, a);
+    rendRubriques(); majRecap();
+    var c = $("rubriques").querySelector('[data-focus="' + a.id + '"]'); if (c) { c.focus(); c.select(); }
+  }
   function deplace(cle, de, vers) {
     var l = etat.actions[cle];
     if (vers < 0 || vers >= l.length || de === vers) return;
@@ -408,6 +420,7 @@
     lib.addEventListener("input", function () { a.libelle = lib.value; majRecap(); });
     lib.addEventListener("keydown", function (e) {
       if (e.key === "Enter") { e.preventDefault(); ajouteAction(cle, k + 1); }
+      else if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "d") { e.preventDefault(); duplique(cle, k); }
       else if (e.key === "Backspace" && !lib.value) {
         e.preventDefault();
         etat.actions[cle].splice(k, 1);
@@ -431,7 +444,10 @@
     });
     var urg = el("button", "urgent", "!"); urg.type = "button"; urg.title = "Urgent"; urg.setAttribute("aria-label", "Urgent"); urg.setAttribute("aria-pressed", String(!!a.urgent));
     urg.addEventListener("click", function () { a.urgent = !a.urgent; urg.setAttribute("aria-pressed", String(a.urgent)); majRecap(); });
-    [poignee, coche, lib, resp, ech, urg].forEach(function (x) { li.appendChild(x); });
+    var dup = el("button", "dupliquer"); dup.type = "button"; dup.innerHTML = M.icone("copier", 15);
+    dup.title = "Dupliquer l'action (Ctrl + D)"; dup.setAttribute("aria-label", "Dupliquer l'action");
+    dup.addEventListener("click", function () { duplique(cle, k); });
+    [poignee, coche, lib, resp, ech, urg, dup].forEach(function (x) { li.appendChild(x); });
     li.appendChild(boutonRetirer("Supprimer l'action", function () { etat.actions[cle].splice(k, 1); rendRubriques(); majRecap(); }));
     return li;
   }

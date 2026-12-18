@@ -202,6 +202,7 @@ main section.panel + section.panel { margin-top: 32px; }
           <div class="actions">
             <span class="etat" id="etat" role="status"></span>
             <button class="btn ghost" id="imprimer" type="button">Imprimer</button>
+            <button class="btn ghost" id="pdf" type="button">Télécharger le PDF</button>
             <button class="btn" id="copier" type="button">Copier la note</button>
           </div>
         </div>
@@ -220,6 +221,7 @@ main section.panel + section.panel { margin-top: 32px; }
 </div>
 
 <script src="commun.js"></script>
+<script src="pdf.js"></script>
 <script src="note-synthese-donnees.js"></script>
 <script>
 (function () {
@@ -575,7 +577,7 @@ main section.panel + section.panel { margin-top: 32px; }
     if (v) morceaux.push(montant(v.n) + " contre " + montant(v.n1) + " en N-1, soit " + signe(v.v) + (v.p != null ? " (" + pctTexte(v.p) + ")" : ""));
     else if (n != null && !isNaN(n)) morceaux.push(montant(n));
     var det = (s.details || []).filter(function (d) { var x = lit(p.details[d[0]]); return x != null && !isNaN(x); })
-      .map(function (d) { return d[1].replace(/^Dont /, "").toLowerCase() + " : " + montant(lit(p.details[d[0]])); });
+      .map(function (d) { var x = d[1].replace(/^Dont /, ""); return x.charAt(0).toLowerCase() + x.slice(1) + " : " + montant(lit(p.details[d[0]])); });
     if (det.length) morceaux.push(det.join(" ; "));
     var tete = p.titre.trim() || "(sans titre)", com = p.commentaire.trim(), enj = String(p.enjeu || "").trim(), sui = String(p.suite || "").trim();
     var l = [tete + (p.statut === "surveiller" ? " [À surveiller]" : p.statut === "bloquant" ? " [Bloquant]" : "")];
@@ -642,6 +644,47 @@ main section.panel + section.panel { margin-top: 32px; }
     } else M.pressePapiers(texte, ok, echec);
   });
   $("imprimer").addEventListener("click", function () { window.print(); });
+
+  // ---------- PDF ----------
+  // Construit à partir du texte de la note : en-tête en lignes, catégories en sections (« 10. »),
+  // points en gras, constat, chiffres, enjeu et suite en retrait. Document interne : le contenu
+  // de l'outil y est joint (MiniPdf.fiche), pour être relu avec « Importer ».
+  function pdfNote() {
+    var nom = $("dossier").value.trim().toUpperCase();
+    var f = window.MiniPdf.fiche("Note de synthèse" + (nom ? " — " + nom : ""));
+    var lignes = texteNote().split("\n"), k = 1;
+    f.section("Identification");
+    for (; k < lignes.length && lignes[k]; k++) {
+      var l = lignes[k], i = l.indexOf(" : ");
+      if (i > 0) f.ligne(l.slice(0, i), l.slice(i + 3), { gras: /^Note non visée/.test(l), couleur: /^Note non visée/.test(l) ? "rouge" : undefined });
+      else f.paragraphe(l);
+    }
+    var recap = false;
+    for (; k < lignes.length; k++) {
+      var t = lignes[k];
+      if (!t || /^Note préparée/.test(t)) continue;
+      if (/^\d+0\. /.test(t)) { f.section(t); recap = /Points à voir|Informations à destination/.test(t); }
+      else if (recap) f.paragraphe(t, { avant: 12 });
+      else if (/^\d+\. /.test(t)) {
+        // Le titre du point reste sur la même page que son détail.
+        var n = 0; while (k + n + 1 < lignes.length && /^    /.test(lignes[k + n + 1])) n += 1;
+        f.garde(16 + 14 + n * 15);
+        f.paragraphe(t, { gras: true, taille: 9.5, avant: 16 });
+      }
+      else if (/^    /.test(t)) f.paragraphe(t.trim(), { retrait: 22, avant: 12 });
+      else f.paragraphe(t, { couleur: "gris" });
+    }
+    f.texte("Note établie à partir de la revue du dossier. Les montants viennent de la saisie ; les variations sont calculées.");
+    return f;
+  }
+  $("pdf").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
+  $("pdf").addEventListener("click", function () {
+    if (!etat.points.length) { $("etat").textContent = "Ajoutez au moins un point avant de télécharger la note"; return; }
+    var cl = dateTexte($("cloture").value);
+    var nom = window.MiniPdf.nomFichier(["Note de synthese", cl.replace(/\//g, "-"), $("dossier").value.trim()].filter(Boolean).join(" "));
+    pdfNote().telecharger(nom + ".pdf");
+    $("etat").textContent = "PDF téléchargé";
+  });
 
   // ---------- Exemple (fictif) ----------
   var EXEMPLE = {

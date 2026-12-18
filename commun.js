@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.148.5";
+  var VERSION = "1.149.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -102,6 +102,7 @@ window.MiniOutils = (function () {
   // Pour y ajouter une page : une ligne ici, de la même forme que dans OUTILS.
   var ANALYSE = [
     { fichier: "controle-coherence.html", nom: "Contrôle de cohérence", sous: "Contrôles", type: "balance", mots: "balance controle anomalies" },
+    { fichier: "controle-social.html", nom: "Contrôle du cycle social", sous: "Contrôles", type: "document", nouveau: "2026-12-18", mots: "social paie salaires silae journal des salaires tableau des charges soldes de repos conges payes 421 431 437 4282 4382 641 645 cotisations urssaf dettes sociales" },
     { fichier: "supervision-tenue.html", nom: "Supervision de la tenue", sous: "Contrôles", type: "detail", nouveau: "2026-12-14", mots: "supervision tenue fec provisoire doublons lettrage caisse attente 471 tva od paie numerotation factures cabinet" },
     { fichier: "dates-week-end.html", nom: "Dates de week-end", sous: "Contrôles", type: "detail", mots: "dimanche ferie dates" },
     { fichier: "lecteur-fec.html", nom: "Lecteur de FEC", sous: "Lecture des données", type: "detail", mots: "fec fichier ecritures" },

@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1136DB">
+<meta name="description" content="Contrôle du cycle social : collez la balance et déposez le journal des salaires, le tableau des charges et les soldes de repos édités par SILAE. L'outil rapproche la paie de la comptabilité (brut, charges patronales, congés payés, dettes sociales) et liste les points de validation. Gratuit, sans envoi de données.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<title>Contrôle du cycle social — Mini-outils</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mini-outils">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Contrôle du cycle social — Mini-outils">
+<meta property="og:description" content="Rapprochement de la paie SILAE (journal des salaires, tableau des charges, soldes de repos) et de la balance : points de validation du cycle social.">
+<meta property="og:url" content="https://mini-outils.fr/controle-social.html">
+<link rel="canonical" href="https://mini-outils.fr/controle-social.html">
+<meta property="og:image" content="https://mini-outils.fr/images/og-tempete.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Un navire dans la tempête, avec le slogan « Quand la période fiscale se déchaîne, gardez le cap. »">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="commun.css">
+<!-- Polices de tout écran, demandées dès l'en-tête plutôt qu'après la lecture du style. -->
+<link rel="preload" href="polices/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/instrument-serif-italique-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Points de validation : une ligne de titre par section (10, 20…), puis un point par ligne. */
+#tPoints { min-width: 760px; }
+#tPoints tr.section td { padding-top: 16px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-bottom: 1px solid var(--line); }
+#tPoints td.num { font-family: var(--mono); font-size: 12px; color: var(--blue-texte); font-weight: 700; width: 34px; }
+#tPoints td.point { white-space: normal; min-width: 260px; }
+#tPoints td.point strong { display: block; font-weight: 500; }
+#tPoints td.point .constat { display: block; margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+#tPoints td.droite, #tFamilles td.droite { white-space: nowrap; }
+#tPoints td.etat, #tFamilles td.etat { white-space: nowrap; padding-left: 14px; }
+#tPoints th:last-child, #tFamilles th:last-child { padding-left: 14px; }
+/* Statuts : vert validé, rouge à justifier, ambre à vérifier, neutre non contrôlé. */
+.pastille-etat.valide { background: var(--voile-succes); color: var(--succes); }
+.pastille-etat.ecart { background: var(--voile-rouge); color: var(--rouge); }
+.pastille-etat.verifier { background: var(--voile-attention); color: var(--attention-texte); }
+.pastille-etat.manque { background: var(--chip); color: var(--muted); }
+#tPoints tr.statut-ecart td.num { color: var(--rouge); }
+.compteurs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
+.compteurs div { padding: 10px 12px; border-radius: var(--rayon-m); background: var(--chip); }
+.compteurs b { display: block; font-size: 22px; font-weight: 600; }
+.compteurs span { font-size: 12px; color: var(--muted); }
+#tPieces td.lib { white-space: normal; }
+#tPieces td .sous { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+#tPieces td.actions-ligne { text-align: right; white-space: nowrap; }
+#note { white-space: pre-line; }
+/* Valeurs lues dans chaque édition : montant clé, ligne source, correction. */
+details.lecture { margin-top: 10px; border-radius: var(--rayon-m); background: var(--chip); }
+details.lecture > summary { cursor: pointer; padding: 8px 12px; font-size: 13px; font-weight: 500; }
+details.lecture .corps { padding: 0 12px 10px; }
+.valeur-lue { display: grid; grid-template-columns: 1fr 130px; gap: 2px 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.valeur-lue label { font-size: 13px; }
+.valeur-lue input { width: 100%; text-align: right; }
+.valeur-lue input.corrigee { border-color: var(--attention); background: var(--voile-attention); }
+.valeur-lue .source { grid-column: 1 / -1; font-family: var(--mono); font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.valeur-lue .source.non-lu { color: var(--rouge); }
+.valeur-lue .source button { margin-left: 6px; }
+.organismes-lus { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.organismes-lus li { padding: 5px 0; border-top: 1px solid var(--line); }
+.organismes-lus .sous { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.non-reconnu { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding: 8px 12px; border-radius: var(--rayon-m); background: var(--voile-attention); font-size: 13px; }
+.legende { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+</style>
+</head>
+<body>
+<script src="avant.js"></script>
+
+<nav id="menu" aria-label="Outils"></nav>
+<div id="fond"></div>
+<div id="contenu">
+<div id="barre-mobile">
+  <button id="ouvrir" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"></button>
+  <span>MINI-OUTILS</span>
+</div>
+
+<main>
+  <div class="conteneur">
+    <p class="eyebrow">Révision — cycle social, paie SILAE</p>
+    <h1>Contrôle du <em>cycle social.</em></h1>
+    <p class="lead">Cet outil rapproche la paie de la comptabilité. Collez la balance du cycle social, puis déposez les trois éditions annuelles de SILAE : le journal des salaires (récapitulatif de paie), le tableau des charges (détails des cotisations) et les soldes de repos du mois de clôture.</p>
+    <p class="lead">Il vérifie que les éditions concordent entre elles, que le brut, les charges patronales et les congés payés retrouvent les comptes 641, 645, 4282 et 4382, et que les dettes sociales correspondent aux échéances des organismes. Chaque point est validé, à justifier, à vérifier ou non contrôlé.</p>
+
+    <div class="grille">
+
+      <div class="colonne">
+        <section class="panel">
+          <p class="eyebrow">01 — Dossier</p>
+          <div class="champ">
+            <label for="dossier">Dossier<span class="aide">Facultatif, pour la note et le justificatif PDF</span></label>
+            <input id="dossier" type="text" value="MIRABELLE ENTREPRISE">
+          </div>
+          <div class="champ">
+            <label for="tolerance">Écart toléré<span class="aide">En euros : un écart plus petit est validé</span></label>
+            <input id="tolerance" class="droite" type="text" inputmode="decimal" value="10">
+          </div>
+          <ul class="alertes" id="alertes"></ul>
+        </section>
+
+        <section class="panel">
+          <div class="barre">
+            <p class="eyebrow">02 — Éditions de paie SILAE</p>
+            <div class="actions">
+              <button class="btn ghost danger" id="toutRetirer" type="button" hidden>Tout retirer</button>
+            </div>
+          </div>
+          <p class="aide-bloc">Dans SILAE, éditez sur l'exercice entier : <strong>Récapitulatif de paie</strong> (journal des salaires), <strong>Détails des cotisations</strong> (tableau des charges), et l'état <strong>Soldes des repos</strong> du dernier mois de l'exercice. Déposez les trois PDF ensemble ou un à un : chaque édition est reconnue par son titre, quelle que soit sa mise en page (colonnes, libellés, codes de rubrique ou non, PDF scanné). Ouvrez « Valeurs lues » pour vérifier chaque montant clé, avec la ligne où il a été lu, et le corriger au besoin.</p>
+          <label class="lecteur-depot" id="depot">
+            <input id="fichier" class="lecteur-fichier" type="file" multiple accept="application/pdf,.pdf">
+            <span class="lecteur-titre">Glisser les PDF de SILAE ici</span>
+            <span class="lecteur-sous">ou cliquer pour choisir</span>
+          </label>
+          <div class="lecteur-suivi">
+            <p class="lecteur-etat" id="etatLecture" role="status"></p>
+          </div>
+          <div class="cadre-table" id="cadrePieces" hidden>
+            <table id="tPieces">
+              <thead><tr><th>Édition</th><th>Période</th><th>Fichier</th><th></th></tr></thead>
+              <tbody id="pieces"></tbody>
+            </table>
+          </div>
+          <div id="nonReconnus"></div>
+          <div id="lectures"></div>
+          <p class="vide" id="videPieces">Aucune édition déposée. L'exemple fictif de MIRABELLE ENTREPRISE est chargé : <button class="btn ghost petit" id="exemple" type="button">Recharger l'exemple</button></p>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">03 — Balance du cycle social</p>
+          <p class="aide-bloc">Copiez les comptes 42, 43, 44, 63, 64 et 79 de la balance comparative (ACDCompta ou Sage Génération Experts), en-tête compris si possible, puis collez-les ici. Colonnes attendues : cycle, compte, intitulé, collaborateur, superviseur, solde N, solde N-1. Soldes débiteurs positifs, créditeurs négatifs.</p>
+          <textarea id="source" class="saisie" spellcheck="false" wrap="off" aria-label="Balance du cycle social à coller"></textarea>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">04 — Synthèse</p>
+          <div class="compteurs" id="compteurs">
+            <div><b id="nbOk">—</b><span>Validés</span></div>
+            <div><b id="nbEcart">—</b><span>À justifier</span></div>
+            <div><b id="nbVerifier">—</b><span>À vérifier</span></div>
+            <div><b id="nbManque">—</b><span>Non contrôlés</span></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="colonne">
+        <section class="panel">
+          <div class="barre">
+            <p class="eyebrow">05 — Points de validation</p>
+            <div class="actions">
+              <span class="etat" id="etatPdf" role="status"></span>
+              <button class="btn ghost" id="toutAfficher" type="button" aria-pressed="false">Afficher tous les calculs</button>
+              <button class="btn ghost" id="pdf" type="button">Télécharger le justificatif PDF</button>
+            </div>
+          </div>
+          <div class="cadre-table">
+            <table id="tPoints">
+              <thead>
+                <tr><th>N°</th><th>Point de validation</th><th class="droite">Attendu</th><th class="droite">Relevé</th><th class="droite">Écart</th><th>Statut</th></tr>
+              </thead>
+              <tbody id="points"></tbody>
+            </table>
+          </div>
+          <p class="legende">Attendu : montant tiré de la paie (ou de l'état des soldes de repos). Relevé : montant comptabilisé dans la balance (ou édition comparée). Écart = relevé − attendu. Survolez un montant pour voir son calcul.</p>
+        </section>
+
+        <section class="panel">
+          <p class="eyebrow">06 — Charges patronales par nature</p>
+          <p class="aide-bloc">Part patronale des cotisations de la paie, classée par code de rubrique SILAE, rapprochée du compte de charge du plan comptable. Les taxes sur les salaires (formation, apprentissage) vont en 63 et la TVA sur la médecine du travail en 44566 : elles sont hors de ce tableau.</p>
+          <div class="cadre-table">
+            <table id="tFamilles">
+              <thead>
+                <tr><th>Nature</th><th>Codes SILAE</th><th>Comptes</th><th class="droite">Paie</th><th class="droite">Balance</th><th class="droite">Écart</th><th>Statut</th></tr>
+              </thead>
+              <tbody id="familles"></tbody>
+            </table>
+          </div>
+          <div class="vide" id="videFamilles" hidden></div>
+        </section>
+
+        <section class="panel">
+          <div class="barre">
+            <p class="eyebrow">07 — Note de contrôle</p>
+            <div class="actions">
+              <span class="etat" id="etat" role="status"></span>
+              <button class="btn" id="copier" type="button">Copier la note</button>
+            </div>
+          </div>
+          <p class="note" id="note"></p>
+        </section>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="conteneur">
+    <span>Éditions lues : Récapitulatif de paie, Détails des cotisations et Soldes des repos de SILAE</span>
+    <span>Calcul effectué dans votre navigateur : vos saisies et vos fichiers ne sont jamais envoyés.</span>
+  </div>
+</footer>
+</div>
+
+<script src="commun.js"></script>
+<script src="pdf.js"></script>
+<script src="lecteur.js"></script>
+<script src="social-moteur.js"></script>
+<script>
+(function () {
+  "use strict";
+  var M = window.MiniOutils, $ = M.$, S = window.MoteurSocial, L = window.MiniLecteur;
+  var NOMS = { journal: "Journal des salaires", charges: "Tableau des charges", repos: "Soldes de repos" };
+  var ORDRE = ["journal", "charges", "repos"];
+  // Éditions lues : une par nature, la dernière déposée remplace la précédente.
+  var pieces = {};
+  // Documents déposés mais non reconnus : l'utilisateur choisit l'édition dont il s'agit.
+  var nonReconnus = [];
+  var dernier = null, note = "";
+
+  function el(tag, cls, texte) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+  function periode(p) {
+    if (p.type === "repos") return p.arrete ? "État de " + S.libMois(p.arrete) : "Mois non lu";
+    return p.periode ? "De " + S.libMois(p.periode.du) + " à " + S.libMois(p.periode.au) : "Période non lue";
+  }
+
+  // ---------- Exemple fictif ----------
+  function chargeExemple() {
+    var e = S.exemple();
+    pieces = {};
+    ORDRE.forEach(function (t) { pieces[t] = { piece: e[t], fichier: "Exemple fictif", exemple: true, corrections: {} }; });
+    $("source").value = e.balance;
+  }
+
+  // ---------- Dépôt des PDF ----------
+  function lisFichiers(liste) {
+    var fichiers = Array.prototype.slice.call(liste || []);
+    if (!fichiers.length) return;
+    // Premier dépôt : l'exemple fictif est retiré, sa balance aussi.
+    if (ORDRE.some(function (t) { return pieces[t] && pieces[t].exemple; })) {
+      pieces = {};
+      if ($("source").value === S.exemple().balance) $("source").value = "";
+    }
+    $("depot").classList.add("occupe");
+    var messages = [];
+    fichiers.reduce(function (p, f, i) {
+      return p.then(function () {
+        var pre = fichiers.length > 1 ? "Fichier " + (i + 1) + " sur " + fichiers.length + " — " : "";
+        return L.lireDocument(f, { pagesMax: 60, pagesOcrMax: 15, etat: function (t) { $("etatLecture").textContent = pre + t; } }).then(function (doc) {
+          var piece = S.lirePiece(doc);
+          if (!piece) { nonReconnus.push({ nom: f.name, doc: { lignes: doc.lignes, positions: doc.positions, texte: doc.texte } }); return; }
+          if (doc.ocr) messages.push(f.name + " : PDF scanné, lu par reconnaissance de caractères. Vérifiez les valeurs lues.");
+          pieces[piece.type] = { piece: piece, fichier: f.name, corrections: {} };
+        }, function (e) { messages.push(f.name + " : lecture impossible — " + (e && e.message || "erreur") + "."); });
+      });
+    }, Promise.resolve()).then(function () {
+      $("depot").classList.remove("occupe");
+      $("etatLecture").textContent = messages.join(" ");
+      calcule();
+    });
+  }
+  $("fichier").addEventListener("change", function () { lisFichiers(this.files); this.value = ""; });
+  ["dragenter", "dragover"].forEach(function (t) { $("depot").addEventListener(t, function (e) { e.preventDefault(); $("depot").classList.add("survol"); }); });
+  ["dragleave", "drop"].forEach(function (t) { $("depot").addEventListener(t, function () { $("depot").classList.remove("survol"); }); });
+  $("depot").addEventListener("drop", function (e) { e.preventDefault(); lisFichiers(e.dataTransfer.files); });
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("drop", function (e) { if (!$("depot").contains(e.target)) e.preventDefault(); });
+  $("toutRetirer").addEventListener("click", function () {
+    M.confirmer("Retirer toutes les éditions ?", "Les points qui en dépendent ne seront plus contrôlés. Les fichiers déposés ne sont pas touchés.", "Tout retirer", function () {
+      pieces = {}; nonReconnus = []; $("etatLecture").textContent = ""; calcule();
+    });
+  });
+  $("exemple").addEventListener("click", function () { chargeExemple(); $("etatLecture").textContent = ""; calcule(); });
+
+  function dessinePieces() {
+    var tb = $("pieces"), n = 0;
+    tb.textContent = "";
+    ORDRE.forEach(function (t) {
+      var x = pieces[t];
+      var tr = el("tr"), td = el("td", "lib", NOMS[t]);
+      if (!x) {
+        td.appendChild(el("span", "sous", "Non déposé"));
+        tr.appendChild(td);
+        tr.appendChild(el("td", "", "—"));
+        tr.appendChild(el("td", "", ""));
+        tr.appendChild(el("td", ""));
+        tb.appendChild(tr);
+        return;
+      }
+      n++;
+      if (x.piece.dossier) td.appendChild(el("span", "sous", "Dossier " + x.piece.dossier + (x.piece.siret ? " — SIRET " + x.piece.siret : "")));
+      tr.appendChild(td);
+      tr.appendChild(el("td", "", periode(x.piece)));
+      var fi = el("td", "lib", x.fichier);
+      if (x.piece.edition) fi.appendChild(el("span", "sous", "Édité le " + x.piece.edition));
+      tr.appendChild(fi);
+      var act = el("td", "actions-ligne"), b = el("button", "btn ghost petit danger", "Retirer");
+      b.type = "button";
+      b.insertAdjacentHTML("afterbegin", M.icone("supprimer", 16));
+      b.setAttribute("aria-label", "Retirer " + NOMS[t]);
+      b.addEventListener("click", function () { delete pieces[t]; calcule(); });
+      act.appendChild(b);
+      tr.appendChild(act);
+      tb.appendChild(tr);
+    });
+    $("cadrePieces").hidden = false;
+    $("toutRetirer").hidden = !n;
+    var exemple = ORDRE.some(function (t) { return pieces[t] && pieces[t].exemple; });
+    $("videPieces").hidden = n > 0 && !exemple;
+    $("videPieces").firstChild.textContent = exemple ? "Exemple fictif de MIRABELLE ENTREPRISE : déposez vos éditions pour le remplacer. " : "Aucune édition déposée. ";
+  }
+
+  // ---------- Valeurs lues et corrections ----------
+  function valeurLue(t, cle) {
+    var x = pieces[t], c = x.corrections || {};
+    return c[cle] !== undefined ? c[cle] : x.piece[cle];
+  }
+  function moisIso(p) { return p ? p.a + "-" + String(p.m).padStart(2, "0") : ""; }
+  function dessineLectures() {
+    var cadre = $("lectures");
+    // Garde ouverts les blocs déjà ouverts.
+    var ouverts = {};
+    Array.prototype.forEach.call(cadre.querySelectorAll("details[open]"), function (d) { ouverts[d.getAttribute("data-type")] = true; });
+    cadre.textContent = "";
+    ORDRE.forEach(function (t) {
+      var x = pieces[t];
+      if (!x) return;
+      x.corrections = x.corrections || {};
+      var p = x.piece, d = el("details", "lecture");
+      d.setAttribute("data-type", t);
+      var manque = S.CLES[t].filter(function (k) { return valeurLue(t, k[0]) === undefined || valeurLue(t, k[0]) === null; }).length;
+      var nbCorr = Object.keys(x.corrections).length;
+      var det = t === "journal" ? p.cotisations.length + " lignes de cotisations" : t === "charges" ? p.organismes.length + " organismes, " + p.cotisations.length + " cotisations" : "";
+      d.appendChild(el("summary", "", "Valeurs lues — " + NOMS[t].toLowerCase() + (det ? " (" + det + ")" : "") +
+        (manque ? " — " + manque + " à saisir" : "") + (nbCorr ? " — " + nbCorr + " corrigée" + (nbCorr > 1 ? "s" : "") : "") + (p.ocr ? " — PDF scanné" : "")));
+      if (manque || ouverts[t] || p.ocr) d.open = true;
+      var corps = el("div", "corps");
+      S.CLES[t].forEach(function (k) {
+        var cle = k[0], mois = k[2] === "mois", lu = p[cle], v = valeurLue(t, cle), corrige = x.corrections[cle] !== undefined;
+        // Sans identifiant : la valeur est gardée dans l'état de la page (corrections), pas comme champ.
+        var ligne = el("div", "valeur-lue");
+        var lab = el("label", "", k[1]);
+        var inp = el("input", "saisie-champ dense" + (corrige ? " corrigee" : ""));
+        inp.setAttribute("aria-label", k[1] + " — " + NOMS[t]);
+        if (mois) { inp.type = "month"; inp.value = moisIso(v); }
+        else { inp.type = "text"; inp.inputMode = "decimal"; inp.value = v === undefined || v === null ? "" : S.fmt(v); }
+        inp.addEventListener("change", function () {
+          var val;
+          if (mois) { var m = /^(\d{4})-(\d{2})$/.exec(inp.value); val = m ? { m: +m[2], a: +m[1] } : undefined; }
+          else { val = inp.value.trim() === "" ? undefined : M.centimes(inp.value); if (isNaN(val)) { inp.classList.add("erreur"); return; } }
+          var memeQueLu = mois ? moisIso(val) === moisIso(lu) : val === lu;
+          if (val === undefined || memeQueLu) delete x.corrections[cle]; else x.corrections[cle] = val;
+          calcule();
+        });
+        ligne.appendChild(lab);
+        ligne.appendChild(inp);
+        var src = el("span", "source" + (lu === undefined || lu === null ? " non-lu" : ""));
+        if (lu === undefined || lu === null) src.textContent = corrige ? "Non lu dans le document : valeur saisie." : "Non lu dans le document : saisissez-le.";
+        else {
+          src.textContent = (corrige ? "Corrigé ; lu " + (mois ? S.libMois(lu) : S.fmt(lu)) + " dans : " : "Lu dans : ") + ((p.sources && p.sources[cle]) || (mois ? "titre de l'état" : "—"));
+          if (corrige) {
+            var b = el("button", "btn ghost petit", "Revenir à la valeur lue");
+            b.type = "button";
+            b.addEventListener("click", function () { delete x.corrections[cle]; calcule(); });
+            src.appendChild(b);
+          }
+        }
+        ligne.appendChild(src);
+        corps.appendChild(ligne);
+      });
+      if (t === "charges" && p.organismes.length) {
+        corps.appendChild(el("p", "aide-bloc", "Organismes lus, avec la périodicité de paiement qui sert à estimer les dettes sociales :"));
+        var ul = el("ul", "organismes-lus");
+        p.organismes.forEach(function (o) {
+          var li = el("li", "", o.nom);
+          li.appendChild(el("span", "sous", S.fmt(o.sal + o.pat) + " € (salarial " + S.fmt(o.sal) + ", patronal " + S.fmt(o.pat) + ") — paiement " + (o.periodicite || "non lu")));
+          ul.appendChild(li);
+        });
+        corps.appendChild(ul);
+      }
+      d.appendChild(corps);
+      cadre.appendChild(d);
+    });
+    // Documents non reconnus : choix de l'édition.
+    var nr = $("nonReconnus");
+    nr.textContent = "";
+    nonReconnus.forEach(function (x, i) {
+      var b = el("div", "non-reconnu");
+      b.appendChild(el("span", "", x.nom + " : édition non reconnue. Lire comme"));
+      var sel = el("select", "saisie-champ dense");
+      sel.setAttribute("aria-label", "Édition de " + x.nom);
+      ORDRE.forEach(function (t) { var o = el("option", "", NOMS[t]); o.value = t; sel.appendChild(o); });
+      var lire = el("button", "btn petit", "Lire");
+      lire.type = "button";
+      lire.addEventListener("click", function () {
+        var piece = S.lirePiece(x.doc, sel.value);
+        pieces[sel.value] = { piece: piece, fichier: x.nom, corrections: {} };
+        nonReconnus.splice(i, 1);
+        calcule();
+      });
+      var ign = el("button", "btn ghost petit", "Ignorer");
+      ign.type = "button";
+      ign.addEventListener("click", function () { nonReconnus.splice(i, 1); calcule(); });
+      b.appendChild(sel); b.appendChild(lire); b.appendChild(ign);
+      nr.appendChild(b);
+    });
+  }
+
+  // ---------- Pistes de calcul ----------
+  function pastille(statut) {
+    var cls = { ok: "valide", ecart: "ecart", verifier: "verifier", manque: "manque" }[statut];
+    return el("span", "pastille-etat " + cls, S.STATUTS[statut]);
+  }
+  function montant(td, v, taux) { td.textContent = taux ? S.fmt(v) + " %" : S.fmt(v); }
+  function pose(td, v, piste, contexte, titre, cle, sources, taux) {
+    montant(td, v, taux);
+    if (!piste) return;
+    M.pisteCalcul(td, { contexte: contexte, titre: titre, lignes: piste, cle: cle, sources: sources });
+  }
+  function celluleEcart(td, p, contexte, cle) {
+    montant(td, p.ecart, p.taux);
+    M.pisteCalcul(td, { contexte: contexte, titre: "Écart", cle: cle + ".e", sources: [cle + ".a", cle + ".r"],
+      lignes: [["", "Relevé" + (p.releve.source ? " (" + p.releve.source.toLowerCase() + ")" : ""), p.releve.v], ["−", "Attendu" + (p.attendu.source ? " (" + p.attendu.source.toLowerCase() + ")" : ""), p.attendu.v], ["=", "Écart", p.ecart]] });
+  }
+
+  function dessinePoints(r) {
+    var tb = $("points"), section = "";
+    tb.textContent = "";
+    r.points.forEach(function (p) {
+      var s = p.num.charAt(0);
+      if (s !== section) {
+        section = s;
+        var ts = el("tr", "section"), td = el("td", "", s + "0. " + S.SECTIONS[s]);
+        td.colSpan = 6;
+        ts.appendChild(td);
+        tb.appendChild(ts);
+      }
+      var tr = el("tr", "statut-" + p.statut), ctx = p.num + ". " + p.titre;
+      tr.appendChild(el("td", "num", p.num + "."));
+      var tdp = el("td", "point");
+      tdp.appendChild(el("strong", "", p.titre));
+      if (p.constat) tdp.appendChild(el("span", "constat", p.constat));
+      tr.appendChild(tdp);
+      var a = el("td", "droite"), rl = el("td", "droite"), e = el("td", "droite");
+      if (p.attendu) pose(a, p.attendu.v, p.attendu.piste, ctx, "Attendu" + (p.attendu.source ? " — " + p.attendu.source : ""), p.num + ".a", null, p.taux);
+      if (p.releve) pose(rl, p.releve.v, p.releve.piste, ctx, "Relevé" + (p.releve.source ? " — " + p.releve.source : ""), p.num + ".r", null, p.taux);
+      if (p.attendu && p.releve && p.ecart !== undefined) celluleEcart(e, p, ctx, p.num);
+      tr.appendChild(a); tr.appendChild(rl); tr.appendChild(e);
+      var st = el("td", "etat");
+      st.appendChild(pastille(p.statut));
+      tr.appendChild(st);
+      tb.appendChild(tr);
+    });
+    M.navigationFleches(tb, ".a-piste");
+    M.detailPistes($("tPoints"), $("toutAfficher").getAttribute("aria-pressed") === "true");
+  }
+
+  function dessineFamilles(r) {
+    var tb = $("familles");
+    tb.textContent = "";
+    r.familles.forEach(function (f) {
+      var tr = el("tr"), ctx = "Charges patronales — " + f.nom;
+      tr.appendChild(el("td", "lib", f.nom));
+      tr.appendChild(el("td", "", f.codes));
+      tr.appendChild(el("td", "compte", f.comptes));
+      var a = el("td", "droite"), b = el("td", "droite"), e = el("td", "droite");
+      pose(a, f.attendu.v, f.attendu.piste, ctx, "Paie", "f." + f.cle + ".a");
+      if (f.balance) {
+        pose(b, f.releve.v, f.releve.piste, ctx, "Balance", "f." + f.cle + ".r");
+        celluleEcart(e, { attendu: { v: f.attendu.v, source: "Paie" }, releve: { v: f.releve.v, source: "Balance" }, ecart: f.ecart }, ctx, "f." + f.cle);
+      }
+      tr.appendChild(a); tr.appendChild(b); tr.appendChild(e);
+      var st = el("td", "etat");
+      st.appendChild(pastille(!f.balance ? "manque" : f.ok ? "ok" : "ecart"));
+      tr.appendChild(st);
+      tb.appendChild(tr);
+    });
+    $("videFamilles").hidden = r.familles.length > 0;
+    $("videFamilles").textContent = "Déposez le journal des salaires ou le tableau des charges.";
+    M.navigationFleches(tb, ".a-piste");
+  }
+
+  // ---------- Note de contrôle ----------
+  function redigeNote(r, dossier) {
+    var j = pieces.journal && pieces.journal.piece, per = j && j.periode ? " (paie de " + S.libMois(j.periode.du) + " à " + S.libMois(j.periode.au) + ")" : "";
+    var t = "Contrôle du cycle social" + (dossier ? " - " + dossier : "") + per + ".\n" +
+            r.bilan.ok + " point" + (r.bilan.ok > 1 ? "s" : "") + " validé" + (r.bilan.ok > 1 ? "s" : "") + ", " +
+            r.bilan.ecart + " à justifier, " + r.bilan.verifier + " à vérifier, " + r.bilan.manque + " non contrôlé" + (r.bilan.manque > 1 ? "s" : "") + ".";
+    ["ecart", "verifier", "manque"].forEach(function (st) {
+      var liste = r.points.filter(function (p) { return p.statut === st; });
+      if (!liste.length) return;
+      t += "\n\n" + S.STATUTS[st] + " :";
+      liste.forEach(function (p) {
+        t += "\n" + p.num + ". " + p.titre + " : " + (p.attendu && p.releve && p.ecart !== undefined && !p.taux
+          ? "attendu " + S.fmt(p.attendu.v) + " Euros, relevé " + S.fmt(p.releve.v) + " Euros, écart " + S.fmt(p.ecart) + " Euros. " : "") + p.constat;
+      });
+    });
+    var ok = r.points.filter(function (p) { return p.statut === "ok"; });
+    if (ok.length) t += "\n\nValidés :" + ok.map(function (p) { return "\n" + p.num + ". " + p.titre; }).join("");
+    return t;
+  }
+
+  // ---------- Calcul ----------
+  function calcule() {
+    var alertes = [];
+    var tolTexte = $("tolerance").value.trim() || "10", tol = M.centimes(tolTexte);
+    $("tolerance").classList.toggle("erreur", isNaN(tol) || tol < 0);
+    if (isNaN(tol) || tol < 0) { alertes.push("L'écart toléré n'est pas un nombre valide : 10 € retenus."); tol = 1000; }
+    var b = S.lireBalance($("source").value);
+    if (b.rejets) alertes.push(b.rejets + (b.rejets > 1 ? " lignes de la balance ignorées" : " ligne de la balance ignorée") + " : aucun compte ou aucun solde n'y a été reconnu.");
+    var o = { balance: b, tolerance: tol };
+    ORDRE.forEach(function (t) { if (pieces[t]) o[t] = S.corrigee(pieces[t].piece, pieces[t].corrections); });
+    var r = S.controler(o);
+    dernier = { r: r, dossier: $("dossier").value.trim(), tol: tol, pieces: pieces };
+    dessinePieces();
+    dessineLectures();
+    dessinePoints(r);
+    dessineFamilles(r);
+    $("nbOk").textContent = r.bilan.ok;
+    $("nbEcart").textContent = r.bilan.ecart;
+    $("nbVerifier").textContent = r.bilan.verifier;
+    $("nbManque").textContent = r.bilan.manque;
+    // Une ligne par point, numérotée : la note n'est pas recoupée phrase par phrase.
+    note = redigeNote(r, dernier.dossier);
+    $("note").textContent = note;
+    $("etat").textContent = "";
+    $("etatPdf").textContent = "";
+    var ul = $("alertes");
+    ul.textContent = "";
+    alertes.forEach(function (a) { ul.appendChild(el("li", "", a)); });
+  }
+
+  // ---------- Justificatif PDF ----------
+  function texteMontant(v, taux) { return v === undefined ? "" : S.fmt(v) + (taux ? " %" : ""); }
+  function textePiste(l) {
+    return l.map(function (x) { return (x[0] ? x[0] + " " : "") + x[1] + (x[2] !== undefined ? " : " + S.fmt(x[2]) : ""); }).join(" ; ");
+  }
+  function justificatif(d) {
+    var r = d.r, f = window.MiniPdf.fiche("Contrôle du cycle social");
+    f.section("Identification");
+    f.ligne("Dossier", d.dossier).ligne("Écart toléré", S.fmt(d.tol) + " €");
+    ORDRE.forEach(function (t) {
+      var x = d.pieces[t];
+      f.ligne(NOMS[t], x ? x.fichier + " — " + periode(x.piece) : "Non déposé");
+    });
+    f.section("Synthèse");
+    f.ligne("Points validés", String(r.bilan.ok)).ligne("À justifier", String(r.bilan.ecart))
+     .ligne("À vérifier", String(r.bilan.verifier)).ligne("Non contrôlés", String(r.bilan.manque));
+    f.section("Points de validation");
+    f.tableau([{ nom: "N°", largeur: 26 }, { nom: "Point de validation", largeur: 205 }, { nom: "Attendu", largeur: 70, droite: true },
+               { nom: "Relevé", largeur: 70, droite: true }, { nom: "Écart", largeur: 62, droite: true }, { nom: "Statut", largeur: 66 }],
+              r.points.map(function (p) {
+                var l = [p.num + ".", p.titre, p.attendu ? texteMontant(p.attendu.v, p.taux) : "", p.releve ? texteMontant(p.releve.v, p.taux) : "",
+                         p.ecart !== undefined && p.attendu && p.releve ? texteMontant(p.ecart, p.taux) : "", S.STATUTS[p.statut]];
+                l.gras = p.statut === "ecart";
+                return l;
+              }));
+    f.section("Constats");
+    r.points.forEach(function (p) { if (p.constat) f.texte(p.num + ". " + p.titre + " (" + S.STATUTS[p.statut].toLowerCase() + ") : " + p.constat); });
+    if (r.familles.length) {
+      f.section("Charges patronales par nature");
+      f.tableau([{ nom: "Nature", largeur: 150 }, { nom: "Comptes", largeur: 80 }, { nom: "Paie", largeur: 80, droite: true },
+                 { nom: "Balance", largeur: 80, droite: true }, { nom: "Écart", largeur: 70, droite: true }],
+                r.familles.map(function (x) { return [x.nom, x.comptes, S.fmt(x.attendu.v), x.balance ? S.fmt(x.releve.v) : "", x.balance ? S.fmt(x.ecart) : ""]; }));
+    }
+    f.section("Annexe — détail des calculs");
+    r.points.forEach(function (p) {
+      if (p.attendu && p.attendu.piste) f.texte(p.num + ". Attendu : " + textePiste(p.attendu.piste));
+      if (p.releve && p.releve.piste) f.texte(p.num + ". Relevé : " + textePiste(p.releve.piste));
+    });
+    return f;
+  }
+
+  // ---------- Branchements ----------
+  ["dossier", "tolerance", "source"].forEach(function (id) {
+    $(id).addEventListener("input", calcule);
+    $(id).addEventListener("change", calcule);
+  });
+  $("copier").addEventListener("click", function () { M.copierTexte(note, "Note copiée"); });
+  $("toutAfficher").addEventListener("click", function () {
+    var actif = this.getAttribute("aria-pressed") !== "true";
+    this.setAttribute("aria-pressed", String(actif));
+    this.textContent = actif ? "Masquer les calculs" : "Afficher tous les calculs";
+    if (M.cacheBulleInfo) M.cacheBulleInfo();
+    M.detailPistes($("tPoints"), actif);
+  });
+  $("pdf").addEventListener("click", function () {
+    if (!dernier) return;
+    var nom = window.MiniPdf.nomFichier(["Controle cycle social", dernier.dossier].filter(Boolean).join(" "));
+    justificatif(dernier).telecharger(nom + ".pdf");
+    $("etatPdf").textContent = "Justificatif téléchargé";
+  });
+  // Les éditions lues sont enregistrées avec le dossier (Mes dossiers, export .mo).
+  M.etatDossier({
+    lit: function () { return { pieces: pieces }; },
+    ecrit: function (e) { pieces = (e && e.pieces) || {}; calcule(); }
+  });
+  document.addEventListener("mini-outils-reinitialise", function () { pieces = {}; });
+  window.justificatifPdf = function () { return dernier ? justificatif(dernier) : null; };   // pour les contrôles
+  window.controleSocial = function () { return dernier && dernier.r; };                     // pour les contrôles
+
+  chargeExemple();
+  calcule();
+})();
+</script>
+</body>
+</html>

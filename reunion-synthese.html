@@ -31,13 +31,16 @@
 .ajout-participant input { flex: 1; min-width: 0; }
 
 /* Rubriques d'actions : titre, compteur, liste façon to-do. */
-.rubrique-actions { border-top: 1px solid var(--line); padding: 12px 0 6px; }
-.rubrique-actions:first-of-type { border-top: 0; }
+/* Chaque rubrique est un encart (fond crème, coins arrondis) avec un espace intérieur, vide ou non. */
+.rubrique-actions { background: var(--cream); border-radius: 8px; padding: 12px 16px; }
+.rubrique-actions + .rubrique-actions { margin-top: 8px; }
+/* Espace entre les cadres 01 à 05, comme dans les autres outils (colonne : 32 px). Le cadre « Menu » garde son propre écart. */
+#zonePro section.panel + section.panel { margin-top: 32px; }
 .rubrique-actions .tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .rubrique-actions .tete h3 { margin: 0; font-size: 16px; }
 .rubrique-actions .compteur { font-size: 12px; color: var(--muted); }
 .rubrique-actions .tete .btn { margin-left: auto; white-space: nowrap; }
-.rubrique-actions.vide .lignes { display: none; }
+.rubrique-actions.sans-action .lignes { display: none; }
 .lignes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .ligne-action { display: grid; grid-template-columns: 18px 22px minmax(0, 1fr) 140px 150px 34px 32px; gap: 6px; align-items: center;
   padding: 4px 6px; border-radius: var(--rayon-l); background: var(--surface-elevee); }
@@ -88,6 +91,7 @@
 
 @media (max-width: 820px) {
   /* Téléphone : placement explicite (la liste des rôles et celle des responsables sont des menus à recherche, pas des select). */
+  .rubrique-actions { padding: 10px; }
   .participant { grid-template-columns: 60px minmax(0, 1fr) 32px; }
   .participant > .menu-liste { grid-column: 2; grid-row: 2; }
   .participant > .btn-retirer { grid-column: 3; grid-row: 1; }
@@ -102,7 +106,7 @@
   .ligne-feedback > .btn-retirer { justify-self: end; }
 }
 @media print {
-  .rubrique-actions.vide, .ajout-participant, .btn-retirer, .poignee, .encart-reprise, #zoneRecap .actions, .tete .btn { display: none !important; }
+  .rubrique-actions.sans-action, .ajout-participant, .btn-retirer, .poignee, .encart-reprise, #zoneRecap .actions, .tete .btn { display: none !important; }
 }
 </style>
 </head>
@@ -357,7 +361,7 @@
     zone.textContent = "";
     RUBRIQUES.forEach(function (r) {
       var cle = r[0], liste = etat.actions[cle];
-      var bloc = el("div", "rubrique-actions" + (liste.length ? "" : " vide"));
+      var bloc = el("div", "rubrique-actions" + (liste.length ? "" : " sans-action"));
       var tete = el("div", "tete");
       tete.appendChild(el("h3", "", r[1]));
       var faites = liste.filter(function (a) { return a.fait; }).length;

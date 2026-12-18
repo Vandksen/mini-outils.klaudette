@@ -240,6 +240,7 @@ main { padding-bottom: 110px; }
           <span class="etat" id="etat" role="status"></span>
           <button class="btn ghost" id="imprimer" type="button">Imprimer</button>
           <button class="btn ghost" id="pdf" type="button">Télécharger le PDF</button>
+          <button class="btn ghost" id="word" type="button">Télécharger en Word</button>
           <button class="btn" id="copier" type="button">Copier la note</button>
         </div>
       </div>
@@ -259,6 +260,7 @@ main { padding-bottom: 110px; }
 
 <script src="commun.js"></script>
 <script src="pdf.js"></script>
+<script src="docx.js"></script>
 <script src="note-synthese-donnees.js"></script>
 <script>
 (function () {
@@ -277,19 +279,37 @@ main { padding-bottom: 110px; }
   var compteur = 0;
   function nouvelId() { compteur += 1; return "p" + Date.now().toString(36) + compteur; }
   // Montant saisi -> centimes (null si vide, NaN si illisible).
-  function lit(t) { t = String(t == null ? "" : t).trim(); if (!t) return null; return M.centimes(t); }
+  // Nombre saisi (virgule ou point, espaces, signe moins typographique admis) ; null si vide.
+  function nb(t) {
+    t = String(t == null ? "" : t).replace(/[\s\u00a0\u202f€]/g, "").replace(/\u2212/g, "-").replace(",", ".");
+    if (!t) return null;
+    return /^-?\d*\.?\d*$/.test(t) && t !== "." && t !== "-" ? parseFloat(t) : NaN;
+  }
+  function lit(t) { var x = nb(t); return x == null || isNaN(x) ? x : Math.round(x * 100); }
+  // Montant d'un point, en centimes d'euro : il se saisit dans l'unité de la note (k€ ou €).
+  function enK() { return $("unite").value === "k"; }
+  function val(t) { var x = nb(t); return x == null || isNaN(x) ? x : Math.round(x * (enK() ? 1000 : 1) * 100); }
+  function uniteSaisie() { return enK() ? " (k€)" : " (€)"; }
   function nombre(c, dec) {
     var v = (c / 100).toFixed(dec).split(".");
     var e = v[0].replace("-", "").replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     return (c < 0 ? "−" : "") + e + (v[1] && +v[1] ? "," + v[1].replace(/0+$/, "") : "");
   }
   // Montant affiché dans la note, selon l'unité choisie.
+  // Nombre réécrit dans un champ : espaces des milliers, virgule, jusqu'à 3 décimales.
+  function ecrit(x) {
+    var v = (Math.round(x * 1000) / 1000).toString().split(".");
+    return (x < 0 ? "-" : "") + v[0].replace("-", "").replace(/\B(?=(\d{3})+(?!\d))/g, " ") + (v[1] ? "," + v[1] : "");
+  }
   function montant(c) {
     if ($("unite").value === "e") return nombre(c, 0) + " €";
     return kilo(c);
   }
   function kilo(c) {
-    var k = Math.round(c / 10000) / 10, s = Math.abs(k).toFixed(1).replace(/\.0$/, "").replace(".", ",");
+    var k = Math.round(c / 10000) / 10;
+    // Écart trop petit pour le k€ (moins de 50 €) : affiché en euros plutôt qu'en « 0 k€ ».
+    if (k === 0 && c !== 0) return nombre(c, 2).replace(/,00$/, "") + " €";
+    var s = Math.abs(k).toFixed(1).replace(/\.0$/, "").replace(".", ",");
     s = s.replace(/^(\d+)/, function (m) { return m.replace(/\B(?=(\d{3})+(?!\d))/g, " "); });
     return (k < 0 ? "−" : "") + s + " k€";
   }
@@ -392,7 +412,7 @@ main { padding-bottom: 110px; }
   // ---------- Contrôles de cohérence ----------
   function pointCle(cle) { return etat.points.filter(function (p) { return p.cle === cle; })[0]; }
   function variationDe(p) {
-    var n = lit(p.n), n1 = lit(p.n1);
+    var n = val(p.n), n1 = val(p.n1);
     if (n == null || n1 == null || isNaN(n) || isNaN(n1)) return null;
     return { n: n, n1: n1, v: n - n1, p: pct(n - n1, n1) };
   }
@@ -412,7 +432,7 @@ main { padding-bottom: 110px; }
     }
     // Échéancier d'un emprunt : la somme des tranches doit égaler le capital restant dû.
     if (s.controle === "echeancier") {
-      var n = lit(p.n), t = ["moins1", "de1a5", "plus5"].map(function (c) { return lit(p.details[c]); });
+      var n = val(p.n), t = ["moins1", "de1a5", "plus5"].map(function (c) { return val(p.details[c]); });
       if (n != null && t.some(function (x) { return x != null; })) {
         var somme = t.reduce(function (x, y) { return x + (y || 0); }, 0);
         if (Math.abs(somme - n) > 100) a.push(["alerte", "Échéancier : " + montant(somme) + " au total pour un capital restant dû de " + montant(n) + " (écart " + signe(somme - n) + ")."]);
@@ -420,7 +440,7 @@ main { padding-bottom: 110px; }
     }
     // IS : dû − acomptes − crédits = solde comptabilisé.
     if (s.controle === "is") {
-      var du = lit(p.n), ac = lit(p.details.acomptes), cr = lit(p.details.credits), so = lit(p.details.solde);
+      var du = val(p.n), ac = val(p.details.acomptes), cr = val(p.details.credits), so = val(p.details.solde);
       if (du != null && (ac != null || cr != null)) {
         var att = du - (ac || 0) - (cr || 0);
         a.push(["info", "Solde attendu : " + (att >= 0 ? montant(att) + " à payer" : montant(-att) + " à recevoir") + " (IS dû − acomptes − crédits)."]);
@@ -429,7 +449,7 @@ main { padding-bottom: 110px; }
     }
     // TVA à régulariser = déductible − collectée − intracommunautaire.
     if (s.controle === "tva") {
-      var tn = lit(p.n), de = lit(p.details.deductible), co = lit(p.details.collectee), ic = lit(p.details.intracom);
+      var tn = val(p.n), de = val(p.details.deductible), co = val(p.details.collectee), ic = val(p.details.intracom);
       if (tn != null && (de != null || co != null || ic != null)) {
         var tv = (de || 0) - (co || 0) - (ic || 0);
         if (Math.abs(Math.abs(tv) - Math.abs(tn)) > 100) a.push(["alerte", "Détail de la TVA : " + signe(tv) + " pour un montant à régulariser de " + montant(tn) + "."]);
@@ -437,7 +457,7 @@ main { padding-bottom: 110px; }
     }
     // Affectation du résultat : dividendes + réserves + report à nouveau = résultat.
     if (s.controle === "affectation") {
-      var re = lit(p.n), di = lit(p.details.dividendes), rs = lit(p.details.reserves), rn = lit(p.details.ran);
+      var re = val(p.n), di = val(p.details.dividendes), rs = val(p.details.reserves), rn = val(p.details.ran);
       if (re != null && (di != null || rs != null || rn != null)) {
         var af = (di || 0) + (rs || 0) + (rn || 0);
         if (Math.abs(af - re) > 100) a.push(["alerte", "Affectation : " + montant(af) + " affectés pour un résultat de " + montant(re) + " (reste " + signe(re - af) + ")."]);
@@ -451,7 +471,7 @@ main { padding-bottom: 110px; }
     }
     // Part du chiffre d'affaires.
     if (s.controle === "partCA") {
-      var ca2 = pointCle("ca"), cn = ca2 ? lit(ca2.n) : null, pn = lit(p.n);
+      var ca2 = pointCle("ca"), cn = ca2 ? val(ca2.n) : null, pn = val(p.n);
       if (cn && pn != null) a.push(["info", "Soit " + (Math.round(pn / cn * 1000) / 10).toFixed(1).replace(".", ",") + " % du chiffre d'affaires."]);
     }
     // Date postérieure à la clôture citée dans le commentaire.
@@ -477,7 +497,7 @@ main { padding-bottom: 110px; }
     var b = el("label", "ns-montant"); b.appendChild(document.createTextNode(libelle));
     var i = el("input"); i.type = "text"; i.inputMode = "decimal"; i.value = valeur || "";
     i.addEventListener("input", function () { i.classList.toggle("erreur", isNaN(lit(i.value))); quand(i.value); });
-    i.addEventListener("change", function () { var c = lit(i.value); if (c != null && !isNaN(c)) i.value = nombre(c, 2).replace(/,00$/, ""); quand(i.value); });
+    i.addEventListener("change", function () { var x = nb(i.value); if (x != null && !isNaN(x)) i.value = ecrit(x); quand(i.value); });
     b.appendChild(i);
     return b;
   }
@@ -580,13 +600,13 @@ main { padding-bottom: 110px; }
       corps.appendChild(am);
     } else {
       var mt = el("div", "ns-montants");
-      mt.appendChild(champMontant("Montant N", p.n, function (v) { p.n = v; majTout(); }));
-      mt.appendChild(champMontant("Montant N-1", p.n1, function (v) { p.n1 = v; majTout(); }));
+      mt.appendChild(champMontant("Montant N" + uniteSaisie(), p.n, function (v) { p.n = v; majTout(); }));
+      mt.appendChild(champMontant("Montant N-1" + uniteSaisie(), p.n1, function (v) { p.n1 = v; majTout(); }));
       mt.appendChild(varEl);
       corps.appendChild(mt);
       if (s.details && s.details.length) {
         var dt = el("div", "ns-montants");
-        s.details.forEach(function (d) { dt.appendChild(champMontant(d[1], p.details[d[0]], function (v) { p.details[d[0]] = v; majTout(); })); });
+        s.details.forEach(function (d) { dt.appendChild(champMontant(d[1] + uniteSaisie(), p.details[d[0]], function (v) { p.details[d[0]] = v; majTout(); })); });
         corps.appendChild(dt);
       }
       // Refermer les montants : ils sont effacés (avec confirmation s'ils sont saisis).
@@ -665,11 +685,11 @@ main { padding-bottom: 110px; }
     });
   }
   function lignePoint(p) {
-    var morceaux = [], v = variationDe(p), n = lit(p.n), s = sujetDe(p.cle) || {};
+    var morceaux = [], v = variationDe(p), n = val(p.n), s = sujetDe(p.cle) || {};
     if (v) morceaux.push(montant(v.n) + " contre " + montant(v.n1) + " en N-1, soit " + signe(v.v) + (v.p != null ? " (" + pctTexte(v.p) + ")" : ""));
     else if (n != null && !isNaN(n)) morceaux.push(montant(n));
-    var det = (s.details || []).filter(function (d) { var x = lit(p.details[d[0]]); return x != null && !isNaN(x); })
-      .map(function (d) { var x = d[1].replace(/^Dont /, ""); return x.charAt(0).toLowerCase() + x.slice(1) + " : " + montant(lit(p.details[d[0]])); });
+    var det = (s.details || []).filter(function (d) { var x = val(p.details[d[0]]); return x != null && !isNaN(x); })
+      .map(function (d) { var x = d[1].replace(/^Dont /, ""); return x.charAt(0).toLowerCase() + x.slice(1) + " : " + montant(val(p.details[d[0]])); });
     if (det.length) morceaux.push(det.join(" ; "));
     var com = p.commentaire.trim(), sui = String(p.suite || "").trim(), tete = p.titre.trim() || com || "(point sans constat)";
     var l = [tete + (p.statut === "surveiller" ? " [À surveiller]" : p.statut === "bloquant" ? " [Bloquant]" : "")];
@@ -769,6 +789,46 @@ main { padding-bottom: 110px; }
     f.texte("Note établie à partir de la revue du dossier. Les montants viennent de la saisie ; les variations sont calculées.");
     return f;
   }
+  // ---------- Word (.docx) : le même contenu que le PDF, à retoucher dans Word ----------
+  function wordNote() {
+    var nom = $("dossier").value.trim().toUpperCase();
+    var d = window.MiniDocx.creer({ marges: 2 });
+    d.titre("Note de synthèse" + (nom ? " — " + nom : ""));
+    var lignes = texteNote().split("\n"), k = 1, couples = [], recap = false;
+    for (; k < lignes.length && lignes[k]; k++) {
+      var l = lignes[k], i = l.indexOf(" : ");
+      if (i > 0) couples.push([l.slice(0, i), l.slice(i + 3)]);
+    }
+    d.infos(couples.filter(function (c) { return c[0] === "Client" || c[0] === "Date de clôture"; }));
+    couples.filter(function (c) { return c[0] !== "Client" && c[0] !== "Date de clôture"; }).forEach(function (c) {
+      d.paragraphe(c[0] + " : " + c[1], { gras: c[0] === "Note non visée", couleur: c[0] === "Note non visée" ? "C0392B" : undefined, align: "gauche" });
+    });
+    for (; k < lignes.length; k++) {
+      var t = lignes[k];
+      if (!t || /^Note préparée/.test(t)) continue;
+      var m = /^(\d+)\. (.*)$/.exec(t);
+      if (m && /0$/.test(m[1])) { d.section(t); recap = /Points à voir|Informations à destination/.test(t); }
+      else if (m) {
+        if (recap) d.point(m[1] + ".", m[2]);
+        else d.morceaux([[m[1] + ".  ", { gras: true, couleur: "1136DB" }], [m[2], { gras: true }]], { avant: 160, garde: true, align: "gauche" });
+      }
+      else if (/^    /.test(t)) {
+        var j = t.trim().indexOf(" : ");
+        if (j > 0) d.morceaux([[t.trim().slice(0, j) + " : ", { gras: true }], [t.trim().slice(j + 3)]], { retrait: 0.75, apres: 60 });
+        else d.paragraphe(t.trim(), { retrait: 0.75, apres: 60 });
+      }
+      else d.paragraphe(t);
+    }
+    return d;
+  }
+  $("word").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
+  $("word").addEventListener("click", function () {
+    if (!etat.points.length) { $("etat").textContent = "Ajoutez au moins un point avant de télécharger la note"; return; }
+    var cl = dateTexte($("cloture").value);
+    var nom = window.MiniPdf.nomFichier(["Note de synthese", cl.replace(/\//g, "-"), $("dossier").value.trim()].filter(Boolean).join(" ")) + ".docx";
+    wordNote().telecharger(nom, "Note de synthèse" + ($("dossier").value.trim() ? " — " + $("dossier").value.trim().toUpperCase() : ""));
+    $("etat").textContent = "Word téléchargé : " + nom;
+  });
   $("pdf").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
   $("pdf").addEventListener("click", function () {
     if (!etat.points.length) { $("etat").textContent = "Ajoutez au moins un point avant de télécharger la note"; return; }
@@ -783,19 +843,20 @@ main { padding-bottom: 110px; }
   var EXEMPLE = {
     dossier: "OPTIQUE DES TILLEULS", cloture: "30/09/2026",
     points: [
-      ["tiers-payants", "29500", "28100", "La cliente n'a pas pointé les tiers payants et ne peut pas en donner le solde au 30/09/2026."],
-      ["ecart-caisse", "1200", "", "Écart de caisse de N-1 imputé sur les tiers payants sans explication."],
-      ["ca", "412000", "425000", "Baisse liée à la fermeture du magasin pendant six semaines de travaux ; cadrage avec la synthèse de la cliente satisfaisant."],
-      ["masse-salariale", "131000", "123000", "Hausse liée à l'embauche d'une opticienne en mars, alors que l'activité baisse."],
-      ["inventaire", "48000", "44500", "Stock constaté par la cliente ; baisse du stock, reprise de dépréciation."],
+      ["tiers-payants", "29,5", "28,1", "La cliente n'a pas pointé les tiers payants et ne peut pas en donner le solde au 30/09/2026."],
+      ["ecart-caisse", "1,2", "", "Écart de caisse de N-1 imputé sur les tiers payants sans explication."],
+      ["ca", "412", "425", "Baisse liée à la fermeture du magasin pendant six semaines de travaux ; cadrage avec la synthèse de la cliente satisfaisant."],
+      ["masse-salariale", "131", "123", "Hausse liée à l'embauche d'une opticienne en mars, alors que l'activité baisse."],
+      ["inventaire", "48", "44,5", "Stock constaté par la cliente ; baisse du stock, reprise de dépréciation."],
       ["depreciation-stock", "", "", "La cliente n'a pas souhaité changer de méthode : taux moyen de 10 % maintenu."],
-      ["is", "2500", "", "Trop-payé d'acomptes de N-1 et RIM à récupérer ; solde comptabilisé à vérifier.", { acomptes: "5500", credits: "2300", solde: "-3800" }],
-      ["fae-reconduite", "1500", "1500", "FAE de N-1 comptabilisée de nouveau faute d'information."]
+      ["is", "2,5", "", "Trop-payé d'acomptes de N-1 et RIM à récupérer ; solde comptabilisé à vérifier.", { acomptes: "5,5", credits: "2,3", solde: "-3,8" }],
+      ["fae-reconduite", "1,5", "1,5", "FAE de N-1 comptabilisée de nouveau faute d'information."]
     ]
   };
   $("exemple").addEventListener("click", function () {
     if (etat.points.length && !window.confirm("Remplacer les points actuels par l'exemple ?")) return;
     $("dossier").value = EXEMPLE.dossier; $("cloture").value = EXEMPLE.cloture;
+    $("unite").value = "k"; uniteAvant = "k"; $("unite").dispatchEvent(new Event("change", { bubbles: true }));
     etat.points = EXEMPLE.points.map(function (x) {
       var p = nouveauPoint(sujetDe(x[0])); p.n = x[1]; p.n1 = x[2]; if (x[3]) p.commentaire = x[3]; p.details = x[4] || {}; p.voirMontants = !!(x[1] || x[2]); return p;
     });
@@ -835,7 +896,18 @@ main { padding-bottom: 110px; }
     if (e.key === "/" && !saisie) { e.preventDefault(); $("recherche").focus(); }
   });
   $("secteur").addEventListener("change", rendBiblio);
-  $("unite").addEventListener("change", function () { rendDoc(); majTout(); });
+  // Changer d'unité convertit les montants déjà saisis (29 500 € devient 29,5 k€) : ils gardent leur valeur.
+  var uniteAvant = $("unite").value;
+  $("unite").addEventListener("change", function () {
+    var f = uniteAvant === "e" && enK() ? 1 / 1000 : uniteAvant === "k" && !enK() ? 1000 : 1;
+    uniteAvant = $("unite").value;
+    var conv = function (t) { var x = nb(t); return x == null || isNaN(x) ? t : ecrit(x * f); };
+    if (f !== 1) etat.points.forEach(function (p) {
+      p.n = conv(p.n); p.n1 = conv(p.n1);
+      Object.keys(p.details || {}).forEach(function (k) { p.details[k] = conv(p.details[k]); });
+    });
+    rendDoc(); majTout();
+  });
   ["dossier", "cloture", "visaCollIni", "visaCollDate", "visaColl", "visaCmIni", "visaCmDate", "visaCm", "visaRtIni", "visaRtDate", "visaRt"].forEach(function (id) {
     $(id).addEventListener("change", function () { rendDoc(); majTout(); });
     $(id).addEventListener("input", majTout);

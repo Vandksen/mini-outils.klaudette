@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1136DB">
-<meta name="description" content="Contrôle du cycle social : collez la balance et déposez le journal des salaires, le tableau des charges et les soldes de repos édités par SILAE. L'outil rapproche la paie de la comptabilité (brut, charges patronales, congés payés, dettes sociales) et liste les points de validation. Gratuit, sans envoi de données.">
+<meta name="description" content="Contrôle du cycle social : collez la balance et déposez le journal des salaires, le tableau des charges et les soldes de repos édités par SILAE. L'outil rapproche la paie de la comptabilité (brut, charges patronales, congés payés, dettes sociales) et liste les points de validation. Outil entraîné sur les états issus de SILAE. Gratuit, sans envoi de données.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
 <title>Contrôle du cycle social — Mini-outils</title>
@@ -81,10 +81,11 @@ details.lecture .corps { padding: 0 12px 10px; }
 
 <main>
   <div class="conteneur">
-    <p class="eyebrow">Révision — cycle social, paie SILAE</p>
+    <p class="eyebrow">Révision — cycle social, états SILAE</p>
     <h1>Contrôle du <em>cycle social.</em></h1>
-    <p class="lead">Cet outil rapproche la paie de la comptabilité. Collez la balance du cycle social, puis déposez les trois éditions annuelles de SILAE : le journal des salaires (récapitulatif de paie), le tableau des charges (détails des cotisations) et les soldes de repos du mois de clôture.</p>
+    <p class="lead">Cet outil, entraîné sur les états issus de SILAE, rapproche la paie de la comptabilité. Collez la balance du cycle social, puis déposez les trois éditions annuelles de SILAE : le journal des salaires (récapitulatif de paie), le tableau des charges (détails des cotisations) et les soldes de repos du mois de clôture.</p>
     <p class="lead">Il vérifie que les éditions concordent entre elles, que le brut, les charges patronales et les congés payés retrouvent les comptes 641, 645, 4282 et 4382, et que les dettes sociales correspondent aux échéances des organismes. Chaque point est validé, à justifier, à vérifier ou non contrôlé.</p>
+    <p class="message alerte" role="note"><strong>Outil entraîné sur les états issus de SILAE.</strong>&nbsp;La lecture des PDF et le classement des cotisations par code de rubrique sont conçus et testés pour les éditions de SILAE (Récapitulatif de paie, Détails des cotisations, Soldes des repos). Les états d'un autre logiciel de paie peuvent être lus, sans garantie : vérifiez alors chaque montant dans « Valeurs lues ».</p>
 
     <div class="grille">
 
@@ -109,7 +110,7 @@ details.lecture .corps { padding: 0 12px 10px; }
               <button class="btn ghost danger" id="toutRetirer" type="button" hidden>Tout retirer</button>
             </div>
           </div>
-          <p class="aide-bloc">Dans SILAE, éditez sur l'exercice entier : <strong>Récapitulatif de paie</strong> (journal des salaires), <strong>Détails des cotisations</strong> (tableau des charges), et l'état <strong>Soldes des repos</strong> du dernier mois de l'exercice. Déposez les trois PDF ensemble ou un à un : chaque édition est reconnue par son titre, quelle que soit sa mise en page (colonnes, libellés, codes de rubrique ou non, PDF scanné). Ouvrez « Valeurs lues » pour vérifier chaque montant clé, avec la ligne où il a été lu, et le corriger au besoin.</p>
+          <p class="aide-bloc"><strong>États issus de SILAE uniquement</strong> (ceux d'un autre logiciel de paie se lisent sans garantie). Dans SILAE, éditez sur l'exercice entier : <strong>Récapitulatif de paie</strong> (journal des salaires), <strong>Détails des cotisations</strong> (tableau des charges), et l'état <strong>Soldes des repos</strong> du dernier mois de l'exercice. Déposez les trois PDF ensemble ou un à un : chaque édition est reconnue par son titre, y compris quand la configuration SILAE du dossier change la mise en page (colonnes, libellés, codes de rubrique ou non, PDF scanné). Ouvrez « Valeurs lues » pour vérifier chaque montant clé, avec la ligne où il a été lu, et le corriger au besoin.</p>
           <label class="lecteur-depot" id="depot">
             <input id="fichier" class="lecteur-fichier" type="file" multiple accept="application/pdf,.pdf">
             <span class="lecteur-titre">Glisser les PDF de SILAE ici</span>
@@ -199,7 +200,7 @@ details.lecture .corps { padding: 0 12px 10px; }
 
 <footer class="site-footer">
   <div class="conteneur">
-    <span>Éditions lues : Récapitulatif de paie, Détails des cotisations et Soldes des repos de SILAE</span>
+    <span>Outil entraîné sur les états SILAE : Récapitulatif de paie, Détails des cotisations et Soldes des repos</span>
     <span>Calcul effectué dans votre navigateur : vos saisies et vos fichiers ne sont jamais envoyés.</span>
   </div>
 </footer>
@@ -546,7 +547,8 @@ details.lecture .corps { padding: 0 12px 10px; }
   function justificatif(d) {
     var r = d.r, f = window.MiniPdf.fiche("Contrôle du cycle social");
     f.section("Identification");
-    f.ligne("Dossier", d.dossier).ligne("Écart toléré", S.fmt(d.tol) + " €");
+    f.ligne("Dossier", d.dossier).ligne("Écart toléré", S.fmt(d.tol) + " €")
+     .ligne("Lecture des éditions", "outil entraîné sur les états SILAE" + (ORDRE.some(function (t) { return d.pieces[t] && Object.keys(d.pieces[t].corrections || {}).length; }) ? ", valeurs corrigées à la main" : ""));
     ORDRE.forEach(function (t) {
       var x = d.pieces[t];
       f.ligne(NOMS[t], x ? x.fichier + " — " + periode(x.piece) : "Non déposé");

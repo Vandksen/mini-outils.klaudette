@@ -1402,12 +1402,13 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--muted);
 }
 .pcg-groupe .numero { background: var(--blue); color: var(--on-blue); padding: 2px 12px; border-radius: 9999px; font-size: 13px; font-weight: 500; letter-spacing: 0; }
-/* Plan de comptes, regroupement « 2 et 3 chiffres » : sous-groupes de trois chiffres dans la racine. */
+/* Plan de comptes, regroupement « 2 et 3 chiffres » : sous-groupes de trois chiffres dans la racine,
+   avec la même pastille dans les trois modes (2, 3, 2 et 3). */
 .pcg-sous h3 {
   display: flex; align-items: center; gap: 10px; margin: 14px 0 2px;
   font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--muted);
 }
-.pcg-sous .numero { background: var(--voile-bleu); color: var(--blue-texte); padding: 1px 10px; border-radius: 9999px; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+.pcg-sous .numero { background: var(--blue); color: var(--on-blue); padding: 2px 12px; border-radius: 9999px; font-size: 13px; font-weight: 500; letter-spacing: 0; line-height: 1.15; }   /* même pastille que la racine, à la même hauteur */
 /* Largeurs fixes : les colonnes restent alignées d'un groupe à l'autre. */
 .pcg table { table-layout: fixed; }
 .pcg tbody td { vertical-align: middle; }

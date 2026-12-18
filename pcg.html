@@ -51,6 +51,9 @@ html.fenetre-pcg #page { max-width: none; padding: 0 16px 24px !important; }
 .fenetre-tete :is(#recherche, .fenetre-categorie input):focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); }
 .fenetre-tete #recherche::placeholder { color: var(--muted); opacity: 1; }
 .fenetre-tete .fenetre-categorie { grid-area: 2 / 2; min-width: 0; }
+/* Regroupement (2 et 3 chiffres, 2 ou 3) : sous la recherche, sur toute la largeur. */
+.fenetre-tete .fenetre-regroupement { grid-area: 3 / 1 / 4 / 3; }
+.fenetre-tete .fenetre-regroupement button { flex: 1 1 0; height: 30px; min-height: 0; padding: 0 8px; font-size: 13px; white-space: nowrap; }
 /* Coche de la pastille « PCG 2025 » (commun.css, .pcg-reforme), à la taille du texte. */
 .pcg-reforme svg.icone { margin-right: 4px; vertical-align: -2px; }
 </style>
@@ -188,7 +191,17 @@ function demarre() {
     COMPTES.forEach(function (c) { vus[/^\d+/.test(c[0]) ? c[0].slice(0, n) : "Auxiliaires"] = 1; });
     return Object.keys(vus).length;
   }
+  function choisitRegroupement(choix) {
+    chiffres = choix === 3 || choix === 2 ? choix : 23;
+    try { localStorage.setItem(CLE_REGROUPEMENT, String(chiffres)); } catch (err) {}
+    majRegroupement();
+    affiche();
+  }
   function majRegroupement() {
+    // Version compacte : mêmes trois choix, en boutons sous la recherche.
+    if ($("regroupementFenetre")) Array.prototype.forEach.call($("regroupementFenetre").children, function (b) {
+      b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-rang")) === chiffres));
+    });
     Array.prototype.forEach.call($("regroupement").children, function (b) {
       var n = Number(b.getAttribute("data-rang"));
       b.setAttribute("aria-pressed", String(n === chiffres));
@@ -340,11 +353,7 @@ function demarre() {
   $("regroupement").addEventListener("click", function (e) {
     var b = e.target.closest("button");
     if (!b) return;
-    var choix = Number(b.getAttribute("data-rang"));
-    chiffres = choix === 3 || choix === 2 ? choix : 23;
-    try { localStorage.setItem(CLE_REGROUPEMENT, String(chiffres)); } catch (err) {}
-    majRegroupement();
-    affiche();
+    choisitRegroupement(Number(b.getAttribute("data-rang")));
   });
   $("reforme").addEventListener("click", function (e) {
     var b = e.target.closest("button");
@@ -370,7 +379,22 @@ function demarre() {
     liste.addEventListener("change", function () { choisit(Number(liste.value)); });
     cadreListe.className = "fenetre-categorie";
     cadreListe.appendChild(liste);
-    tete.append(nom, $("compteur"), $("recherche"), cadreListe);
+    var regroupe = document.createElement("div");
+    regroupe.id = "regroupementFenetre";
+    regroupe.className = "segments fenetre-regroupement";
+    regroupe.setAttribute("role", "group");
+    regroupe.setAttribute("aria-label", "Regroupement des comptes");
+    [[23, "2 et 3 chiffres"], [2, "2 chiffres"], [3, "3 chiffres"]].forEach(function (x) {
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("data-rang", x[0]); b.textContent = x[1];
+      b.setAttribute("aria-pressed", String(x[0] === chiffres));
+      regroupe.appendChild(b);
+    });
+    regroupe.addEventListener("click", function (e) {
+      var b = e.target.closest("button");
+      if (b) choisitRegroupement(Number(b.getAttribute("data-rang")));
+    });
+    tete.append(nom, $("compteur"), $("recherche"), cadreListe, regroupe);
     $("page").insertBefore(tete, $("page").firstChild);
     document.title = "Plan de comptes — Mini-outils";
     $("recherche").focus();

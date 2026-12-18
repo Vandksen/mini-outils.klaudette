@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.142.1";
+  var VERSION = "1.143.0";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -56,7 +56,7 @@ window.MiniOutils = (function () {
     { fichier: "subventions.html", nom: "Reprise des subventions", sous: "Écritures d'inventaire", type: "calcul", mots: "subvention investissement 131 139 777 reprise" },
     { fichier: "revalorisation-loyer.html", nom: "Revalorisation de loyer", sous: "Écritures d'inventaire", type: "detail", mots: "irl ilc ilat indice loyer bail" },
     { fichier: "combinaisons.html", nom: "Chercheur de combinaisons", sous: "Révision", type: "detail", mots: "lettrage somme montants rapprochement pointage" },
-    { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", sous: "Révision", type: "detail", mots: "401 411 lettrage fournisseurs clients balance agee" },
+    { fichier: "revue-tiers.html", nom: "Revue assistée des tiers", sous: "Révision", type: "detail", pro: true, mots: "401 411 lettrage fournisseurs clients balance agee" },
     { fichier: "points-suspens.html", nom: "Points en suspens", sous: "Révision", type: "calcul", nouveau: "2026-12-13", mots: "lps points en suspens pieces manquantes liste client bilan tenue cycles relance pdf mail" }
   ];
   // Catégorie « Fiscalité » : TVA, avantages, véhicules et taxes annuelles (ancienne catégorie « Taxes » comprise).

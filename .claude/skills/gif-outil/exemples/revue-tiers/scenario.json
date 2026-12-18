@@ -1,5 +1,6 @@
 {
   "page": "revue-tiers.html",
+  "pro": true,
   "serveur": "http://127.0.0.1:8783/",
   "sortie": "/tmp/claude-0/s/207876972384/scratchpad/gifs/revue-tiers/images",
   "etapes": [

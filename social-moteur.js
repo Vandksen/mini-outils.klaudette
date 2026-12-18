@@ -208,7 +208,7 @@
     });
     var cols = avecPos ? colonnes(lignes.filter(function (l) { return l.m.filter(function (x) { return x.n; }).length >= 1; }), entetes) : null;
     var sortie = lignes.map(function (l) {
-      var r = { code: "", libelle: "", nb: null, sal: {}, pat: {}, nombres: [], texte: l.texte.replace(/\s+/g, " ").trim() };
+      var r = { code: "", libelle: "", nb: null, sal: {}, pat: {}, nombres: [], texte: l.texte.replace(/\s+/g, " ").trim(), i: l.i };
       var textes = [];
       l.m.forEach(function (x, k) {
         // Un nombre à gauche, avant tout autre nombre et collé au texte, fait partie du libellé (« PST 66 »).
@@ -328,11 +328,12 @@
     if (v === undefined || r[cle] !== undefined) return;
     r[cle] = v;
     r.sources[cle] = l.texte;
+    if (l.i !== undefined) (r._i || (r._i = {}))[cle] = l.i;   // rang de la ligne, pour son repère
   }
 
   function lireJournal(doc) {
     var r = identite(doc.texte), lignes = lignesDoc(doc), avecCodes = codes(lignes);
-    r.type = "journal"; r.cotisations = []; r.sources = {}; r.ocr = lignes.ocr;
+    r.type = "journal"; r.cotisations = []; r.sources = {}; r.ocr = lignes.ocr; r._lignes = lignes.map(function (l) { return l.i; });
     lignes.forEach(function (l) {
       var lib = simple(l.libelle);
       if (estPAS(l)) { if (montantDe(l) !== undefined) retient(r, "pas", Math.abs(montantDe(l)), l); return; }
@@ -354,13 +355,13 @@
 
   function lireCharges(doc) {
     var r = identite(doc.texte), lignes = lignesDoc(doc), avecCodes = codes(lignes);
-    r.type = "charges"; r.cotisations = []; r.organismes = []; r.sources = {}; r.ocr = lignes.ocr;
+    r.type = "charges"; r.cotisations = []; r.organismes = []; r.sources = {}; r.ocr = lignes.ocr; r._lignes = lignes.map(function (l) { return l.i; });
     var courantes = [], dernier = null;
     lignes.forEach(function (l) {
       var lib = simple(l.libelle);
       var per = /\b(mensuel|trimestriel|semestriel|annuel)(le)?\b/.exec(lib);
       if (per && (/paiement|periodicite|exigib|echeance|versement/.test(lib) || !l.aMontant)) {
-        if (dernier && !dernier.periodicite) { dernier.periodicite = per[1]; var j = /le\s+(\d{1,2})\b/.exec(lib); dernier.jour = j ? +j[1] : null; }
+        if (dernier && !dernier.periodicite) { dernier.periodicite = per[1]; dernier.iPer = l.i; var j = /le\s+(\d{1,2})\b/.exec(lib); dernier.jour = j ? +j[1] : null; }
         return;
       }
       if (estPAS(l)) { l.famille = ""; courantes.push(l); return; }
@@ -375,7 +376,7 @@
         retient(r, "totalSal", l.sal.montant || 0, l); retient(r, "totalPat", l.pat.montant || 0, l); dernier = null; return;
       }
       if (!l.aMontant || !l.libelle || !courantes.length) return;
-      dernier = { nom: l.libelle.replace(/^total\s+(organisme\s+)?/i, ""), sal: l.sal.montant || 0, pat: l.pat.montant || 0, cotisations: courantes, periodicite: "", jour: null };
+      dernier = { nom: l.libelle.replace(/^total\s+(organisme\s+)?/i, ""), sal: l.sal.montant || 0, pat: l.pat.montant || 0, cotisations: courantes, periodicite: "", jour: null, i: l.i };
       courantes = [];
       r.organismes.push(dernier);
     });
@@ -422,7 +423,7 @@
         if (v.length >= 3 && lu.provision + lu.charges !== lu.totale) lu = { provision: v[v.length - 2], charges: v[v.length - 1] };
       }
       if (lu.totale === undefined && lu.provision !== undefined && lu.charges !== undefined) lu.totale = lu.provision + lu.charges;
-      var l = { texte: texte.replace(/\s+/g, " ").trim() };
+      var l = { texte: texte.replace(/\s+/g, " ").trim(), i: i };
       retient(r, "provision", lu.provision, l); retient(r, "charges", lu.charges, l); retient(r, "totale", lu.totale, l);
     });
     r.ocr = !doc.positions.some(function (p) { return p && p.length; });
@@ -440,15 +441,64 @@
   // Chaque pièce porte manquants : les valeurs clés non lues, à saisir.
   function lirePiece(doc, typeForce) {
     var texte = doc.texte || doc.lignes.join("\n");
-    doc = { lignes: doc.lignes, positions: doc.positions || [], texte: texte };
+    doc = { lignes: doc.lignes, positions: doc.positions || [], texte: texte, pages: doc.pages || [], formats: doc.formats || {} };
     var t = typeForce || typePiece(texte), r = null;
     if (t === "journal") r = lireJournal(doc);
     else if (t === "charges") r = lireCharges(doc);
     else if (t === "repos") r = lireRepos(doc);
     if (!r) return null;
+    numerote(r, doc, t);
     r.manquants = CLES[t].filter(function (c) { return r[c[0]] === undefined || r[c[0]] === null; }).map(function (c) { return c[1]; });
     return r;
   }
+  // ---------- Repères des lignes (vue de vérification, depuis 1.150.0) ----------
+  // Chaque ligne lue reçoit un repère : J-n (journal des salaires), C-n (tableau des charges),
+  // R-n (soldes de repos), n étant son rang dans le document. La pièce porte :
+  //   reperes { clé: repère } pour ses valeurs clés ; ref sur chaque cotisation, ref et refPer
+  //   (ligne de périodicité) sur chaque organisme ; lignes [{ ref, page, boite, texte }].
+  // boite : { x, y, l, h } en fractions de la page affichée (0 à 1, depuis le coin haut gauche),
+  // null pour un PDF scanné. Des soldes de repos, seules les lignes retenues sont gardées :
+  // l'état liste les salariés un par un.
+  var PREFIXES = { journal: "J", charges: "C", repos: "R" };
+  function repere(t, i) { return PREFIXES[t] + "-" + (i + 1); }
+  function arrondi4(x) { return Math.round(x * 10000) / 10000; }
+  function boite(doc, i) {
+    var pos = doc.positions[i], f = doc.formats && doc.formats[doc.pages[i] || 1];
+    if (!pos || !pos.length || !f || !f.cadre || pos.some(function (m) { return m.y === undefined || m.y === null; })) return null;
+    var c = f.cadre, W = c[2] - c[0], H = c[3] - c[1];
+    if (!(W > 0 && H > 0)) return null;
+    var x0 = Math.min.apply(null, pos.map(function (m) { return m.x; })), x1 = Math.max.apply(null, pos.map(function (m) { return m.fin; }));
+    var haut = Math.max.apply(null, pos.map(function (m) { return m.y + (m.h || 10) * 0.85; }));
+    var bas = Math.min.apply(null, pos.map(function (m) { return m.y - (m.h || 10) * 0.25; }));
+    // Coins en fractions de la page non tournée (u vers la droite, v vers le bas), puis rotation d'affichage.
+    var coins = [[(x0 - c[0]) / W, (c[3] - haut) / H], [(x1 - c[0]) / W, (c[3] - bas) / H]];
+    var rot = ((f.rotation || 0) % 360 + 360) % 360;
+    coins = coins.map(function (p) {
+      var u = p[0], v = p[1];
+      return rot === 90 ? [1 - v, u] : rot === 180 ? [1 - u, 1 - v] : rot === 270 ? [v, 1 - u] : [u, v];
+    });
+    var xa = Math.min(coins[0][0], coins[1][0]), xb = Math.max(coins[0][0], coins[1][0]);
+    var ya = Math.min(coins[0][1], coins[1][1]), yb = Math.max(coins[0][1], coins[1][1]);
+    xa = Math.max(0, xa); ya = Math.max(0, ya); xb = Math.min(1, xb); yb = Math.min(1, yb);
+    return { x: arrondi4(xa), y: arrondi4(ya), l: arrondi4(xb - xa), h: arrondi4(yb - ya) };
+  }
+  function numerote(r, doc, t) {
+    var ref = function (i) { return i === undefined || i === null ? undefined : repere(t, i); };
+    r.reperes = {};
+    Object.keys(r._i || {}).forEach(function (k) { r.reperes[k] = ref(r._i[k]); });
+    (r.cotisations || []).forEach(function (c) { c.ref = ref(c.i); });
+    (r.organismes || []).forEach(function (o) {
+      o.ref = ref(o.i); if (o.iPer !== undefined) o.refPer = ref(o.iPer);
+      o.cotisations.forEach(function (c) { c.ref = ref(c.i); });
+    });
+    var indices = t === "repos" ? Object.keys(r._i || {}).map(function (k) { return r._i[k]; }) : (r._lignes || []);
+    indices = indices.filter(function (i, k) { return indices.indexOf(i) === k; }).sort(function (a, b) { return a - b; });
+    r.lignes = indices.map(function (i) {
+      return { ref: repere(t, i), page: doc.pages[i] || 1, boite: boite(doc, i), texte: String(doc.lignes[i]).replace(/\s+/g, " ").trim() };
+    });
+    delete r._i; delete r._lignes;
+  }
+
   // Pièce avec les corrections de l'utilisateur ({ clé: valeur }) appliquées.
   function corrigee(piece, corrections) {
     if (!corrections || !Object.keys(corrections).length) return piece;
@@ -507,6 +557,9 @@
     if (!liste.length) return [["", "Aucun compte de la balance", 0]];
     return liste.map(function (c, i) { return [i ? (sens * c[cle] < 0 ? "−" : "+") : "", nomCompte(c) + (cle === "p" ? ", solde N-1" : ""), i ? Math.abs(sens * c[cle]) : sens * c[cle]]; });
   }
+  function uniques(l) { return l.filter(function (x, k) { return x && l.indexOf(x) === k; }); }
+  function refs(lignes) { return uniques(lignes.map(function (c) { return c.ref; })); }
+  function rp(piece, cle) { return piece && piece.reperes ? piece.reperes[cle] : undefined; }
   function somme(liste, f) { return liste.reduce(function (t, x) { return t + (f(x) || 0); }, 0); }
 
   function controler(o) {
@@ -596,20 +649,20 @@
         { tol: 100, siEcart: "verifier", ko: "Écart entre le net recalculé et le net à payer : acomptes, avantages en nature, indemnités non soumises ou saisies sur salaire à expliquer." });
     } else manque("24", "Net à payer recalculé", "Le journal des salaires est nécessaire.");
     if (cotis.length) {
-      var faux = [], vus = 0;
+      var faux = [], vus = 0, fauxL = [];
       cotis.forEach(function (c) {
         ["sal", "pat"].forEach(function (cote) {
           var x = c[cote];
           if (x.base === undefined || x.taux === undefined || x.montant === undefined) return;
           vus++;
           var calc = Math.round(x.base * x.taux / 100);
-          if (Math.abs(calc - x.montant) > 100 + Math.abs(x.montant) * 0.002) faux.push(c.code + " " + c.libelle + " (" + (cote === "sal" ? "salarial" : "patronal") + ") : " + fmt(x.base) + " × " + fmtTaux(x.taux) + " = " + fmt(calc) + ", édité " + fmt(x.montant));
+          if (Math.abs(calc - x.montant) > 100 + Math.abs(x.montant) * 0.002) fauxL.push(c), faux.push(c.code + " " + c.libelle + " (" + (cote === "sal" ? "salarial" : "patronal") + ") : " + fmt(x.base) + " × " + fmtTaux(x.taux) + " = " + fmt(calc) + ", édité " + fmt(x.montant));
         });
       });
       point("25", "Base × taux = montant", faux.length
         ? { statut: "ecart", constat: faux.length + " ligne" + (faux.length > 1 ? "s" : "") + " sur " + vus + " ne se recalcule" + (faux.length > 1 ? "nt" : "") + " pas : " + faux.join(" ; ") + ".", liste: faux }
         : { statut: "ok", constat: vus + " montants recalculés depuis la base et le taux du " + sourceCotis + ", à l'arrondi mensuel près." });
-      var inhab = [], vusT = 0;
+      var inhab = [], vusT = 0, inhabL = [];
       cotis.forEach(function (c) {
         var lib = simple(c.libelle);
         ["sal", "pat"].forEach(function (cote) {
@@ -619,13 +672,13 @@
           if (!regle) return;
           vusT++;
           if (!regle[2].some(function (x) { return Math.abs(x - t) < 0.0005; }))
-            inhab.push(c.code + " " + c.libelle + " (" + (cote === "sal" ? "salarial" : "patronal") + ") : " + fmtTaux(t) + ", taux usuel " + regle[2].map(fmtTaux).join(" ou "));
+            inhabL.push(c), inhab.push(c.code + " " + c.libelle + " (" + (cote === "sal" ? "salarial" : "patronal") + ") : " + fmtTaux(t) + ", taux usuel " + regle[2].map(fmtTaux).join(" ou "));
         });
       });
       // Prévoyance des cadres : au moins 1,50 % de la tranche A à la charge de l'employeur.
       var cadre = cotis.filter(function (c) { return /prevoyance/.test(simple(c.libelle)) && /cadre/.test(simple(c.libelle)) && !/non cadre/.test(simple(c.libelle)); });
       var tauxCadre = cadre.reduce(function (t, c) { return t + (c.pat.taux || 0); }, 0);
-      if (cadre.length && tauxCadre < 1.5 - 0.0005) inhab.push("Prévoyance des cadres : " + fmtTaux(tauxCadre) + " de la tranche A à la charge de l'employeur, sous le minimum de 1,50 %");
+      if (cadre.length && tauxCadre < 1.5 - 0.0005) inhabL = inhabL.concat(cadre), inhab.push("Prévoyance des cadres : " + fmtTaux(tauxCadre) + " de la tranche A à la charge de l'employeur, sous le minimum de 1,50 %");
       point("26", "Taux des cotisations nationales", inhab.length
         ? { statut: "verifier", constat: inhab.join(" ; ") + ".", liste: inhab }
         : { statut: vusT ? "ok" : "verifier", constat: vusT ? vusT + " taux conformes aux taux usuels (sécurité sociale, CSG, chômage, retraite complémentaire, taxes)" + (cadre.length ? ", prévoyance des cadres d'au moins 1,50 % de la tranche A" : "") + "." : "Aucun taux reconnu." });
@@ -679,7 +732,8 @@
         familles.push({ cle: f.cle, nom: f.nom, codes: f.codes, comptes: f.comptes.length > 2 ? f.comptes[0] + " à " + f.comptes[f.comptes.length - 1] : f.comptes.join(", "),
           attendu: { v: att, piste: lignes.length ? lignes.map(function (c, i) { return [i ? (c.pat.montant < 0 ? "−" : "+") : "", c.code + " " + c.libelle, i ? Math.abs(c.pat.montant || 0) : (c.pat.montant || 0)]; }).concat(lignes.length > 1 ? [["=", "Part patronale, " + f.nom, att]] : []) : [["", "Aucune cotisation de cette nature", 0]] },
           releve: { v: cpt.n, piste: lignesComptes(cpt.liste, 1, "n").concat(cpt.liste.length > 1 ? [["=", "Comptes " + f.comptes.join(", "), cpt.n]] : []) },
-          ecart: cpt.n - att, ok: Math.abs(cpt.n - att) <= tol, balance: aBalance });
+          ecart: cpt.n - att, ok: Math.abs(cpt.n - att) <= tol, balance: aBalance,
+          lien: { type: "somme", comptes: cpt.liste.map(function (c) { return c.compte; }), reperes: refs(lignes) } });
       });
       var s63 = solde(comptes, ["631", "633"]);
       if (!taxes) point("42", "Taxes assises sur les salaires (comptes 63)", { statut: "ok", constat: "Aucune taxe sur les salaires dans la paie." });
@@ -775,6 +829,7 @@
     function dette(num, titre, prefixes, cle, nomComptes) {
       var orgs = C ? C.organismes.filter(function (x) { return nature(x) === cle; }) : [];
       var s = solde(comptes, prefixes);
+      dettes[num] = { s: s, reperes: orgs.reduce(function (t, x) { return t.concat([x.ref, x.refPer]); }, []) };
       if (!C) return manque(num, titre, "Le tableau des charges est nécessaire.");
       if (!aBalance) return manque(num, titre, "La balance est nécessaire.");
       if (!orgs.length && !s.n) return null;
@@ -791,6 +846,7 @@
           : "Solde proche de la dernière échéance estimée.") + (a.sans.length ? " Non estimés : " + a.sans.join(", ") + "." : "") +
           " Estimation : cotisations de l'année ÷ 12 × mois d'une échéance." });
     }
+    var dettes = {};
     dette("53", "URSSAF (431)", ["431"], "urssaf", "431");
     dette("54", "Autres organismes sociaux (437)", ["437"], "autres", "437");
     dette("55", "Prélèvement à la source (442)", ["442"], "pas", "442");
@@ -817,12 +873,97 @@
         constat: "Le journal comporte des absences pour maladie : vérifier la subrogation, l'encaissement des indemnités journalières et leur comptabilisation." });
     }
 
+    // ---- Liens de chaque point : comptes de la balance et repères des lignes des pièces ----
+    // lien.type : egal, somme, variation (N / N-1), estimation, aucun (vue de vérification, depuis 1.150.0).
+    var parNum = {};
+    points.forEach(function (p) { parNum[p.num] = p; });
+    function lie(num, type, listes, reps) {
+      var p = parNum[num];
+      if (!p) return;
+      var cs = [];
+      (listes || []).forEach(function (l) { if (l) (l.liste || l).forEach(function (c) { if (cs.indexOf(c.compte) < 0) cs.push(c.compte); }); });
+      p.lien = { type: type, comptes: cs, reperes: uniques(reps || []) };
+    }
+    var deFamille = function (f) { return cotis.filter(function (c) { return c.famille === f; }); };
+    var patJ = J && J.retenuesPat !== undefined ? rp(J, "retenuesPat") : rp(C, "totalPat");
+    lie("21", "egal", [], [rp(J, "retenuesPat"), rp(C, "totalPat")]);
+    lie("22", "somme", [], [rp(J, "retenuesSal"), rp(J, "pas"), rp(C, "totalSal")]);
+    lie("23", "somme", [], (C ? C.organismes.map(function (x) { return x.ref; }) : []).concat([rp(C, "totalSal"), rp(C, "totalPat")]));
+    lie("24", "somme", [], [rp(J, "brut"), rp(J, "retenuesSal"), rp(J, "pas"), rp(J, "netAPayer")]);
+    lie("25", "aucun", [], refs(fauxL || []));
+    lie("26", "aucun", [], refs(inhabL || []));
+    lie("31", "egal", [s641], [rp(J, "brut")]);
+    lie("32", "egal", [s4282], [rp(R, "provision")]);
+    lie("33", "variation", [s4282, cpCharge], []);
+    lie("41", "somme", [s645, s6475], [patJ].concat(refs(deFamille("taxes")), refs(deFamille("tva"))));
+    lie("42", "somme", [s63], refs(deFamille("taxes")));
+    lie("43", "egal", [s6475], refs(deFamille("medecine").concat(deFamille("tva"))));
+    lie("44", "egal", [s4382], [rp(R, "charges")]);
+    lie("45", "variation", [s4382, cpCh], []);
+    lie("46", "aucun", [], [rp(J, "retenuesPat"), rp(J, "brut"), rp(R, "charges"), rp(R, "provision")]);
+    lie("51", "estimation", [s421], [rp(J, "netAPayer")]);
+    lie("52", "aucun", [s425], []);
+    Object.keys(dettes).forEach(function (n) { lie(n, "estimation", [dettes[n].s], dettes[n].reperes); });
+    lie("56", "aucun", [aBalance ? debiteurs : []], []);
+    lie("61", "aucun", [s79], []);
+    lie("62", "aucun", [s74], []);
+    lie("63", "aucun", [], []);
+
     points.sort(function (a, b) { return a.num.localeCompare(b.num); });
     var bilan = { ok: 0, ecart: 0, verifier: 0, manque: 0 };
     points.forEach(function (p) { bilan[p.statut]++; });
     return { points: points, familles: familles, bilan: bilan, annee: annee, fin: fin };
   }
 
+
+  // ---------- Correspondances comptabilité ↔ pièces (vue de vérification, depuis 1.150.0) ----------
+  // Colonne comptabilité : comptes de la balance groupés par racine, chacun avec ses points, son
+  // type de lien et les repères des lignes qui le justifient ; index inverse repère → comptes, points.
+  var GROUPES = [
+    { cle: "641", nom: "641 Rémunérations du personnel", test: function (c) { return /^641/.test(c.compte) && !estCP(c); } },
+    { cle: "641cp", nom: "Congés payés (641)", test: function (c) { return /^641/.test(c.compte) && estCP(c); } },
+    { cle: "645", nom: "645 Charges de sécurité sociale et de prévoyance", test: function (c) { return /^645/.test(c.compte) && !estCP(c); } },
+    { cle: "645cp", nom: "Charges sur congés payés (645)", test: function (c) { return /^645/.test(c.compte) && estCP(c); } },
+    { cle: "647", nom: "647 Autres charges sociales", test: function (c) { return /^647/.test(c.compte); } },
+    { cle: "648", nom: "648 Autres charges de personnel", test: function (c) { return /^648/.test(c.compte); } },
+    { cle: "63", nom: "631 et 633 Taxes sur les rémunérations", test: function (c) { return /^63[13]/.test(c.compte); } },
+    { cle: "dettes", nom: "Dettes sociales", test: function (c) { return /^(42|43|442)/.test(c.compte); } },
+    { cle: "autres", nom: "Autres comptes rapprochés", test: function () { return true; } }
+  ];
+  var GRAVITE = { ecart: 3, verifier: 2, manque: 1, ok: 0 };
+  function correspondances(resultat, balance) {
+    var comptes = (balance && balance.comptes) || [], points = resultat.points || [], familles = resultat.familles || [];
+    var parRepere = {};
+    function note(ref, champ, v) {
+      var x = parRepere[ref] || (parRepere[ref] = { comptes: [], points: [], familles: [] });
+      if (x[champ].indexOf(v) < 0) x[champ].push(v);
+    }
+    var lies = function (c) { return function (x) { return x.lien && x.lien.comptes.indexOf(c.compte) >= 0; }; };
+    var groupes = GROUPES.map(function (g) { return { cle: g.cle, nom: g.nom, n: 0, p: 0, comptes: [], points: [], statut: null }; });
+    comptes.forEach(function (c) {
+      var ps = points.filter(lies(c)), fs = familles.filter(lies(c));
+      var k = -1;
+      GROUPES.some(function (g, i) { if (g.cle !== "autres" && g.test(c)) { k = i; return true; } return false; });
+      if (k < 0 && !ps.length) return;
+      if (k < 0) k = GROUPES.length - 1;
+      var avecRef = ps.filter(function (p) { return p.lien.type !== "aucun"; });
+      var type = fs.length ? "somme" : avecRef.length ? avecRef[0].lien.type : "aucun";
+      var reperes = fs.length ? uniques([].concat.apply([], fs.map(function (f) { return f.lien.reperes; })))
+        : uniques([].concat.apply([], ps.map(function (p) { return p.lien.reperes; })));
+      var statut = ps.reduce(function (s, p) { return s === null || GRAVITE[p.statut] > GRAVITE[s] ? p.statut : s; }, null);
+      var ligne = { compte: c.compte, intitule: c.intitule, n: c.n, p: c.p, type: type, statut: statut,
+                    points: ps.map(function (p) { return p.num; }), familles: fs.map(function (f) { return f.cle; }), reperes: reperes };
+      var g = groupes[k];
+      g.comptes.push(ligne); g.n += c.n; g.p += c.p;
+      ligne.points.forEach(function (n) { if (g.points.indexOf(n) < 0) g.points.push(n); });
+      if (statut && (g.statut === null || GRAVITE[statut] > GRAVITE[g.statut])) g.statut = statut;
+      reperes.forEach(function (r) { note(r, "comptes", c.compte); });
+    });
+    points.forEach(function (p) { if (p.lien) p.lien.reperes.forEach(function (r) { note(r, "points", p.num); }); });
+    familles.forEach(function (f) { if (f.lien) f.lien.reperes.forEach(function (r) { note(r, "familles", f.cle); }); });
+    groupes.forEach(function (g) { g.points.sort(); });
+    return { groupes: groupes.filter(function (g) { return g.comptes.length; }), parRepere: parRepere };
+  }
 
   // ---------- Exemple fictif ----------
   // MIRABELLE ENTREPRISE, paie 2025 : pièces déjà lues, au format de lirePiece, et balance à coller.
@@ -868,7 +1009,7 @@
     var sal = toutes.reduce(function (t, c) { return t + (c.sal.montant || 0); }, 0), pat = toutes.reduce(function (t, c) { return t + (c.pat.montant || 0); }, 0);
     var id = { dossier: "0001", siret: "12345678900012", edition: "15/01/2026", periode: { du: { m: 1, a: 2025 }, au: { m: 12, a: 2025 } } };
     function avec(o) { Object.keys(id).forEach(function (k) { o[k] = id[k]; }); return o; }
-    return {
+    var ex = {
       journal: avec({ type: "journal", cotisations: toutes, brut: B, retenuesSal: sal, retenuesPat: pat, pas: 240000, netAvantIR: B - sal, netAPayer: B - sal - 240000, coutGlobal: B + pat }),
       charges: avec({ type: "charges", cotisations: toutes, organismes: organismes, totalSal: sal + 240000, totalPat: pat, total: sal + 240000 + pat }),
       repos: { type: "repos", dossier: "0001", siret: "", edition: "05/01/2026", periode: null, arrete: { m: 12, a: 2025 }, provision: 980000, charges: 392000, totale: 1372000 },
@@ -895,13 +1036,55 @@
         "H\t645800\tCharges sociales sur congés payés\t\t\t360,00\t250,00\t110,00\t44,00",
         "H\t647500\tMédecine du travail\t\t\t720,00\t690,00\t30,00\t4,35"].join("\n")
     };
+    // Le tableau des charges a ses propres lignes (copie), chacune avec son repère.
+    ex.charges = JSON.parse(JSON.stringify(ex.charges));
+    reperesExemple(ex);
+    return ex;
+  }
+  // Repères fictifs de l'exemple, dans l'ordre où les éditions présentent leurs lignes (sans page à afficher).
+  function reperesExemple(ex) {
+    function montants(c) {
+      return ["sal", "pat"].map(function (k) {
+        var x = c[k];
+        return [x.base !== undefined ? fmt(x.base) : "", x.taux !== undefined ? fmtTaux(x.taux).replace(" %", "") : "", x.montant !== undefined ? fmt(x.montant) : ""].filter(Boolean).join("  ");
+      }).filter(Boolean).join("  ");
+    }
+    function pose(piece, t) {
+      var n = 2;   // deux lignes d'en-tête
+      piece.lignes = []; piece.reperes = {};
+      return function (texte, cles, objet, champ) {
+        n++;
+        var ref = PREFIXES[t] + "-" + n;
+        piece.lignes.push({ ref: ref, page: 1, boite: null, texte: texte.replace(/\s+/g, " ") });
+        (cles || []).forEach(function (k) { piece.reperes[k] = ref; });
+        if (objet) objet[champ || "ref"] = ref;
+        return ref;
+      };
+    }
+    var J = ex.journal, lj = pose(J, "journal");
+    lj("Salaire brut  " + fmt(J.brut), ["brut"]);
+    J.cotisations.forEach(function (c) { lj((c.code + " " + c.libelle + "  " + montants(c)).trim(), null, c); });
+    lj("Total des retenues  " + fmt(J.retenuesSal) + "  " + fmt(J.retenuesPat), ["retenuesSal", "retenuesPat"]);
+    lj("Net à payer avant impôt sur le revenu  " + fmt(J.netAvantIR), ["netAvantIR"]);
+    lj("K07 Impôt sur le revenu prélevé à la source - PAS  " + fmt(J.pas), ["pas"]);
+    lj("Net payé  " + fmt(J.netAPayer), ["netAPayer"]);
+    var C = ex.charges, lc = pose(C, "charges"), parCode = {};
+    C.organismes.forEach(function (o) {
+      o.cotisations.forEach(function (c) { parCode[c.code] = lc((c.code + " " + c.libelle + "  " + montants(c)).trim(), null, c); });
+      lc(o.nom + "  " + fmt(o.sal) + "  " + fmt(o.pat), null, o);
+      if (o.periodicite) lc("Paiement " + o.periodicite + (o.jour ? " le " + o.jour : ""), null, o, "refPer");
+    });
+    C.cotisations.forEach(function (c) { c.ref = parCode[c.code]; });
+    lc("Total des charges  " + fmt(C.totalSal) + "  " + fmt(C.totalPat), ["totalSal", "totalPat"]);
+    var R = ex.repos, lr = pose(R, "repos");
+    lr("Total général  " + fmt(R.provision) + "  " + fmt(R.charges) + "  " + fmt(R.totale), ["provision", "charges", "totale"]);
   }
 
   var SECTIONS = { "1": "Pièces de paie", "2": "Concordance des éditions de paie", "3": "Salaires et congés payés",
                    "4": "Charges sociales", "5": "Dettes sociales", "6": "Autres points" };
   var STATUTS = { ok: "Validé", ecart: "À justifier", verifier: "À vérifier", manque: "Non contrôlé" };
 
-  var api = { lireBalance: lireBalance, lirePiece: lirePiece, typePiece: typePiece, corrigee: corrigee, CLES: CLES, controler: controler, exemple: exemple, fmt: fmt, libMois: libMois,
+  var api = { lireBalance: lireBalance, lirePiece: lirePiece, typePiece: typePiece, corrigee: corrigee, CLES: CLES, controler: controler, correspondances: correspondances, exemple: exemple, fmt: fmt, libMois: libMois,
               SECTIONS: SECTIONS, STATUTS: STATUTS, FAMILLES: FAMILLES, TAUX: TAUX };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else racine.MoteurSocial = api;

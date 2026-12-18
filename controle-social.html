@@ -66,6 +66,65 @@ details.lecture .corps { padding: 0 12px 10px; }
 .organismes-lus .sous { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .non-reconnu { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding: 8px 12px; border-radius: var(--rayon-m); background: var(--voile-attention); font-size: 13px; }
 .legende { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+/* 08 — Vérification : comptabilité à gauche, justificatifs à droite, liés par des repères. */
+#verification { margin-top: 32px; }
+.verif-outils { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 4px; }
+.verif-outils div.segments { display: inline-flex; }
+.verif-outils div.segments button { flex: none; padding: 4px 12px; white-space: nowrap; }
+#vueVerifCadre { display: none; }
+.verif { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 14px; }
+.verif-volet { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: var(--rayon-m); }
+.verif-tete { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.verif-tete h3 { margin: 0; font-family: var(--mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.verif-defile { position: relative; max-height: calc(100vh - 220px); min-height: 280px; overflow: auto; }
+.verif table { width: 100%; }
+.verif thead th { position: sticky; top: 0; z-index: 1; background: var(--paper); padding: 8px 10px 6px; }
+.verif tbody td { padding: 6px 10px; vertical-align: top; }
+.verif tbody td.lib { font-size: 13px; white-space: normal; }
+.verif tbody td .sous { display: block; font-size: 11px; color: var(--muted); }
+.verif tr.verif-groupe th { position: sticky; top: 29px; z-index: 1; padding: 10px 10px 6px; background: var(--chip); text-align: left; font-family: var(--sans); font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.verif tr.verif-groupe th .sous { font-family: var(--mono); font-weight: 400; color: var(--muted); }
+.verif tr.verif-groupe th .droite { float: right; font-family: var(--mono); }
+.verif tbody tr.verif-lie td { background: var(--voile-bleu); }
+.verif tbody tr.verif-actif td { background: var(--voile-bleu); box-shadow: inset 0 1px 0 var(--blue-texte), inset 0 -1px 0 var(--blue-texte); }
+.verif tbody tr.verif-actif td:first-child { box-shadow: inset 3px 0 0 var(--blue-texte), inset 0 1px 0 var(--blue-texte), inset 0 -1px 0 var(--blue-texte); }
+.verif tbody tr.verif-hors { display: none; }
+.verif-cible { border: 0; padding: 0; background: none; font: inherit; color: var(--blue-texte); text-align: left; cursor: pointer; }
+.verif-cible:hover { text-decoration: underline; text-underline-offset: 3px; }
+.verif-cible:focus-visible, .repere:focus-visible, .lien-point:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 2px; border-radius: 4px; }
+.repere { display: inline-block; margin: 0 4px 2px 0; padding: 1px 7px; border: 0; border-radius: 999px; background: var(--chip); font-family: var(--mono); font-size: 11px; color: var(--blue-texte); cursor: pointer; white-space: nowrap; }
+.repere.sans { color: var(--muted); cursor: default; }
+.lien-type { display: inline-block; width: 16px; font-family: var(--mono); font-weight: 700; color: var(--muted); text-align: center; }
+.lien-point { margin-right: 4px; padding: 0; border: 0; background: none; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--blue-texte); cursor: pointer; }
+.lien-point.ecart { color: var(--rouge); }
+.onglets-verif { display: flex; gap: 4px; }
+.onglets-verif button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: none; font: inherit; font-size: 12px; cursor: pointer; }
+.onglets-verif button[aria-selected="true"] { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+.verif-bandeau { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 12px; padding: 9px 12px; border-radius: var(--rayon-m); background: var(--voile-bleu); font-size: 13px; }
+.verif-bandeau .texte { flex: 1 1 320px; }
+.verif-bandeau .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.verif-vide { padding: 14px 12px; font-size: 13px; color: var(--muted); }
+#tPoints .voir, #tFamilles .voir { margin-left: 6px; vertical-align: middle; }
+@media (max-width: 819px) {
+  #vueVerifCadre { display: block; }
+  .verif { grid-template-columns: minmax(0, 1fr); }
+  .verif[data-vue="compta"] #voletPieces, .verif[data-vue="pieces"] #voletCompta { display: none; }
+  .verif-defile { max-height: 70vh; }
+  .verif-outils div.segments { flex-wrap: wrap; }
+  #tRecap th:nth-child(4), #tRecap td:nth-child(4), #tCompta th:nth-child(3), #tCompta td:nth-child(3) { display: none; }
+  .verif tbody td.droite span { white-space: nowrap; }
+  #tRecap { table-layout: fixed; }
+  #tRecap th:nth-child(1) { width: 58px; }
+  #tRecap th:nth-child(3) { width: 112px; }
+  #tRecap td.droite { font-size: 12px; }
+  .onglets-verif button { padding: 4px 8px; font-size: 11px; }
+}
+@media print {
+  .verif { grid-template-columns: minmax(0, 1fr); }
+  .verif-defile { max-height: none; overflow: visible; }
+  .verif tbody tr.verif-hors { display: table-row; }
+  .verif-outils, .verif-bandeau .actions { display: none; }
+}
 </style>
 </head>
 <body>
@@ -195,6 +254,66 @@ details.lecture .corps { padding: 0 12px 10px; }
       </div>
 
     </div>
+
+    <section class="panel" id="verification" aria-labelledby="titreVerif">
+      <div class="barre">
+        <p class="eyebrow" id="titreVerif">08 — Vérification : comptabilité ↔ justificatifs</p>
+      </div>
+      <p class="aide-bloc">À gauche, les comptes de la balance rapprochés de la paie (641, 645, 647, 648, taxes et dettes sociales) ; à droite, les lignes lues dans les éditions SILAE. Chaque ligne a un repère : <strong>J</strong> pour le journal des salaires, <strong>C</strong> pour le tableau des charges, <strong>R</strong> pour les soldes de repos, suivi de son rang dans le document. Cliquez un compte pour éclairer les lignes qui le justifient, ou une ligne pour retrouver ses comptes. Le signe indique le lien : <strong>=</strong> égalité, <strong>Σ</strong> somme de lignes, <strong>Δ</strong> variation N / N-1, <strong>≈</strong> estimation, <strong>—</strong> sans pièce de paie.</p>
+      <div class="verif-outils">
+        <div class="champ-segments">
+          <label class="sr-only" for="filtreVerif">Comptes affichés</label>
+          <select id="filtreVerif" class="segments">
+            <option value="tous">Tous</option>
+            <option value="ecarts">Écarts</option>
+            <option value="641">641</option>
+            <option value="645">645</option>
+            <option value="647">647-648</option>
+            <option value="dettes">Dettes</option>
+          </select>
+        </div>
+        <div id="vueVerifCadre">
+          <label class="sr-only" for="vueVerif">Volet affiché</label>
+          <select id="vueVerif" class="segments">
+            <option value="compta">Comptabilité</option>
+            <option value="pieces">Justificatifs</option>
+          </select>
+        </div>
+      </div>
+      <div class="verif-bandeau" id="bandeauVerif" hidden>
+        <span class="texte" id="bandeauTexte"></span>
+        <span class="actions">
+          <button class="btn ghost petit" id="lienSuivant" type="button" hidden></button>
+          <button class="btn ghost petit" id="retourVerif" type="button">Effacer la sélection</button>
+        </span>
+      </div>
+      <div class="verif" id="verif" data-vue="compta">
+        <div class="verif-volet" id="voletCompta">
+          <div class="verif-tete"><h3>Comptabilité — balance</h3></div>
+          <div class="verif-defile" id="defileCompta">
+            <table id="tCompta">
+              <thead><tr><th>Compte</th><th class="droite">Solde N</th><th>Lien</th><th>Justificatifs</th><th>Points</th></tr></thead>
+              <tbody id="compta"></tbody>
+            </table>
+            <p class="verif-vide" id="videCompta" hidden></p>
+          </div>
+        </div>
+        <div class="verif-volet" id="voletPieces">
+          <div class="verif-tete">
+            <h3>Justificatifs SILAE — lignes lues</h3>
+            <div class="onglets-verif" id="ongletsVerif" role="tablist" aria-label="Édition affichée"></div>
+          </div>
+          <div class="verif-defile" id="defilePieces" role="tabpanel" aria-labelledby="titreVerif">
+            <table id="tRecap">
+              <thead><tr><th>Repère</th><th>Ligne lue</th><th class="droite">Montant retenu</th><th>Comptes</th></tr></thead>
+              <tbody id="recap"></tbody>
+            </table>
+            <p class="verif-vide" id="videRecap" hidden></p>
+          </div>
+        </div>
+      </div>
+      <p class="sr-only" id="annonceVerif" role="status"></p>
+    </section>
   </div>
 </main>
 
@@ -257,7 +376,7 @@ details.lecture .corps { padding: 0 12px 10px; }
         var pre = fichiers.length > 1 ? "Fichier " + (i + 1) + " sur " + fichiers.length + " — " : "";
         return L.lireDocument(f, { pagesMax: 60, pagesOcrMax: 15, etat: function (t) { $("etatLecture").textContent = pre + t; } }).then(function (doc) {
           var piece = S.lirePiece(doc);
-          if (!piece) { nonReconnus.push({ nom: f.name, doc: { lignes: doc.lignes, positions: doc.positions, texte: doc.texte } }); return; }
+          if (!piece) { nonReconnus.push({ nom: f.name, doc: { lignes: doc.lignes, positions: doc.positions, pages: doc.pages, formats: doc.formats, texte: doc.texte } }); return; }
           if (doc.ocr) messages.push(f.name + " : PDF scanné, lu par reconnaissance de caractères. Vérifiez les valeurs lues.");
           pieces[piece.type] = { piece: piece, fichier: f.name, corrections: {} };
         }, function (e) { messages.push(f.name + " : lecture impossible — " + (e && e.message || "erreur") + "."); });
@@ -421,10 +540,17 @@ details.lecture .corps { padding: 0 12px 10px; }
     return el("span", "pastille-etat " + cls, S.STATUTS[statut]);
   }
   function montant(td, v, taux) { td.textContent = taux ? S.fmt(v) + " %" : S.fmt(v); }
-  function pose(td, v, piste, contexte, titre, cle, sources, taux) {
+  function pose(td, v, piste, contexte, titre, cle, sources, taux, note) {
     montant(td, v, taux);
     if (!piste) return;
-    M.pisteCalcul(td, { contexte: contexte, titre: titre, lignes: piste, cle: cle, sources: sources });
+    M.pisteCalcul(td, { contexte: contexte, titre: titre, lignes: piste, cle: cle, sources: sources, note: note });
+  }
+  // Renvoi d'une piste vers les lignes des éditions (repères), à retrouver dans la section 08.
+  function noteReperes(lien) {
+    if (!lien || !lien.reperes.length) return undefined;
+    var refs = lien.reperes.slice().sort(ordreRef);
+    var t = refs.length === 1 ? "Lu en " + refs[0] + (pageDe(refs[0]) ? ", page " + pageDe(refs[0]) : "") : "Lignes des éditions : " + plage(refs);
+    return t + ". Voir la vérification (08).";
   }
   function celluleEcart(td, p, contexte, cle) {
     montant(td, p.ecart, p.taux);
@@ -445,18 +571,22 @@ details.lecture .corps { padding: 0 12px 10px; }
         tb.appendChild(ts);
       }
       var tr = el("tr", "statut-" + p.statut), ctx = p.num + ". " + p.titre;
-      tr.appendChild(el("td", "num", p.num + "."));
+      tr.id = "point-" + p.num;
+      var tdn = el("td", "num", p.num + ".");
+      tdn.tabIndex = -1;
+      tr.appendChild(tdn);
       var tdp = el("td", "point");
       tdp.appendChild(el("strong", "", p.titre));
       if (p.constat) tdp.appendChild(el("span", "constat", p.constat));
       tr.appendChild(tdp);
       var a = el("td", "droite"), rl = el("td", "droite"), e = el("td", "droite");
-      if (p.attendu) pose(a, p.attendu.v, p.attendu.piste, ctx, "Attendu" + (p.attendu.source ? " — " + p.attendu.source : ""), p.num + ".a", null, p.taux);
+      if (p.attendu) pose(a, p.attendu.v, p.attendu.piste, ctx, "Attendu" + (p.attendu.source ? " — " + p.attendu.source : ""), p.num + ".a", null, p.taux, noteReperes(p.lien));
       if (p.releve) pose(rl, p.releve.v, p.releve.piste, ctx, "Relevé" + (p.releve.source ? " — " + p.releve.source : ""), p.num + ".r", null, p.taux);
       if (p.attendu && p.releve && p.ecart !== undefined) celluleEcart(e, p, ctx, p.num);
       tr.appendChild(a); tr.appendChild(rl); tr.appendChild(e);
       var st = el("td", "etat");
       st.appendChild(pastille(p.statut));
+      if (p.lien && (p.lien.comptes.length || p.lien.reperes.length)) st.appendChild(boutonVoir("Voir le point " + p.num + " dans la vérification", { type: "point", id: p.num }));
       tr.appendChild(st);
       tb.appendChild(tr);
     });
@@ -473,7 +603,7 @@ details.lecture .corps { padding: 0 12px 10px; }
       tr.appendChild(el("td", "", f.codes));
       tr.appendChild(el("td", "compte", f.comptes));
       var a = el("td", "droite"), b = el("td", "droite"), e = el("td", "droite");
-      pose(a, f.attendu.v, f.attendu.piste, ctx, "Paie", "f." + f.cle + ".a");
+      pose(a, f.attendu.v, f.attendu.piste, ctx, "Paie", "f." + f.cle + ".a", null, false, noteReperes(f.lien));
       if (f.balance) {
         pose(b, f.releve.v, f.releve.piste, ctx, "Balance", "f." + f.cle + ".r");
         celluleEcart(e, { attendu: { v: f.attendu.v, source: "Paie" }, releve: { v: f.releve.v, source: "Balance" }, ecart: f.ecart }, ctx, "f." + f.cle);
@@ -481,6 +611,7 @@ details.lecture .corps { padding: 0 12px 10px; }
       tr.appendChild(a); tr.appendChild(b); tr.appendChild(e);
       var st = el("td", "etat");
       st.appendChild(pastille(!f.balance ? "manque" : f.ok ? "ok" : "ecart"));
+      if (f.lien && (f.lien.comptes.length || f.lien.reperes.length)) st.appendChild(boutonVoir("Voir " + f.nom + " dans la vérification", { type: "famille", id: f.cle }));
       tr.appendChild(st);
       tb.appendChild(tr);
     });
@@ -488,6 +619,306 @@ details.lecture .corps { padding: 0 12px 10px; }
     $("videFamilles").textContent = "Déposez le journal des salaires ou le tableau des charges.";
     M.navigationFleches(tb, ".a-piste");
   }
+
+  // ---------- 08. Vérification : comptabilité ↔ justificatifs ----------
+  // Gauche : comptes de la balance groupés par racine ; droite : lignes lues dans l'édition choisie.
+  // Une sélection (compte, ligne, point ou nature de charges) éclaire ses correspondances des deux côtés.
+  var SIGNES = { egal: "=", somme: "Σ", variation: "Δ", estimation: "≈", aucun: "—" };
+  var LIENS = { egal: "égalité", somme: "somme de lignes", variation: "variation N / N-1", estimation: "estimation", aucun: "sans pièce de paie" };
+  var TYPES = { J: "journal", C: "charges", R: "repos" };
+  var AUTRES_CLES = { netAvantIR: "Net avant impôt", coutGlobal: "Coût global", totale: "Provision totale", arrete: "" };
+  var verif = { r: null, k: null, onglet: null, sel: null, refs: [], pos: 0, origine: null };
+
+  function typeDe(ref) { return TYPES[String(ref).charAt(0)]; }
+  function rangDe(ref) { return +String(ref).slice(2); }
+  function ordreRef(a, b) { return ORDRE.indexOf(typeDe(a)) - ORDRE.indexOf(typeDe(b)) || rangDe(a) - rangDe(b); }
+  // « J-4 à J-11 (8) ; C-15 » : repères regroupés par édition.
+  function plage(refs) {
+    var par = {};
+    refs.slice().sort(ordreRef).forEach(function (r) { (par[r.charAt(0)] = par[r.charAt(0)] || []).push(r); });
+    return Object.keys(par).map(function (k) {
+      var l = par[k];
+      return l.length === 1 ? l[0] : l.length === 2 ? l.join(", ") : l[0] + " à " + l[l.length - 1] + " (" + l.length + ")";
+    }).join(" ; ");
+  }
+  function ligneDe(ref) {
+    var x = pieces[typeDe(ref)];
+    return x && x.piece.lignes ? x.piece.lignes.filter(function (l) { return l.ref === ref; })[0] : null;
+  }
+  function pageDe(ref) { var l = ligneDe(ref); return l ? l.page : null; }
+  // Montants retenus sur chaque ligne d'une édition : valeurs clés (corrigées s'il y a lieu), cotisations, organismes.
+  function indexPiece(t) {
+    var p = pieces[t].piece, ix = {}, noms = {};
+    var ajoute = function (ref, texte) { if (ref) (ix[ref] = ix[ref] || []).push(texte); };
+    S.CLES[t].forEach(function (k) { noms[k[0]] = k[1]; });
+    Object.keys(p.reperes || {}).forEach(function (cle) {
+      var v = valeurLue(t, cle), nom = noms[cle] !== undefined ? noms[cle] : AUTRES_CLES[cle];
+      if (typeof v !== "number" || !nom) return;
+      ajoute(p.reperes[cle], nom + " " + S.fmt(v) + ((pieces[t].corrections || {})[cle] !== undefined ? " (corrigé)" : ""));
+    });
+    var cotis = (p.cotisations || []).slice();
+    (p.organismes || []).forEach(function (o) {
+      o.cotisations.forEach(function (c) { if (cotis.indexOf(c) < 0) cotis.push(c); });
+      ajoute(o.ref, "Total " + S.fmt(o.sal + o.pat));
+      if (o.refPer) ajoute(o.refPer, "Paiement " + o.periodicite);
+    });
+    cotis.forEach(function (c) {
+      if (!c.ref || ix[c.ref]) return;
+      if (c.sal.montant !== undefined) ajoute(c.ref, "sal. " + S.fmt(c.sal.montant));
+      if (c.pat.montant !== undefined) ajoute(c.ref, "pat. " + S.fmt(c.pat.montant));
+    });
+    return ix;
+  }
+
+  function dessineVerification(r, b) {
+    verif.r = r;
+    verif.k = S.correspondances(r, b);
+    var dispo = ORDRE.filter(function (t) { return pieces[t]; });
+    if (dispo.indexOf(verif.onglet) < 0) verif.onglet = dispo[0] || null;
+    if (verif.sel && !liensDe(verif.sel)) verif.sel = null;
+    dessineCompta();
+    dessineOnglets();
+    dessineRecap();
+    applique({ defile: false });
+  }
+  function dessineCompta() {
+    var tb = $("compta"), filtre = $("filtreVerif").value, n = 0;
+    tb.textContent = "";
+    var garde = function (g) {
+      return filtre === "tous" || filtre === "ecarts" || (filtre === "641" && /^641/.test(g.cle)) || (filtre === "645" && /^645/.test(g.cle)) ||
+             (filtre === "647" && /^64[78]$/.test(g.cle)) || (filtre === "dettes" && g.cle === "dettes");
+    };
+    verif.k.groupes.filter(garde).forEach(function (g) {
+      var comptes = filtre === "ecarts" ? g.comptes.filter(function (c) { return c.statut === "ecart" || c.statut === "verifier"; }) : g.comptes;
+      if (!comptes.length) return;
+      var tg = el("tr", "verif-groupe"), th = el("th", "", g.nom);
+      th.colSpan = 5;
+      th.scope = "rowgroup";
+      if (g.points.length) th.appendChild(el("span", "sous", " — point" + (g.points.length > 1 ? "s " : " ") + g.points.map(function (x) { return x + "."; }).join(" ")));
+      th.appendChild(el("span", "droite", S.fmt(g.n)));
+      tg.appendChild(th);
+      tb.appendChild(tg);
+      comptes.forEach(function (c) {
+        n++;
+        var tr = el("tr");
+        tr.setAttribute("data-compte", c.compte);
+        var t1 = el("td", "lib"), b1 = el("button", "verif-cible", c.compte);
+        b1.type = "button";
+        b1.setAttribute("aria-label", "Compte " + c.compte + " " + c.intitule + " : voir ses justificatifs");
+        b1.addEventListener("click", function () { verif.origine = b1; choisis({ type: "compte", id: c.compte }); });
+        t1.appendChild(b1);
+        t1.appendChild(el("span", "sous", c.intitule));
+        tr.appendChild(t1);
+        var t2 = el("td", "droite", S.fmt(c.n));
+        t2.appendChild(el("span", "sous", "N-1 " + S.fmt(c.p)));
+        tr.appendChild(t2);
+        var t3 = el("td"), sg = el("span", "lien-type", SIGNES[c.type]);
+        sg.title = LIENS[c.type];
+        sg.setAttribute("aria-label", LIENS[c.type]);
+        t3.appendChild(sg);
+        tr.appendChild(t3);
+        var t4 = el("td", "lib");
+        if (c.reperes.length) t4.appendChild(el("span", "repere sans", plage(c.reperes)));
+        else t4.appendChild(el("span", "sous", c.type === "variation" ? "Balance N / N-1" : c.points.length ? "Aucune ligne de paie" : "Aucune pièce de paie : à justifier par pièce"));
+        tr.appendChild(t4);
+        var t5 = el("td");
+        c.points.forEach(function (num) {
+          var pt = verif.r.points.filter(function (x) { return x.num === num; })[0];
+          var bp = el("button", "lien-point" + (pt && pt.statut === "ecart" ? " ecart" : ""), num + ".");
+          bp.type = "button";
+          bp.setAttribute("aria-label", "Point " + num + (pt ? " " + pt.titre + ", " + S.STATUTS[pt.statut].toLowerCase() : "") + " : aller au point");
+          bp.addEventListener("click", function () { allerAuPoint(num); });
+          t5.appendChild(bp);
+        });
+        tr.appendChild(t5);
+        tb.appendChild(tr);
+      });
+    });
+    $("videCompta").hidden = n > 0;
+    $("videCompta").textContent = !verif.k.groupes.length ? "Collez la balance du cycle social (03) pour afficher les comptes." : "Aucun compte pour ce filtre.";
+    M.navigationFleches(tb, ".verif-cible");
+  }
+  function dessineOnglets() {
+    var c = $("ongletsVerif");
+    c.textContent = "";
+    ORDRE.forEach(function (t) {
+      if (!pieces[t]) return;
+      var b = el("button", "", NOMS[t] + " (" + t.charAt(0).toUpperCase() + ")");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(t === verif.onglet));
+      b.addEventListener("click", function () { verif.onglet = t; dessineOnglets(); dessineRecap(); applique({ defile: false }); });
+      c.appendChild(b);
+    });
+  }
+  function dessineRecap() {
+    var tb = $("recap"), t = verif.onglet, x = t && pieces[t], vide = "";
+    tb.textContent = "";
+    if (!x) vide = "Déposez les éditions de paie (02) pour afficher leurs lignes.";
+    else if (!x.piece.lignes) vide = "Repères non disponibles pour cette édition, lue par une version précédente de l'outil : redéposez le PDF.";
+    $("videRecap").hidden = !vide;
+    $("videRecap").textContent = vide;
+    if (vide) return;
+    var ix = indexPiece(t), par = verif.k.parRepere;
+    x.piece.lignes.forEach(function (l) {
+      var tr = el("tr");
+      tr.setAttribute("data-ref", l.ref);
+      var t1 = el("td"), b = el("button", "repere", l.ref);
+      b.type = "button";
+      b.setAttribute("aria-label", "Repère " + l.ref + ", page " + l.page + " : voir ses comptes");
+      b.addEventListener("click", function () { verif.origine = b; choisis({ type: "ref", id: l.ref }); });
+      t1.appendChild(b);
+      t1.appendChild(el("span", "sous", "p. " + l.page));
+      tr.appendChild(t1);
+      tr.appendChild(el("td", "lib", l.texte));
+      var t3 = el("td", "droite");
+      (ix[l.ref] || []).forEach(function (m) { t3.appendChild(el("span", "", m)); t3.appendChild(document.createElement("br")); });
+      tr.appendChild(t3);
+      var lien = par[l.ref], t4 = el("td", "lib");
+      if (lien && lien.comptes.length) t4.textContent = lien.comptes.join(", ");
+      else if (lien && lien.points.length) t4.appendChild(el("span", "sous", "Points " + lien.points.map(function (n) { return n + "."; }).join(" ")));
+      tr.appendChild(t4);
+      tb.appendChild(tr);
+    });
+    if (t === "repos") {
+      var tr = el("tr"), td = el("td", "lib");
+      td.colSpan = 4;
+      td.appendChild(el("span", "sous", "Les lignes par salarié de l'état ne sont pas reprises : seule la ligne du total sert au contrôle."));
+      tr.appendChild(td);
+      tb.appendChild(tr);
+    }
+    M.navigationFleches(tb, ".repere");
+  }
+
+  // Ce que relie une sélection : comptes, repères et texte du bandeau ; null si elle n'existe plus.
+  function liensDe(sel) {
+    var r = verif.r, k = verif.k, fmt = S.fmt;
+    if (sel.type === "compte") {
+      var c = null;
+      k.groupes.some(function (g) { c = g.comptes.filter(function (x) { return x.compte === sel.id; })[0] || null; return !!c; });
+      if (!c) return null;
+      var desc;
+      var f = c.familles.length && r.familles.filter(function (x) { return x.cle === c.familles[0]; })[0];
+      var pt = r.points.filter(function (x) { return c.points.indexOf(x.num) >= 0 && x.lien && x.lien.type !== "aucun"; })[0];
+      if (f) desc = "Σ " + c.reperes.length + " ligne" + (c.reperes.length > 1 ? "s" : "") + " de paie (" + f.nom + ") = " + fmt(f.attendu.v) + " ; comptes " + f.lien.comptes.join(", ") + " = " + fmt(f.releve.v) + " ; écart " + fmt(f.ecart);
+      else if (pt && pt.attendu && pt.releve) desc = "point " + pt.num + ". " + pt.titre + " : attendu " + fmt(pt.attendu.v) + ", relevé " + fmt(pt.releve.v) + ", écart " + fmt(pt.ecart);
+      else if (pt) desc = "point " + pt.num + ". " + pt.titre;
+      else desc = "aucune ligne de paie : à justifier par une pièce";
+      return { comptes: [c.compte], refs: c.reperes, texte: c.compte + " " + c.intitule + " " + fmt(c.n) + " ↔ " + desc + "." };
+    }
+    if (sel.type === "ref") {
+      var l = ligneDe(sel.id);
+      if (!l) return null;
+      var x = k.parRepere[sel.id] || { comptes: [], points: [] };
+      var lie = x.comptes.length ? "comptes " + x.comptes.join(", ") : "aucun compte";
+      return { comptes: x.comptes, refs: [sel.id], texte: sel.id + " « " + l.texte + " » ↔ " + (x.comptes.length || x.points.length
+        ? lie + (x.points.length ? " ; point" + (x.points.length > 1 ? "s " : " ") + x.points.join(", ") : "") + "."
+        : "ligne non rapprochée.") };
+    }
+    if (sel.type === "point") {
+      var p = r.points.filter(function (x) { return x.num === sel.id; })[0];
+      if (!p || !p.lien) return null;
+      return { comptes: p.lien.comptes, refs: p.lien.reperes, texte: "Point " + p.num + ". " + p.titre + " (" + S.STATUTS[p.statut].toLowerCase() + ")" +
+        (p.attendu && p.releve && !p.taux ? " : attendu " + fmt(p.attendu.v) + ", relevé " + fmt(p.releve.v) + ", écart " + fmt(p.ecart) : "") +
+        " ↔ " + (p.lien.comptes.length ? "comptes " + p.lien.comptes.join(", ") : "aucun compte") + " ; " + (p.lien.reperes.length ? "lignes " + plage(p.lien.reperes) : "aucune ligne de paie") + "." };
+    }
+    if (sel.type === "famille") {
+      var fa = r.familles.filter(function (x) { return x.cle === sel.id; })[0];
+      if (!fa) return null;
+      return { comptes: fa.lien.comptes, refs: fa.lien.reperes, texte: fa.nom + " : paie " + fmt(fa.attendu.v) + (fa.balance ? ", balance " + fmt(fa.releve.v) + ", écart " + fmt(fa.ecart) : "") +
+        " ↔ " + (fa.lien.comptes.length ? "comptes " + fa.lien.comptes.join(", ") : "aucun compte") + " ; " + (fa.lien.reperes.length ? "lignes " + plage(fa.lien.reperes) : "aucune ligne") + "." };
+    }
+    return null;
+  }
+  function choisis(sel) { verif.sel = sel; verif.pos = 0; applique({}); }
+  function marque(tb, attr, liste, actif) {
+    Array.prototype.forEach.call(tb.querySelectorAll("tr[" + attr + "]"), function (tr) {
+      var v = tr.getAttribute(attr);
+      tr.classList.toggle("verif-lie", liste.indexOf(v) >= 0 && v !== actif);
+      tr.classList.toggle("verif-actif", v === actif);
+    });
+  }
+  // Fait venir une ligne dans son volet, sans faire défiler la page.
+  function montre(defile, tr) {
+    if (!tr) return;
+    var haut = tr.offsetTop - defile.clientHeight / 3;
+    defile.scrollTop = Math.max(0, haut);
+  }
+  function vue(v) {
+    if ($("vueVerif").value === v) return;
+    $("vueVerif").value = v;
+    $("vueVerif").dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  function applique(o) {
+    var sel = verif.sel, l = sel && liensDe(sel);
+    if (sel && !l) { verif.sel = sel = null; }
+    $("bandeauVerif").hidden = !l;
+    if (!l) {
+      marque($("compta"), "data-compte", [], null);
+      marque($("recap"), "data-ref", [], null);
+      verif.refs = [];
+      return;
+    }
+    verif.refs = l.refs.slice().sort(ordreRef);
+    if (verif.pos >= verif.refs.length) verif.pos = 0;
+    var cible = sel.type === "ref" ? sel.id : verif.refs[verif.pos];
+    // L'édition de la ligne visée s'affiche à droite.
+    if (o.defile !== false && cible && typeDe(cible) !== verif.onglet && pieces[typeDe(cible)]) {
+      verif.onglet = typeDe(cible);
+      dessineOnglets();
+      dessineRecap();
+    }
+    marque($("compta"), "data-compte", l.comptes, sel.type === "compte" ? sel.id : null);
+    marque($("recap"), "data-ref", verif.refs, sel.type === "ref" ? sel.id : (verif.refs.length > 1 ? cible : null));
+    $("bandeauTexte").textContent = l.texte;
+    var suivant = $("lienSuivant");
+    suivant.hidden = sel.type === "ref" || verif.refs.length < 2;
+    suivant.textContent = "Ligne " + (verif.pos + 1) + " sur " + verif.refs.length + " ▸";
+    if (o.defile === false) return;
+    if (cible) montre($("defilePieces"), $("recap").querySelector('tr[data-ref="' + cible + '"]'));
+    if (sel.type !== "compte" && l.comptes.length) montre($("defileCompta"), $("compta").querySelector('tr[data-compte="' + l.comptes[0] + '"]'));
+    // Sur téléphone, un seul volet : celui de la correspondance.
+    if (sel.type === "compte" && verif.refs.length) vue("pieces");
+    else if (sel.type === "ref" && l.comptes.length) vue("compta");
+    $("annonceVerif").textContent = l.texte;
+  }
+  function boutonVoir(libelle, sel) {
+    var b = el("button", "btn ghost petit voir");
+    b.type = "button";
+    b.innerHTML = M.icone("lien", 16);
+    b.appendChild(el("span", "sr-only", libelle));
+    b.title = "Voir dans la vérification (08)";
+    b.addEventListener("click", function () {
+      verif.origine = b;
+      if ($("filtreVerif").value !== "tous") { $("filtreVerif").value = "tous"; $("filtreVerif").dispatchEvent(new Event("change", { bubbles: true })); }
+      choisis(sel);
+      $("verification").scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      var cible = $("verification").querySelector("tr.verif-actif .repere, tr.verif-lie .verif-cible, tr.verif-lie .repere");
+      if (cible) cible.focus({ preventScroll: true });
+    });
+    return b;
+  }
+  function allerAuPoint(num) {
+    var tr = $("point-" + num);
+    if (!tr) return;
+    tr.scrollIntoView({ block: "center" });
+    tr.querySelector("td.num").focus({ preventScroll: true });
+  }
+  $("filtreVerif").addEventListener("change", function () { if (verif.k) { dessineCompta(); applique({ defile: false }); } });
+  $("vueVerif").addEventListener("change", function () { $("verif").setAttribute("data-vue", this.value); });
+  $("lienSuivant").addEventListener("click", function () {
+    if (!verif.refs.length) return;
+    verif.pos = (verif.pos + 1) % verif.refs.length;
+    applique({});
+  });
+  function efface() {
+    verif.sel = null;
+    applique({});
+    $("annonceVerif").textContent = "Sélection effacée.";
+    if (verif.origine && document.body.contains(verif.origine)) verif.origine.focus();
+  }
+  $("retourVerif").addEventListener("click", efface);
+  $("verification").addEventListener("keydown", function (e) { if (e.key === "Escape" && verif.sel) { e.preventDefault(); efface(); } });
 
   // ---------- Note de contrôle ----------
   function redigeNote(r, dossier) {
@@ -525,6 +956,7 @@ details.lecture .corps { padding: 0 12px 10px; }
     dessineLectures();
     dessinePoints(r);
     dessineFamilles(r);
+    dessineVerification(r, b);
     $("nbOk").textContent = r.bilan.ok;
     $("nbEcart").textContent = r.bilan.ecart;
     $("nbVerifier").textContent = r.bilan.verifier;

@@ -81,5 +81,39 @@ verifie("Document sans titre : non reconnu", S.lirePiece({ lignes: ["Salaire Bru
 verifie("Document sans titre lu comme journal à la demande", S.lirePiece({ lignes: ["Salaire Brut  0  10 000,00"] }, "journal").brut, 1000000);
 verifie("Correction appliquée", S.corrigee(j, { brut: 1200000 }).brut, 1200000);
 
+// --- Repères des lignes et liens comptabilité ↔ pièces (depuis 1.150.0) ---
+verifie("Scanné : repère du brut J-2 (rang de la ligne)", j.reperes.brut, "J-2");
+verifie("Scanné : repère de la CSG J-4", j.cotisations[1].ref, "J-4");
+verifie("Scanné : aucune position, donc aucune boîte", j.lignes[0].boite, null);
+verifie("Scanné : lignes lues gardées avec leur page", j.lignes.length + "/" + j.lignes[0].page, "9/1");
+verifie("Tableau des charges : repère de l'organisme URSSAF", c.organismes[0].ref, "C-6");
+verifie("Tableau des charges : repère de la ligne de périodicité", c.organismes[0].refPer, "C-8");
+verifie("Tableau des charges : repère du total", c.reperes.totalPat, "C-9");
+// Ligne positionnée (y : ligne de base depuis le bas, h : corps), page A4 de 595 × 842 points.
+var A4 = { cadre: [0, 0, 595, 842], rotation: 0 };
+var posBrut = [{ x: 59.5, fin: 119, t: "Salaire Brut", y: 742, h: 10 }, { x: 476, fin: 535.5, t: "10 000,00", y: 742, h: 10 }];
+var jp = S.lirePiece({ lignes: ["Récapitulatif de paie De janvier 2025 à décembre 2025", "Salaire Brut  10 000,00"], positions: [null, posBrut], pages: [1, 2], formats: { 2: A4 } });
+var bx = jp.lignes.filter(function (l) { return l.ref === jp.reperes.brut; })[0];
+verifie("Positionné : page de la ligne", bx.page, 2);
+verifie("Positionné : boîte x de 10 % à 90 % de la largeur", bx.boite.x + "/" + bx.boite.l, "0.1/0.8");
+verifie("Positionné : haut de la boîte (100 points sous le haut de page, moins le corps)", Math.round(bx.boite.y * 842), 92);
+var jr = S.lirePiece({ lignes: ["Récapitulatif de paie De janvier 2025 à décembre 2025", "Salaire Brut  10 000,00"], positions: [null, posBrut], pages: [1, 1], formats: { 1: { cadre: [0, 0, 595, 842], rotation: 90 } } });
+var br = jr.lignes.filter(function (l) { return l.ref === jr.reperes.brut; })[0].boite;
+verifie("Page tournée d'un quart de tour : la ligne devient verticale, à droite", br.l < br.h && br.x > 0.8, true);
+var rp = S.lirePiece({ lignes: ["Soldes de repos décembre 2025", "Durand Jean  100,00  40,00  140,00", "Total général  980,00  392,00  1 372,00"] }, "repos");
+verifie("Soldes de repos : seule la ligne retenue est gardée (pas les salariés)", rp.lignes.length + "/" + rp.lignes[0].ref, "1/R-3");
+// Exemple : liens des points et correspondances.
+r = S.controler({ balance: b, journal: e.journal, charges: e.charges, repos: e.repos });
+verifie("31. Lien : comptes 641 hors congés et ligne du brut", point(r, "31").lien.comptes.join(",") + " " + point(r, "31").lien.reperes.join(","), "641100,641400 " + e.journal.reperes.brut);
+verifie("33. Lien de type variation, sans ligne de pièce", point(r, "33").lien.type + "/" + point(r, "33").lien.reperes.length, "variation/0");
+var k = S.correspondances(r, b);
+var g645 = k.groupes.filter(function (g) { return g.cle === "645"; })[0];
+var c645100 = g645.comptes.filter(function (x) { return x.compte === "645100"; })[0];
+verifie("Correspondances : 645100 justifié par les 8 lignes URSSAF du journal", c645100.familles.join() + "/" + c645100.reperes.length, "urssaf/8");
+verifie("Correspondances : groupe 641 avec le point 31", k.groupes[0].cle + "/" + k.groupes[0].points.join(), "641/31");
+verifie("Correspondances : la ligne du brut renvoie aux comptes 641", k.parRepere[e.journal.reperes.brut].comptes.join(), "641100,641400");
+verifie("Correspondances : provision R-3 ↔ 428200", k.parRepere[e.repos.reperes.provision].comptes.join(), "428200,438200");
+verifie("Exemple : journal et tableau des charges ont des repères distincts", e.journal.cotisations[0].ref.charAt(0) + e.charges.cotisations[0].ref.charAt(0), "JC");
+
 console.log(echecs ? echecs + " échec(s)" : "Tous les contrôles sont bons.");
 process.exit(echecs ? 1 : 0);

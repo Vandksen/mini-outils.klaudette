@@ -1,6 +1,26 @@
 {
-  "maj": "2026-12-17T06:47:36+01:00",
+  "maj": "2026-12-18T06:47:12+01:00",
   "jours": [
+    {
+      "date": "2026-12-18",
+      "fiches": [
+        {
+          "id": "2026-12-18-pacte-papin-droits-mutation-salaries",
+          "theme": "Fiscalité",
+          "etiquette": "Enregistrement",
+          "impact": "suivre",
+          "titre": "Pacte Papin : droits de mutation ramenés à 0,1 % quand des salariés rachètent le fonds ou les parts de leur entreprise",
+          "lignes": [
+            "Ce qui change : la cession d'un fonds de commerce ou de parts sociales de PME à ses salariés serait taxée à 0,1 % au lieu de 3 % ou 5 %, la part du fonds jusqu'à 23 000 € restant exonérée.",
+            "Qui est concerné : les salariés ayant au moins 5 ans de contrat sur les 10 dernières années, ou leur société détenue en majorité par des salariés ; les sociétés patrimoniales sont exclues.",
+            "À partir de quand : sous réserve de l'adoption définitive de la loi de finances pour 2027 ; engagements de conservation et de direction ou d'exploitation pendant 5 ans.",
+            "À faire au cabinet : repérer les cessions à des salariés en préparation, comparer avec l'abattement de 500 000 € de l'article 732 ter du CGI et vérifier le plafond d'aides de minimis."
+          ],
+          "source": { "nom": "Légifiscal", "url": "https://www.legifiscal.fr/actualites-fiscales/4792-pacte-papin-droits-mutation-ramenes-01-salaries-rachetent-entreprise.html" },
+          "officiel": { "nom": "Assemblée nationale, PLF 2027, première partie (texte du 49.3)", "url": "https://www.assemblee-nationale.fr/dyn/17/textes/l17b3609-n0_rapport-fond" }
+        }
+      ]
+    },
     {
       "date": "2026-12-17",
       "fiches": [

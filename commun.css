@@ -831,6 +831,9 @@ h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-
   flex: none; white-space: nowrap; font: inherit; height: 32px; padding: 0 14px; border-radius: var(--rayon-bouton); border: 0; cursor: pointer;
   background: var(--on-blue); color: var(--blue);
 }
+.maj button.secondaire { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
+.maj button:disabled { opacity: .6; cursor: default; }
+@media (max-width: 560px) { .maj { flex-wrap: wrap; width: auto; left: 16px; right: 16px; transform: none; } }
 :where(html.theme-sombre) .maj { background: var(--blue-texte); color: var(--cream); }   /* --ink clair en mode sombre : bandeau blanc sur blanc */
 
 /* ---------- Calendrier maison (construit par commun.js) ---------- */

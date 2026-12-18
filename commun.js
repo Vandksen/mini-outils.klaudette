@@ -13,7 +13,7 @@ window.MiniOutils = (function () {
   // Mettre le MÊME numéro dans version.json : c'est ce petit fichier que les pages ouvertes
   // consultent pour savoir si une nouvelle version est publiée.
   // Ajouter aussi un bloc en tête de versions.html pour décrire ce qui change.
-  var VERSION = "1.148.3";
+  var VERSION = "1.148.4";
 
   // Type de chaque outil (champ « type ») : ce sur quoi il travaille, affiché en étiquette sur
   // sa page et sur sa carte de l'accueil (voir etiquettesType).
@@ -2680,6 +2680,30 @@ window.MiniOutils = (function () {
     bouton.type = "button";
     bouton.textContent = "Mettre à jour";
     bouton.addEventListener("click", rechargeFrais);
+    // Sur la page d'un outil : « Sauvegarder et mettre à jour ». Connecté, le contenu est
+    // enregistré dans Mes dossiers (le nom est demandé s'il n'est pas encore enregistré), puis
+    // la page se recharge ; sans compte, il est exporté dans un fichier « .mo » avant le rechargement.
+    var D = window.MiniDossiers;
+    if (D && D.outilPresent && D.outilPresent()) {
+      var sauve = document.createElement("button");
+      sauve.type = "button";
+      sauve.textContent = "Sauvegarder et mettre à jour";
+      sauve.title = D.connecte() ? "Enregistrer dans vos dossiers, puis mettre à jour" : "Exporter le contenu dans un fichier .mo, puis mettre à jour";
+      sauve.addEventListener("click", function () {
+        var apres = function (e) {
+          if (!e.detail || (e.detail.type !== "enregistre" && e.detail.type !== "exporte")) return;
+          document.removeEventListener("mini-outils-enregistre", apres);
+          b.firstChild.textContent = "Sauvegardé, mise à jour…";
+          sauve.disabled = bouton.disabled = true;
+          // Laisse au téléchargement de l'export le temps de partir avant de recharger.
+          setTimeout(rechargeFrais, 800);
+        };
+        document.addEventListener("mini-outils-enregistre", apres);
+        if (D.connecte()) D.sauvegarder(); else D.exporteOutil();
+      });
+      b.appendChild(sauve);
+      bouton.className = "secondaire";
+    }
     b.appendChild(bouton);
     document.body.appendChild(b);
   }

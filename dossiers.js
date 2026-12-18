@@ -482,6 +482,8 @@ window.MiniDossiers = (function () {
   // Enregistrement ouvert (dossier — libellé), ou "" : un outil peut s'en servir pour savoir si
   // « Enregistrer » écrira directement, sans demander de nom (sauvegarde automatique).
   function dossierOuvert() { return courante ? titreFiche(courante) : ""; }
+  // Vrai sur la page d'un outil dont le contenu s'enregistre (bandeau de mise à jour de commun.js).
+  function outilPresent() { return !!outil; }
   // Détache l'outil de l'enregistrement ouvert (nouvelles données chargées) : le prochain
   // « Enregistrer » demandera le dossier, comme « Enregistrer sous », au lieu d'écraser l'ancien.
   function fermerDossier() { if (!courante) return false; courante = null; majRappel(); return true; }
@@ -630,5 +632,5 @@ window.MiniDossiers = (function () {
   return { toutes: toutes, liste: liste, lit: lit, enregistre: enregistre, supprime: supprime, supprimeDossier: supprimeDossier, renommeDossier: renommeDossier,
            exporte: exporte, importe: importe, lisFichier: lisFichier, contenuOutil: contenuOutil, telecharge: telecharge, nomExport: nomExport, jourFr: jourFr, titreFiche: titreFiche,
            releve: releve, restaure: restaure, fenetre: fenetre, ouvreFiche: ouvreFiche,
-           connecte: connecte, adresseConnexion: adresseConnexion, surCompte: surCompte, sauvegarder: sauvegarder, ouvrirDossier: ouvrirDossier, dossierOuvert: dossierOuvert, fermerDossier: fermerDossier, TRACE_ENREGISTRER: TRACE_ENREGISTRER, TRACE_OUVRIR: TRACE_OUVRIR };
+           connecte: connecte, adresseConnexion: adresseConnexion, surCompte: surCompte, sauvegarder: sauvegarder, ouvrirDossier: ouvrirDossier, dossierOuvert: dossierOuvert, outilPresent: outilPresent, exporteOutil: exporteOutil, fermerDossier: fermerDossier, TRACE_ENREGISTRER: TRACE_ENREGISTRER, TRACE_OUVRIR: TRACE_OUVRIR };
 })();

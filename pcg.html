@@ -74,6 +74,8 @@ html.fenetre-pcg #page { max-width: none; padding: 0 16px 24px !important; }
     <div class="pcg-categories" id="categories" role="group" aria-labelledby="titre-categories"></div>
     <p class="titre" id="titre-reforme">Réforme PCG 2025</p>
     <div class="pcg-categories" id="reforme" role="group" aria-labelledby="titre-reforme"></div>
+    <p class="titre" id="titre-regroupement">Regroupement</p>
+    <div class="pcg-categories" id="regroupement" role="group" aria-labelledby="titre-regroupement"></div>
   </div>
   <footer><button id="effacer" type="button" disabled>Tout afficher</button></footer>
 </aside>
@@ -91,7 +93,7 @@ html.fenetre-pcg #page { max-width: none; padding: 0 16px 24px !important; }
     <p class="eyebrow">Référentiel</p>
     <h1>Plan de comptes <em>normé.</em></h1>
     <p class="lead">Cet outil retrouve le compte à utiliser, avec un numéro à six chiffres et un libellé clair, pour tenir tous les dossiers avec les mêmes comptes.</p>
-    <p class="lead">Tapez un numéro ou un mot du libellé, ou choisissez une catégorie. Les comptes sont regroupés par racine, c'est-à-dire par leurs deux premiers chiffres. Un clic sur un libellé, ou sur le bouton placé après lui, le copie. Une pastille signale les comptes touchés par la réforme du plan comptable de 2025 : « <span class="icone-texte" data-icone="valide" aria-hidden="true"></span> PCG 2025 » pour un compte du nouveau plan, « Avant 2025 » pour un compte de l'ancien plan.</p>
+    <p class="lead">Tapez un numéro ou un mot du libellé, ou choisissez une catégorie. Les comptes sont regroupés par racine : leurs deux premiers chiffres, divisés par défaut selon les trois premiers ; le choix « Regroupement » propose aussi deux ou trois chiffres seuls. Un clic sur un libellé, ou sur le bouton placé après lui, le copie. Une pastille signale les comptes touchés par la réforme du plan comptable de 2025 : « <span class="icone-texte" data-icone="valide" aria-hidden="true"></span> PCG 2025 » pour un compte du nouveau plan, « Avant 2025 » pour un compte de l'ancien plan.</p>
 
     <div id="liste"></div>
     <p class="vide" id="aucun" hidden>Aucun compte ne correspond à cette recherche.</p>
@@ -149,11 +151,16 @@ function demarre() {
   function echappe(s) {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  // Racine d'un compte : ses deux premiers chiffres. Les comptes auxiliaires, dont le
-  // numéro commence par une lettre, sont rangés ensemble à la fin.
-  function racine(numero) {
-    return /^\d\d/.test(numero) ? numero.slice(0, 2) : "Auxiliaires";
-  }
+  // Racine d'un compte : ses deux ou trois premiers chiffres, selon le regroupement choisi
+  // (gardé sur le poste). Les comptes auxiliaires, dont le numéro commence par une lettre,
+  // sont rangés ensemble à la fin.
+  var CLE_REGROUPEMENT = "mini-outils-pcg-regroupement";
+  // Trois modes : 2 (racine de deux chiffres), 3 (trois chiffres) ou 23 (par défaut : racine de deux
+  // chiffres, divisée en sous-groupes de trois chiffres).
+  var chiffres = 23;
+  try { var garde = localStorage.getItem(CLE_REGROUPEMENT); if (garde === "2" || garde === "3") chiffres = Number(garde); } catch (e) {}
+  function cle(numero, n) { return new RegExp("^\\d{" + n + "}").test(numero) ? numero.slice(0, n) : "Auxiliaires"; }
+  function racine(numero) { return cle(numero, chiffres === 3 ? 3 : 2); }
   function pluriel(n, mot) { return n + " " + mot + (n > 1 ? "s" : ""); }
 
   // Le texte de recherche de chaque compte est préparé une seule fois.
@@ -172,6 +179,22 @@ function demarre() {
     COMPTES.forEach(function (c) { parReforme[c[3] || 0]++; });
     $("reforme").innerHTML = bouton(-1, "Tous les comptes", COMPTES.length) +
       bouton(1, "Nouveau plan (PCG 2025)", parReforme[1]) + bouton(2, "Ancien plan (avant 2025)", parReforme[2]);
+    // Regroupement : même dessin que les filtres ; le nombre affiché est celui des groupes.
+    $("regroupement").innerHTML = bouton(23, "Par 2 et 3 chiffres (40 › 401)", "") + bouton(2, "Par 2 chiffres (40, 41…)", "") + bouton(3, "Par 3 chiffres (401, 411…)", "");
+    majRegroupement();
+  }
+  function nombreGroupes(n) {
+    var vus = {};
+    COMPTES.forEach(function (c) { vus[/^\d+/.test(c[0]) ? c[0].slice(0, n) : "Auxiliaires"] = 1; });
+    return Object.keys(vus).length;
+  }
+  function majRegroupement() {
+    Array.prototype.forEach.call($("regroupement").children, function (b) {
+      var n = Number(b.getAttribute("data-rang"));
+      b.setAttribute("aria-pressed", String(n === chiffres));
+      b.querySelector(".nb").textContent = n === 23 ? nombreGroupes(2) + " › " + nombreGroupes(3) : nombreGroupes(n);
+      b.title = n === 23 ? nombreGroupes(2) + " racines, " + nombreGroupes(3) + " sous-groupes" : nombreGroupes(n) + " groupes";
+    });
   }
 
   function affiche() {
@@ -197,17 +220,26 @@ function demarre() {
       nombre++;
     });
 
-    $("liste").innerHTML = groupes.map(function (r) {
-      var lignes = parRacine[r];
-      return '<section class="pcg-groupe"><h2><span class="numero">' + echappe(r) + '</span> ' +
-        pluriel(lignes.length, "compte") + '</h2><div class="cadre-table"><table><tbody>' +
+    var table = function (lignes) {
+      return '<div class="cadre-table"><table><tbody>' +
         lignes.map(function (c) {
           var lib = echappe(c[1]), p = PASTILLES[c[3]];
           var pastille = p ? ' <span class="pcg-reforme ' + p[0] + '" title="' + p[2] + '">' + p[1] + '</span>' : '';
           return '<tr><td class="compte">' + echappe(c[0]) + '</td><td class="libelle">' + lib + pastille + '</td>' +
                  '<td class="copie"><button type="button" class="pcg-copier" data-libelle="' + lib +
                  '" title="Copier le libellé" aria-label="Copier le libellé « ' + lib + ' »">' + ICONE_COPIER + '</button></td></tr>';
-        }).join("") + '</tbody></table></div></section>';
+        }).join("") + '</tbody></table></div>';
+    };
+    $("liste").innerHTML = groupes.map(function (r) {
+      var lignes = parRacine[r];
+      var tete = '<section class="pcg-groupe"><h2><span class="numero">' + echappe(r) + '</span> ' + pluriel(lignes.length, "compte") + '</h2>';
+      if (chiffres !== 23 || r === "Auxiliaires") return tete + table(lignes) + '</section>';
+      // Mode 2 et 3 chiffres : sous-groupes de trois chiffres dans la racine de deux chiffres.
+      var sous = [], parSous = {};
+      lignes.forEach(function (c) { var k = cle(c[0], 3); if (!parSous[k]) { parSous[k] = []; sous.push(k); } parSous[k].push(c); });
+      return tete + sous.map(function (k) {
+        return '<div class="pcg-sous"><h3><span class="numero">' + echappe(k) + '</span> ' + pluriel(parSous[k].length, "compte") + '</h3>' + table(parSous[k]) + '</div>';
+      }).join("") + '</section>';
     }).join("");
 
     compteurs($("categories"), function (rang) { return rang === -1 ? toutesCategories : parCategorie[rang]; });
@@ -304,6 +336,15 @@ function demarre() {
     var rang = Number(b.getAttribute("data-rang"));
     // Recliquer sur la catégorie active revient à « Toutes ».
     choisit(rang === categorie ? -1 : rang);
+  });
+  $("regroupement").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    var choix = Number(b.getAttribute("data-rang"));
+    chiffres = choix === 3 || choix === 2 ? choix : 23;
+    try { localStorage.setItem(CLE_REGROUPEMENT, String(chiffres)); } catch (err) {}
+    majRegroupement();
+    affiche();
   });
   $("reforme").addEventListener("click", function (e) {
     var b = e.target.closest("button");

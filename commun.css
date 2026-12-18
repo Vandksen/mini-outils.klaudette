@@ -569,11 +569,11 @@ button.entree { border: 0; background: none; font: inherit; font-size: 14px; tex
   /* Pied du menu (calcul local, compte, version) : à droite de la recherche, sur deux lignes, sans
      le bouton d'installation. */
   body.menu-replie #menu .pied { order: 4; display: flex; flex-direction: column; justify-content: center; gap: 0; margin: 0; padding: 0 6px 0 12px;
-    border: 0; font-size: 11px; line-height: 1.35; }
+    border: 0; font-size: 12px; line-height: 1.35; }
   body.menu-replie #menu .pied :is(#installer, #installer-info) { display: none; }
   body.menu-replie #menu:has(.pile-zone:not([hidden])) .pied > span:not(#installer-info) { display: block; }
   body.menu-replie #menu .logo { order: 1; padding: 0 12px 0 4px; }
-  body.menu-replie .logo svg.mot { height: 16px; }
+  body.menu-replie .logo svg.mot { height: 17.6px; }
   body.menu-replie #menu .defile { order: 2; flex: 1; min-height: 0; display: flex; align-items: center; gap: 2px; padding: 0; overflow: visible; }
   body.menu-replie #menu .recherche-menu { order: 3; flex: 0 1 238px; min-width: 158px; padding: 0; }
   body.menu-replie #menu .pile-bandeau { order: 5; }
@@ -582,7 +582,7 @@ button.entree { border: 0; background: none; font: inherit; font-size: 14px; tex
   body.menu-replie #menu .ouvrir-pcg { display: grid; width: 32px; height: 32px; }
   body.menu-replie #menu .effacer-recherche { top: 0; right: 9px; height: 32px; margin: 0; }
   /* Titres des catégories : en clair plutôt qu'en petites capitales, pour se lire d'un coup d'œil. */
-  body.menu-replie #menu h2 { display: block; flex: none; margin: 0; font-family: var(--sans); font-size: 14px; letter-spacing: 0; text-transform: none; }
+  body.menu-replie #menu h2 { display: block; flex: none; margin: 0; font-family: var(--sans); font-size: 15.4px; letter-spacing: 0; text-transform: none; }
   body.menu-replie #menu .rubrique { width: auto; height: 34px; margin: 0; padding: 0 10px; border-radius: var(--rayon-bouton); color: var(--on-blue); white-space: nowrap; }
   body.menu-replie #menu .rubrique .long { display: none; }
   body.menu-replie #menu .rubrique .court { display: inline-block; }
@@ -612,15 +612,18 @@ button.entree { border: 0; background: none; font: inherit; font-size: 14px; tex
   body.menu-replie #menu .rubrique.ici[aria-expanded="true"]::before {
     background: radial-gradient(circle at 100% 0, transparent 7px, rgba(248, 243, 230, .22) 7px, rgba(248, 243, 230, .22) 8px, var(--bleu-onglet-mi) 8px); }
   body.menu-replie #menu h2:has(> .rubrique.ici[aria-expanded="true"]) + .groupe { background-image: linear-gradient(var(--bleu-onglet-mi), var(--blue) 40px); }
-  body.menu-replie #menu .titre-site svg { display: block; width: 17px; height: 17px; }
+  body.menu-replie #menu .titre-site svg { display: block; width: 19px; height: 19px; }
   /* Listes ouvertes sous le bandeau : catégorie, résultats de la recherche, écritures empilées. */
   body.menu-replie #menu .libres[hidden] { display: none !important; }
   body.menu-replie #menu :is(.groupe, .resultats-bandeau, .pile-zone) {
-    position: absolute; top: 100%; width: 290px; max-height: calc(100vh - var(--bandeau, 0px) - var(--ligne) - 16px); overflow-y: auto; padding: 10px;
+    position: absolute; top: 100%; width: 330px; max-height: calc(100vh - var(--bandeau, 0px) - var(--ligne) - 16px); overflow-y: auto; padding: 10px;
     background: var(--blue); border: 1px solid rgba(248, 243, 230, .22); border-top: 0; border-radius: 0 0 var(--rayon-l) var(--rayon-l);
     box-shadow: 0 18px 44px color-mix(in srgb, var(--bleu-nuit) 38%, transparent); scrollbar-width: thin; scrollbar-color: rgba(248, 243, 230, .25) transparent;
   }
   body.menu-replie #menu .groupe { left: var(--x, 8px); }
+  /* Texte du bandeau agrandi de 10 % (titres, logo, listes, pied) ; la barre garde sa hauteur. Les listes
+     passent de 290 à 330 px pour qu'un nom long tienne avec ses pastilles (PRO, NOUVEAU). */
+  body.menu-replie #menu .groupe .entree { font-size: 15.4px; }
   body.menu-replie #menu .resultats-bandeau { display: block; left: var(--x, auto); right: auto; width: var(--l, 290px); }
   /* Pointe crème sous le champ, dans l'écart entre le champ et le panneau : relie les résultats à la recherche. */
   body.menu-replie #menu:has(#resultats-bandeau:not([hidden])) .recherche-menu::after {
@@ -688,24 +691,28 @@ button.entree { border: 0; background: none; font: inherit; font-size: 14px; tex
   .pile-feuilles i:nth-child(2) { top: var(--feuille); left: calc(var(--jour) + var(--marche)); right: calc(var(--jour) + var(--marche)); background: color-mix(in srgb, var(--blue) 25%, #fff); }
   .bord-page { top: var(--page); left: var(--jour); right: var(--jour); }
 }
-/* Fenêtre étroite : le « M » seul à la place du nom, puis plus de flèches à côté des catégories. */
-@media screen and (min-width: 821px) and (max-width: 1180px) {
+/* Fenêtre étroite : le « M » seul à la place du nom, puis plus de flèches à côté des catégories.
+   Paliers relevés avec le texte agrandi de 10 % (1.145.0), pour que le bandeau ne déborde jamais. */
+@media screen and (min-width: 821px) and (max-width: 1260px) {
   body.menu-replie .logo svg.mot:not(.lettre-m) { display: none; }
   body.menu-replie .logo svg.lettre-m { display: block; height: 24px; }
   body.menu-replie #menu .logo { padding-right: 6px; }
 }
-@media screen and (min-width: 821px) and (max-width: 1080px) {
+@media screen and (min-width: 821px) and (max-width: 1200px) {
   body.menu-replie #menu .rubrique .chevron { display: none; }
   body.menu-replie #menu .rubrique { padding: 0 8px; }
 }
-/* Fenêtre de moins de 960 px : titres et recherche resserrés, pour que les huit catégories tiennent. */
+/* Fenêtre de moins de 960 px : titres et recherche resserrés, et texte des titres à sa taille d'origine,
+   pour que les huit catégories tiennent. */
 @media screen and (min-width: 821px) and (max-width: 960px) {
   body.menu-replie #menu .rubrique { padding: 0 6px; }
+  body.menu-replie #menu h2 { font-size: 14px; }
   body.menu-replie #menu .recherche-menu { min-width: 110px; }
 }
-/* Fenêtre de moins de 1 440 px : le bandeau ne tient plus avec le pied (calcul local, version), qui
-   le faisait déborder à droite avec le bouton de remise à gauche. Le pied reste dans le menu de gauche. */
-@media screen and (min-width: 821px) and (max-width: 1440px) {
+/* Fenêtre de moins de 1 540 px (1 440 avant le texte agrandi) : le bandeau ne tient plus avec le pied
+   (calcul local, version), qui le faisait déborder à droite avec le bouton de remise à gauche. Le pied
+   reste dans le menu de gauche. */
+@media screen and (min-width: 821px) and (max-width: 1540px) {
   body.menu-replie #menu .pied { display: none; }
 }
 
@@ -1395,6 +1402,12 @@ body.avec-filtres { grid-template-columns: var(--menu) 300px minmax(0, 1fr); }
   font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--muted);
 }
 .pcg-groupe .numero { background: var(--blue); color: var(--on-blue); padding: 2px 12px; border-radius: 9999px; font-size: 13px; font-weight: 500; letter-spacing: 0; }
+/* Plan de comptes, regroupement « 2 et 3 chiffres » : sous-groupes de trois chiffres dans la racine. */
+.pcg-sous h3 {
+  display: flex; align-items: center; gap: 10px; margin: 14px 0 2px;
+  font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--muted);
+}
+.pcg-sous .numero { background: var(--voile-bleu); color: var(--blue-texte); padding: 1px 10px; border-radius: 9999px; font-size: 12px; font-weight: 500; letter-spacing: 0; }
 /* Largeurs fixes : les colonnes restent alignées d'un groupe à l'autre. */
 .pcg table { table-layout: fixed; }
 .pcg tbody td { vertical-align: middle; }

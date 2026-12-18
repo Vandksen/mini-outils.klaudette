@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1136DB">
-<meta name="description" content="Réunion de synthèse d'un dossier : actions par rubrique avec responsable et échéance, recommandations au client, retour aux collaborateurs, puis récapitulatif prêt à copier ou à envoyer à l'équipe. Gratuit, sans envoi de vos saisies.">
+<meta name="description" content="Réunion de synthèse d'un dossier : actions par rubrique avec responsable et échéance, recommandations au client, décisions prises, puis récapitulatif prêt à copier ou à envoyer au client et à l'équipe. Gratuit, sans envoi de vos saisies.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icones/icone-m-180.png">
 <title>Réunion de synthèse — Mini-outils</title>
@@ -12,7 +12,7 @@
 <meta property="og:site_name" content="Mini-outils">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Réunion de synthèse — Mini-outils">
-<meta property="og:description" content="Réunion de synthèse d'un dossier : actions par rubrique avec responsable et échéance, recommandations au client, retour aux collaborateurs, puis récapitulatif prêt à copier ou à envoyer à l'équipe.">
+<meta property="og:description" content="Réunion de synthèse d'un dossier : actions par rubrique avec responsable et échéance, recommandations au client, décisions prises, puis récapitulatif prêt à copier ou à envoyer au client et à l'équipe.">
 <meta property="og:url" content="https://mini-outils.fr/reunion-synthese.html">
 <link rel="canonical" href="https://mini-outils.fr/reunion-synthese.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -59,12 +59,8 @@
 .btn-retirer { width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--rayon-bouton); background: transparent; color: var(--muted); cursor: pointer; font-size: 18px; line-height: 1; }
 .btn-retirer:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
 
-/* Recommandations et feedback : lignes simples. */
-.ligne-reco { display: grid; grid-template-columns: minmax(0, 1fr) 32px; gap: 6px; align-items: center; }
-.ligne-feedback { display: grid; grid-template-columns: 150px 150px minmax(0, 1fr) auto 32px; gap: 6px; align-items: center;
-  padding: 4px 6px; border-radius: var(--rayon-l); background: var(--surface-elevee); }
-.ligne-feedback label.inclure { display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
-.ligne-feedback .individuel { font-size: 12px; white-space: nowrap; }
+/* Recommandations et décisions : lignes simples. */
+.ligne-reco, .ligne-decision { display: grid; grid-template-columns: minmax(0, 1fr) 32px; gap: 6px; align-items: center; }
 
 /* Reprise des actions ouvertes d'une réunion précédente, et liaison avec Recommandations. */
 .encart-reprise { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 14px; border-radius: var(--rayon-l);
@@ -79,17 +75,17 @@
 
 /* Champs ajoutés pendant la saisie : même dessin que les champs de la page (.champ input, commun.css).
    Les listes sont remplacées par le menu à recherche du site (.menu-liste), qui reprend ce dessin. */
-.participant > *, .ligne-action > *, .ligne-feedback > *, .ligne-reco > * { min-width: 0; }
-:is(.participants, .ajout-participant, .ligne-action, .ligne-feedback) :is(input[type="text"], input[type="email"], input:not([type])) {
+.participant > *, .ligne-action > *, .ligne-reco > *, .ligne-decision > * { min-width: 0; }
+:is(.participants, .ajout-participant, .ligne-action) :is(input[type="text"], input[type="email"], input:not([type])) {
   width: 100%; height: 36px; padding: 0 10px; font-family: var(--mono); font-size: 13px; color: var(--ink);
   background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: 8px; }
-:is(.participants, .ajout-participant, .ligne-action, .ligne-feedback) input:focus {
+:is(.participants, .ajout-participant, .ligne-action) input:focus {
   outline: 2px solid var(--blue-texte); outline-offset: 1px; border-color: var(--blue-texte); box-shadow: 0 0 0 4px var(--voile-bleu); }
 :is(.participants, .ligne-action) input.erreur { border-color: var(--rouge); background: var(--voile-rouge); }
-:is(.participants, .ajout-participant, .ligne-action, .ligne-feedback) ::placeholder { color: var(--muted); opacity: 1; }
-:is(.participant, .ligne-action, .ligne-feedback) .menu-liste { width: 100%; }
-/* Textes rédigés (action, recommandation, retour) : police du texte courant ; initiales, adresses et dates restent en chasse fixe. */
-.ligne-action .libelle, .ligne-reco input, .ligne-feedback .texte-feedback { font-family: var(--sans) !important; font-size: 14px !important; }
+:is(.participants, .ajout-participant, .ligne-action) ::placeholder { color: var(--muted); opacity: 1; }
+:is(.participant, .ligne-action) .menu-liste { width: 100%; }
+/* Textes rédigés (action, recommandation) : police du texte courant ; initiales, adresses et dates restent en chasse fixe. */
+.ligne-action .libelle, .ligne-reco input, .ligne-decision input { font-family: var(--sans) !important; font-size: 14px !important; }
 /* Pas d'exemple sur cette page : la réunion commence vide. « Remettre l'exemple » devient « Nouvelle réunion ». */
 #contenu .pastille-exemple, #contenu .premiers-pas, #vider { display: none; }
 
@@ -106,9 +102,6 @@
   .ligne-action > .btn-retirer { grid-column: 7; grid-row: 1; }
   .ligne-action > .menu-liste { grid-column: 3; grid-row: 2; }
   .ligne-action > .echeance { grid-column: 4 / -1; grid-row: 2; }
-  .ligne-feedback { grid-template-columns: 1fr 1fr; }
-  .ligne-feedback .texte-feedback { grid-column: 1 / -1; }
-  .ligne-feedback > .btn-retirer { justify-self: end; }
 }
 @media print {
   .rubrique-actions.sans-action, .ajout-participant, .btn-retirer, .dupliquer, .poignee, .encart-reprise, #zoneRecap .actions, .tete .btn { display: none !important; }
@@ -130,7 +123,7 @@
   <div class="conteneur">
     <p class="eyebrow">Revue de dossier — réunion de synthèse</p>
     <h1>Réunion <em>de synthèse.</em></h1>
-    <p class="lead">Cet outil sert pendant la réunion qui clôt la revue d'un dossier. Vous y notez les actions à mener, rubrique par rubrique, avec un responsable et une échéance, les recommandations à faire au client et le retour aux collaborateurs. Vous copiez ensuite le récapitulatif pour l'envoyer à l'équipe.</p>
+    <p class="lead">Cet outil sert pendant la réunion qui clôt la revue d'un dossier. Vous y notez les actions à mener, rubrique par rubrique, avec un responsable et une échéance, les recommandations à faire au client et les décisions prises. Vous copiez ensuite le récapitulatif pour l'envoyer au client et à l'équipe.</p>
     <p class="note-regles">Enregistrez la réunion dans « Mes dossiers » : à la réunion suivante sur le même dossier, l'outil propose de reprendre les actions restées ouvertes. Rien n'est envoyé.</p>
 
     <div class="zone-pro" id="zonePro">
@@ -182,11 +175,11 @@
 
       <section class="panel">
         <div class="barre">
-          <p class="eyebrow">04 — Retour aux collaborateurs</p>
-          <div class="actions"><button class="btn ghost" id="ajouterFeedback" type="button">Ajouter un point</button></div>
+          <p class="eyebrow">04 — Décisions prises</p>
+          <div class="actions"><button class="btn ghost" id="ajouterDecision" type="button">Ajouter</button></div>
         </div>
-        <p class="aide-bloc">Points positifs et points d'amélioration sur la tenue du dossier. Par défaut, un point n'entre pas dans le mail d'équipe : cochez « Mail d'équipe » pour l'y mettre, ou envoyez-le au seul collaborateur concerné.</p>
-        <div class="participants" id="feedbacks"></div>
+        <p class="aide-bloc">Ce qui a été arrêté pendant la réunion (option retenue, chiffre validé, arbitrage). Entrée : nouvelle ligne ; retour arrière sur une ligne vide : suppression.</p>
+        <div class="participants" id="decisions"></div>
       </section>
 
       <section class="panel" id="zoneRecap">
@@ -197,6 +190,7 @@
             <button class="btn ghost" id="copierObjet" type="button">Copier l'objet</button>
             <button class="btn ghost" id="ouvrirMail" type="button">Ouvrir dans la messagerie</button>
             <button class="btn ghost" id="imprimer" type="button">Imprimer</button>
+            <button class="btn ghost" id="pdf" type="button">Télécharger le PDF</button>
             <button class="btn" id="copier" type="button">Copier le récapitulatif</button>
           </div>
         </div>
@@ -222,6 +216,7 @@
 
 <script src="commun.js"></script>
 <script src="compte.js"></script>
+<script src="pdf.js"></script>
 <script src="recommandations-donnees.js"></script>
 <script>
 (function () {
@@ -233,7 +228,7 @@
     ["comptable", "Sujet comptable"], ["fiscal", "Sujet fiscal"], ["juridique", "Sujet juridique"], ["social", "Sujet social"],
     ["client", "Client — pièces à obtenir"], ["organisation", "Organisation et divers"]
   ];
-  var ROLES = [["", "Rôle (facultatif)"], ["responsable", "Responsable de dossier"], ["collaborateur", "Collaborateur"], ["chef", "Chef de groupe"], ["associe", "Associé"]];
+  var ROLES = [["", "Rôle (facultatif)"], ["responsable", "Responsable de dossier"], ["collaborateur", "Collaborateur"], ["chef", "Chef de groupe"], ["associe", "Associé"], ["client", "Client"]];
   // Lignes fréquentes, proposées pendant la saisie du libellé (liste de suggestions).
   var MODELES = {
     comptable: ["Lettrer les comptes fournisseurs", "Justifier le compte d'attente 471", "Passer les écritures d'inventaire", "Contrôler les immobilisations et les amortissements"],
@@ -249,10 +244,13 @@
   var etat;
   var compteur = 0;
   function nouvelId() { compteur += 1; return "l" + Date.now().toString(36) + compteur; }
+  function participantClient() { return { initiales: "CLIENT", email: "", role: "client" }; }
+  function estClient(p) { return p.role === "client"; }
   function etatVide() {
     var a = {};
     RUBRIQUES.forEach(function (r) { a[r[0]] = []; });
-    return { participants: [], actions: a, recos: [], feedbacks: [] };
+    // Le client figure d'office parmi les participants : son adresse se saisit sur sa ligne, et il peut être responsable d'une action.
+    return { participants: [participantClient()], actions: a, recos: [], decisions: [] };
   }
   etat = etatVide();
 
@@ -286,7 +284,7 @@
   // ---------- Carnet d'équipe (initiales <-> adresse), gardé sur le poste ----------
   function carnet() { try { return JSON.parse(localStorage.getItem(CLE_CARNET)) || {}; } catch (e) { return {}; } }
   function retiens(p) {
-    if (!p.initiales || !estMail(p.email || "")) return;
+    if (!p.initiales || !estMail(p.email || "") || estClient(p)) return;   // l'adresse du client change d'un dossier à l'autre
     var c = carnet(); c[p.initiales] = p.email;
     try { localStorage.setItem(CLE_CARNET, JSON.stringify(c)); } catch (e) { /* stockage plein ou refusé : rien de grave */ }
   }
@@ -326,14 +324,13 @@
     zone.textContent = "";
     etat.participants.forEach(function (p, k) {
       var l = el("div", "participant");
-      var ini = el("input", "initiales"); ini.value = p.initiales; ini.maxLength = 4; ini.setAttribute("aria-label", "Initiales");
+      var ini = el("input", "initiales"); ini.value = p.initiales; ini.maxLength = estClient(p) ? 6 : 4; ini.setAttribute("aria-label", "Initiales");
       ini.addEventListener("change", function () {
         var v = ini.value.replace(/[^A-Za-zÀ-ÿ]/g, "").toUpperCase();
         if (v.length < 2) { ini.value = p.initiales; return; }
         var ancien = p.initiales; p.initiales = v;
-        // Les actions et les retours suivent le changement d'initiales.
+        // Les actions suivent le changement d'initiales.
         RUBRIQUES.forEach(function (r) { etat.actions[r[0]].forEach(function (a) { if (a.resp === ancien) a.resp = v; }); });
-        etat.feedbacks.forEach(function (f) { if (f.collab === ancien) f.collab = v; });
         retiens(p); rendTout();
       });
       var mail = el("input"); mail.type = "email"; mail.value = p.email; mail.placeholder = "Adresse mail (pour recevoir le mail)"; mail.setAttribute("aria-label", "Adresse mail de " + p.initiales);
@@ -475,6 +472,33 @@
     rendRecos(); majRecap();
     if (!texte) { var c = $("recos").querySelector('[data-focus="' + r.id + '"]'); if (c) c.focus(); }
   }
+  // ---------- Décisions prises ----------
+  function rendDecisions() {
+    var zone = $("decisions");
+    zone.textContent = "";
+    etat.decisions.forEach(function (d, k) {
+      var l = el("div", "ligne-decision");
+      var t = el("input"); t.type = "text"; t.value = d.texte; t.placeholder = "Décision prise"; t.setAttribute("aria-label", "Décision"); t.dataset.focus = d.id;
+      t.addEventListener("input", function () { d.texte = t.value; majRecap(); });
+      t.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); ajouteDecision(k + 1); }
+        else if (e.key === "Backspace" && !t.value) {
+          e.preventDefault(); etat.decisions.splice(k, 1); rendDecisions(); majRecap();
+          var prec = etat.decisions[Math.max(0, k - 1)]; if (prec) { var c = zone.querySelector('[data-focus="' + prec.id + '"]'); if (c) c.focus(); }
+        }
+      });
+      l.appendChild(t);
+      l.appendChild(boutonRetirer("Retirer la décision", function () { etat.decisions.splice(k, 1); rendDecisions(); majRecap(); }));
+      zone.appendChild(l);
+    });
+  }
+  function ajouteDecision(position) {
+    var d = { id: nouvelId(), texte: "" };
+    etat.decisions.splice(position == null ? etat.decisions.length : position, 0, d);
+    rendDecisions(); majRecap();
+    var c = $("decisions").querySelector('[data-focus="' + d.id + '"]'); if (c) c.focus();
+  }
+
   // Cartes choisies dans l'outil Recommandations, enregistrées sous le même nom de dossier.
   function titresCartes(cles) {
     var parCle = {};
@@ -500,46 +524,18 @@
     }, function () { info.textContent = "Lecture de « Mes dossiers » impossible."; });
   }
 
-  // ---------- Retour aux collaborateurs ----------
-  function rendFeedbacks() {
-    var zone = $("feedbacks");
-    zone.textContent = "";
-    etat.feedbacks.forEach(function (f, k) {
-      var l = el("div", "ligne-feedback");
-      var collab = selectParticipants(f.collab, "Collaborateur"); collab.setAttribute("aria-label", "Collaborateur");
-      collab.addEventListener("change", function () { f.collab = collab.value; rendFeedbacks(); majRecap(); });
-      var type = el("select"); option(type, "positif", "Point positif"); option(type, "amelioration", "Point d'amélioration"); type.value = f.type; type.setAttribute("aria-label", "Type de retour");
-      type.addEventListener("change", function () { f.type = type.value; majRecap(); });
-      var t = el("input", "texte-feedback"); t.type = "text"; t.value = f.texte; t.placeholder = "Retour sur la tenue du dossier"; t.setAttribute("aria-label", "Retour"); t.dataset.focus = f.id;
-      t.addEventListener("input", function () { f.texte = t.value; majRecap(); majIndividuel(); });
-      var inclure = el("label", "inclure"); var c = el("input"); c.type = "checkbox"; c.checked = !!f.inclure;
-      c.addEventListener("change", function () { f.inclure = c.checked; majRecap(); });
-      inclure.appendChild(c); inclure.appendChild(document.createTextNode("Mail d'équipe"));
-      var p = etat.participants.filter(function (x) { return x.initiales === f.collab; })[0];
-      var ind = el("a", "individuel", "Mail individuel");
-      function majIndividuel() {
-        var ok = p && p.email && f.texte.trim();
-        ind.hidden = !(p && p.email);
-        ind.href = ok ? "mailto:" + encodeURIComponent(p.email) + "?subject=" + encodeURIComponent("Retour sur le dossier " + ($("dossier").value.trim() || "")) +
-          "&body=" + encodeURIComponent((f.type === "positif" ? "Point positif" : "Point d'amélioration") + " : " + f.texte.trim() + "\r\n") : "#";
-      }
-      majIndividuel();
-      var droite = el("span"); droite.appendChild(inclure); droite.appendChild(ind);
-      [collab, type, t, droite].forEach(function (x) { l.appendChild(x); });
-      l.appendChild(boutonRetirer("Retirer le point", function () { etat.feedbacks.splice(k, 1); rendFeedbacks(); majRecap(); }));
-      zone.appendChild(l);
-    });
-  }
-
   // ---------- Récapitulatif ----------
   function objet() {
     var nom = $("dossier").value.trim() || "Dossier", d = dateFr($("dateReunion").value);
     return "Réunion de synthèse — " + nom + (d ? " — " + d : "");
   }
-  function libelleParticipant(p) { var r = libelleRole(p.role); return p.initiales + (r ? " (" + r + ")" : ""); }
+  function libelleParticipant(p) {
+    if (estClient(p) && p.initiales === "CLIENT") return "Client";
+    var r = libelleRole(p.role); return p.initiales + (r ? " (" + r + ")" : "");
+  }
   function texteAction(a) {
     var morceaux = [(a.urgent && !a.fait ? "URGENT — " : "") + (a.libelle.trim() || "(sans libellé)")];
-    if (a.resp) morceaux.push(a.resp);
+    if (a.resp) morceaux.push(a.resp === "CLIENT" ? "client" : a.resp);
     if (a.echeance) morceaux.push("avant le " + dateFr(a.echeance));
     morceaux.push(a.fait ? "fait" : "à faire");
     return morceaux.join(" — ");
@@ -567,13 +563,8 @@
     }
     var recos = etat.recos.map(function (r) { return r.texte.trim(); }).filter(Boolean);
     if (recos.length) { b.push({ titre: n + ". Recommandations au client", lignes: recos }); n += 10; }
-    var fb = etat.feedbacks.filter(function (f) { return f.inclure && f.texte.trim(); });
-    if (fb.length) {
-      b.push({ titre: n + ". Retour sur la tenue du dossier", lignes: fb.map(function (f) {
-        return (f.collab ? f.collab + " — " : "") + (f.type === "positif" ? "point positif" : "point d'amélioration") + " : " + f.texte.trim();
-      }) });
-      n += 10;
-    }
+    var decisions = etat.decisions.map(function (d) { return d.texte.trim(); }).filter(Boolean);
+    if (decisions.length) { b.push({ titre: n + ". Décisions prises", lignes: decisions }); n += 10; }
     return b;
   }
   var PIED = "Récapitulatif préparé avec mini-outils.fr";
@@ -616,7 +607,7 @@
     $("etat").textContent = "";
   }
 
-  function rendTout() { rendParticipants(); rendRubriques(); rendRecos(); rendFeedbacks(); majRecap(); }
+  function rendTout() { rendParticipants(); rendRubriques(); rendRecos(); rendDecisions(); majRecap(); }
 
   // ---------- Reprise des actions ouvertes d'une réunion précédente ----------
   function proposeReprise() {
@@ -663,14 +654,11 @@
   });
   $("ajouterReco").addEventListener("click", function () { ajouteReco(""); });
   $("importerReco").addEventListener("click", importeRecos);
-  $("ajouterFeedback").addEventListener("click", function () {
-    var f = { id: nouvelId(), collab: "", type: "positif", texte: "", inclure: false };
-    etat.feedbacks.push(f); rendFeedbacks(); majRecap();
-    var c = $("feedbacks").querySelector('[data-focus="' + f.id + '"]'); if (c) c.focus();
-  });
+  $("ajouterDecision").addEventListener("click", function () { ajouteDecision(); });
+
   ["dossier", "dateReunion", "cloture"].forEach(function (id) {
     $(id).addEventListener("input", majRecap);
-    $(id).addEventListener("change", function () { majRecap(); rendFeedbacks(); if (id !== "cloture") proposeReprise(); });
+    $(id).addEventListener("change", function () { majRecap(); if (id !== "cloture") proposeReprise(); });
   });
 
   $("copier").addEventListener("click", function () {
@@ -695,6 +683,39 @@
   });
   $("imprimer").addEventListener("click", function () { window.print(); });
 
+  // Sauvegarde PDF, comme les justificatifs des autres outils : réunion, actions par rubrique,
+  // recommandations et décisions. Document interne : il porte le contenu de l'outil en pièce
+  // jointe, pour être réimporté avec « Importer » ; le client reçoit le récapitulatif copié, pas ce PDF.
+  function sauvegardePdf() {
+    var nom = $("dossier").value.trim(), date = dateFr($("dateReunion").value);
+    var f = window.MiniPdf.fiche("Réunion de synthèse" + (date ? " du " + date : ""));
+    f.section("Réunion");
+    f.ligne("Dossier", nom || "—").ligne("Date de la réunion", date || "—").ligne("Clôture", dateFr($("cloture").value));
+    if (etat.participants.length) f.ligne("Participants", etat.participants.map(libelleParticipant).join(", "));
+    var toutes = 0, faites = 0;
+    RUBRIQUES.forEach(function (r) {
+      var l = etat.actions[r[0]].filter(function (a) { return a.libelle.trim(); });
+      if (!l.length) return;
+      l = l.filter(function (a) { return a.urgent && !a.fait; }).concat(l.filter(function (a) { return !(a.urgent && !a.fait); }));
+      var n = l.filter(function (a) { return a.fait; }).length; toutes += l.length; faites += n;
+      f.section(r[1] + " — " + l.length + " action" + (l.length > 1 ? "s" : "") + " dont " + n + " réalisée" + (n > 1 ? "s" : ""));
+      l.forEach(function (a, i) { f.paragraphe("- " + texteAction(a), { avant: i ? 16 : 14 }); });
+    });
+    var recos = etat.recos.map(function (r) { return r.texte.trim(); }).filter(Boolean);
+    if (recos.length) { f.section("Recommandations au client"); recos.forEach(function (t, i) { f.paragraphe("- " + t, { avant: i ? 16 : 14 }); }); }
+    var decisions = etat.decisions.map(function (d) { return d.texte.trim(); }).filter(Boolean);
+    if (decisions.length) { f.section("Décisions prises"); decisions.forEach(function (t, i) { f.paragraphe("- " + t, { avant: i ? 16 : 14 }); }); }
+    f.total("Actions", toutes ? toutes + " dont " + faites + " réalisée" + (faites > 1 ? "s" : "") : "aucune");
+    return f;
+  }
+  $("pdf").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
+  $("pdf").addEventListener("click", function () {
+    var nom = window.MiniPdf.nomFichier(["Reunion synthese", $("dossier").value.trim(), dateFr($("dateReunion").value).replace(/\//g, "-")].filter(Boolean).join(" "));
+    sauvegardePdf().telecharger(nom + ".pdf");
+    $("etat").textContent = "PDF téléchargé";
+  });
+  window.justificatifPdf = sauvegardePdf;   // pour les contrôles
+
   // ---------- « Mes dossiers » : l'état de la réunion est gardé avec les champs ----------
   function poseEtat(e) {
     var n = etatVide();
@@ -707,9 +728,8 @@
         });
       });
       n.recos = (Array.isArray(e.recos) ? e.recos : []).map(function (r) { return { id: nouvelId(), texte: String(r.texte || "") }; });
-      n.feedbacks = (Array.isArray(e.feedbacks) ? e.feedbacks : []).map(function (f) {
-        return { id: nouvelId(), collab: String(f.collab || ""), type: f.type === "amelioration" ? "amelioration" : "positif", texte: String(f.texte || ""), inclure: !!f.inclure };
-      });
+      n.decisions = (Array.isArray(e.decisions) ? e.decisions : []).map(function (d) { return { id: nouvelId(), texte: String(d.texte || "") }; });
+
     }
     etat = n;
     rendTout();
@@ -718,7 +738,7 @@
     lit: function () {
       var c = JSON.parse(JSON.stringify(etat));
       RUBRIQUES.forEach(function (r) { c.actions[r[0]].forEach(function (a) { delete a.id; }); });
-      c.recos.forEach(function (r) { delete r.id; }); c.feedbacks.forEach(function (f) { delete f.id; });
+      c.recos.forEach(function (r) { delete r.id; }); c.decisions.forEach(function (d) { delete d.id; });
       return c;
     },
     ecrit: function (e) { poseEtat(e); proposeReprise(); }

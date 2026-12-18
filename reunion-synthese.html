@@ -33,10 +33,10 @@
 /* Rubriques d'actions : titre, compteur, liste façon to-do. */
 .rubrique-actions { border-top: 1px solid var(--line); padding: 12px 0 6px; }
 .rubrique-actions:first-of-type { border-top: 0; }
-.rubrique-actions .tete { display: flex; align-items: center; gap: 10px; }
+.rubrique-actions .tete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .rubrique-actions .tete h3 { margin: 0; font-size: 16px; }
 .rubrique-actions .compteur { font-size: 12px; color: var(--muted); }
-.rubrique-actions .tete .btn { margin-left: auto; }
+.rubrique-actions .tete .btn { margin-left: auto; white-space: nowrap; }
 .rubrique-actions.vide .lignes { display: none; }
 .lignes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .ligne-action { display: grid; grid-template-columns: 18px 22px minmax(0, 1fr) 140px 150px 34px 32px; gap: 6px; align-items: center;
@@ -67,6 +67,7 @@
 /* Récapitulatif : aperçu du mail. */
 .apercu { white-space: pre-wrap; font-family: var(--mono); font-size: 13px; line-height: 1.55; background: var(--surface-elevee);
   border-radius: var(--rayon-l); padding: 14px 16px; max-height: 520px; overflow: auto; }
+#etat:empty { display: none; }   /* sinon l'état vide décale la première ligne de boutons */
 .avertissement-long { color: var(--attention-texte); font-size: 13px; }
 
 /* Champs ajoutés pendant la saisie : même dessin que les champs de la page (.champ input, commun.css).
@@ -80,17 +81,25 @@
 :is(.participants, .ligne-action) input.erreur { border-color: var(--rouge); background: var(--voile-rouge); }
 :is(.participants, .ajout-participant, .ligne-action, .ligne-feedback) ::placeholder { color: var(--muted); opacity: 1; }
 :is(.participant, .ligne-action, .ligne-feedback) .menu-liste { width: 100%; }
-.ligne-action .libelle { font-family: var(--sans) !important; font-size: 14px !important; }
+/* Textes rédigés (action, recommandation, retour) : police du texte courant ; initiales, adresses et dates restent en chasse fixe. */
+.ligne-action .libelle, .ligne-reco input, .ligne-feedback .texte-feedback { font-family: var(--sans) !important; font-size: 14px !important; }
 /* Pas d'exemple sur cette page : la réunion commence vide. « Remettre l'exemple » devient « Nouvelle réunion ». */
 #contenu .pastille-exemple, #contenu .premiers-pas, #vider { display: none; }
 
 @media (max-width: 820px) {
+  /* Téléphone : placement explicite (la liste des rôles et celle des responsables sont des menus à recherche, pas des select). */
   .participant { grid-template-columns: 60px minmax(0, 1fr) 32px; }
-  .participant select { grid-column: 1 / -1; }
-  .ligne-action { grid-template-columns: 18px 22px minmax(0, 1fr) 34px 32px; }
-  .ligne-action > :has(.responsable), .ligne-action .echeance { grid-column: 3 / -1; }
+  .participant > .menu-liste { grid-column: 2; grid-row: 2; }
+  .participant > .btn-retirer { grid-column: 3; grid-row: 1; }
+  .ligne-action { grid-template-columns: 18px 22px minmax(0, 1fr) minmax(0, 1fr) 34px 32px; }
+  .ligne-action > .libelle { grid-column: 3 / 5; grid-row: 1; }
+  .ligne-action > .urgent { grid-column: 5; grid-row: 1; }
+  .ligne-action > .btn-retirer { grid-column: 6; grid-row: 1; }
+  .ligne-action > .menu-liste { grid-column: 3; grid-row: 2; }
+  .ligne-action > .echeance { grid-column: 4 / -1; grid-row: 2; }
   .ligne-feedback { grid-template-columns: 1fr 1fr; }
   .ligne-feedback .texte-feedback { grid-column: 1 / -1; }
+  .ligne-feedback > .btn-retirer { justify-self: end; }
 }
 @media print {
   .rubrique-actions.vide, .ajout-participant, .btn-retirer, .poignee, .encart-reprise, #zoneRecap .actions, .tete .btn { display: none !important; }
@@ -122,7 +131,7 @@
         <p class="eyebrow">01 — Réunion</p>
         <div class="champ">
           <label for="dossier">Nom du dossier</label>
-          <input id="dossier" type="text" placeholder="Martin SARL" autocomplete="off">
+          <input id="dossier" type="text" placeholder="MARTIN SARL" autocomplete="off">
         </div>
         <div class="champ">
           <label for="dateReunion">Date de la réunion</label>

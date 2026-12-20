@@ -616,7 +616,15 @@ main { padding-bottom: 110px; }
     if (n == null || n1 == null || isNaN(n) || isNaN(n1)) return null;
     return { n: n, n1: n1, v: n - n1, p: pct(n - n1, n1) };
   }
-  function ecoTexteVariation(x, v) { return (v.v > 0 ? "+" : "") + ecoAffiche(x, v.v) + (v.p != null ? " (" + pctTexte(v.p) + ")" : ""); }
+  // Variation sans décimale : montant arrondi au k€ (ou à l'euro), pourcentage arrondi à l'unité.
+  function ecoTexteVariation(x, v) {
+    var m;
+    if (x[2]) m = ecrit(Math.round(v.v));
+    else if (enK()) { var k = Math.round(v.v / 100000); m = (k < 0 ? "−" : "") + String(Math.abs(k)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " k€"; }
+    else m = nombre(Math.round(v.v / 100) * 100, 0) + " €";
+    var p = v.p != null ? Math.round(v.p) : null;
+    return (/^[1-9]/.test(m) ? "+" : "") + m + (p != null ? " (" + (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p) + " %)" : "");
+  }
   // Lignes remplies de l'encart, pour la note, le PDF et Word.
   function ecoLignes() {
     return ECO.map(function (x) {
@@ -639,7 +647,7 @@ main { padding-bottom: 110px; }
         var v = ecoVariation(x);
         cv.textContent = v ? ecoTexteVariation(x, v) : "";
         if (v && !x[2]) M.pisteCalcul(cv, { contexte: "Encart économique", titre: "Variation — " + x[1],
-          lignes: [["", x[1] + " N", v.n], ["−", x[1] + " N-1", v.n1], ["=", "Variation", v.v]] });
+          lignes: [["", x[1] + " N", v.n], ["−", x[1] + " N-1", v.n1], ["=", "Variation", v.v]], note: "Affichée sans décimale : arrondie " + (enK() ? "au k€" : "à l'euro") + ", pourcentage arrondi à l'unité." });
       };
       ["n", "n1"].forEach(function (cote) {
         var td = el("td"), i = el("input"); i.type = "text"; i.inputMode = "decimal"; i.value = etat.eco[x[0] + "_" + cote] || "";

@@ -125,7 +125,6 @@ main section.panel + section.panel { margin-top: 32px; }
   background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: 6px; }
 .ns-eco input.erreur { border-color: var(--rouge); background: var(--voile-rouge); }
 .ns-eco .ns-eco-var { text-align: right; font: 12.5px var(--mono); color: var(--muted); white-space: nowrap; }
-.ns-eco .ns-texte { margin-top: 4px; background: var(--fond-champ); }
 @media (max-width: 820px) { .ns-eco th:nth-child(4), .ns-eco td:nth-child(4) { display: none; } }
 /* Point validé : replié, lu comme dans la note ; un clic le rouvre. */
 .ns-valider { justify-self: end; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--blue); border-radius: var(--rayon-bouton);
@@ -660,10 +659,6 @@ main { padding-bottom: 110px; }
       majVar();
     });
     t.appendChild(corps); bloc.appendChild(t);
-    var c = el("textarea", "ns-texte"); c.rows = 2; c.value = etat.eco.commentaire || ""; c.placeholder = "Commentaire : activité, rentabilité, structure financière";
-    c.setAttribute("aria-label", "Commentaire de l'encart économique");
-    c.addEventListener("input", function () { etat.eco.commentaire = c.value; majNote(); });
-    bloc.appendChild(c);
     zone.appendChild(bloc);
   }
   // Les deux récapitulatifs de fin, refaits à chaque saisie pour suivre les points.
@@ -878,13 +873,12 @@ main { padding-bottom: 110px; }
     var vs = visas(), manque = vs.filter(function (v) { return !v.vise; });
     t.push("Circuit : " + vs.map(function (v) { return v.role + " " + (v.ini || "—") + (v.date ? " le " + v.date : "") + (v.vise ? " (visé)" : " (non visé)"); }).join(" ; "));
     if (manque.length) t.push("Note non visée : " + manque.map(function (v) { return v.role; }).join(", ") + ".");
-    var eco = ecoLignes(), com = String(etat.eco.commentaire || "").trim();
-    if (eco.length || com) {
+    var eco = ecoLignes();
+    if (eco.length) {
       t.push("", "Encart économique");
       eco.forEach(function (l) {
         t.push("    " + l.x[1] + " : " + (l.n && l.n1 ? l.n + " contre " + l.n1 + " en N-1, soit " + l.v : l.n ? l.n + " en N" : l.n1 + " en N-1"));
       });
-      if (com) t.push("    Commentaire : " + com);
     }
     var n = 0;
     CATS.forEach(function (c) {
@@ -956,12 +950,11 @@ main { padding-bottom: 110px; }
     // Date et heure où le PDF est produit.
     var d = new Date(), h = (d.getHours() < 10 ? "0" : "") + d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
     f.ligne("Établie le", M.deux(d.getDate()) + "/" + M.deux(d.getMonth() + 1) + "/" + d.getFullYear() + " à " + h);
-    var eco = ecoLignes(), com = String(etat.eco.commentaire || "").trim();
-    if (eco.length || com) {
+    var eco = ecoLignes();
+    if (eco.length) {
       f.section("Encart économique");
-      if (eco.length) f.tableau([{ nom: "Indicateur", largeur: 199 }, { nom: "N", largeur: 95, droite: true }, { nom: "N-1", largeur: 95, droite: true }, { nom: "Variation", largeur: 110, droite: true }],
+      f.tableau([{ nom: "Indicateur", largeur: 199 }, { nom: "N", largeur: 95, droite: true }, { nom: "N-1", largeur: 95, droite: true }, { nom: "Variation", largeur: 110, droite: true }],
         eco.map(function (l) { return [l.x[1], l.n, l.n1, l.v]; }));
-      if (com) f.paragraphe(com, { avant: 14 });
     }
     var recap = false;
     for (; k < lignes.length; k++) {
@@ -1060,7 +1053,7 @@ main { padding-bottom: 110px; }
   // ---------- « Mes dossiers » ----------
   function poseEtat(e) {
     etat = { points: [], eco: {} };
-    if (e && e.eco && typeof e.eco === "object") Object.keys(e.eco).forEach(function (k) { etat.eco[k] = String(e.eco[k] == null ? "" : e.eco[k]); });
+    if (e && e.eco && typeof e.eco === "object") Object.keys(e.eco).forEach(function (k) { if (k !== "commentaire") etat.eco[k] = String(e.eco[k] == null ? "" : e.eco[k]); });
     if (e && Array.isArray(e.points)) {
       etat.points = e.points.filter(function (p) { return p && rangCat(p.cat) < CATS.length; }).map(function (p) {
         return { id: nouvelId(), cle: String(p.cle || ""), cat: p.cat, titre: String(p.titre || ""), n: String(p.n || ""), n1: String(p.n1 || ""),

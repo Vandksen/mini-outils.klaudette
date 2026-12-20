@@ -60,24 +60,24 @@
   /* Associés : une fiche par associé. */
   .ja-associes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .ja-associe { padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--rayon-m); background: var(--paper); }
-  .ja-associe-tete { display: grid; grid-template-columns: minmax(0, 1fr) 110px 32px; gap: 8px; align-items: center; }
+  .ja-associe-tete { display: grid; grid-template-columns: 118px minmax(0, 1fr) 100px 32px; gap: 8px; align-items: center; }
+  .ja-associe-tete select { height: 34px; padding: 0 6px; font: 13px var(--sans); color: var(--ink); background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: 6px; min-width: 0; }
   .ja-associe-tete input { height: 34px; padding: 0 10px; font: 14px var(--sans); color: var(--ink); background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: 6px; min-width: 0; }
   .ja-associe-tete input.ja-parts { font-family: var(--mono); font-size: 13px; text-align: right; }
   .ja-associe-tete input:focus { outline: 2px solid var(--blue-texte); outline-offset: 1px; }
   .ja-retirer { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: var(--rayon-s); background: none; color: var(--muted); cursor: pointer; }
   .ja-retirer:hover, .ja-retirer:focus-visible { background: var(--voile-rouge); color: var(--rouge); }
-  .ja-cc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px; margin-top: 8px; }
+  .ja-cc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 80px; gap: 6px 8px; margin-top: 8px; }
   .ja-cc label { display: grid; gap: 2px; font: 11.5px var(--sans); color: var(--muted); }
   .ja-resultats { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; font-size: 13px; color: var(--muted); }
   .ja-resultats strong { font: 600 13px var(--mono); color: var(--ink); }
   .ja-resultats .montant { border: 0; background: none; padding: 0; font: 600 13px var(--mono); color: var(--ink); cursor: pointer; }
-  @media (max-width: 560px) { .ja-cc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .ja-cc { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ja-associe-tete { grid-template-columns: 100px minmax(0, 1fr) 32px; } .ja-associe-tete .ja-parts { grid-column: 2; } }
   .ja-ajout { margin: 8px 0 4px; padding: 6px 8px; border: 0; background: none; font: 600 13px var(--sans); color: var(--blue-texte); cursor: pointer; }
   .ja-ajout:hover { text-decoration: underline; }
 
   /* Le procès-verbal, lu comme le document remis au client. Il reste en vue au défilement. */
-  .ja-doc { position: sticky; top: calc(var(--barre-page, 0px) + 12px);
-    max-height: calc(100vh / var(--zoom) - var(--barre-page, 0px) - 28px); overflow: auto; overscroll-behavior: contain;
+  .ja-doc { max-height: calc(100vh / var(--zoom) - var(--barre-page, 0px) - 80px); overflow: auto; overscroll-behavior: contain;
     padding: 22px 26px; border: 1px solid var(--line); border-radius: var(--rayon-l); background: var(--surface-elevee);
     font: 14px/1.6 var(--sans); color: var(--ink); }
   @media (max-width: 980px) { .ja-doc { position: static; max-height: none; padding: 16px; } }
@@ -96,6 +96,25 @@
   .ja-doc .ja-vote { font-style: italic; color: var(--muted); font-size: 13px; }
   .ja-doc table { margin: 4px 0 10px; }
   .ja-doc table td, .ja-doc table th { padding: 4px 8px 4px 0; font-size: 12.5px; }
+  .ja-droite { position: sticky; top: calc(var(--barre-page, 0px) + 12px); }
+  @media (max-width: 980px) { .ja-droite { position: static; } }
+  div.segments.ja-choix { flex-wrap: wrap; margin: 0 0 10px; }
+  div.segments.ja-choix button { flex: 1 1 auto; white-space: nowrap; padding: 4px 12px; }
+  .ja-texte { display: block; width: 100%; padding: 8px 10px; font: 13.5px/1.5 var(--sans); color: var(--ink); background: var(--fond-champ); border: 1px solid var(--trait-champ); border-radius: 6px; resize: vertical; }
+  label.ja-sep { display: block; }
+  .ja-doc .ja-entete { text-align: center; font-weight: 700; font-size: 14px; line-height: 1.4; margin: 4px 0 16px; }
+  .ja-doc .ja-entete span { display: block; }
+  .ja-doc .ja-entete span:first-child { font-size: 16px; }
+  .ja-doc h3.centre { text-align: center; text-decoration: underline; }
+  .ja-doc .ja-montants { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; margin: 4px 0 10px; }
+  .ja-doc .ja-montants span:nth-child(2n) { text-align: right; font-variant-numeric: tabular-nums; }
+  .ja-doc .ja-vote { font-weight: 700; font-style: italic; color: var(--ink); }
+  .ja-doc .ja-signature { margin: 14px 0 12px auto; width: max-content; max-width: 60%; }
+  .ja-doc .ja-signature span { display: block; }
+  .ja-doc .ja-signature.colonnes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; width: auto; max-width: none; margin-left: 0; }
+  .ja-doc .ja-saut { border: 0; border-top: 2px dashed var(--line); margin: 22px 0; }
+  .ja-doc p.centre { text-align: center; }
+  .ja-doc p.droite { text-align: right; }
   .ja-blanc { padding: 0 4px; border-radius: 3px; background: var(--voile-attention); color: var(--attention-texte); border-bottom: 1.5px dashed var(--attention); }
   .ja-a-rediger { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--attention); background: var(--voile-attention); font-size: 13px; color: var(--attention-texte); }
 
@@ -104,7 +123,7 @@
   .ja-controle { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: var(--rayon-m); font-size: 14px; }
   .ja-controle.alerte { background: var(--voile-attention); color: var(--attention-texte); }
   .ja-controle.bloquant { background: var(--voile-rouge); color: var(--rouge); }
-  .ja-controle.ok { background: var(--chip); color: var(--muted); }
+  .ja-controle.ok, .ja-controle.info { background: var(--chip); color: var(--muted); }
   .ja-controle strong { font-weight: 700; }
   .ja-envoi { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .ja-aide-envoi { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
@@ -159,7 +178,7 @@
   <div class="conteneur">
     <p class="eyebrow">Clôture — approbation des comptes</p>
     <h1>Juridique <em>annuel.</em></h1>
-    <p class="lead">Saisissez les capitaux propres, l'affectation du résultat et les comptes courants d'associés : le procès-verbal d'approbation des comptes s'écrit à droite, avec les montants repris au centime. Les contrôles signalent ce qui bloque (bénéfice distribuable, réserve légale, capitaux propres inférieurs à la moitié du capital, délai de six mois).</p>
+    <p class="lead">Saisissez les capitaux propres, l'affectation du résultat et les comptes courants d'associés : les documents de l'approbation des comptes s'écrivent à droite, adaptés à la forme (SARL, SARLU, SAS, SASU, SCI, SC) : convocations, procès-verbal ou décisions de l'associé unique, rapport spécial, affectation du résultat et déclaration de confidentialité, avec les montants repris au centime. Les contrôles signalent ce qui bloque (bénéfice distribuable, réserve légale, capitaux propres inférieurs à la moitié du capital, délai de six mois).</p>
 
     <section class="panel" id="cadreSociete">
       <!-- Surtitre posé seul : commun.js l'entoure d'une barre (boutons de « Mes dossiers »). -->
@@ -171,37 +190,45 @@
           <div class="champ"><label for="forme">Forme</label>
             <select id="forme">
               <option value="sarl">SARL</option>
-              <option value="eurl">EURL</option>
+              <option value="sarlu">SARLU (EURL)</option>
               <option value="sas">SAS</option>
               <option value="sasu">SASU</option>
-              <option value="sa">SA</option>
               <option value="sci">SCI</option>
-              <option value="snc">SNC</option>
+              <option value="sc">SC (société civile)</option>
             </select>
           </div>
           <div class="champ"><label for="siege">Siège social</label><input id="siege" type="text" placeholder="12 rue des Lilas, 06000 Nice" autocomplete="off"></div>
           <div class="champ"><label for="rcs">RCS<span class="aide">Numéro et ville du greffe</span></label><input id="rcs" type="text" placeholder="123 456 789 RCS Nice" autocomplete="off"></div>
         </div>
         <div>
-          <div class="champ"><label for="dirigeant">Dirigeant<span class="aide">Prénom et nom</span></label><input id="dirigeant" type="text" placeholder="Claire MARCHAL" autocomplete="off"></div>
+          <div class="champ"><label for="dirigeant">Dirigeant<span class="aide">Prénom et nom ; signe les documents</span></label><input id="dirigeant" type="text" placeholder="Claire MARCHAL" autocomplete="off"></div>
           <div class="champ"><label for="cloture">Date de clôture</label><input id="cloture" type="date"></div>
           <div class="champ"><label for="dateAG">Date de l'assemblée<span class="aide">Ou des décisions de l'associé unique</span></label><input id="dateAG" type="date"></div>
+          <div class="champ"><label for="heureAG">Heure<span class="aide">De l'assemblée</span></label><input id="heureAG" type="text" placeholder="14 heures" autocomplete="off"></div>
           <div class="champ"><label for="lieuAG">Lieu<span class="aide">Vide : au siège social</span></label><input id="lieuAG" type="text" placeholder="au siège social" autocomplete="off"></div>
+          <div class="champ"><label for="datePaiement">Mise en paiement<span class="aide">Des dividendes, dans les neuf mois de la clôture</span></label><input id="datePaiement" type="date"></div>
+          <div class="champ"><label for="dateRapport">Date des rapports<span class="aide">Et des convocations ; vide : 15 jours avant l'assemblée</span></label><input id="dateRapport" type="date"></div>
         </div>
       </div>
       <div class="ja-reglages">
         <div class="ja-reglage"><label for="civilite">Civilité du dirigeant</label>
           <select class="segments" id="civilite"><option value="Monsieur">Monsieur</option><option value="Madame">Madame</option></select></div>
-        <div class="ja-reglage"><label for="conventions">Conventions réglementées</label>
-          <select class="segments" id="conventions"><option value="aucune">Aucune</option><option value="approuver">À approuver</option></select></div>
-        <div class="ja-reglage"><label for="quitus">Quitus au dirigeant</label>
+        <div class="ja-reglage"><label for="quitus">Quitus</label>
           <select class="segments" id="quitus"><option value="oui">Oui</option><option value="non">Non</option></select></div>
+        <div class="ja-reglage"><label for="vote">Vote</label>
+          <select class="segments" id="vote"><option value="unanimite">Unanimité</option><option value="majorite">Majorité</option></select></div>
+        <div class="ja-reglage"><label for="imposition">Imposition</label>
+          <select class="segments" id="imposition"><option value="is">IS</option><option value="ir">IR</option></select></div>
+        <div class="ja-reglage"><label for="protection">Protection sociale des mandataires</label>
+          <select class="segments" id="protection"><option value="non">Non</option><option value="oui">Résolution</option></select></div>
+        <div class="ja-reglage"><label for="confidentialite">Confidentialité des comptes</label>
+          <select class="segments" id="confidentialite"><option value="micro">Micro-entreprise</option><option value="petite">Petite entreprise</option><option value="non">Aucune</option></select></div>
       </div>
     </section>
 
     <section class="panel" id="cadreChiffres">
       <div class="barre">
-        <p class="eyebrow">02 — Les chiffres et le procès-verbal</p>
+        <p class="eyebrow">02 — Les chiffres et les documents</p>
         <div class="actions"><span class="etat" id="etatSauve" role="status"></span><button class="btn ghost" id="exemple" type="button">Charger un exemple</button><button class="btn" id="ouvrirImport" type="button">Importer la balance ou le FEC</button></div>
       </div>
       <div class="ja-grille">
@@ -217,6 +244,8 @@
             <div class="ja-lignes" id="lignesAffectation"></div>
             <p class="ja-sep">Dividendes des trois exercices précédents (article 243 bis du CGI)</p>
             <div class="ja-lignes" id="lignesAnterieurs"></div>
+            <p class="ja-sep">Dépenses somptuaires de l'exercice (article 39-4 du CGI)</p>
+            <div class="ja-lignes" id="lignesDepenses"></div>
           </div>
           <div class="ja-bloc">
             <h3 class="ja-bloc-titre">Associés et comptes courants<span class="ja-nb" id="nbAssocies"></span></h3>
@@ -224,9 +253,14 @@
             <ul class="ja-associes" id="associes"></ul>
             <button class="ja-ajout" id="ajoutAssocie" type="button">+ Ajouter un associé</button>
             <div class="ja-lignes" id="totauxCC"></div>
+            <label class="ja-sep" for="autresConventions">Autres conventions (rapport spécial)</label>
+            <textarea class="ja-texte" id="autresConventions" rows="2" placeholder="Une convention par ligne : bail consenti par Monsieur DUPONT à la société, loyer annuel de 12 000 euros…"></textarea>
           </div>
         </div>
-        <div class="ja-doc" id="doc" aria-label="Le procès-verbal, tel qu'il sera remis"></div>
+        <div class="ja-droite">
+          <div class="segments ja-choix" id="choixDoc" role="group" aria-label="Document affiché"></div>
+          <div class="ja-doc" id="doc" aria-label="Le document, tel qu'il sera remis"></div>
+        </div>
       </div>
     </section>
 
@@ -236,12 +270,12 @@
         <div class="actions">
           <span class="etat" id="etat" role="status"></span>
           <button class="btn ghost" id="pdf" type="button" title="Justificatif interne : capitaux propres, affectation et comptes courants">PDF justificatif</button>
-          <button class="btn ghost" id="word" type="button" title="Procès-verbal à retoucher dans Word">Word du procès-verbal</button>
-          <button class="btn" id="copier" type="button">Copier le texte</button>
+          <button class="btn ghost" id="word" type="button" title="Tous les documents proposés, à retoucher dans Word, un document par page">Word du dossier</button>
+          <button class="btn" id="copier" type="button">Copier le document affiché</button>
         </div>
       </div>
       <ul class="ja-controles" id="controles"></ul>
-      <p class="ja-aide-envoi">Trame provisoire : la rédaction suivra les modèles du cabinet. Le Word se retouche avant signature ; le PDF justificatif reste au dossier (il porte le contenu de l'outil, réimportable avec « Importer »).</p>
+      <p class="ja-aide-envoi">Documents proposés selon la forme : convocations et rapport spécial pour les sociétés à plusieurs associés, déclaration de confidentialité pour les sociétés commerciales. Le Word du dossier se retouche avant signature ; le PDF justificatif reste au dossier (il porte le contenu de l'outil, réimportable avec « Importer »).</p>
     </section>
   </div>
 </main>
@@ -259,6 +293,7 @@
 <script src="docx.js"></script>
 <script src="fec-moteur.js"></script>
 <script src="transmission-moteur.js"></script>
+<script src="juridique-modeles.js"></script>
 <script>
 (function () {
   "use strict";
@@ -281,15 +316,19 @@
   ];
   var LIB = {}; CP.forEach(function (c) { LIB[c[0]] = c[1]; });
   // Par forme : nom de l'organe, intitulé du dirigeant, réserve légale, texte des conventions, article « moitié du capital ».
+  // Formes traitées. org : qui établit les rapports ; deOrg, aOrg : avec sa préposition ; civile : société civile.
+  var GERANCE = { org: "la gérance", deOrg: "de la gérance", aOrg: "à la gérance", dirigeant: "gérant", titres: "parts sociales" };
+  var PRESIDENT = { org: "le Président", deOrg: "du Président", aOrg: "au Président", dirigeant: "président", titres: "actions" };
+  function forme_(cle, nom, long, base, o) { var f = { cle: cle, nom: nom, long: long }; [base, o].forEach(function (x) { Object.keys(x).forEach(function (k) { f[k] = x[k]; }); }); return f; }
   var FORMES = {
-    sarl: { nom: "SARL", gerance: "la gérance", dirigeant: "gérant", legale: true, conv: "L. 223-19", moitie: "L. 223-42", titres: "parts sociales" },
-    eurl: { nom: "EURL", gerance: "la gérance", dirigeant: "gérant", legale: true, conv: "L. 223-19", moitie: "L. 223-42", titres: "parts sociales", seul: true },
-    sas: { nom: "SAS", gerance: "le président", dirigeant: "président", legale: true, conv: "L. 227-10", moitie: "L. 225-248", titres: "actions" },
-    sasu: { nom: "SASU", gerance: "le président", dirigeant: "président", legale: true, conv: "L. 227-10", moitie: "L. 225-248", titres: "actions", seul: true },
-    sa: { nom: "SA", gerance: "le conseil d'administration", dirigeant: "président-directeur général", legale: true, conv: "L. 225-38", moitie: "L. 225-248", titres: "actions" },
-    sci: { nom: "SCI", gerance: "la gérance", dirigeant: "gérant", legale: false, conv: "", moitie: "", titres: "parts sociales" },
-    snc: { nom: "SNC", gerance: "la gérance", dirigeant: "gérant", legale: false, conv: "", moitie: "", titres: "parts sociales" }
+    sarl: forme_("sarl", "SARL", "Société à responsabilité limitée", GERANCE, { legale: true, conv: "L. 223-19", moitie: "L. 223-42" }),
+    sarlu: forme_("sarlu", "SARLU", "Société à responsabilité limitée à associé unique", GERANCE, { legale: true, conv: "L. 223-19", moitie: "L. 223-42", seul: true }),
+    sas: forme_("sas", "SAS", "Société par actions simplifiée", PRESIDENT, { legale: true, conv: "L. 227-10", moitie: "L. 225-248" }),
+    sasu: forme_("sasu", "SASU", "Société par actions simplifiée unipersonnelle", PRESIDENT, { legale: true, conv: "L. 227-10", moitie: "L. 225-248", seul: true }),
+    sci: forme_("sci", "SCI", "Société civile immobilière", GERANCE, { legale: false, conv: "", moitie: "", civile: true }),
+    sc: forme_("sc", "SC", "Société civile", GERANCE, { legale: false, conv: "", moitie: "", civile: true })
   };
+
   var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
   // ---------- Outils ----------
@@ -305,17 +344,13 @@
   function jour(id) { var d = M.lireDate($(id).value); return d ? new Date(d.a, d.m - 1, d.j) : null; }
   function dateLongue(d) { return d ? (d.getDate() === 1 ? "1er" : d.getDate()) + " " + MOIS[d.getMonth()] + " " + d.getFullYear() : ""; }
   // Intitulé du dirigeant accordé à la civilité ; « au gérant », « à la gérante ».
-  function titreDirigeant() {
-    var t = forme().dirigeant, f = $("civilite").value === "Madame";
-    return !f ? t : t === "président-directeur général" ? "présidente-directrice générale" : t + "e";
-  }
-  function auDirigeant() { return ($("civilite").value === "Madame" ? "à la " : "au ") + titreDirigeant(); }
+  function titreDirigeant() { return forme().dirigeant + ($("civilite").value === "Madame" ? "e" : ""); }
   function nb(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0"); }
   function nomSociete() { return $("denomination").value.trim().toUpperCase(); }
 
   // ---------- État hors des champs : associés et comptes courants ----------
   var etat, rang = 0;
-  function associeVide() { rang += 1; return { id: "a" + rang, compte: "", nom: "", parts: "", ouverture: "", apports: "", retraits: "", interets: "" }; }
+  function associeVide() { rang += 1; return { id: "a" + rang, compte: "", civ: "Monsieur", taux: "", nom: "", parts: "", ouverture: "", apports: "", retraits: "", interets: "" }; }
   function etatVide() { return { associes: [associeVide()] }; }
   etat = etatVide();
   function cc(x) { var v = M.centimes(x); return isNaN(v) ? 0 : v; }
@@ -357,6 +392,7 @@
   [["anterieur1", "Exercice N-1"], ["anterieur2", "Exercice N-2"], ["anterieur3", "Exercice N-3"]].forEach(function (x) {
     ligneSaisie($("lignesAnterieurs"), x[0], x[1], "", "0,00");
   });
+  ligneSaisie($("lignesDepenses"), "depenses", "Dépenses non déductibles", "", "0,00");
   var vTotalCC = ligneCalcul($("totauxCC"), "Total des comptes courants à la clôture", "total");
   var vDivParTitre = ligneCalcul($("totauxCC"), "Dividende par titre", "sous");
 
@@ -394,6 +430,7 @@
     });
     r.totalCC = r.associes.reduce(function (t, o) { return t + o.cloture; }, 0);
     r.divParTitre = r.parts ? r.dividendes / r.parts : 0;
+    r.moitie = !!(f.moitie && r.capital && r.cpApres < r.capital / 2);
     r.seul = f.seul || etat.associes.filter(function (a) { return a.nom.trim() || parts(a); }).length === 1;
     return r;
   }
@@ -489,13 +526,20 @@
         if (!etat.associes.length) etat.associes.push(associeVide());
         rendAssocies(); maj();
       });
-      tete.append(nom, nb, suppr);
+      var civ = el("select"); civ.setAttribute("aria-label", "Civilité de l'associé " + (k + 1));
+      ["Monsieur", "Madame", "Société"].forEach(function (v) { var o = el("option", "", v); o.value = v; civ.appendChild(o); });
+      civ.value = a.civ || "Monsieur";
+      civ.addEventListener("change", function () { a.civ = civ.value; maj(); });
+      tete.append(civ, nom, nb, suppr);
       var grille = el("div", "ja-cc");
       [["ouverture", "Solde à l'ouverture"], ["apports", "Apports"], ["retraits", "Remboursements"], ["interets", "Intérêts crédités"]].forEach(function (x) {
         var lab = el("label", "", x[1]), i = el("input", "ja-montant"); i.type = "text"; i.inputMode = "decimal"; i.value = a[x[0]]; i.placeholder = "0,00"; i.autocomplete = "off";
         i.addEventListener("input", function () { a[x[0]] = i.value; maj(); });
         lab.appendChild(i); grille.appendChild(lab);
       });
+      var lt = el("label", "", "Taux (%)"), it = el("input", "ja-montant"); it.type = "text"; it.inputMode = "decimal"; it.value = a.taux || ""; it.placeholder = "—"; it.autocomplete = "off";
+      it.addEventListener("input", function () { a.taux = it.value; maj(); });
+      lt.appendChild(it); grille.appendChild(lt);
       li.appendChild(tete);
       if (a.compte) li.appendChild(el("span", "ja-compte-cc", "Compte " + a.compte + " (repris de la comptabilité)"));
       li.append(grille, el("div", "ja-resultats"));
@@ -507,162 +551,81 @@
     var l = $("associes").lastElementChild; if (l) l.querySelector("input").focus();
   });
 
-  // ---------- Le procès-verbal : une suite de blocs, lue par l'aperçu, le Word et la copie ----------
-  // Bloc : { t: "titre"|"h2"|"h3"|"p"|"liste"|"vote"|"rediger"|"tableau", texte, lignes, colonnes }.
-  // Dans un texte, [[…]] marque une donnée manquante (surlignée dans l'aperçu).
-  function manque(v, place) { return v ? v : "[[" + place + "]]"; }
-  function procesVerbal(r) {
-    var f = forme(), b = [], cl = jour("cloture"), ag = jour("dateAG");
-    var clos = "l'exercice clos le " + manque(dateLongue(cl), "date de clôture");
-    var societe = manque(nomSociete(), "dénomination");
-    var dirigeant = $("civilite").value + " " + manque($("dirigeant").value.trim(), "dirigeant");
-    var lieu = $("lieuAG").value.trim() || "au siège social";
-    var associeUnique = r.seul ? (r.associes.filter(function (o) { return o.a.nom.trim(); })[0] || {}).a : null;
-    var qui = r.seul ? "L'associé unique" : "L'assemblée générale";
-    b.push({ t: "titre", texte: societe, lignes: [f.nom + " au capital de " + (r.capital ? eur(r.capital) : "[[capital social]]"), manque($("siege").value.trim(), "siège social"), manque($("rcs").value.trim(), "RCS")] });
-    b.push({ t: "h2", texte: r.seul ? "Décisions de l'associé unique du " + manque(dateLongue(ag), "date des décisions")
-      : "Procès-verbal de l'assemblée générale ordinaire annuelle du " + manque(dateLongue(ag), "date de l'assemblée") });
-    if (r.seul) {
-      b.push({ t: "p", texte: "Le " + manque(dateLongue(ag), "date") + ", " + lieu + ", " + manque(associeUnique && associeUnique.nom.trim(), "nom de l'associé unique") +
-        ", associé unique de la société " + societe + ", après avoir pris connaissance des comptes annuels de " + clos + " et du rapport de gestion, a pris les décisions suivantes." });
-    } else {
-      b.push({ t: "p", texte: "Le " + manque(dateLongue(ag), "date") + ", " + lieu + ", les associés de la société " + societe + " se sont réunis en assemblée générale ordinaire annuelle, sur convocation de " + f.gerance + "." });
-      b.push({ t: "p", texte: "L'assemblée est présidée par " + dirigeant + ", " + titreDirigeant() + ". Sont présents ou représentés les associés détenant " + (r.parts ? nb(r.parts) + " " + f.titres + " sur " + nb(r.parts) : "[[nombre de titres]]") + " ; l'assemblée peut valablement délibérer." });
-      b.push({ t: "p", texte: "Ordre du jour :" });
-      var odj = ["Rapport de gestion de " + f.gerance + " sur l'exercice clos le " + manque(dateLongue(cl), "date de clôture") + ",", "Approbation des comptes de cet exercice" + ($("quitus").value === "oui" ? " et quitus " + auDirigeant() : "") + ",", "Affectation du résultat,"];
-      if (f.conv) odj.push("Conventions visées à l'article " + f.conv + " du Code de commerce,");
-      odj.push("Pouvoirs pour les formalités.");
-      b.push({ t: "liste", lignes: odj });
-    }
-    var n = 0, resolution = function (titre) { n += 1; b.push({ t: "h3", texte: (r.seul ? "Décision n° " : (n === 1 ? "Première" : n === 2 ? "Deuxième" : n === 3 ? "Troisième" : n === 4 ? "Quatrième" : "Cinquième") + " résolution — ") + (r.seul ? n + " — " : "") + titre }); };
-    var vote = function () { if (!r.seul) b.push({ t: "vote", texte: "Cette résolution est adoptée à [[majorité ou unanimité]]." }); };
-
-    resolution("Approbation des comptes");
-    b.push({ t: "p", texte: qui + ", après avoir pris connaissance du rapport de gestion de " + f.gerance + ", approuve les comptes annuels de " + clos +
-      " (bilan, compte de résultat et annexe), tels qu'ils lui ont été présentés, qui font apparaître " + (r.resultat >= 0 ? "un bénéfice de " + eur(r.resultat) : "une perte de " + eur(-r.resultat)) + "." +
-      ($("quitus").value === "oui" ? " " + (r.seul ? "Il" : "Elle") + " donne quitus " + auDirigeant() + " de sa gestion pour cet exercice." : "") });
-    vote();
-
-    resolution("Affectation du résultat");
-    if (r.resultat < 0 && !r.prelev && !r.dividendes && !r.versAutres && !r.dot) {
-      b.push({ t: "p", texte: qui + " décide d'affecter la perte de l'exercice, soit " + eur(-r.resultat) + ", au compte « Report à nouveau », qui passe de " + eur(r.ran) + " à " + eur(r.nouveauRan) + "." });
-    } else {
-      var origine = [(r.resultat >= 0 ? "Bénéfice de l'exercice : " : "Perte de l'exercice : ") + eur(r.resultat)];
-      if (r.ran) origine.push("Report à nouveau antérieur : " + eur(r.ran));
-      if (r.prelev) origine.push("Prélèvement sur les autres réserves : " + eur(r.prelev));
-      origine.push("Total à affecter : " + eur(r.total));
-      b.push({ t: "p", texte: qui + " décide d'affecter le résultat de l'exercice de la manière suivante :" });
-      b.push({ t: "tableau", colonnes: ["Origine", "Montant"], lignes: origine.map(function (x) { var i = x.lastIndexOf(" : "); return [x.slice(0, i), x.slice(i + 3)]; }) });
-      var aff = [];
-      if (r.dot) aff.push(["À la réserve légale", eur(r.dot)]);
-      if (r.versAutres) aff.push(["Aux autres réserves", eur(r.versAutres)]);
-      if (r.dividendes) aff.push(["À titre de dividendes", eur(r.dividendes)]);
-      aff.push(["Au report à nouveau", eur(r.nouveauRan)]);
-      b.push({ t: "tableau", colonnes: ["Affectation", "Montant"], lignes: aff });
-      if (r.dot) b.push({ t: "p", texte: "La réserve légale est ainsi portée à " + eur(r.legaleApres) + "." });
-      if (r.dividendes) {
-        b.push({ t: "p", texte: "Le dividende revenant à chaque " + (f.titres === "actions" ? "action" : "part sociale") + " s'élève à " + (r.parts ? eur(Math.round(r.divParTitre)) : "[[montant par titre]]") +
-          ". Il sera mis en paiement le [[date de mise en paiement]]" + (r.seul ? "." : ", soit, pour chaque associé :") });
-        if (!r.seul && r.parts) b.push({ t: "tableau", colonnes: ["Associé", "Titres", "Dividende"], lignes: r.associes.filter(function (o) { return o.parts; }).map(function (o, k) { return [o.a.nom.trim() || "[[associé " + (k + 1) + "]]", nb(o.parts), eur(o.dividende)]; }) });
-        b.push({ t: "p", texte: "Les dividendes perçus par des personnes physiques domiciliées en France sont soumis au prélèvement forfaitaire unique, sauf option globale pour le barème progressif de l'impôt sur le revenu." });
-      }
-    }
-    var ant = [c("anterieur1"), c("anterieur2"), c("anterieur3")];
-    var annee = cl ? cl.getFullYear() : null;
-    b.push({ t: "p", texte: ant.some(Boolean)
-      ? "Conformément à l'article 243 bis du Code général des impôts, il est rappelé que les dividendes distribués au titre des trois exercices précédents ont été les suivants : " +
-        ant.map(function (x, k) { return (annee ? "exercice " + (annee - k - 1) : "exercice N-" + (k + 1)) + " : " + (x ? eur(x) : "néant"); }).join(" ; ") + "."
-      : "Conformément à l'article 243 bis du Code général des impôts, il est rappelé qu'aucun dividende n'a été distribué au titre des trois exercices précédents." });
-    vote();
-
-    if (f.conv && !r.seul) {
-      resolution("Conventions réglementées");
-      b.push({ t: "p", texte: $("conventions").value === "approuver"
-        ? "L'assemblée, après avoir entendu la lecture du rapport spécial de " + f.gerance + " sur les conventions visées à l'article " + f.conv + " du Code de commerce, approuve les conventions qui y sont mentionnées. [[Les associés intéressés ne prennent pas part au vote.]]"
-        : "L'assemblée, après avoir entendu la lecture du rapport spécial de " + f.gerance + ", prend acte qu'aucune convention visée à l'article " + f.conv + " du Code de commerce n'a été conclue au cours de l'exercice." });
-      vote();
-    } else if (f.conv && r.seul && $("conventions").value === "approuver") {
-      b.push({ t: "rediger", texte: "Associé unique : les conventions conclues avec la société sont mentionnées au registre des décisions (article " + f.conv + " du Code de commerce)." });
-    }
-
-    if (f.moitie && r.capital && r.cpApres < r.capital / 2) {
-      resolution("Capitaux propres inférieurs à la moitié du capital social");
-      b.push({ t: "p", texte: qui + " constate que, du fait des pertes constatées dans les documents comptables, les capitaux propres de la société, soit " + eur(r.cpApres) +
-        ", sont devenus inférieurs à la moitié du capital social, soit " + eur(Math.round(r.capital / 2)) + "." });
-      b.push({ t: "rediger", texte: "Décision sur la dissolution anticipée à prendre dans les quatre mois de l'approbation des comptes (article " + f.moitie + " du Code de commerce), puis publicité et dépôt au greffe. Texte à reprendre du modèle du cabinet." });
-      vote();
-    }
-
-    resolution("Pouvoirs pour les formalités");
-    b.push({ t: "p", texte: qui + " confère tous pouvoirs au porteur d'un original, d'une copie ou d'un extrait du présent " + (r.seul ? "acte" : "procès-verbal") + " pour accomplir les formalités de dépôt et de publicité." });
-    vote();
-    b.push({ t: "p", texte: r.seul ? "De tout ce que dessus, il a été dressé le présent acte, signé par l'associé unique."
-      : "L'ordre du jour étant épuisé, la séance est levée. Il est dressé le présent procès-verbal, signé par le président de séance." });
-
-    // Rapport spécial sur les conventions : les comptes courants d'associés, avec leur solde et leurs intérêts.
-    if (f.conv && !r.seul && $("conventions").value === "approuver") {
-      b.push({ t: "h3", texte: "Rapport spécial de " + f.gerance + " sur les conventions visées à l'article " + f.conv + " du Code de commerce" });
-      b.push({ t: "p", texte: "Nous vous présentons les conventions conclues ou poursuivies au cours de l'exercice clos le " + manque(dateLongue(cl), "date de clôture") + " entre la société et ses associés ou dirigeants." });
-      var conv = r.associes.filter(function (o) { return o.cloture || o.interets; });
-      if (conv.length) conv.forEach(function (o, k) {
-        b.push({ t: "p", texte: "Compte courant de " + (o.a.nom.trim() || "[[associé " + (k + 1) + "]]") + " : solde créditeur de " + eur(o.cloture) + " au " + manque(dateLongue(cl), "date de clôture") +
-          (o.interets ? ", rémunéré au taux de [[taux]] % ; intérêts crédités au titre de l'exercice : " + eur(o.interets) + "." : ", non rémunéré.") });
-      });
-      else b.push({ t: "p", texte: "[[Convention à décrire : objet, associé concerné, montant.]]" });
-    }
-
-    // Annexe : comptes courants d'associés.
-    var avecCC = r.associes.filter(function (o) { return o.ouverture || o.apports || o.retraits || o.interets; });
-    if (avecCC.length) {
-      b.push({ t: "h3", texte: "Annexe — Comptes courants d'associés au " + manque(dateLongue(cl), "date de clôture") });
-      b.push({ t: "tableau", colonnes: ["Associé", "Ouverture", "Apports", "Rembours.", "Intérêts", "Clôture"], lignes: avecCC.map(function (o, k) {
-        return [o.a.nom.trim() || "[[associé " + (k + 1) + "]]", M.affiche(o.ouverture), M.affiche(o.apports), M.affiche(o.retraits), M.affiche(o.interets), M.affiche(o.cloture)];
-      }).concat(avecCC.length > 1 ? [["Total", "", "", "", "", M.affiche(r.totalCC)]] : []) });
-    }
-    return b;
+  // ---------- Les documents : modèles de juridique-modeles.js, lus par l'aperçu, le Word et la copie ----------
+  var JM = window.JuridiqueModeles;
+  // Date des rapports et des convocations : saisie, sinon 15 jours avant l'assemblée.
+  function dateRapport() {
+    var d = jour("dateRapport"), ag = jour("dateAG");
+    return d || (ag ? new Date(ag.getFullYear(), ag.getMonth(), ag.getDate() - 15) : null);
   }
+  // Siège « 40, avenue des Vosges, 67000 STRASBOURG » : voie, puis code postal et ville.
+  function siege() {
+    var t = $("siege").value.trim(), m = /^(.*?)[,\s]+(\d{5})\s+(.+)$/.exec(t);
+    return m ? { voie: m[1].replace(/,\s*$/, ""), cpVille: m[2] + " " + m[3].toUpperCase(), ville: m[3].toUpperCase() } : { voie: t, cpVille: "", ville: "" };
+  }
+  function contexte(r) {
+    var f = forme(), sg = siege(), civ = $("civilite").value, cap = r.capital;
+    var titre = titreDirigeant();
+    return {
+      F: f, r: r, affiche: M.affiche, nb: nb,
+      soc: { nom: nomSociete(), capital: (cap % 100 ? M.affiche(cap) : M.affiche(cap).replace(/,00$/, "")) + " euros", voie: sg.voie, cpVille: sg.cpVille, ville: sg.ville, rcs: $("rcs").value.trim() },
+      dir: { civ: civ, nom: $("dirigeant").value.trim(), titre: titre, Titre: titre.charAt(0).toUpperCase() + titre.slice(1) },
+      cloture: jour("cloture"), dateAG: jour("dateAG"), dateRapport: dateRapport(), datePaiement: jour("datePaiement"),
+      heure: $("heureAG").value.trim(), lieu: $("lieuAG").value.trim() || "au siège social",
+      quitus: $("quitus").value === "oui", vote: $("vote").value, imposition: $("imposition").value, protection: $("protection").value === "oui",
+      confidentialite: $("confidentialite").value, autresConventions: $("autresConventions").value,
+      depenses: c("depenses"), anterieurs: [c("anterieur1"), c("anterieur2"), c("anterieur3")]
+    };
+  }
+  var docChoisi = "pv";
   function sansCrochets(t) { return String(t).replace(/\[\[|\]\]/g, ""); }
   function ecrit(parent, texte) {
     String(texte).split(/(\[\[[^\]]*\]\])/).forEach(function (m) {
       if (/^\[\[/.test(m)) parent.appendChild(el("span", "ja-blanc", m.slice(2, -2)));
-      else if (m) parent.appendChild(document.createTextNode(m));
+      else if (m) m.split("\n").forEach(function (l, k) { if (k) parent.appendChild(el("br")); parent.appendChild(document.createTextNode(l)); });
     });
   }
-  function rendDoc(r, blocs, nbAlertes) {
-    var d = $("doc"); d.textContent = "";
-    var tete = el("div", "ja-doc-tete");
-    tete.append(el("strong", "", "Projet — trame provisoire"));
-    var manques = blocs.reduce(function (t, x) { return t + ((x.texte || "") + (x.lignes || []).join(" ")).split("[[").length - 1; }, 0);
-    tete.append(el("span", manques || nbAlertes ? "attention" : "", [manques ? manques + (manques > 1 ? " données à compléter" : " donnée à compléter") : "Données complètes", nbAlertes ? nbAlertes + (nbAlertes > 1 ? " contrôles à voir" : " contrôle à voir") : ""].filter(Boolean).join(" · ")));
+  function manques(blocs) { return blocs.reduce(function (t, x) { return t + ((x.texte || "") + (x.lignes || []).map(function (l) { return [].concat(l).join(" "); }).join(" ")).split("[[").length - 1; }, 0); }
+  function rendChoix(docs) {
+    var g = $("choixDoc"); g.textContent = "";
+    if (!docs.some(function (x) { return x.cle === docChoisi; })) docChoisi = "pv";
+    docs.forEach(function (x) {
+      var bt = el("button", "", x.nom); bt.type = "button";
+      bt.setAttribute("aria-pressed", String(x.cle === docChoisi));
+      bt.addEventListener("click", function () { docChoisi = x.cle; maj(); $("doc").scrollTop = 0; });
+      g.appendChild(bt);
+    });
+  }
+  function rendDoc(doc, nbAlertes) {
+    var d = $("doc"), blocs = doc.blocs; d.textContent = "";
+    var tete = el("div", "ja-doc-tete"), n = manques(blocs);
+    tete.append(el("strong", "", doc.nom));
+    tete.append(el("span", n || nbAlertes ? "attention" : "", [n ? n + (n > 1 ? " données à compléter" : " donnée à compléter") : "Données complètes", nbAlertes ? nbAlertes + (nbAlertes > 1 ? " contrôles à voir" : " contrôle à voir") : ""].filter(Boolean).join(" · ")));
     d.appendChild(tete);
     blocs.forEach(function (x) {
-      if (x.t === "titre") {
-        var s = el("div", "ja-societe-doc"), st = el("strong"); ecrit(st, x.texte); s.appendChild(st);
-        x.lignes.forEach(function (l) { var sp = el("span"); ecrit(sp, l); s.appendChild(sp); });
-        d.appendChild(s);
-      } else if (x.t === "liste") {
-        var ul = el("ul"); x.lignes.forEach(function (l) { var li = el("li"); ecrit(li, l); ul.appendChild(li); }); d.appendChild(ul);
-      } else if (x.t === "tableau") {
-        var tb = el("table"), th = el("thead"), tr = el("tr");
-        x.colonnes.forEach(function (col, k) { tr.appendChild(el("th", k ? "droite" : "", col)); });
-        th.appendChild(tr); tb.appendChild(th);
-        var tbody = el("tbody");
-        x.lignes.forEach(function (l) { var r2 = el("tr"); l.forEach(function (cel, k) { var td = el("td", k ? "droite" : "lib"); ecrit(td, cel); r2.appendChild(td); }); tbody.appendChild(r2); });
-        tb.appendChild(tbody); d.appendChild(tb);
-      } else {
-        var e = el(x.t === "h2" ? "h2" : x.t === "h3" ? "h3" : "p", x.t === "vote" ? "ja-vote" : x.t === "rediger" ? "ja-a-rediger" : "");
-        ecrit(e, x.texte); d.appendChild(e);
+      var e;
+      if (x.t === "entete") { e = el("div", "ja-entete"); x.lignes.forEach(function (l) { var sp = el("span"); ecrit(sp, l); e.appendChild(sp); }); }
+      else if (x.t === "liste") { e = el("ul"); x.lignes.forEach(function (l) { var li = el("li"); ecrit(li, l); e.appendChild(li); }); }
+      else if (x.t === "montants") { e = el("div", "ja-montants"); x.lignes.forEach(function (l) { var a = el("span"), b = el("span"); ecrit(a, l[0]); ecrit(b, l[1]); e.append(a, b); }); }
+      else if (x.t === "signature") { e = el("div", "ja-signature" + (x.align === "colonnes" ? " colonnes" : "")); x.lignes.forEach(function (l) { var sp = el("span"); ecrit(sp, l); e.appendChild(sp); }); }
+      else if (x.t === "saut") e = el("hr", "ja-saut");
+      else if (x.t === "h2" || x.t === "h3") { e = el(x.t, x.centre ? "centre" : ""); ecrit(e, x.texte); }
+      else {
+        e = el("p", x.t === "vote" ? "ja-vote" : x.t === "rediger" ? "ja-a-rediger" : (x.align || ""));
+        if (x.gras) e.style.fontWeight = "700";
+        if (x.italique) e.style.fontStyle = "italic";
+        ecrit(e, x.texte);
       }
+      d.appendChild(e);
     });
   }
   function texteBrut(blocs) {
     var l = [];
     blocs.forEach(function (x) {
-      if (x.t === "titre") { l.push(sansCrochets(x.texte)); x.lignes.forEach(function (y) { l.push(sansCrochets(y)); }); l.push(""); }
+      if (x.t === "entete" || x.t === "signature") { x.lignes.forEach(function (y) { l.push(sansCrochets(y)); }); l.push(""); }
       else if (x.t === "liste") { x.lignes.forEach(function (y) { l.push("- " + sansCrochets(y)); }); l.push(""); }
-      else if (x.t === "tableau") { x.lignes.forEach(function (y) { l.push("   " + y.map(sansCrochets).join(" : ")); }); l.push(""); }
-      else if (x.t === "h2") { l.push(sansCrochets(x.texte).toUpperCase()); l.push(""); }
-      else if (x.t === "h3") { l.push(""); l.push(sansCrochets(x.texte)); }
+      else if (x.t === "montants") { x.lignes.forEach(function (y) { l.push(sansCrochets(y[0]) + "\t" + sansCrochets(y[1])); }); l.push(""); }
+      else if (x.t === "saut") l.push("", "--------------------", "");
       else { l.push(sansCrochets(x.texte)); l.push(""); }
     });
     return l.join("\n").replace(/\n{3,}/g, "\n\n").trim();
@@ -682,10 +645,17 @@
       if (ag > limite) l.push(["alerte", "Délai", "assemblée du " + dateLongue(ag) + ", après le délai de six mois (" + dateLongue(limite) + ") : prorogation à demander au président du tribunal de commerce."]);
       if (ag < cl) l.push(["bloquant", "Date", "la date de l'assemblée précède la clôture."]);
     }
-    var remuneres = r.associes.filter(function (o) { return o.interets; });
-    if (f.conv && !r.seul && remuneres.length && $("conventions").value === "aucune")
-      l.push(["alerte", "Conventions", remuneres.length + (remuneres.length > 1 ? " comptes courants rémunérés" : " compte courant rémunéré") + " (" + eur(remuneres.reduce(function (t, o) { return t + o.interets; }, 0)) +
-        " d'intérêts) : convention à soumettre aux associés si le titulaire est dirigeant ou détient plus de 10 % des droits de vote (article " + f.conv + "). Passez « Conventions réglementées » sur « À approuver »."]);
+    var remuneres = r.associes.filter(function (o) { return o.interets && !String(o.a.taux).trim(); });
+    if (remuneres.length) l.push(["alerte", "Comptes courants", "taux de rémunération à saisir pour " + remuneres.map(function (o) { return o.a.nom.trim() || "l'associé"; }).join(", ") + " (repris au rapport spécial et au procès-verbal)."]);
+    var dp = jour("datePaiement");
+    if (dp && cl && r.dividendes && dp > new Date(cl.getFullYear(), cl.getMonth() + 9, cl.getDate())) l.push(["alerte", "Dividendes", "mise en paiement plus de neuf mois après la clôture : prolongation à demander au président du tribunal de commerce (article L. 232-13)."]);
+    var rap = dateRapport();
+    if (!r.seul && rap && ag) {
+      var jours = Math.round((ag - rap) / 864e5);
+      if (!/^sas/.test(f.cle) && jours < 15) l.push(["bloquant", "Convocation", "envoyée " + jours + " jour" + (jours > 1 ? "s" : "") + " avant l'assemblée : quinze jours au moins sont requis (" + (f.civile ? "article 40 du décret 78-704" : "article R. 223-20 du Code de commerce") + ")."]);
+      if (/^sas/.test(f.cle) && jours < 0) l.push(["bloquant", "Convocation", "date des convocations postérieure à l'assemblée."]);
+    }
+    if (f.cle === "sarlu") l.push(["info", "Associé unique gérant", "s'il est seul gérant, le dépôt des comptes au greffe vaut approbation : le registre des décisions mentionne ce dépôt (article L. 223-31)."]);
     if (r.associes.some(function (o) { return o.cloture < 0; })) l.push(["alerte", "Comptes courants", "compte courant débiteur à la clôture : avance interdite à un associé personne physique dirigeant d'une SARL ou d'une SA (articles L. 223-21 et L. 225-43)."]);
     if (r.totalCP && r.capital && r.parts === 0) l.push(["alerte", "Associés", "nombre de titres à saisir pour répartir les dividendes et compléter le procès-verbal."]);
     var invalides = Array.prototype.filter.call(document.querySelectorAll(".ja-montant"), function (i) { return isNaN(M.centimes(i.value)); }).length;
@@ -694,44 +664,61 @@
   }
   function rendControles(l) {
     var ul = $("controles"); ul.textContent = "";
-    if (!l.length) { ul.appendChild(el("li", "ja-controle ok", "Aucun point bloquant : affectation conforme aux montants saisis.")); return; }
+    if (!l.some(function (x) { return x[0] !== "info"; })) ul.appendChild(el("li", "ja-controle ok", "Aucun point bloquant : affectation conforme aux montants saisis."));
     l.forEach(function (x) {
       var li = el("li", "ja-controle " + x[0]);
-      li.innerHTML = M.icone(x[0] === "bloquant" ? "erreur" : "alerte", 18);
+      li.innerHTML = M.icone(x[0] === "bloquant" ? "erreur" : x[0] === "info" ? "info" : "alerte", 18);
       var t = el("span"); t.append(el("strong", "", x[1] + " : "), document.createTextNode(x[2]));
       li.appendChild(t); ul.appendChild(li);
     });
   }
 
   // ---------- Mise à jour ----------
-  var dernier = { r: null, blocs: [] };
+  var dernier = { r: null, docs: [], doc: null };
   function maj() {
-    var r = calcule(), blocs = procesVerbal(r), l = controles(r);
-    majChiffres(r); rendDoc(r, blocs, l.length); rendControles(l);
+    var r = calcule(), docs = JM.documents(contexte(r)), l = controles(r);
+    majChiffres(r); rendChoix(docs);
+    var doc = docs.filter(function (x) { return x.cle === docChoisi; })[0];
+    rendDoc(doc, l.filter(function (x) { return x[0] !== "info"; }).length); rendControles(l);
     M.navigationFleches($("cadreChiffres"), ".a-piste");
-    dernier = { r: r, blocs: blocs };
+    dernier = { r: r, docs: docs, doc: doc };
   }
-  $("contenu").addEventListener("input", function (e) { if (e.target.closest("#cadreSociete, .ja-lignes")) maj(); });
-  $("contenu").addEventListener("change", function (e) { if (e.target.closest("#cadreSociete, .ja-lignes")) maj(); });
+  // Les sociétés civiles relèvent en principe de l'impôt sur le revenu, les sociétés commerciales de l'IS.
+  $("forme").addEventListener("change", function () {
+    var v = forme().civile ? "ir" : "is";
+    if ($("imposition").value !== v) { $("imposition").value = v; $("imposition").dispatchEvent(new Event("change", { bubbles: true })); }
+  });
+  $("contenu").addEventListener("input", function (e) { if (e.target.closest("#cadreSociete, .ja-lignes, #cadreChiffres")) maj(); });
+  $("contenu").addEventListener("change", function (e) { if (e.target.closest("#cadreSociete, .ja-lignes, #cadreChiffres")) maj(); });
 
   // ---------- Exports ----------
   function nomFichier(type) {
     var cl = jour("cloture");
     return window.MiniPdf.nomFichier([nomSociete() || "Societe", type, cl ? cl.getFullYear() : ""].filter(Boolean).join(" "));
   }
-  // Word : le procès-verbal à retoucher, document destiné au client (sans pièce jointe).
+  // Word : tous les documents du dossier, à retoucher ; documents destinés au client (sans pièce jointe).
   function word() {
-    var d = window.MiniDocx.creer({ marges: 2.5 });
-    dernier.blocs.forEach(function (x) {
-      if (x.t === "titre") { d.titre(sansCrochets(x.texte)); x.lignes.forEach(function (y) { d.paragraphe(sansCrochets(y), { align: "gauche" }); }); }
-      else if (x.t === "h2") d.section(sansCrochets(x.texte));
-      else if (x.t === "h3") d.morceaux([[sansCrochets(x.texte), { gras: true }]], { avant: 200, garde: true, align: "gauche" });
-      else if (x.t === "liste") x.lignes.forEach(function (y) { d.puce(sansCrochets(y)); });
-      else if (x.t === "tableau") x.lignes.forEach(function (y) { d.puce(y.map(sansCrochets).join(" : ")); });
-      else if (x.t === "vote") d.paragraphe(sansCrochets(x.texte), { italique: true });
-      else d.paragraphe(sansCrochets(x.texte));
+    var d = window.MiniDocx.creer({ marges: 2.5, charte: { accent: "000000", encre: "000000", gris: "444444", numero: "000000", section: "000000", justifie: true } });
+    dernier.docs.forEach(function (doc, k) {
+      if (k) d.saut();
+      doc.blocs.forEach(function (x) {
+        if (x.t === "entete") x.lignes.forEach(function (y, i) { d.paragraphe(sansCrochets(y), { align: "centre", gras: !i, apres: 0 }); });
+        else if (x.t === "h2") d.paragraphe(sansCrochets(x.texte), { align: "centre", gras: true, avant: 360, apres: 240, garde: true });
+        else if (x.t === "h3") d.paragraphe(sansCrochets(x.texte), { align: x.centre ? "centre" : "gauche", gras: true, avant: 240, garde: true });
+        else if (x.t === "liste") x.lignes.forEach(function (y) { d.puce(sansCrochets(y)); });
+        else if (x.t === "montants") x.lignes.forEach(function (y) { d.montant(sansCrochets(y[0]), sansCrochets(y[1])); });
+        else if (x.t === "signature") {
+          if (x.align === "colonnes") { for (var i = 0; i < x.lignes.length; i += 2) d.colonnes(sansCrochets(x.lignes[i]), sansCrochets(x.lignes[i + 1] || ""), { avant: i ? 480 : 360 }); }
+          else x.lignes.forEach(function (y, i) { d.paragraphe(sansCrochets(y), { align: "droite", avant: i ? 0 : 360, apres: 0 }); });
+        }
+        else if (x.t === "saut") d.saut();
+        else if (x.t === "vote") d.paragraphe(sansCrochets(x.texte), { gras: true, italique: true });
+        else if (x.t === "rediger") d.paragraphe("À rédiger : " + sansCrochets(x.texte), { italique: true });
+        // Un paragraphe à retours à la ligne (« L'an…, Le…, À… ») n'est pas justifié : Word étirerait chaque ligne.
+        else d.paragraphe(sansCrochets(x.texte), { gras: x.gras, italique: x.italique, align: { centre: "centre", droite: "droite" }[x.align] || (/\n/.test(x.texte) ? "gauche" : undefined) });
+      });
     });
-    d.telecharger(nomFichier("PV approbation des comptes") + ".docx", "Procès-verbal" + (nomSociete() ? " — " + nomSociete() : ""));
+    d.telecharger(nomFichier("Approbation des comptes") + ".docx", nomSociete() || "Approbation des comptes");
   }
   // PDF justificatif : document interne, il porte le contenu de l'outil (MiniPdf.fiche).
   function pdf() {
@@ -768,7 +755,7 @@
   $("copier").insertAdjacentHTML("afterbegin", M.icone("copier", 16));
   $("copier").addEventListener("click", function () {
     var bouton = this;
-    M.pressePapiers(texteBrut(dernier.blocs), function () { $("etat").textContent = "Texte copié"; M.fete(bouton); },
+    M.pressePapiers(texteBrut(dernier.doc.blocs), function () { $("etat").textContent = dernier.doc.nom + " copié"; M.fete(bouton); },
       function () { $("etat").textContent = "Copie impossible dans ce navigateur"; });
   });
 
@@ -928,13 +915,12 @@
   // Forme d'après la catégorie juridique de l'Insee.
   function formeDe(code) {
     code = String(code);
-    if (code === "5498") return "eurl";
+    if (code === "5498") return "sarlu";
     if (/^54/.test(code)) return "sarl";
     if (code === "5720") return "sasu";
     if (/^57/.test(code)) return "sas";
-    if (/^5[56]/.test(code)) return "sa";
     if (code === "6540" || code === "6541" || code === "6542") return "sci";
-    if (/^52/.test(code)) return "snc";
+    if (/^65/.test(code)) return "sc";
     return "";
   }
   if (M.annuaire) M.annuaire({
@@ -966,16 +952,16 @@
     var pose = function (id, v) { $(id).value = v; };
     var remplit = function () {
       pose("siren", ""); pose("denomination", "OPTIQUE DES TILLEULS"); pose("forme", "sarl"); pose("siege", "4 place des Tilleuls, 06000 Nice"); pose("rcs", "812 345 678 RCS Nice");
-      pose("dirigeant", "Claire MARCHAL"); pose("civilite", "Madame"); pose("conventions", "aucune"); pose("quitus", "oui"); pose("cloture", "31/12/2025"); pose("dateAG", "26/06/2026"); pose("lieuAG", "");
+      pose("dirigeant", "Claire MARCHAL"); pose("civilite", "Madame"); pose("quitus", "oui"); pose("vote", "unanimite"); pose("imposition", "is"); pose("protection", "non"); pose("confidentialite", "micro"); pose("heureAG", "10 heures"); pose("dateRapport", ""); pose("datePaiement", "30/09/2026"); pose("depenses", "1 240"); pose("autresConventions", ""); pose("cloture", "31/12/2025"); pose("dateAG", "26/06/2026"); pose("lieuAG", "");
       var v = { capital: "10 000", primes: "", reeval: "", legale: "650", statut: "", reglementees: "", autres: "12 000", ran: "-1 500", resultat: "38 420,55", subv: "", provreg: "" };
       CP.forEach(function (x) { pose("cp_" + x[0], v[x[0]]); });
       pose("prelevement", ""); pose("dotLegale", ""); pose("versAutres", "5 000"); pose("dividendes", "20 000");
       pose("anterieur1", "15 000"); pose("anterieur2", ""); pose("anterieur3", "8 000");
-      ["civilite", "conventions", "quitus"].forEach(function (id) { $(id).dispatchEvent(new Event("change", { bubbles: true })); });
+      ["civilite", "quitus", "vote", "imposition", "protection", "confidentialite"].forEach(function (id) { $(id).dispatchEvent(new Event("change", { bubbles: true })); });
       $("forme").dispatchEvent(new Event("change", { bubbles: true }));
       etat.associes = [
-        { id: "x1", nom: "Claire MARCHAL", parts: "600", ouverture: "18 500", apports: "5 000", retraits: "3 200", interets: "412,30" },
-        { id: "x2", nom: "Paul MARCHAL", parts: "400", ouverture: "2 000", apports: "", retraits: "2 000", interets: "" }
+        { id: "x1", civ: "Madame", taux: "1,5", nom: "Claire MARCHAL", parts: "600", ouverture: "18 500", apports: "5 000", retraits: "3 200", interets: "412,30" },
+        { id: "x2", civ: "Monsieur", taux: "", nom: "Paul MARCHAL", parts: "400", ouverture: "2 000", apports: "", retraits: "2 000", interets: "" }
       ];
       rendAssocies(); maj();
     };
@@ -989,14 +975,14 @@
     if (e && Array.isArray(e.associes) && e.associes.length) {
       etat.associes = e.associes.map(function (a) {
         var x = associeVide();
-        ["compte", "nom", "parts", "ouverture", "apports", "retraits", "interets"].forEach(function (k) { x[k] = String(a[k] == null ? "" : a[k]); });
+        ["compte", "civ", "taux", "nom", "parts", "ouverture", "apports", "retraits", "interets"].forEach(function (k) { x[k] = String(a[k] == null ? "" : a[k]); });
         return x;
       });
     }
     rendAssocies(); maj();
   }
   M.etatDossier({
-    lit: function () { return { associes: etat.associes.map(function (a) { return { compte: a.compte, nom: a.nom, parts: a.parts, ouverture: a.ouverture, apports: a.apports, retraits: a.retraits, interets: a.interets }; }) }; },
+    lit: function () { return { associes: etat.associes.map(function (a) { return { compte: a.compte, civ: a.civ, taux: a.taux, nom: a.nom, parts: a.parts, ouverture: a.ouverture, apports: a.apports, retraits: a.retraits, interets: a.interets }; }) }; },
     ecrit: poseEtat
   });
   document.addEventListener("mini-outils-reinitialise", function () { poseEtat(null); });

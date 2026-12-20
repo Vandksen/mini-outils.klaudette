@@ -101,11 +101,27 @@ main section.panel + section.panel { margin-top: 32px; }
 .ns-lien { justify-self: start; padding: 0; border: 0; background: none; font: 600 12.5px var(--sans); color: var(--blue-texte); cursor: pointer; }
 .ns-lien:hover { text-decoration: underline; }
 .ns-controles { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.ns-controles:empty { display: none; }
 .ns-controles li { font-size: 12.5px; padding: 4px 8px; border-radius: 6px; background: var(--voile-attention); color: var(--attention-texte); }
 .ns-controles li.info { background: var(--voile-bleu); color: var(--blue-texte); }
 .ns-retirer { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: var(--rayon-s); background: none; color: var(--muted); cursor: pointer; font-size: 18px; }
 .ns-retirer:hover, .ns-retirer:focus-visible { background: var(--voile-rouge); color: var(--rouge); }
 .ns-recap li { padding: 3px 0; }
+/* Point validé : replié, lu comme dans la note ; un clic le rouvre. */
+.ns-valider { justify-self: end; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid var(--blue); border-radius: var(--rayon-bouton);
+  background: none; font: 600 12.5px var(--sans); color: var(--blue-texte); cursor: pointer; }
+.ns-valider:hover, .ns-valider:focus-visible { background: var(--voile-bleu); }
+.ns-fige { display: grid; gap: 3px; width: 100%; padding: 6px 8px; margin: 0 -8px; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-radius: var(--rayon-s); cursor: pointer; }
+.ns-fige:hover { background: color-mix(in srgb, var(--blue) 7%, transparent); }
+.ns-fige:focus-visible { outline: 2px solid var(--blue-texte); outline-offset: 1px; }
+.ns-fige strong { font-size: 14px; }
+.ns-fige .ns-etiquette { margin-left: 8px; font: 700 11.5px var(--mono); color: var(--muted); }
+.ns-fige .ns-etiquette.surveiller { color: var(--attention-texte); }
+.ns-fige .ns-etiquette.bloquant { color: var(--rouge); }
+.ns-fige .ns-ligne-fige { padding-left: 16px; font-size: 13.5px; }
+.ns-fige .ns-ligne-fige b { font-weight: 600; }
+.ns-fige .ns-modifier { font: 600 12px var(--sans); color: var(--blue-texte); opacity: 0; }
+.ns-fige:hover .ns-modifier, .ns-fige:focus-visible .ns-modifier { opacity: 1; }
 .ns-recap-aide { margin: -4px 0 6px; font-size: 12.5px; color: var(--muted); }
 .ns-renvoi { display: block; width: 100%; padding: 2px 4px; margin: 0 -4px; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; cursor: pointer; }
 .ns-renvoi:hover { background: color-mix(in srgb, var(--blue) 7%, transparent); }
@@ -187,6 +203,14 @@ main { padding-bottom: 110px; }
         <div class="champ">
           <label for="cloture">Date de clôture</label>
           <input id="cloture" type="text" inputmode="numeric" maxlength="10" placeholder="jj/mm/aaaa" autocomplete="off">
+        </div>
+        <div class="champ">
+          <label for="intitule">Intitulé du document</label>
+          <select id="intitule">
+            <option value="Note de synthèse">Note de synthèse</option>
+            <option value="Note de supervision">Note de supervision</option>
+            <option value="Note de synthèse et de supervision">Note de synthèse et de supervision</option>
+          </select>
         </div>
         <div class="champ">
           <label for="unite">Montants dans la note</label>
@@ -318,6 +342,8 @@ main { padding-bottom: 110px; }
   function pctTexte(p) { return (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p).toFixed(1).replace(".", ",") + " %"; }
   function dateLue(t) { var d = t ? M.lireDate(t) : null; return d; }
   function dateTexte(t) { var d = dateLue(t); return d ? M.dateFr(d) : ""; }
+  // Intitulé choisi au 01 : Note de synthèse, Note de supervision, ou les deux.
+  function intituleDoc() { return $("intitule").value || "Note de synthèse"; }
 
   // ---------- Bibliothèque (commune + personnelle) ----------
   function perso() { try { var l = JSON.parse(localStorage.getItem(CLE_PERSO)); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
@@ -332,7 +358,7 @@ main { padding-bottom: 110px; }
 
   function nouveauPoint(s) {
     return { id: nouvelId(), cle: s.cle || "", cat: s.cat, titre: s.titre, n: "", n1: "", details: {}, commentaire: s.modele || "",
-             suite: s.suite || "", statut: s.statut || "valide", associe: !!s.associe, libre: !!s.libre, voirMontants: !!s.montants };
+             suite: s.suite || "", statut: s.statut || "valide", associe: !!s.associe, libre: !!s.libre, voirMontants: !!s.montants, fige: false };
   }
   function pointDe(cle) { return cle ? etat.points.filter(function (p) { return p.cle === cle; })[0] : null; }
   function aDuContenu(p) {
@@ -518,7 +544,7 @@ main { padding-bottom: 110px; }
     var zone = $("doc"); zone.textContent = "";
     var tete = el("div", "ns-doc-tete");
     var nom = $("dossier").value.trim().toUpperCase();
-    tete.appendChild(el("strong", "", "Note de synthèse" + (nom ? " — " + nom : "")));
+    tete.appendChild(el("strong", "", intituleDoc() + (nom ? " — " + nom : "")));
     var manque = visas().filter(function (v) { return !v.vise; }).length;
     tete.appendChild(el("span", manque ? "attention" : "", manque ? "Non visée" : "Visée"));
     zone.appendChild(tete);
@@ -566,13 +592,47 @@ main { padding-bottom: 110px; }
     var li = el("li"), b = el("button", "ns-renvoi", texte); b.type = "button";
     b.title = "Modifier dans le point";
     b.addEventListener("click", function () {
+      if (p.fige) { p.fige = false; rendDoc(); }
       var t = document.querySelector('[data-point="' + p.id + '"] textarea[data-cle="' + cle + '"]');
       if (t) { t.scrollIntoView({ block: "center" }); t.focus(); }
     });
     li.appendChild(b);
     return li;
   }
+  // Point validé : replié et lu comme dans la note. Un clic (ou Entrée) le rouvre pour le modifier.
+  function itemFige(p, num) {
+    var li = el("li", "ns-item"); li.dataset.point = p.id;
+    li.appendChild(el("span", "ns-num", num + "."));
+    var corps = el("div", "ns-corps"), c = contenuPoint(p);
+    var b = el("button", "ns-fige"); b.type = "button"; b.title = "Modifier le point";
+    b.setAttribute("aria-label", "Point " + num + " validé : " + c.tete + ". Modifier le point");
+    var h = el("div"); h.appendChild(el("strong", "", c.tete));
+    if (c.statut) h.appendChild(el("span", "ns-etiquette " + p.statut, "[" + c.statut + "]"));
+    if (p.associe) h.appendChild(el("span", "ns-etiquette", "Associé"));
+    h.appendChild(el("span", "ns-etiquette ns-modifier", "✎ Modifier"));
+    b.appendChild(h);
+    c.lignes.forEach(function (x) { var d = el("div", "ns-ligne-fige"); d.appendChild(el("b", "", x[0] + " : ")); d.appendChild(document.createTextNode(x[1])); b.appendChild(d); });
+    b.addEventListener("click", function () {
+      p.fige = false; dernierAjout = p.id; rendDoc(); majNote();
+      var t = document.querySelector('[data-point="' + p.id + '"] textarea'); if (t) t.focus();
+    });
+    corps.appendChild(b);
+    // Les incohérences restent visibles sur un point validé.
+    var ctl = el("ul", "ns-controles");
+    p._maj = function () {
+      ctl.textContent = "";
+      controles(p).filter(function (x) { return x[0] === "alerte"; }).forEach(function (x) { ctl.appendChild(el("li", "", x[1])); });
+    };
+    corps.appendChild(ctl);
+    li.appendChild(corps);
+    var r = el("button", "ns-retirer", "×"); r.type = "button"; r.title = "Retirer de la note"; r.setAttribute("aria-label", "Retirer " + (p.titre || "le point") + " de la note");
+    r.addEventListener("click", function () { retire(p); });
+    li.appendChild(r);
+    p._maj();
+    return li;
+  }
   function itemPoint(p, num) {
+    if (p.fige) return itemFige(p, num);
     var s = sujetDe(p.cle) || {}, li = el("li", "ns-item"); li.dataset.point = p.id;
     li.appendChild(el("span", "ns-num", num + "."));
     var corps = el("div", "ns-corps");
@@ -634,6 +694,13 @@ main { padding-bottom: 110px; }
       });
       corps.appendChild(g);
     }
+    var ok = el("button", "ns-valider", "✓ Valider le point"); ok.type = "button";
+    ok.title = "Replier le point tel qu'il paraîtra dans la note";
+    ok.addEventListener("click", function () {
+      p.fige = true; rendDoc(); majNote();
+      var b = document.querySelector('[data-point="' + p.id + '"] .ns-fige'); if (b) b.focus();
+    });
+    corps.appendChild(ok);
     li.appendChild(corps);
     var r = el("button", "ns-retirer", "×"); r.type = "button"; r.title = "Retirer de la note"; r.setAttribute("aria-label", "Retirer " + (p.titre || "le point") + " de la note");
     r.addEventListener("click", function () { retire(p); });
@@ -684,23 +751,29 @@ main { padding-bottom: 110px; }
       return { role: v[0], ini: $(v[1] + "Ini").value.trim().toUpperCase(), date: dateTexte($(v[1] + "Date").value), vise: $(v[1]).checked };
     });
   }
-  function lignePoint(p) {
+  // Contenu d'un point tel qu'il paraît dans la note : intitulé, constat, chiffres, suite.
+  function contenuPoint(p) {
     var morceaux = [], v = variationDe(p), n = val(p.n), s = sujetDe(p.cle) || {};
     if (v) morceaux.push(montant(v.n) + " contre " + montant(v.n1) + " en N-1, soit " + signe(v.v) + (v.p != null ? " (" + pctTexte(v.p) + ")" : ""));
     else if (n != null && !isNaN(n)) morceaux.push(montant(n));
     var det = (s.details || []).filter(function (d) { var x = val(p.details[d[0]]); return x != null && !isNaN(x); })
       .map(function (d) { var x = d[1].replace(/^Dont /, ""); return x.charAt(0).toLowerCase() + x.slice(1) + " : " + montant(val(p.details[d[0]])); });
     if (det.length) morceaux.push(det.join(" ; "));
-    var com = p.commentaire.trim(), sui = String(p.suite || "").trim(), tete = p.titre.trim() || com || "(point sans constat)";
-    var l = [tete + (p.statut === "surveiller" ? " [À surveiller]" : p.statut === "bloquant" ? " [Bloquant]" : "")];
-    if (com && p.titre.trim()) l.push("    Constat : " + com);
-    if (morceaux.length) l.push("    Chiffres : " + morceaux.join(" ; ") + ".");
-    if (sui) l.push("    Suite à donner : " + sui);
+    var com = p.commentaire.trim(), sui = String(p.suite || "").trim();
+    var lignes = [];
+    if (com && p.titre.trim()) lignes.push(["Constat", com]);
+    if (morceaux.length) lignes.push(["Chiffres", morceaux.join(" ; ") + "."]);
+    if (sui) lignes.push(["Suite à donner", sui]);
+    return { tete: p.titre.trim() || com || "(point sans constat)", statut: p.statut === "surveiller" ? "À surveiller" : p.statut === "bloquant" ? "Bloquant" : "", lignes: lignes };
+  }
+  function lignePoint(p) {
+    var c = contenuPoint(p), l = [c.tete + (c.statut ? " [" + c.statut + "]" : "")];
+    c.lignes.forEach(function (x) { l.push("    " + x[0] + " : " + x[1]); });
     return l.join("\n");
   }
   function texteNote() {
     var t = [], nom = $("dossier").value.trim().toUpperCase();
-    t.push("NOTE DE SYNTHÈSE");
+    t.push(intituleDoc().toUpperCase());
     t.push("Client : " + (nom || "—"));
     t.push("Date de clôture : " + (dateTexte($("cloture").value) || "—"));
     var vs = visas(), manque = vs.filter(function (v) { return !v.vise; });
@@ -763,7 +836,7 @@ main { padding-bottom: 110px; }
   // de l'outil y est joint (MiniPdf.fiche), pour être relu avec « Importer ».
   function pdfNote() {
     var nom = $("dossier").value.trim().toUpperCase();
-    var f = window.MiniPdf.fiche("Note de synthèse" + (nom ? " — " + nom : ""));
+    var f = window.MiniPdf.fiche(intituleDoc() + (nom ? " — " + nom : ""));
     var lignes = texteNote().split("\n"), k = 1;
     f.section("Identification");
     for (; k < lignes.length && lignes[k]; k++) {
@@ -793,7 +866,7 @@ main { padding-bottom: 110px; }
   function wordNote() {
     var nom = $("dossier").value.trim().toUpperCase();
     var d = window.MiniDocx.creer({ marges: 2 });
-    d.titre("Note de synthèse" + (nom ? " — " + nom : ""));
+    d.titre(intituleDoc() + (nom ? " — " + nom : ""));
     var lignes = texteNote().split("\n"), k = 1, couples = [], recap = false;
     for (; k < lignes.length && lignes[k]; k++) {
       var l = lignes[k], i = l.indexOf(" : ");
@@ -825,15 +898,15 @@ main { padding-bottom: 110px; }
   $("word").addEventListener("click", function () {
     if (!etat.points.length) { $("etat").textContent = "Ajoutez au moins un point avant de télécharger la note"; return; }
     var cl = dateTexte($("cloture").value);
-    var nom = window.MiniPdf.nomFichier(["Note de synthese", cl.replace(/\//g, "-"), $("dossier").value.trim()].filter(Boolean).join(" ")) + ".docx";
-    wordNote().telecharger(nom, "Note de synthèse" + ($("dossier").value.trim() ? " — " + $("dossier").value.trim().toUpperCase() : ""));
+    var nom = window.MiniPdf.nomFichier([sansAccent(intituleDoc()).replace(/^n/, "N"), cl.replace(/\//g, "-"), $("dossier").value.trim()].filter(Boolean).join(" ")) + ".docx";
+    wordNote().telecharger(nom, intituleDoc() + ($("dossier").value.trim() ? " — " + $("dossier").value.trim().toUpperCase() : ""));
     $("etat").textContent = "Word téléchargé : " + nom;
   });
   $("pdf").insertAdjacentHTML("afterbegin", M.icone("telecharger", 16));
   $("pdf").addEventListener("click", function () {
     if (!etat.points.length) { $("etat").textContent = "Ajoutez au moins un point avant de télécharger la note"; return; }
     var cl = dateTexte($("cloture").value);
-    var nom = window.MiniPdf.nomFichier(["Note de synthese", cl.replace(/\//g, "-"), $("dossier").value.trim()].filter(Boolean).join(" "));
+    var nom = window.MiniPdf.nomFichier([sansAccent(intituleDoc()).replace(/^n/, "N"), cl.replace(/\//g, "-"), $("dossier").value.trim()].filter(Boolean).join(" "));
     pdfNote().telecharger(nom + ".pdf");
     $("etat").textContent = "PDF téléchargé";
   });
@@ -871,13 +944,13 @@ main { padding-bottom: 110px; }
       etat.points = e.points.filter(function (p) { return p && rangCat(p.cat) < CATS.length; }).map(function (p) {
         return { id: nouvelId(), cle: String(p.cle || ""), cat: p.cat, titre: String(p.titre || ""), n: String(p.n || ""), n1: String(p.n1 || ""),
                  details: (p.details && typeof p.details === "object") ? p.details : {}, commentaire: String(p.commentaire || ""), suite: String(p.suite || ""), voirMontants: !!p.voirMontants,
-                 statut: ["valide", "surveiller", "bloquant"].indexOf(p.statut) !== -1 ? p.statut : "valide", associe: !!p.associe, libre: !!p.libre };
+                 statut: ["valide", "surveiller", "bloquant"].indexOf(p.statut) !== -1 ? p.statut : "valide", associe: !!p.associe, libre: !!p.libre, fige: !!p.fige };
       });
     }
     rendTout();
   }
   M.etatDossier({
-    lit: function () { return { points: etat.points.map(function (p) { return { cle: p.cle, cat: p.cat, titre: p.titre, n: p.n, n1: p.n1, details: p.details, commentaire: p.commentaire, suite: p.suite, statut: p.statut, associe: p.associe, libre: p.libre, voirMontants: !!p.voirMontants }; }) }; },
+    lit: function () { return { points: etat.points.map(function (p) { return { cle: p.cle, cat: p.cat, titre: p.titre, n: p.n, n1: p.n1, details: p.details, commentaire: p.commentaire, suite: p.suite, statut: p.statut, associe: p.associe, libre: p.libre, voirMontants: !!p.voirMontants, fige: !!p.fige }; }) }; },
     ecrit: poseEtat
   });
   document.addEventListener("mini-outils-reinitialise", function () { poseEtat(null); });
@@ -908,7 +981,7 @@ main { padding-bottom: 110px; }
     });
     rendDoc(); majTout();
   });
-  ["dossier", "cloture", "visaCollIni", "visaCollDate", "visaColl", "visaCmIni", "visaCmDate", "visaCm", "visaRtIni", "visaRtDate", "visaRt"].forEach(function (id) {
+  ["dossier", "cloture", "intitule", "visaCollIni", "visaCollDate", "visaColl", "visaCmIni", "visaCmDate", "visaCm", "visaRtIni", "visaRtDate", "visaRt"].forEach(function (id) {
     $(id).addEventListener("change", function () { rendDoc(); majTout(); });
     $(id).addEventListener("input", majTout);
   });

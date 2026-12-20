@@ -1072,12 +1072,12 @@ main { padding-bottom: 110px; }
   });
   document.addEventListener("mini-outils-reinitialise", memoriseEtat);
   ["input", "change", "click"].forEach(function (t) { $("contenu").addEventListener(t, plusTard, true); });
-  // Sauvegarde automatique toutes les 3 minutes, une fois la note enregistrée une première fois.
+  // Sauvegarde automatique toutes les 30 secondes, une fois la note enregistrée une première fois.
   setInterval(function () {
     var D = window.MiniDossiers;
     if (!D || !D.dossierOuvert || !D.dossierOuvert() || !D.connecte() || !nonSauvegarde() || document.querySelector("dialog[open]")) return;
     D.sauvegarder();
-  }, 3 * 60 * 1000);
+  }, 30 * 1000);
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "s" || e.key === "S")) { e.preventDefault(); sauvegarder(); }
   });

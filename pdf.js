@@ -505,18 +505,23 @@
   //   f.telecharger("forfait.pdf");
   // Un justificatif trop long continue sur une page suivante, avec un en-tête réduit ; les
   // en-têtes de colonnes d'un tableau coupé sont répétés. Chaque page porte le pied de page.
-  function fiche(titre) {
+  // Options (o, facultatif) : etiquette (en haut à droite, « Justificatif de calcul »), pied (mention
+  // du pied de page, « Calcul à contrôler ») et joindre (false : pas de contenu de l'outil en pièce
+  // jointe, pour un document destiné au client).
+  function fiche(titre, o) {
+    o = o || {};
+    var mentionPied = o.pied == null ? "Calcul à contrôler" : o.pied;
     var doc = creer(), G = 48, D = LARGEUR - 48, y = 86, fini = false, BAS = 774;
     var jour = new Date();
     // En haut à gauche, l'icône « M » du site, qui ouvre sa page d'accueil.
-    entete(doc, "Justificatif de calcul", titre);
+    entete(doc, o.etiquette || "Justificatif de calcul", titre);
     y = doc.debutCorps;
     // Le contenu de l'outil est joint au justificatif : « Importer » le relit.
-    doc.joindre = true;
+    doc.joindre = o.joindre !== false;
 
     // Pied de la page en cours ; le numéro n'est écrit que pour un document de plusieurs pages.
     var piedPage = function (numero) {
-      pied(doc, jour, (numero ? "Page " + doc.nbPages() + " — " : "") + "Calcul à contrôler");
+      pied(doc, jour, (numero ? "Page " + doc.nbPages() + (mentionPied ? " — " : "") : "") + mentionPied);
     };
     var saut = function () {
       piedPage(true);

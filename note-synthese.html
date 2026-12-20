@@ -163,6 +163,9 @@ main section.panel + section.panel { margin-top: 32px; }
 .raccourcis .bouton-flottant:hover { filter: brightness(1.08); }
 .raccourcis .bouton-flottant.secondaire { background: var(--paper); color: var(--blue-texte); box-shadow: 0 0 0 1.5px var(--blue), var(--ombre-flottant); }
 .raccourcis .bouton-flottant.secondaire:hover { filter: none; background: color-mix(in srgb, var(--blue) 7%, var(--surface-elevee)); }
+/* Note sauvegardée et inchangée : icône verte, du même vert que « Sauvegardé à… ». */
+.raccourcis .bouton-flottant.sauve { background: var(--paper); color: var(--succes); box-shadow: 0 0 0 1.5px var(--succes), var(--ombre-flottant); }
+.raccourcis .bouton-flottant.sauve:hover { filter: none; background: color-mix(in srgb, var(--succes) 8%, var(--paper)); }
 .raccourcis .bouton-flottant:disabled { opacity: .5; cursor: default; filter: none; }
 .raccourcis .bouton-flottant:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 main { padding-bottom: 110px; }
@@ -841,9 +844,14 @@ main { padding-bottom: 110px; }
     f.section("Identification");
     for (; k < lignes.length && lignes[k]; k++) {
       var l = lignes[k], i = l.indexOf(" : ");
-      if (i > 0) f.ligne(l.slice(0, i), l.slice(i + 3), { gras: /^Note non visée/.test(l), couleur: /^Note non visée/.test(l) ? "rouge" : undefined });
+      // Le circuit de visa reste dans l'outil : il ne paraît pas dans le PDF.
+      if (/^(Circuit|Note non visée) : /.test(l)) continue;
+      if (i > 0) f.ligne(l.slice(0, i), l.slice(i + 3));
       else f.paragraphe(l);
     }
+    // Date et heure où le PDF est produit.
+    var d = new Date(), h = (d.getHours() < 10 ? "0" : "") + d.getHours() + ":" + (d.getMinutes() < 10 ? "0" : "") + d.getMinutes();
+    f.ligne("Établie le", M.deux(d.getDate()) + "/" + M.deux(d.getMonth() + 1) + "/" + d.getFullYear() + " à " + h);
     var recap = false;
     for (; k < lignes.length; k++) {
       var t = lignes[k];
@@ -1001,9 +1009,12 @@ main { padding-bottom: 110px; }
     });
     return JSON.stringify([champs, etat.points.map(function (p) { return [p.cle, p.cat, p.titre, p.n, p.n1, p.details, p.commentaire, p.suite, p.statut, p.associe]; })]);
   }
-  var etatSur = null, attenteEtat = null, sauvegardeAffichee = null;
+  var etatSur = null, attenteEtat = null, sauvegardeAffichee = null, boutonSauver = null;
   function nonSauvegarde() { return etatSur !== null && etatPage() !== etatSur; }
-  function majEtiquette() { var n = nonSauvegarde(); $("nonSauve").hidden = !n; if (n) $("sauve").hidden = true; }
+  function majEtiquette() {
+    var n = nonSauvegarde(), D = window.MiniDossiers; $("nonSauve").hidden = !n; if (n) $("sauve").hidden = true;
+    if (boutonSauver) boutonSauver.classList.toggle("sauve", !n && !!(D && D.dossierOuvert && D.dossierOuvert()));
+  }
   function plusTard() { clearTimeout(attenteEtat); attenteEtat = setTimeout(majEtiquette, 250); }
   function memoriseEtat() { setTimeout(function () { etatSur = etatPage(); majEtiquette(); }, 0); }
   window.addEventListener("beforeunload", function (e) { if (!nonSauvegarde()) return; e.preventDefault(); e.returnValue = ""; });
@@ -1044,7 +1055,7 @@ main { padding-bottom: 110px; }
   var boutonPdf = raccourci("telechargerPdf", "Télécharger le PDF", "Télécharger la note en PDF", "telecharger", function () { bulle.hidden = true; $("pdf").click(); });
   boutonPdf.classList.add("secondaire");
   boutonPdf.disabled = !etat.points.length;
-  var boutonSauver = raccourci("sauvegarder", "Sauvegarder", "Sauvegarder (Ctrl+S)", "", sauvegarder);
+  boutonSauver = raccourci("sauvegarder", "Sauvegarder", "Sauvegarder (Ctrl+S)", "", sauvegarder);
   function majTitreSauver() {
     boutonSauver.title = window.MiniDossiers.connecte() ? "Sauvegarder dans vos dossiers (Ctrl+S)" : "Sauvegarder (Ctrl+S) : connectez-vous pour enregistrer dans vos dossiers";
     if (window.MiniDossiers.connecte()) bulle.hidden = true;

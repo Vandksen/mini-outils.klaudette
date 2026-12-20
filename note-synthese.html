@@ -378,9 +378,7 @@ main { padding-bottom: 110px; }
   // ---------- État ----------
   var etat = { points: [], eco: {} };
   // Encart économique : chiffres clés du dossier, N et N-1 (montants dans l'unité de la note).
-  var ECO = [["ca", "Chiffre d'affaires"], ["marge", "Marge brute"], ["ebe", "EBE (excédent brut d'exploitation)"], ["resultat", "Résultat net"],
-             ["caf", "CAF (capacité d'autofinancement)"], ["cp", "Capitaux propres"], ["treso", "Trésorerie nette"], ["dettes", "Emprunts et dettes financières"],
-             ["remb1", "Remboursement d'emprunt à 1 an"], ["effectif", "Effectif (personnes)", true]];
+  var ECO = [["ca", "Chiffre d'affaires"], ["ebe", "EBE"], ["marge", "Marge brute"], ["caf", "CAF"], ["remb1", "Emprunt à payer à 1 an"]];
   var dernierAjout = null;
 
   function nouveauPoint(s) {

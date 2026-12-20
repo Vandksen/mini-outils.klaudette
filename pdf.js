@@ -443,7 +443,8 @@
   function enteteCabinet(doc, mention, titre) {
     var G = 48, D = LARGEUR - 48, deux = function (n) { return (n < 10 ? "0" : "") + n; }, j = new Date();
     if (logoJpeg) doc.image(G, 34, 150, 150 * logoJpeg.hauteur / logoJpeg.largeur, logoJpeg);
-    var date = deux(j.getDate()) + "/" + deux(j.getMonth() + 1) + "/" + j.getFullYear(), lw = largeur(date, 10, true);
+    // Date et heure où le document est produit.
+    var date = deux(j.getDate()) + "/" + deux(j.getMonth() + 1) + "/" + j.getFullYear() + " à " + deux(j.getHours()) + "h" + deux(j.getMinutes()), lw = largeur(date, 10, true);
     doc.texte(D - lw, 52, date, { taille: 10, gras: true, couleur: "noir" });
     doc.texte(D - lw, 52, "Strasbourg, le ", { taille: 10, couleur: "noir", align: "droite" });
     var ref = refDossier();
@@ -477,10 +478,12 @@
     doc.allerPage(n - 1);
   }
   function pied(doc, jour, droite) {
+    // Mention de droite : « Calcul à contrôler » par défaut ; une chaîne vide n'en met aucune.
+    if (droite == null) droite = "Calcul à contrôler";
     if (cabinet()) {
       var deux = function (n) { return (n < 10 ? "0" : "") + n; };
       doc.texte(48, 812, "Document établi le " + deux(jour.getDate()) + "/" + deux(jour.getMonth() + 1) + "/" + jour.getFullYear() +
-                " à " + deux(jour.getHours()) + "h" + deux(jour.getMinutes()) + " — " + String(droite || "Calcul à contrôler").replace(/^Page \d+ — /, ""), { taille: 7, couleur: "grisCharte" });
+                " à " + deux(jour.getHours()) + "h" + deux(jour.getMinutes()) + (String(droite).replace(/^Page \d+( — )?/, "") ? " — " + String(droite).replace(/^Page \d+ — /, "") : ""), { taille: 7, couleur: "grisCharte" });
       return doc;
     }
     var G = 48, D = LARGEUR - 48, deux = function (n) { return (n < 10 ? "0" : "") + n; };
@@ -488,7 +491,7 @@
     // Date et heure du poste, au moment où le justificatif est produit.
     doc.texte(G, 806, "Document établi le " + deux(jour.getDate()) + "/" + deux(jour.getMonth() + 1) + "/" + jour.getFullYear() +
               " à " + deux(jour.getHours()) + "h" + deux(jour.getMinutes()), { taille: 8, couleur: "gris" });
-    doc.texte(D, 806, droite || "Calcul à contrôler", { taille: 8, couleur: "gris", align: "droite" });
+    if (droite) doc.texte(D, 806, droite, { taille: 8, couleur: "gris", align: "droite" });
     return doc;
   }
 

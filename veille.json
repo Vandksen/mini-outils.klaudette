@@ -1,9 +1,25 @@
 {
-  "maj": "2026-12-21T06:47:14+01:00",
+  "maj": "2026-12-21T07:08:58+01:00",
   "jours": [
     {
       "date": "2026-12-21",
-      "fiches": []
+      "fiches": [
+        {
+          "id": "2026-12-21-cncc-titres-nue-propriete-compte-demembre",
+          "theme": "Comptabilité",
+          "etiquette": "CNCC",
+          "impact": "info",
+          "titre": "Holding nue-propriétaire : comment comptabiliser le prix de cession de titres démembrés placé sur un compte démembré",
+          "lignes": [
+            "Ce qui change : la CNCC répartit d'abord le prix entre nu-propriétaire et usufruitier, puis la holding constate sa plus-value (6671 et 7671) et une créance sur la banque, non de la trésorerie.",
+            "Qui est concerné : les holdings qui détiennent des titres en nue-propriété et les cèdent avec l'usufruitier en reportant l'usufruit sur le prix (code civil, art. 621), sans quasi-usufruit.",
+            "À partir de quand : réponse publiée le 18 décembre 2026, utilisable pour les arrêtés de comptes en cours, notamment au 31 décembre 2026.",
+            "À faire au cabinet : relire les conventions du compte démembré, vérifier que la holding ne peut pas disposer seule des fonds et décrire l'opération dans l'annexe."
+          ],
+          "source": { "nom": "CNCC — Compagnie nationale des commissaires aux comptes", "url": "https://doc.cncc.fr/docs/comptes-annuels-titres-detenus-e" },
+          "officiel": { "nom": "Chronique EJ 2026-35 et EC 2026-07 (PDF)", "url": "https://doc.cncc.fr/docs/comptes-annuels-titres-detenus-e/attachments/chronique-ej-2026-35-ec-2026-07" }
+        }
+      ]
     },
     {
       "date": "2026-12-20",

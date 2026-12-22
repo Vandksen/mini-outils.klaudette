@@ -36,14 +36,7 @@ Chaque script porte sa documentation dans son en-tête. Tous se lancent depuis l
 
 ### 31. Veille comptable et fiscale
 
-| Fichier | Objet |
-|---|---|
-| [`scripts/veille/CONSIGNES.md`](scripts/veille/CONSIGNES.md) | Procédure quotidienne : principes, collecte, sélection, rédaction, publication, signalement. Produit 0 à 7 fiches dans `veille.json`. |
-| `scripts/veille/collecte.py` | Collecte des publications nouvelles des sources. |
-| `scripts/veille/lire.py` | Affiche le texte lisible d'un article. |
-| `scripts/veille/verifie.py` | Vérifie la forme de `veille.json` avant publication. |
-| `scripts/veille/rendu.js` | Lit les pages en JavaScript avec Chromium. |
-| `scripts/veille/sources.json`, `deja-vus.json` | Sources suivies et articles déjà traités. |
+La veille quotidienne est publiée sur [fildariane.fr](https://fildariane.fr/veille.html), depuis le dépôt `Vandksen/fildariane.fr` (procédure dans `scripts/veille/CONSIGNES.md` de ce dépôt). Ici, `veille.html` ne fait que rediriger vers elle.
 
 ### 32. Routine
 

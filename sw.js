@@ -3,7 +3,7 @@
    caches, laisse chaque demande au réseau, puis se désinscrit. Les pages, servies à jour, chargent
    demenagement.js qui renvoie vers fildariane.fr.
    VERSION est gardée pour la procédure de publication (numéro à monter à chaque envoi). */
-const VERSION = "mini-outils-v476";
+const VERSION = "mini-outils-v477";
 
 self.addEventListener("install", () => self.skipWaiting());
 
